@@ -1,0 +1,156 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  /* Additional Figma colors */
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-hover: var(--hover);
+  --color-active: var(--active);
+  --color-card-purple: var(--card-purple);
+  --color-card-purple-border: var(--card-purple-border);
+  --color-card-blue: var(--card-blue);
+  --color-card-blue-border: var(--card-blue-border);
+  --color-card-green: var(--card-green);
+  --color-card-green-border: var(--card-green-border);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(0.98 0.01 254.7); /* Figma --color-background */
+  --foreground: oklch(0.21 0.03 264.66); /* Figma --color-text-main */
+  --card: oklch(1 0 0); /* Figma --color-surface */
+  --card-foreground: oklch(0.21 0.03 264.66); /* Figma --color-text-main */
+  --popover: oklch(1 0 0); /* Figma --color-surface */
+  --popover-foreground: oklch(0.21 0.03 264.66); /* Figma --color-text-main */
+  --primary: oklch(0.62 0.21 259.81); /* Figma --color-primary */
+  --primary-foreground: oklch(1 0 0); /* Figma --color-primary-foreground */
+  --secondary: oklch(0.95 0.01 247.89); /* Figma --color-secondary */
+  --secondary-foreground: oklch(0.21 0.03 264.66); /* Figma --color-secondary-foreground */
+  --muted: oklch(0.95 0.01 247.89); /* Figma --color-secondary */
+  --muted-foreground: oklch(0.55 0.03 264.36); /* Figma --color-text-muted */
+  --accent: oklch(0.93 0.03 255.58); /* Figma --color-primary-soft */
+  --accent-foreground: oklch(0.21 0.03 264.66); /* Figma --color-secondary-foreground */
+  --destructive: oklch(0.63 0.25 27.33); /* Figma --color-error */
+  --border: oklch(0.93 0.01 255.5); /* Figma --color-border */
+  --input: oklch(0.93 0.01 255.5); /* Figma --color-border */
+  --ring: oklch(0.62 0.21 259.81); /* Figma --color-primary */
+  --chart-1: oklch(0.63 0.25 27.33); /* Figma --color-error */
+  --chart-2: oklch(0.65 0.15 142.5); /* Figma --color-success */
+  --chart-3: oklch(0.62 0.21 259.81); /* Figma --color-primary */
+  --chart-4: oklch(0.75 0.15 85.87); /* Figma --color-warning */
+  --chart-5: oklch(0.95 0.05 310); /* Figma --color-card-purple */
+  --sidebar: oklch(0.97 0.01 247.89); /* Figma --color-sidebar */
+  --sidebar-foreground: oklch(0.21 0.03 264.66); /* Figma --color-text-main */
+  --sidebar-primary: oklch(0.62 0.21 259.81); /* Figma --color-primary */
+  --sidebar-primary-foreground: oklch(1 0 0); /* Figma --color-primary-foreground */
+  --sidebar-accent: oklch(0.95 0.01 247.89); /* Figma --color-secondary */
+  --sidebar-accent-foreground: oklch(0.21 0.03 264.66); /* Figma --color-secondary-foreground */
+  --sidebar-border: oklch(0.93 0.01 255.5); /* Figma --color-border */
+  --sidebar-ring: oklch(0.62 0.21 259.81); /* Figma --color-primary */
+  /* Additional Figma colors */
+  --success: oklch(0.65 0.15 142.5); /* Figma --color-success */
+  --warning: oklch(0.75 0.15 85.87); /* Figma --color-warning */
+  --error: oklch(0.63 0.25 27.33); /* Figma --color-error */
+  --hover: oklch(0.95 0.01 247.89); /* Figma --color-hover */
+  --active: oklch(0.93 0.03 255.58); /* Figma --color-active */
+  --card-purple: oklch(0.95 0.05 310); /* Figma --color-card-purple */
+  --card-purple-border: oklch(0.9 0.1 310); /* Figma --color-card-purple-border */
+  --card-blue: oklch(0.95 0.05 250); /* Figma --color-card-blue */
+  --card-blue-border: oklch(0.9 0.1 250); /* Figma --color-card-blue-border */
+  --card-green: oklch(0.95 0.05 150); /* Figma --color-card-green */
+  --card-green-border: oklch(0.9 0.1 150); /* Figma --color-card-green-border */
+}
+
+.dark {
+  --background: oklch(0.21 0.04 265.75); /* Figma --color-background */
+  --foreground: oklch(0.97 0.01 247.89); /* Figma --color-text-main */
+  --card: oklch(0.28 0.04 260.03); /* Figma --color-surface */
+  --card-foreground: oklch(0.97 0.01 247.89); /* Figma --color-text-main */
+  --popover: oklch(0.28 0.04 260.03); /* Figma --color-surface */
+  --popover-foreground: oklch(0.97 0.01 247.89); /* Figma --color-text-main */
+  --primary: oklch(0.71 0.17 254.62); /* Figma --color-primary */
+  --primary-foreground: oklch(1 0 0); /* Figma --color-primary-foreground */
+  --secondary: oklch(0.37 0.04 257.28); /* Figma --color-secondary */
+  --secondary-foreground: oklch(0.97 0.01 247.89); /* Figma --color-secondary-foreground */
+  --muted: oklch(0.37 0.04 257.28); /* Figma --color-secondary */
+  --muted-foreground: oklch(0.7 0.04 256.78); /* Figma --color-text-muted */
+  --accent: oklch(0.38 0.15 265.52); /* Figma --color-primary-soft */
+  --accent-foreground: oklch(0.97 0.01 247.89); /* Figma --color-secondary-foreground */
+  --destructive: oklch(0.7 0.25 27.33); /* Figma --color-error */
+  --border: oklch(0.37 0.04 257.28); /* Figma --color-border */
+  --input: oklch(0.37 0.04 257.28); /* Figma --color-border */
+  --ring: oklch(0.71 0.17 254.62); /* Figma --color-primary */
+  --chart-1: oklch(0.7 0.25 27.33); /* Figma --color-error */
+  --chart-2: oklch(0.7 0.15 142.5); /* Figma --color-success */
+  --chart-3: oklch(0.71 0.17 254.62); /* Figma --color-primary */
+  --chart-4: oklch(0.8 0.15 85.87); /* Figma --color-warning */
+  --chart-5: oklch(0.35 0.1 310); /* Figma --color-card-purple */
+  --sidebar: oklch(0.24 0.04 264.66); /* Figma --color-sidebar */
+  --sidebar-foreground: oklch(0.97 0.01 247.89); /* Figma --color-text-main */
+  --sidebar-primary: oklch(0.71 0.17 254.62); /* Figma --color-primary */
+  --sidebar-primary-foreground: oklch(1 0 0); /* Figma --color-primary-foreground */
+  --sidebar-accent: oklch(0.37 0.04 257.28); /* Figma --color-secondary */
+  --sidebar-accent-foreground: oklch(0.97 0.01 247.89); /* Figma --color-secondary-foreground */
+  --sidebar-border: oklch(0.37 0.04 257.28); /* Figma --color-border */
+  --sidebar-ring: oklch(0.71 0.17 254.62); /* Figma --color-primary */
+  /* Additional Figma colors */
+  --success: oklch(0.7 0.15 142.5); /* Figma --color-success */
+  --warning: oklch(0.8 0.15 85.87); /* Figma --color-warning */
+  --error: oklch(0.7 0.25 27.33); /* Figma --color-error */
+  --hover: oklch(0.37 0.04 257.28); /* Figma --color-hover */
+  --active: oklch(0.38 0.15 265.52); /* Figma --color-active */
+  --card-purple: oklch(0.35 0.1 310); /* Figma --color-card-purple */
+  --card-purple-border: oklch(0.4 0.15 310); /* Figma --color-card-purple-border */
+  --card-blue: oklch(0.35 0.1 250); /* Figma --color-card-blue */
+  --card-blue-border: oklch(0.4 0.15 250); /* Figma --color-card-blue-border */
+  --card-green: oklch(0.35 0.1 150); /* Figma --color-card-green */
+  --card-green-border: oklch(0.4 0.15 150); /* Figma --color-card-green-border */
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
