@@ -9,7 +9,7 @@ const DUMMY_IMAGE_URL = AuthBanner;
 
 const SideImageLayout = () => {
     return (
-        <div className="min-h-screen w-full flex">
+        <div className="min-h-screen w-full flex bg-main-surface">
             {/* ===== Left Side (Decorative Panel) ===== */}
             {/* This panel is hidden on mobile/tablet (below 1024px) and appears on larger screens. */}
             <div
@@ -20,7 +20,7 @@ const SideImageLayout = () => {
                 
 
                 {/* Flex container for vertical content alignment */}
-                <div className='relative z-10 flex flex-col justify-around h-full p-6 md:p-8 xl:p-12 text-white'>
+                <div className='relative z-10 flex flex-col justify-around h-full p-6 md:p-8 xl:p-12 text-white dark:text-black'>
                     {/* --- Text Content --- */}
                     <div className="flex flex-col gap-y-2">
                         {/* Text sizes now scale up with screen size */}
