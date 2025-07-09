@@ -31,3 +31,12 @@ export const loginSchema = z.object({
 });
 // Create a TypeScript type from the Zod schema
 export type TloginSchema = z.infer<typeof loginSchema>
+
+
+export const passwordResetSchema = passwordSchema.refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match.",
+    path: ["confirmPassword"],
+})
+
+
+export type TPasswordResetSchema = z.infer<typeof passwordResetSchema>

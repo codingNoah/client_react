@@ -18,12 +18,16 @@ import HomedispoLogo from '@/assets/homedispo_logo.svg'; // Import your logo ima
 import { PasswordInput } from '@/components/shared/PasswordInput';
 import { loginSchema, type TloginSchema } from '@/lib/schema/auth';
 import { LoadingButton } from '@/components/shared/LoadingButton';
+import { useNavigate } from "react-router";
 
 // A simple dummy logo component using SVG
 const Logo = () => <img src={HomedispoLogo} alt="Home Dispo Logo" className="w-36 h-12 " />;
 
 
 export function LoginForm() {
+    const navigate = useNavigate();
+
+
 
     // 1. Initialize the form with react-hook-form
     const form = useForm<TloginSchema>({
@@ -46,6 +50,9 @@ export function LoginForm() {
             
         })
         console.log("Form submitted with:", values)
+
+       navigate("/email-2fa-otp")
+
         // Here you would typically call your API for authentication
     }
 
@@ -122,6 +129,7 @@ export function LoginForm() {
                     </LoadingButton>
                 </form>
             </Form>
+
             <p className="mt-8  text-center text-text-muted">
                 Don't have an account?{' '}
                 <Link to="/signup" className="font-medium text-primary hover:underline">

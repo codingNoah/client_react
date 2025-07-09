@@ -55,6 +55,7 @@ export function SignUpPage() {
             password: values.password, // You'd typically only send the main password
             termsAccepted: values.terms,
         });
+        console.log("Form submitted with:", values)
         // In a real app, you would make an API call here to register the user.
     }
 
@@ -198,7 +199,7 @@ export function SignUpPage() {
                         Create Account
                     </LoadingButton>
 
-                    <div className="text-center text-sm text-muted-foreground pt-2">
+                    <div className="text-center  text-muted-foreground pt-2">
                         Already have an account?{" "}
                         <Link to="/login" className="font-semibold text-primary hover:underline">
                             Log In
