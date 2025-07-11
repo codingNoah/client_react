@@ -26,7 +26,7 @@ import {
 } from '@/components/ui/table'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
-import { Eye, MessageSquare, UserPlus } from 'lucide-react'
+import { Eye, Mail, MessageSquare, Phone, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 
 type TUser = {
@@ -39,6 +39,7 @@ type TUser = {
     showEmail?: boolean
     showPhone?: boolean
     profilePicture: string
+    isFavorite?: boolean
 }
 
 const expertiseColors: { [key: string]: string } = {
@@ -59,7 +60,8 @@ const users: TUser[] = [
         expertise: ['Acquisition', 'Lead_Manager'],
         phone: '(207) 555-0119',
         email: 'milica@gmail.com',
-        profilePicture: 'https://i.pravatar.cc/150?u=a042581f4e29026704d'
+        profilePicture: 'https://i.pravatar.cc/150?u=a042581f4e29026704d',
+        isFavorite: false
     },
     {
         name: 'James T.',
@@ -68,7 +70,8 @@ const users: TUser[] = [
         expertise: ['Private_Money_Partner'],
         phone: '(506) 555-0126',
         email: 'michaelt@icloud.com',
-        profilePicture: 'https://i.pravatar.cc/150?u=a042581f4e29026705d'
+        profilePicture: 'https://i.pravatar.cc/150?u=a042581f4e29026705d',
+        isFavorite: true
     },
     {
         name: 'Michael R.',
@@ -140,15 +143,66 @@ const users: TUser[] = [
         expertise: ['Acquisition'],
         phone: '(302) 555-0107',
         email: 'oechmk@gmail.com',
-        profilePicture: 'https://i.pravatar.cc/150?u=a042581f4e29026713d'
+        profilePicture: 'https://i.pravatar.cc/150?u=a042581f4e29026713d',
+        isFavorite: false
     }
 ]
+
+const MobileUserCard = ({ user }: { user: TUser }) => {
+    return (
+        <div className='bg-card text-card-foreground border border-border rounded-lg p-4 shadow-sm flex flex-col gap-4 h-full'>
+            <div className='flex items-start flex-wrap gap-2 justify-between'>
+                <UserCard {...user} />
+                <div className='flex flex-wrap gap-2'>
+                    {user.expertise.map(exp => (
+                        <ExpertiseBadge
+                            expertise={exp}
+                            key={exp}
+                            className={cn(
+                                'rounded-md px-2 py-1 text-xs font-semibold',
+                                expertiseColors[exp] || 'bg-gray-100 text-gray-800'
+                            )}
+                        />
+                    ))}
+                </div>
+            </div>
+
+            
+
+            <div className='flex flex-col gap-2 text-sm'>
+                <div className='flex items-center gap-2 text-muted-foreground'>
+                    <Phone className='w-4 h-4 flex-shrink-0' />
+                    <span>{user.phone}</span>
+                </div>
+                <div className='flex items-center gap-2 text-muted-foreground'>
+                    <Mail className='w-4 h-4 flex-shrink-0' />
+                    <span>{user.email}</span>
+                </div>
+            </div>
+
+            <div className='flex items-center gap-2 mt-auto pt-4 border-t flex-wrap border-border'>
+                <Button variant='outline' className=' bg-transparent'>
+                    <MessageSquare className='w-4 h-4 mr-2' />
+                    Message
+                </Button>
+                <Button variant='outline' className='bg-transparent'>
+                    <Eye className='w-4 h-4 mr-2' />
+                    View
+                </Button>
+                <Button variant='outline' className='bg-transparent'>
+                    <UserPlus className='w-4 h-4 mr-2' />
+                    Add Connection
+                </Button>
+            </div>
+        </div>
+    )
+}
 
 const UserTables = () => {
     const [currentPage, setCurrentPage] = useState(1)
     const [usersPerPage, setUsersPerPage] = useState(10)
 
-    const isMobile:boolean = useIsMobile()
+    const isMobile: boolean = useIsMobile()
 
     const indexOfLastUser = currentPage * usersPerPage
     const indexOfFirstUser = indexOfLastUser - usersPerPage
@@ -165,18 +219,85 @@ const UserTables = () => {
         setCurrentPage(1)
     }
 
-
-    const MobileUserCards= ()=>{
-        return <></>
+    const MobileUserCards = ({ users }: { users: TUser[] }) => {
+        return (
+            <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
+                {users.map(user => (
+                    <MobileUserCard key={user.email} user={user} />
+                ))}
+            </div>
+        )
     }
 
+    const PaginationControls = () => (
+        <div className='flex flex-col sm:flex-row items-center justify-between gap-4 p-4'>
+            <div className='flex items-center gap-2 text-sm text-nowrap'>
+                <span>Entries per page:</span>
+                <Select value={String(usersPerPage)} onValueChange={handleUsersPerPageChange}>
+                    <SelectTrigger className='w-[70px]'>
+                        <SelectValue placeholder={usersPerPage} />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value='10'>10</SelectItem>
+                        <SelectItem value='20'>20</SelectItem>
+                        <SelectItem value='50'>50</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+            <Pagination className='w-fit mx-auto sm:mx-0'>
+                <PaginationContent>
+                    <PaginationItem>
+                        <PaginationPrevious
+                            href='#'
+                            onClick={e => {
+                                e.preventDefault()
+                                handlePageChange(Math.max(1, currentPage - 1))
+                            }}
+                            className={currentPage === 1 ? 'pointer-events-none opacity-50' : undefined}
+                        />
+                    </PaginationItem>
+                    {[...Array(pageCount).keys()].map(number => (
+                        <PaginationItem key={number + 1}>
+                            <PaginationLink
+                                href='#'
+                                onClick={e => {
+                                    e.preventDefault()
+                                    handlePageChange(number + 1)
+                                }}
+                                isActive={currentPage === number + 1}
+                            >
+                                {number + 1}
+                            </PaginationLink>
+                        </PaginationItem>
+                    ))}
+                    <PaginationItem>
+                        <PaginationNext
+                            href='#'
+                            onClick={e => {
+                                e.preventDefault()
+                                handlePageChange(Math.min(pageCount, currentPage + 1))
+                            }}
+                            className={currentPage === pageCount ? 'pointer-events-none opacity-50' : undefined}
+                        />
+                    </PaginationItem>
+                </PaginationContent>
+            </Pagination>
+        </div>
+    )
 
-    
+    if (isMobile) {
+        return (
+            <div className='w-full'>
+                <MobileUserCards users={currentUsers} />
+                <PaginationControls />
+            </div>
+        )
+    }
 
     return (
         <div className='w-full bg-card rounded-lg border-none'>
             <div className='overflow-hidden rounded-lg border'>
-                <Table>
+                <Table >
                     <TableHeader className='bg-popover'>
                         <TableRow>
                             <TableHead className='w-[300px]'>Name</TableHead>
@@ -188,7 +309,7 @@ const UserTables = () => {
                     </TableHeader>
                     <TableBody>
                         {currentUsers.map(user => (
-                            <TableRow key={user.email}>
+                            <TableRow key={user.email} className='text-nowrap'>
                                 <TableCell className='font-medium'>
                                     <UserCard {...user} />
                                 </TableCell>
@@ -226,59 +347,7 @@ const UserTables = () => {
                     </TableBody>
                 </Table>
             </div>
-            <div className='flex items-center justify-between p-4'>
-                <div className='flex items-center gap-2 text-sm text-nowrap'>
-                    <span>Entries per page:</span>
-                    <Select value={String(usersPerPage)} onValueChange={handleUsersPerPageChange}>
-                        <SelectTrigger className='w-[70px]'>
-                            <SelectValue placeholder={usersPerPage} />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value='10'>10</SelectItem>
-                            <SelectItem value='20'>20</SelectItem>
-                            <SelectItem value='50'>50</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
-                <Pagination className='w-fit ml-auto mr-0'>
-                    <PaginationContent>
-                        <PaginationItem>
-                            <PaginationPrevious
-                                href='#'
-                                onClick={e => {
-                                    e.preventDefault()
-                                    handlePageChange(Math.max(1, currentPage - 1))
-                                }}
-                                className={currentPage === 1 ? 'pointer-events-none opacity-50' : undefined}
-                            />
-                        </PaginationItem>
-                        {[...Array(pageCount).keys()].map(number => (
-                            <PaginationItem key={number + 1}>
-                                <PaginationLink
-                                    href='#'
-                                    onClick={e => {
-                                        e.preventDefault()
-                                        handlePageChange(number + 1)
-                                    }}
-                                    isActive={currentPage === number + 1}
-                                >
-                                    {number + 1}
-                                </PaginationLink>
-                            </PaginationItem>
-                        ))}
-                        <PaginationItem>
-                            <PaginationNext
-                                href='#'
-                                onClick={e => {
-                                    e.preventDefault()
-                                    handlePageChange(Math.min(pageCount, currentPage + 1))
-                                }}
-                                className={currentPage === pageCount ? 'pointer-events-none opacity-50' : undefined}
-                            />
-                        </PaginationItem>
-                    </PaginationContent>
-                </Pagination>
-            </div>
+            <PaginationControls />
         </div>
     )
 }
