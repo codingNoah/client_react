@@ -19,6 +19,7 @@ import { PasswordInput } from '@/components/shared/PasswordInput';
 import { loginSchema, type TloginSchema } from '@/lib/schema/auth';
 import { LoadingButton } from '@/components/shared/LoadingButton';
 import { useNavigate } from "react-router";
+import { appToast } from '@/lib/appToast';
 
 // A simple dummy logo component using SVG
 const Logo = () => <img src={HomedispoLogo} alt="Home Dispo Logo" className="w-36 h-12 " />;
@@ -46,10 +47,16 @@ export function LoginForm() {
         toast.success("Login successful!", {
             description: "You have successfully logged in.",
             duration: 3000,
-            position: "top-right"
+            position: "top-right",
+            className:"bg-primary",
+            
             
         })
-        console.log("Form submitted with:", values)
+
+       appToast.success("Test App", {
+        className:"bg-primary"
+
+       })
 
        navigate("/email-2fa-otp")
 
@@ -80,7 +87,7 @@ export function LoginForm() {
                         render={({ field }) => (
                             <FormItem>
                                 <FormLabel>
-                                    Email address <span className="text-red-500">*</span>
+                                    Email address <span className="text-destructive">*</span>
                                 </FormLabel>
                                 <FormControl>
                                     <Input
@@ -99,7 +106,7 @@ export function LoginForm() {
                         control={form.control}
                         name="password"
                         render={({ field }) => (
-                            <FormItem>
+                            <FormItem className=''>
                                 <FormLabel>Password</FormLabel>
                                 <FormControl>
                                     {/* Use our reusable component */}
@@ -113,15 +120,16 @@ export function LoginForm() {
                     <div className="text-right">
                         <Link
                             to="/forgot-password"
-                            className="text-sm font-medium text-blue-600 hover:underline"
+                            className="text-sm font-medium text-primary hover:underline"
                         >
                             Forgot Password?
                         </Link>
                     </div>
                     {/* The Submit Button */}
                     <LoadingButton
+                
                         type="submit"
-                        className="w-full !mt-6"
+                        className="w-full !mt-6 "
                         isLoading={form.formState.isSubmitting}
                         loadingText="Logging in..."
                     >
@@ -130,7 +138,7 @@ export function LoginForm() {
                 </form>
             </Form>
 
-            <p className="mt-8  text-center text-text-muted">
+            <p className="mt-8  text-center text-muted-foreground">
                 Don't have an account?{' '}
                 <Link to="/signup" className="font-medium text-primary hover:underline">
                     Sign Up

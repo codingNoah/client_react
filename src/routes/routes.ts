@@ -6,6 +6,9 @@ import Email2FAOtpPage from "@/pages/auth/Email2FAOtpPage";
 import NoSideImageLayout from "@/routes/layouts/auth/NosideImageLayout";
 import {PasswordForgetPage} from "@/pages/auth/PasswordForgetPage";
 import { PasswordResetPage } from "@/pages/auth/PasswordResetPage";
+import { AppLayout } from "@/routes/layouts/dashboard/AppLayout";
+import DashboardPage from "@/pages/DashboardPage";
+import ReiDirectoryPage from "@/pages/ReiDirectoryPage";
 
 export const router = createBrowserRouter([
     {  
@@ -41,6 +44,20 @@ export const router = createBrowserRouter([
          }
       ]
 
+   },
+   {
+      Component: AppLayout,
+      children:[
+         {
+            path:"/",
+            index:true,
+            Component: DashboardPage
+         },
+         {
+            path: "/rei-directory",
+            Component: ReiDirectoryPage
+         }
+      ]
    }
 ]);
 
