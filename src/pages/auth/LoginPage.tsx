@@ -53,12 +53,7 @@ export function LoginForm() {
             
         })
 
-       appToast.success("Test App", {
-        className:"bg-primary"
-
-       })
-
-       navigate("/email-2fa-otp")
+       navigate("/rei-directory")
 
         // Here you would typically call your API for authentication
     }
