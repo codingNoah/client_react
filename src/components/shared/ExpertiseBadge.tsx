@@ -1,0 +1,122 @@
+import React from 'react';
+
+// In your actual project, you would import your Badge component like this:
+import { Badge } from "@/components/ui/badge";
+import { cn } from '@/lib/utils';
+
+
+
+//=================================================================
+//  UTILITY FUNCTION
+//=================================================================
+
+// Define a type for valid expertise keys for better type-safety
+type ExpertiseKey =
+    | "mls_agent"
+    | "acquisition"
+    | "builder"
+    | "disposition"
+    | "lead_generator"
+    | "lender"
+    | "property_manager"
+    | "transaction_coordinator"
+    | "underwriting"
+    | "buyer"
+    | "integrator";
+
+// A map containing the display names for each expertise
+const EXPERTISE_DATA: Record<ExpertiseKey, { singular: string; plural: string }> = {
+    "mls_agent": { singular: "MLS Agent", plural: "MLS Agents" },
+    "acquisition": { singular: "Acquisitions", plural: "Acquisitions" },
+    "disposition": { singular: "Dispositions", plural: "Dispositions" },
+    "lender": { singular: "Lender", plural: "Lenders" },
+    "builder": { singular: "Builder", plural: "Builders" },
+    "lead_generator": { singular: "Lead Generator", plural: "Lead Generators" },
+    "property_manager": { singular: "Property Manager", plural: "Property Managers" },
+    "transaction_coordinator": { singular: "Transaction Coordinator", plural: "Transaction Coordinators" },
+    "underwriting": { singular: "Underwriting", plural: "Underwriting" },
+    "buyer": { singular: "Buyer", plural: "Buyers" },
+    "integrator": { singular: "Integrator", plural: "Integrators" },
+};
+
+/**
+ * Returns the appropriate display label for a given expertise key.
+ * This is a standalone utility function that can be used anywhere in your app.
+ *
+ * @param {string} expertise - The expertise key from the backend (e.g., "mls_agent").
+ * @param {boolean} [isPlural=false] - If true, returns the plural form of the label.
+ * @returns {string | null} The display label string, or null if the expertise key is not recognized.
+ */
+export function getExpertiseLabel(expertise: string, isPlural: boolean = false): string | null {
+    if (!expertise) {
+        return null;
+    }
+
+    const normalizedExpertise = expertise.toLowerCase() as ExpertiseKey;
+    const expertiseInfo = EXPERTISE_DATA[normalizedExpertise];
+
+    if (!expertiseInfo) {
+        console.warn(`[getExpertiseLabel] Unknown expertise value: "${expertise}"`);
+        return null;
+    }
+
+    return isPlural ? expertiseInfo.plural : expertiseInfo.singular;
+}
+
+
+//=================================================================
+//  BADGE COMPONENT
+//=================================================================
+
+// A map from expertise key to Tailwind CSS classes for color styling.
+// Includes dark mode classes for better theming support.
+const EXPERTISE_COLOR_CLASSES: Partial<Record<ExpertiseKey, string>> = {
+    acquisition: "border-transparent bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200",
+    disposition: "border-transparent bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
+    mls_agent: "border-transparent bg-blue-200 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
+    lender: "border-transparent bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200",
+    builder: "border-transparent bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200",
+    buyer: "border-transparent bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+};
+
+// Default styling for any expertise that doesn't have a specific color defined.
+const DEFAULT_COLOR_CLASSES = "border-transparent bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-200";
+
+interface ExpertiseBadgeProps {
+    /**
+     * The expertise key from the backend (e.g., "mls_agent", "acquisition").
+     * The component is case-insensitive to this prop.
+     */
+    expertise: string;
+    /**
+     * Determines if the plural form of the label should be displayed.
+     * @default false
+     */
+    isPlural?: boolean;
+    className?: string;
+}
+
+/**
+ * A component that displays a styled badge for a user expertise.
+ * It automatically handles the correct label and color based on the expertise prop.
+ */
+export function ExpertiseBadge({ expertise,className , isPlural = false }: ExpertiseBadgeProps) {
+    // 1. Get the display label for the badge using the utility function.
+    const label = getExpertiseLabel(expertise, isPlural);
+
+    // 2. If the expertise is invalid or not found, render nothing to avoid errors.
+    if (!label) {
+        return null;
+    }
+
+    // 3. Determine the color style for the badge.
+    const normalizedExpertise = expertise.toLowerCase() as ExpertiseKey;
+    const colorClasses = EXPERTISE_COLOR_CLASSES[normalizedExpertise] || DEFAULT_COLOR_CLASSES;
+
+    // 4. Render the Badge component with the correct label and styles.
+    return (
+        <Badge className={cn(colorClasses,"font-light",  className)}>
+            {label}
+        </Badge>
+    );
+}
