@@ -1,4 +1,4 @@
-import { LogOut, LogOutIcon, Menu, Moon, MoreVertical, Search, Sun } from 'lucide-react'
+import { LogOutIcon, Menu, Moon,  Search, Sun } from 'lucide-react'
 
 import REILogo from '@/assets/rei_logo.svg'
 import MobileLogo from '@/assets/images/homedipo_icon.svg'
