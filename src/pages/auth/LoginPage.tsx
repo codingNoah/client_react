@@ -104,7 +104,7 @@ export function LoginForm() {
                     Welcome Back!
                 </h1>
                 <p className="text-muted-foreground mt-2 ">
-                    Enter your details below to create an account
+                    Please enter your credentials to continue.
                 </p>
             </div>
             <Form {...form}>
