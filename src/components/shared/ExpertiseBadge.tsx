@@ -1,4 +1,3 @@
-// In your actual project, you would import your Badge component like this:
 import { Badge } from "@/components/ui/badge";
 import { cn } from '@/lib/utils';
 

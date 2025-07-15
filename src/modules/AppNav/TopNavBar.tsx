@@ -23,6 +23,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { useSidebar } from '@/context/SidebarContext'
 import { useTheme } from '@/components/theme-provider'
 import { Link } from 'react-router'
+import { useDispatch } from 'react-redux';
+import { openMessagePopup} from '@/redux/api/messaging/messagingSlice';
 
 // Custom SVG Icons (you can replace these with your own SVGs)
 const ChatIcon = () => (
@@ -71,8 +73,9 @@ const AppsIcon = () => (
 
 
 const MobileTopNavBar = () => {
-    const { toggleMobileSidebar } = useSidebar()
-     const { setTheme } = useTheme()
+    const { toggleMobileSidebar } = useSidebar();
+    const { setTheme } = useTheme();
+    const dispatch = useDispatch();
     return (
         <header className='bg-card border-b px-4 py-2'>
             <div className='flex items-center justify-between'>
@@ -89,7 +92,7 @@ const MobileTopNavBar = () => {
                     <Button variant='outline' size='icon'>
                         <Search className='h-5 w-5' />
                     </Button>
-                    <Button variant='outline' size='icon'>
+                    <Button variant='outline' size='icon' onClick={() => dispatch(openMessagePopup())}>
                         <ChatIcon />
                     </Button>
                     <Button variant='outline' size='icon'>
@@ -185,10 +188,11 @@ const MobileTopNavBar = () => {
     )
 }
 const TopNavBar = () => {
-    const isMobile: boolean = useIsMobile()
+    const isMobile: boolean = useIsMobile();
+    const dispatch = useDispatch();
 
     if (isMobile) {
-        return <MobileTopNavBar />
+        return <MobileTopNavBar />;
     }
 
     return (
@@ -221,13 +225,15 @@ const TopNavBar = () => {
                         <ModeToggle />
                         {/* <ThemeToggle /> */}
                         {/* Chat Icon */}
-                        <button className='relative p-2 text-success hover:text-success/80 transition-colors'>
+                        <button
+                            className='relative p-2 text-success hover:text-success/80 transition-colors'
+                            onClick={() => dispatch(openMessagePopup())}
+                        >
                             <ChatIcon />
                             <span className='absolute -top-1 -right-1 bg-success text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium'>
                                 1
                             </span>
                         </button>
-
                         {/* Notification Icon */}
                         <button className='relative p-2 text-warning hover:text-warning/80 transition-colors'>
                             <NotificationIcon />
@@ -241,14 +247,12 @@ const TopNavBar = () => {
                             <AppsIcon />
                         </button>
                     </div>
-
                     {/* User Profile Dropdown */}
-
                     <UserAvatar />
                 </div>
             </div>
         </header>
-    )
-}
+    );
+};
 
 export default TopNavBar
