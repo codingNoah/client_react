@@ -20,13 +20,21 @@ import {
 import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/shared/PasswordInput"
 import { FormPatternInput } from "@/components/shared/FormPatternInput"
-import HomedispoLogo from '@/assets/homedispo_logo.svg'; // Import your logo image
+import HomedispoLogo from '@/assets/rei_logo.svg'; // Import your logo image
 import { LoadingButton } from "@/components/shared/LoadingButton"
+import { useNavigate } from "react-router";
+
+import { useSignupMutation } from "@/redux/api/auth/authApi"
+import { appToast } from "@/lib/appToast"
+import { isFetchBaseQueryError } from "@/redux/api/utils"
+import type { ApiResponse } from "@/redux/api/type"
 
 // A simple dummy logo component using SVG
 const Logo = () => <img src={HomedispoLogo} alt="Home Dispo Logo" className="w-36 h-12 " />;
 
 export function SignUpPage() {
+    const [signup] = useSignupMutation();
+    const navigate = useNavigate();
     // 2. Initialize the form with react-hook-form, connecting our schema
     const form = useForm<TSignUpSchema>({
         resolver: zodResolver(signUpSchema),
@@ -42,21 +50,71 @@ export function SignUpPage() {
     })
 
     // 3. Define the submit handler
-    async function  onSubmit(values: TSignUpSchema) {
-        // This function only runs if validation succeeds.
-        // The `values` object is fully type-safe and validated.
-        await new Promise((resolve) => setTimeout(resolve, 3000));
-        
-        console.log("SIGN UP SUCCESSFUL:", {
-            fullName: values.fullName,
-            email: values.email,
-            // The phone number is the clean, raw string of digits
-            phoneNumber: values.phoneNumber,
-            password: values.password, // You'd typically only send the main password
-            termsAccepted: values.terms,
-        });
-        console.log("Form submitted with:", values)
-        // In a real app, you would make an API call here to register the user.
+    async function onSubmit(values: TSignUpSchema) {
+        try {
+            const response = await signup({
+                email: values.email,
+                password: values.password,
+                name: values.fullName,
+                phone_number: values.phoneNumber, // Clean the phone number to digits only
+            }).unwrap();
+
+            // navigate user with more data to the next page
+            if (response.success) {
+                appToast.success("Signup successful", {
+                    description: "Welcome aboard!",
+                });
+                navigate("/email-2fa-otp", {
+                    state: {
+                        email: values.email,
+                        fullName: values.fullName,
+                        phoneNumber: values.phoneNumber,
+                    }
+                })
+                return;
+            }
+
+            console.log("SIGN UP RESPONSE:", response);
+
+
+
+            if (!response.success) {
+                // Handle the error case
+                console.error("Signup failed:", response.message);
+
+                appToast.error("Signup failed", {
+                    description: response.message || "Please try again later.",
+                })
+                return;
+            }
+
+            appToast.success("Signup successful", {
+                description: "Welcome aboard!",
+            });
+
+
+            console.log("SIGN UP SUCCESSFUL:", {
+                fullName: values.fullName,
+                email: values.email,
+                // The phone number is the clean, raw string of digits
+                phoneNumber: values.phoneNumber,
+                password: values.password, // You'd typically only send the main password
+                termsAccepted: values.terms,
+            });
+            console.log("Form submitted with:", values)
+
+        } catch (error) {
+            if (isFetchBaseQueryError(error)) {
+                const data = (error.data as ApiResponse);
+                appToast.error("Login failed", {
+                    description: (data.message || "Please try again later."),
+                });
+            } else {
+                appToast.error("Login failed", {
+                    description: "Please try again later.",
+                });
+            }
+        }        // In a real app, you would make an API call here to register the user.
     }
 
     return (

@@ -2,12 +2,12 @@
 
 "use client";
 
-import { useState } from "react";
 import {
     ArrowLeft,
     ArrowRight,
     ChevronDown,
     Flag,
+    X,
 } from "lucide-react";
 import {
     Collapsible,
@@ -28,32 +28,35 @@ import { primaryNavLinks, type NavLink } from "./nav_utls";
 import { Link, useMatch } from "react-router";
 import { Separator } from "@/components/ui/separator";
 import { useIsMobile } from "@/hooks/use-mobile";
+import MobileLogo from '@/assets/images/homedipo_icon.svg'
+import { useSidebar } from "@/context/SidebarContext";
 
 // You should replace <a> with your router's <Link> component (e.g., from Next.js)
 
 export function Sidebar() {
-    const [isCollapsed, setIsCollapsed] = useState(false);
+    const { isCollapsed, toggleSidebar, isMobileSidebarOpen, setIsMobileSidebarOpen } = useSidebar();
     const isMobile: boolean = useIsMobile();
 
-    const toggleSidebar = () => {
-        setIsCollapsed((prevIsCollapsed) => !prevIsCollapsed);
-    };
-
-    return (
-        <div
-            className={cn(
-                "flex rounded-lg flex-col justify-between  bg-card transition-all duration-300 ease-in-out h-[calc(100vh-7rem)] ",
-                isCollapsed ? "w-[88px]" : "w-72",
-                isMobile && "hidden inset-0 z-50"
-            )}
-        >
-            <div className="flex flex-col gap-y-4 p-4 max-h-[80%] overflow-y-auto">
+    const sidebarContent = (
+        <>
+            <div className="flex flex-col gap-y-4 pt-2 md:pt-4 p-4 max-h-[80%] overflow-y-auto">
                 {/* Header */}
+
+                {
+                    isMobile && (
+                        <div className='flex items-center justify-between gap-2'>
+                            <img src={MobileLogo} alt='Logo' className='h-8 w-auto' />
+                            <Button variant='ghost' size='icon' onClick={() => setIsMobileSidebarOpen(false)}>
+                                <X className='h-8 w-8' />
+                            </Button>                       
+                        </div>
+                    )
+                }
 
                 {/* Navigation Links */}
                 <nav className="flex flex-col gap-y-1">
                     {primaryNavLinks.map((link) => (
-                        <NavItem key={link.title} link={link} isCollapsed={isCollapsed} />
+                        <NavItem key={link.title} link={link} isCollapsed={isCollapsed && !isMobile} />
                     ))}
                 </nav>
             </div>
@@ -64,7 +67,7 @@ export function Sidebar() {
                     "flex flex-col items-center gap-4 p-4 transition-opacity",
                 )}
             >
-                <div className={cn("flex flex-col items-center gap-4", isCollapsed ? "hidden" : "opacity-100")}>
+                <div className={cn("flex flex-col items-center gap-4", (isCollapsed && !isMobile) ? "hidden" : "opacity-100")}>
                     <Button
                         variant="ghost"
                         className="w-full justify-start gap-x-2 bg-primary/10 hover:bg-primary/20"
@@ -92,8 +95,9 @@ export function Sidebar() {
                         </CardContent>
                     </Card>
                 </div>
-                <Separator />
-                <div className="flex justify-center items-center px-4">
+                <div className={cn("flex justify-center items-center px-4", isMobile && "hidden")}>
+                    <Separator />
+
                     <Button
                         onClick={toggleSidebar}
                         variant="outline"
@@ -111,9 +115,37 @@ export function Sidebar() {
                     </Button>
                 </div>
             </div>
+        </>
+    );
 
-            {/* Collapse/Expand Toggle */}
+    if (isMobile) {
+        return (
+            <div className={cn(
+                "fixed inset-0 z-50 transition-opacity duration-300",
+                isMobileSidebarOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+            )}>
+                <div
+                    className="absolute inset-0 bg-black/60"
+                    onClick={() => setIsMobileSidebarOpen(false)}
+                />
+                <div className={cn(
+                    "flex flex-col justify-between bg-card transition-transform duration-300 ease-in-out h-screen w-72",
+                    isMobileSidebarOpen ? "translate-x-0" : "-translate-x-full"
+                )}>
+                    {sidebarContent}
+                </div>
+            </div>
+        )
+    }
 
+    return (
+        <div
+            className={cn(
+                "flex rounded-lg flex-col justify-between bg-card transition-all duration-300 ease-in-out h-[calc(100vh-7rem)]",
+                isCollapsed ? "w-[88px]" : "w-72",
+            )}
+        >
+            {sidebarContent}
         </div>
     );
 }
@@ -126,7 +158,7 @@ function NavItem({ link, isCollapsed }: { link: NavLink; isCollapsed: boolean })
     const isActivePath = useMatch(link.url);
 
     // Active styles for parent and child links
-    const activeLinkClasses = "bg-primary/20 text-blue-600 font-semibold";
+    const activeLinkClasses = "bg-accent text-accent-foreground font-semibold";
     if (isCollapsed) {
         return (
             <TooltipProvider delayDuration={0}>
@@ -165,7 +197,7 @@ function NavItem({ link, isCollapsed }: { link: NavLink; isCollapsed: boolean })
                 <Button
                     variant="ghost"
                     className={cn(
-                        "h-12 justify-start gap-x-4 px-4 w-full hover:bg-primary/20 hover:text-primary",
+                        "h-12 justify-start gap-x-4 px-4 w-full hover:bg-accent hover:text-accent-foreground",
                         isActivePath && activeLinkClasses
                     )}
                     asChild>
@@ -218,7 +250,7 @@ function NavItem({ link, isCollapsed }: { link: NavLink; isCollapsed: boolean })
         <Button
             variant="ghost"
             className={cn(
-                "h-12 justify-start gap-x-4 px-4 hover:bg-primary/20 hover:text-primary",
+                "h-12 justify-start gap-x-4 px-4 hover:bg-accent hover:text-accent-foreground",
                 isActivePath && activeLinkClasses
             )}
             asChild

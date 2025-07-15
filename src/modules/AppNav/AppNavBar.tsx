@@ -12,9 +12,6 @@ import { NavMain } from "./main"
 import {
     Sidebar,
     SidebarContent,
-    SidebarFooter,
-    SidebarHeader,
-    SidebarRail,
 } from "@/components/ui/sidebar"
 import { primaryNavLinks, type NavLink } from "./nav_utls"
 

@@ -8,6 +8,11 @@ import { OtpForm } from "@/modules/auth/components/OtpForm"
 import { Button } from "@/components/ui/button";
 import { ChevronLeftIcon } from "lucide-react";
 import { Link } from "react-router";
+import { useConfirmSignupMutation, useResendCodeMutation } from "@/redux/api/auth/authApi";
+import { useNavigate } from "react-router";
+import { appToast } from "@/lib/appToast";
+import { isFetchBaseQueryError } from "@/redux/api/utils";
+import type { ApiResponse } from "@/redux/api/type";
 
 // 1. Define the props for this presentation component
 interface VerificationPageProps {
@@ -17,6 +22,9 @@ interface VerificationPageProps {
 const INITIAL_COUNTDOWN = 60; // Define the timer duration
 
 export function EmailOTP({ email, onGoBack }: VerificationPageProps) {
+    const navigate = useNavigate();
+    const [confirmSignupEmail] = useConfirmSignupMutation();
+    const [resendCode] = useResendCodeMutation();
     // 2. State for managing loading during API calls
     const [isLoading, setIsLoading] = useState(false);
     const [countdown, setCountdown] = useState(INITIAL_COUNTDOWN);
@@ -40,32 +48,70 @@ export function EmailOTP({ email, onGoBack }: VerificationPageProps) {
 
         // This is the cleanup function.
         return () => clearInterval(intervalId);
-    }, [countdown, isCountingDown]); // Rerun effect if these values change
-    // 3. Define the submission logic specific to this page
+    }, [countdown, isCountingDown]);
     async function handleVerify(pin: string) {
-        setIsLoading(true);
-        console.log("Submitting to API endpoint for email verification...");
-        console.log("Email:", email);
-        console.log("PIN:", pin);
-
-        // Simulate an API call
-        await new Promise((resolve) => setTimeout(resolve, 2000));
-
-        setIsLoading(false);
+        try {
+            const response = await confirmSignupEmail({ code: pin, email }).unwrap();
+            if (response.success) {
+                appToast.success("Email verified successfully");
+                navigate('/login');
+            } else {
+                appToast.error("Verification failed", {
+                    description: response.message || "Please check your code and try again.",
+                });
+            }
+        } catch (error) {
+            if (isFetchBaseQueryError(error)) {
+                const data = (error.data as ApiResponse);
+                appToast.error("Failed to verify email", {
+                    description: (data.message || "Please try again later."),
+                });
+            } else {
+                appToast.error("Failed to verify email", {
+                    description: "Please try again later.",
+                });
+            }
+        }
     }
+
 
     // 4. Define the resend logic specific to this page
     async function handleResendCode() {
         // Prevent starting a new countdown while one is already active
-        if (isCountingDown) return;
+        try {
+            if (isCountingDown) return;
 
-        console.log("Requesting a new OTP code for:", email);
-        // Mock the backend API call for resending
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        console.log("New OTP sent successfully.");
+            const response = await resendCode({ email }).unwrap();
+            if (!response.success) {
+                appToast.error("Failed to resend code", {
+                    description: response.message || "Please try again later.",
+                })
+            }
 
-        // Start the countdown
-        setIsCountingDown(true);
+            appToast.success("Verification code resent successfully",{
+                description: "Please check your email for the new code.",
+                position: "top-center",
+                duration: 5000,
+            });
+
+            setIsCountingDown(true);
+        } catch (error) {
+            if (isFetchBaseQueryError(error)){
+                const data =  (error.data as ApiResponse);
+                if ((data.error as any)?.timeLeft) {
+                    // bypass type checking
+                    setCountdown((data.error as any).timeLeft);
+                    setIsCountingDown(true);
+                } 
+                appToast.error("Failed to resend code", {
+                    description: (data.message || "Please try again later."),
+                });
+            }else{
+                appToast.error("Failed to resend code", {
+                    description: "Please try again later.",
+                });
+            }
+        }
     }
 
     return (

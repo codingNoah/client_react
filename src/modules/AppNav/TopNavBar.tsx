@@ -1,4 +1,4 @@
-import { Menu, MoreVertical, Search } from 'lucide-react'
+import { LogOut, LogOutIcon, Menu, Moon, MoreVertical, Search, Sun } from 'lucide-react'
 
 import REILogo from '@/assets/rei_logo.svg'
 import MobileLogo from '@/assets/images/homedipo_icon.svg'
@@ -9,10 +9,20 @@ import { Button } from '@/components/ui/button'
 import {
     DropdownMenu,
     DropdownMenuContent,
+    DropdownMenuGroup,
     DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuPortal,
     DropdownMenuSeparator,
+    DropdownMenuSub,
+    DropdownMenuSubContent,
+    DropdownMenuSubTrigger,
     DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { useSidebar } from '@/context/SidebarContext'
+import { useTheme } from '@/components/theme-provider'
+import { Link } from 'react-router'
 
 // Custom SVG Icons (you can replace these with your own SVGs)
 const ChatIcon = () => (
@@ -61,12 +71,14 @@ const AppsIcon = () => (
 
 
 const MobileTopNavBar = () => {
+    const { toggleMobileSidebar } = useSidebar()
+     const { setTheme } = useTheme()
     return (
         <header className='bg-card border-b px-4 py-2'>
             <div className='flex items-center justify-between'>
                 {/* Left Side */}
                 <div className='flex items-center gap-2'>
-                    <Button variant='ghost' size='icon'>
+                    <Button variant='ghost' size='icon' onClick={toggleMobileSidebar}>
                         <Menu className='h-6 w-6' />
                     </Button>
                     <img src={MobileLogo} alt='Logo' className='h-8 w-auto' />
@@ -74,28 +86,28 @@ const MobileTopNavBar = () => {
 
                 {/* Right Side */}
                 <div className='flex items-center gap-2'>
-                    <Button variant='ghost' size='icon'>
+                    <Button variant='outline' size='icon'>
                         <Search className='h-5 w-5' />
                     </Button>
-                    <UserAvatar />
-                    <DropdownMenu >
+                    <Button variant='outline' size='icon'>
+                        <ChatIcon />
+                    </Button>
+                    <Button variant='outline' size='icon'>
+                        <NotificationIcon />
+                    </Button>
+                    {/* <DropdownMenu >
                         <DropdownMenuTrigger>
                             <Button variant='ghost' size='icon'>
-                                <MoreVertical className='h-5 w-5' />
+                                <Avatar  >
+                                    <AvatarImage src='https://i.pravatar.cc/150?u=a042581f4e29026704d' alt='User Avatar' />
+                                    <AvatarFallback>U</AvatarFallback>
+                                </Avatar>
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align='end'>
-                            <DropdownMenuItem className='gap-2'>
-                                <ChatIcon /> Messages
-                                <span className='ml-auto bg-success text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium'>
-                                    1
-                                </span>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem className='gap-2'>
-                                <NotificationIcon /> Notifications
-                                <span className='ml-auto bg-error text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium'>
-                                    12
-                                </span>
+                            <DropdownMenuItem variant='default' className='gap-2'>
+                                <UserAvatar  />
+
                             </DropdownMenuItem>
                             <DropdownMenuItem className='gap-2'>
                                 <AppsIcon /> Apps
@@ -104,6 +116,67 @@ const MobileTopNavBar = () => {
                             <DropdownMenuItem className='gap-2'>
                                 <ModeToggle />
                             </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu> */}
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant='ghost' size='icon'>
+                                <Avatar  >
+                                    <AvatarImage src='https://i.pravatar.cc/150?u=a042581f4e29026704d' alt='User Avatar' />
+                                    <AvatarFallback>U</AvatarFallback>
+                                </Avatar>
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent className='w-56'>
+                            <DropdownMenuLabel className='flex items-center gap-2'>
+                                <Avatar>
+                                    <AvatarImage src='https://cdn.shadcnstudio.com/ss-assets/avatar/avatar-1.png' alt='Phillip George' />
+                                    <AvatarFallback className='text-xs'>PG</AvatarFallback>
+                                </Avatar>
+                                <div className='flex flex-1 flex-col'>
+                                    <span className='text-popover-foreground'>Phillip George</span>
+                                    <span className='text-muted-foreground text-xs'>phillip@example.com</span>
+                                </div>
+                            </DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuGroup>
+                                <DropdownMenuItem>Profile</DropdownMenuItem>
+                                <DropdownMenuItem>Settings</DropdownMenuItem>
+                            </DropdownMenuGroup>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuGroup>
+                                <DropdownMenuSub>
+                                    <DropdownMenuSubTrigger>
+                                        <Button variant="ghost" className="flex gap-2 px-0">
+                                            <Sun className="h-[1.2rem] w-[1.2rem] scale-100 dark:hidden rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
+                                            <Moon className="hidden dark:block h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+                                            <span className="sr-only">Toggle theme</span>
+                                            <span className="md:hidden">Theme</span>
+                                        </Button>
+                                    </DropdownMenuSubTrigger>
+                                    <DropdownMenuPortal>
+                                        <DropdownMenuSubContent>
+                                            <DropdownMenuItem onClick={() => setTheme("light")}>
+                                                Light
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem onClick={() => setTheme("dark")}>
+                                                Dark
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem onClick={() => setTheme("system")}>
+                                                System
+                                            </DropdownMenuItem>
+                                        </DropdownMenuSubContent>
+                                    </DropdownMenuPortal>
+                                </DropdownMenuSub>
+                            </DropdownMenuGroup>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem className='gap-2'>
+                                <Link to="login" className='flex items-center gap-2 w-full'>
+                                    <LogOutIcon />
+                                    Log out
+                                </Link>
+                            </DropdownMenuItem>
+
                         </DropdownMenuContent>
                     </DropdownMenu>
                 </div>

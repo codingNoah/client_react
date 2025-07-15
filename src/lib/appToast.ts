@@ -2,7 +2,7 @@
 import { toast } from "sonner"
 import { type ReactNode } from "react"
 import { type ExternalToast } from "sonner"
-import { Info, AlertTriangle } from "lucide-react"
+import { Info, AlertTriangle, CheckCircle } from "lucide-react"
 
 // --- DEFAULT CONFIGURATIONS ---
 
@@ -12,7 +12,10 @@ import { Info, AlertTriangle } from "lucide-react"
  */
 const defaultToastOptions: ExternalToast = {
     duration: 3500, // 3.5 seconds
-    className:"bg-blue-500 text-white"
+    className:"bg-blue-500 text-white",
+    position: "top-right", // Default position for most toasts
+
+
 }
 
 /**
@@ -22,6 +25,7 @@ const defaultToastOptions: ExternalToast = {
 const defaultErrorOptions: ExternalToast = {
     ...defaultToastOptions,
     duration: 6000, 
+    position: "top-right", // Positioning for error toasts
 }
 
 // --- THE WRAPPER OBJECT ---

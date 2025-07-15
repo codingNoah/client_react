@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/table'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
+import { Separator } from '@radix-ui/react-separator'
 import { Eye, Mail, MessageSquare, Phone, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 
@@ -169,30 +170,25 @@ const MobileUserCard = ({ user }: { user: TUser }) => {
 
             
 
-            <div className='flex flex-col gap-2 text-sm'>
-                <div className='flex items-center gap-2 text-muted-foreground'>
-                    <Phone className='w-4 h-4 flex-shrink-0' />
-                    <span>{user.phone}</span>
+            <div className='flex gap-2 justify-between'>
+                <div className='flex flex-col gap-2 text-sm'>
+                    <div className='flex items-center gap-2 text-muted-foreground'>
+                        <Phone className='w-4 h-4 flex-shrink-0' />
+                        <span>{user.phone}</span>
+                    </div>
+                    <div className='flex items-center gap-2 text-muted-foreground'>
+                        <Mail className='w-4 h-4 flex-shrink-0' />
+                        <span>{user.email}</span>
+                    </div>
                 </div>
-                <div className='flex items-center gap-2 text-muted-foreground'>
-                    <Mail className='w-4 h-4 flex-shrink-0' />
-                    <span>{user.email}</span>
+                <div className='flex items-center gap-2 mt-auto pt-4 flex-wrap '>
+                    <Button variant='outline' className=' bg-transparent'>
+                        <MessageSquare className='w-4 h-4' />
+                    </Button>
+                    <Button variant='outline' className='bg-transparent'>
+                        <Eye className='w-4 h-4' />
+                    </Button>
                 </div>
-            </div>
-
-            <div className='flex items-center gap-2 mt-auto pt-4 border-t flex-wrap border-border'>
-                <Button variant='outline' className=' bg-transparent'>
-                    <MessageSquare className='w-4 h-4 mr-2' />
-                    Message
-                </Button>
-                <Button variant='outline' className='bg-transparent'>
-                    <Eye className='w-4 h-4 mr-2' />
-                    View
-                </Button>
-                <Button variant='outline' className='bg-transparent'>
-                    <UserPlus className='w-4 h-4 mr-2' />
-                    Add Connection
-                </Button>
             </div>
         </div>
     )
