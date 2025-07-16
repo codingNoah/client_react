@@ -26,11 +26,14 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({ tabs, value, onCha
           <TabsTrigger
             key={tab.value}
             value={tab.value}
-            className="flex-1 min-w-[100px] px-3 py-2 rounded-lg font-medium text-sm text-center data-[state=active]:bg-white data-[state=active]:border data-[state=active]:border-blue-500 data-[state=active]:text-blue-700 data-[state=active]:shadow-sm"
+            className="flex-1 min-w-[6.25rem] px-[0.75rem] py-[0.5rem] rounded-lg font-medium text-sm text-center data-[state=active]:bg-white data-[state=active]:border data-[state=active]:border-blue-500 data-[state=active]:text-blue-700 data-[state=active]:shadow-sm"
           >
             {tab.label}
             {tab.badge !== undefined && (
-              <span className="ml-2 inline-flex items-center justify-center rounded-full text-xs font-semibold bg-blue-500 text-white" style={{ minWidth: 20, height: 20 }}>
+              <span
+                className="ml-2 inline-flex items-center justify-center rounded-full text-xs font-semibold bg-blue-500 text-white"
+                style={{ minWidth: "1.25rem", height: "1.25rem" }}
+              >
                 {tab.badge}
               </span>
             )}
