@@ -1,6 +1,7 @@
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useState } from 'react';
 import MessageTabs from './MessageTabs';
+import MessageList from './MessageList';
 
 interface MessagePopupProps {
   onClose: () => void;
@@ -13,6 +14,35 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
   // Example counts, replace with real data as needed
   const generalCount = 3;
   const propertyCount = 2;
+
+  // Example threads data (replace with real data)
+  const threads = [
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: <span className="ml-1"><img src="/src/assets/images/home_despo.svg" alt="badge" className="w-4 h-4 inline" /></span>,
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: 'Today, 9.52pm',
+      unreadCount: 1,
+    },
+    {
+      id: 2,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/33.jpg',
+      ],
+      names: 'David Kemp',
+      badgeIcon: <span className="ml-1"><svg className="w-4 h-4 text-green-600 inline" fill="currentColor" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" /></svg></span>,
+      lastMessage: 'I want to buy this property...',
+      lastMessageStatus: 'unread' as const,
+      time: 'Today, 9.52pm',
+      unreadCount: 1,
+    },
+    // ... more example threads ...
+  ];
 
   return (
     <div
@@ -63,8 +93,7 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
       </div>
       {/* Content */}
       <div className="p-4 overflow-y-auto h-[calc(100%-160px)]">
-        {/* TODO: Add message list here */}
-        <div className="text-center text-gray-400 mt-20">No messages yet.</div>
+        <MessageList threads={threads} />
       </div>
     </div>
   );

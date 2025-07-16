@@ -4,16 +4,11 @@ import TopNavBar from '@/modules/AppNav/TopNavBar'
 import { useEffect } from 'react'
 import { Outlet } from 'react-router'
 import { useNavigate } from 'react-router'
-import { MessagePopup } from '@/modules/messaging/components/MessagePopup';
-import { useSelector, useDispatch } from 'react-redux';
-import { closeMessagePopup } from '@/redux/api/messaging/messagingSlice';
 import type { RootState } from '@/redux/store';
 
 function AppLayout() {
     const { isLoggedIn } = useAuth();
     const navigate = useNavigate();
-    const dispatch = useDispatch();
-    const isMessagePopupOpen = useSelector((state: RootState) => state.messaging.isMessagePopupOpen);
     // Redirect to login if not authenticated
     useEffect(() => {
         if (!isLoggedIn) {
@@ -32,9 +27,6 @@ function AppLayout() {
                     <Outlet />
                 </div>
             </div>
-            {isMessagePopupOpen && (
-                <MessagePopup onClose={() => dispatch(closeMessagePopup())} />
-            )}
         </div>
     )
 }

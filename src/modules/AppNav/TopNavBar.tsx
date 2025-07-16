@@ -23,8 +23,11 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { useSidebar } from '@/context/SidebarContext'
 import { useTheme } from '@/components/theme-provider'
 import { Link } from 'react-router'
-import { useDispatch } from 'react-redux';
-import { openMessagePopup} from '@/redux/api/messaging/messagingSlice';
+import { useDispatch, useSelector } from 'react-redux';
+import { openMessagePopup, closeMessagePopup } from '@/redux/api/messaging/messagingSlice';
+import { useRef } from 'react';
+import { MessagePopup } from '@/modules/messaging/components/MessagePopup';
+import type { RootState } from '@/redux/store';
 
 // Custom SVG Icons (you can replace these with your own SVGs)
 const ChatIcon = () => (
@@ -70,7 +73,61 @@ const AppsIcon = () => (
     </svg>
 )
 
+const MessagingSection = () => {
+    const isMobile = useIsMobile();
+    const dispatch = useDispatch();
+    const isMessagePopupOpen = useSelector((state: RootState) => state.messaging.isMessagePopupOpen);
+    const closeTimeout = useRef<NodeJS.Timeout | null>(null);
 
+    const handleOpen = () => {
+        if (closeTimeout.current) clearTimeout(closeTimeout.current);
+        dispatch(openMessagePopup());
+    };
+    const handleClose = () => {
+        closeTimeout.current = setTimeout(() => {
+            dispatch(closeMessagePopup());
+        }, 200); // Debounce close for better UX
+    };
+
+    if (isMobile) {
+        return (
+            <>
+                <button
+                    className='relative p-2 text-success hover:text-success/80 transition-colors'
+                    onClick={handleOpen}
+                >
+                    <ChatIcon />
+                    <span className='absolute -top-1 -right-1 bg-success text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium'>
+                        1
+                    </span>
+                </button>
+                {isMessagePopupOpen && (
+                    <MessagePopup onClose={() => dispatch(closeMessagePopup())} />
+                )}
+            </>
+        );
+    }
+    // Desktop: open on hover, close on mouse leave
+    return (
+        <div
+            className='relative'
+            onMouseEnter={handleOpen}
+            onMouseLeave={handleClose}
+        >
+            <button
+                className='relative p-2 text-success hover:text-success/80 transition-colors'
+            >
+                <ChatIcon />
+                <span className='absolute -top-1 -right-1 bg-success text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium'>
+                    1
+                </span>
+            </button>
+            {isMessagePopupOpen && (
+                <MessagePopup onClose={() => dispatch(closeMessagePopup())} />
+            )}
+        </div>
+    );
+};
 
 const MobileTopNavBar = () => {
     const { toggleMobileSidebar } = useSidebar();
@@ -92,9 +149,7 @@ const MobileTopNavBar = () => {
                     <Button variant='outline' size='icon'>
                         <Search className='h-5 w-5' />
                     </Button>
-                    <Button variant='outline' size='icon' onClick={() => dispatch(openMessagePopup())}>
-                        <ChatIcon />
-                    </Button>
+                    <MessagingSection />
                     <Button variant='outline' size='icon'>
                         <NotificationIcon />
                     </Button>
@@ -225,15 +280,7 @@ const TopNavBar = () => {
                         <ModeToggle />
                         {/* <ThemeToggle /> */}
                         {/* Chat Icon */}
-                        <button
-                            className='relative p-2 text-success hover:text-success/80 transition-colors'
-                            onClick={() => dispatch(openMessagePopup())}
-                        >
-                            <ChatIcon />
-                            <span className='absolute -top-1 -right-1 bg-success text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium'>
-                                1
-                            </span>
-                        </button>
+                        <MessagingSection />
                         {/* Notification Icon */}
                         <button className='relative p-2 text-warning hover:text-warning/80 transition-colors'>
                             <NotificationIcon />
