@@ -11,7 +11,6 @@ const UserProfileCluster: React.FC<UserProfileClusterProps> = ({ avatars, totalC
   const avatarStyle = {
     width: size,
     height: size,
-    fontFamily: 'var(--font-sans)',
   } as React.CSSProperties;
 
   // 1 avatar: centered
@@ -115,11 +114,10 @@ const UserProfileCluster: React.FC<UserProfileClusterProps> = ({ avatars, totalC
           style={avatarStyle}
         />
         <span
-          className="rounded-full bg-muted text-muted-foreground border-2 border-border flex items-center justify-center text-base font-semibold font-sans"
+          className="rounded-full bg-muted text-muted-foreground border-2 border-border flex items-center justify-center text-base font-semibold"
           style={{
             width: size,
             height: size,
-            fontFamily: 'var(--font-sans)',
           }}
         >
           +{plusN}

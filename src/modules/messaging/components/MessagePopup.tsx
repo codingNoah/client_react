@@ -87,14 +87,14 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
       content: (
         <>
           <div className="px-[1rem] pt-[0.5rem] bg-card">
-            <div className="flex items-center bg-input rounded-lg px-[0.75rem] py-[0.5rem] border border-border font-sans">
+            <div className="flex items-center bg-input rounded-lg px-[0.75rem] py-[0.5rem] border border-border">
               <span className="mr-[0.5rem]">
                 <img src={ReiIcon} alt="Home" className="w-[1.25rem] h-[1.25rem]" />
               </span>
               <input
                 type="text"
                 placeholder="Search Messages..."
-                className="flex-1 bg-transparent outline-none border-0 text-sm placeholder:text-muted-foreground font-sans"
+                className="flex-1 bg-transparent outline-none border-0 text-sm placeholder:text-muted-foreground"
               />
               <img src={SearchIcon} alt="Search" className="w-[1.25rem] h-[1.25rem] text-muted-foreground ml-[0.5rem]" />
             </div>
@@ -112,14 +112,14 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
       content: (
         <>
           <div className="px-[1rem] pt-[0.5rem] bg-card">
-            <div className="flex items-center bg-input rounded-lg px-[0.75rem] py-[0.5rem] border border-border font-sans">
+            <div className="flex items-center bg-input rounded-lg px-[0.75rem] py-[0.5rem] border border-border">
               <span className="mr-[0.5rem]">
                 <img src={ReiIcon} alt="Home" className="w-[1.25rem] h-[1.25rem]" />
               </span>
               <input
                 type="text"
                 placeholder="Search Property Threads..."
-                className="flex-1 bg-transparent outline-none border-0 text-sm placeholder:text-muted-foreground font-sans"
+                className="flex-1 bg-transparent outline-none border-0 text-sm placeholder:text-muted-foreground"
               />
               <img src={SearchIcon} alt="Search" className="w-[1.25rem] h-[1.25rem] text-muted-foreground ml-[0.5rem]" />
             </div>
@@ -141,7 +141,7 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
       </div>
       {/* Popup Container */}
       <div
-        className={`bg-card text-popover-foreground border border-border shadow-lg transition-all duration-200 font-sans rounded-xl overflow-hidden ${
+        className={`bg-card text-popover-foreground border border-border shadow-lg transition-all duration-200 rounded-xl overflow-hidden ${
           isMobile
             ? 'inset-0 rounded-none w-full h-full fixed'
             : 'w-full max-w-[25rem] h-[53.3125rem] fixed top-[4.75rem] right-[7rem]'

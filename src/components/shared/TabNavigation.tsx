@@ -38,7 +38,7 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
             <TabsTrigger
               key={tab.value}
               value={tab.value}
-              className="px-[0.5rem] py-[0.75rem] rounded-lg font-medium text-sm text-center"
+              className="px-[0.5rem] py-[0.75rem] rounded-lg font-medium text-[0.75rem] text-center"
             >
               {tab.label}
               {tab.badge !== undefined && (

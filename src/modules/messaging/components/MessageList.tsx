@@ -7,10 +7,10 @@ interface MessageListProps {
 
 const MessageList: React.FC<MessageListProps> = ({ threads }) => {
   if (!threads || threads.length === 0) {
-    return <div className="text-center text-muted-foreground mt-20 font-sans">No messages yet.</div>;
+    return <div className="text-center text-muted-foreground mt-20">No messages yet.</div>;
   }
   return (
-    <div className="divide-y divide-border font-sans">
+    <div className="divide-y divide-border">
       {threads.map((thread, idx) => (
         <MessageListItem key={thread.id ?? idx} {...thread} />
       ))}

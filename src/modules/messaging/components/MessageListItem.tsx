@@ -28,7 +28,7 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
       {/* Main content */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1">
-          <span className="font-semibold text-base truncate font-sans text-card-foreground">{names}</span>
+          <span className="font-semibold text-base truncate text-card-foreground">{names}</span>
           {badgeIcon && <span className="ml-1">{badgeIcon}</span>}
         </div>
         <div className="flex items-center gap-1 text-muted-foreground text-sm truncate">
@@ -42,9 +42,9 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
       </div>
       {/* Time & Unread */}
       <div className="flex flex-col items-end min-w-[60px]">
-        <span className="text-xs text-muted-foreground mb-1 font-sans">{time}</span>
+        <span className="text-xs text-muted-foreground mb-1">{time}</span>
         {unreadCount ? (
-          <span className="bg-primary text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-semibold font-sans">
+          <span className="bg-primary text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-semibold">
             {unreadCount}
           </span>
         ) : null}
