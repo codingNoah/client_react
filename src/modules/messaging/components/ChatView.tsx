@@ -5,9 +5,11 @@ interface ChatViewProps {
   thread: Thread;
   onBack: () => void;
   isMobile: boolean;
+  onMinimize?: () => void;
+  minimized?: boolean;
 }
 
-const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile }) => {
+const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimize, minimized }) => {
   if (!thread) return null;
   return (
     <div className="flex flex-col h-full w-full bg-card">
@@ -26,14 +28,29 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile }) => {
           <UserProfileCluster avatars={thread.avatars} totalCount={thread.avatars.length} size={32} />
           <span className="font-semibold text-base ml-2">{thread.names}</span>
         </div>
-        {/* Close/minimize for desktop */}
+        {/* Controls for desktop */}
         {!isMobile && (
-          <button onClick={onBack} className="p-1 rounded hover:bg-accent">
-            <svg width="1.5rem" height="1.5rem" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
+          <div className="flex items-center gap-1">
+            {onMinimize && (
+              <button onClick={onMinimize} className="p-1 rounded hover:bg-accent" aria-label={minimized ? "Restore" : "Minimize"}>
+                {minimized ? (
+                  <svg width="1.25rem" height="1.25rem" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                  </svg>
+                ) : (
+                  <svg width="1.25rem" height="1.25rem" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <rect x="6" y="18" width="12" height="2" rx="1" />
+                  </svg>
+                )}
+              </button>
+            )}
+            <button onClick={onBack} className="p-1 rounded hover:bg-accent" aria-label="Close">
+              <svg width="1.25rem" height="1.25rem" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
         )}
       </div>
       {/* Chat content placeholder */}

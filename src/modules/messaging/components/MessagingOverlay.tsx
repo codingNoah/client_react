@@ -30,6 +30,7 @@ const MessagingOverlay: React.FC = () => {
             thread={c.thread}
             minimized={c.minimized}
             zIndex={100 + i}
+            index={i} // Pass the index for horizontal positioning
             onClose={() => dispatch(closeChat(c.thread.id!))}
             onMinimize={() => dispatch(minimizeChat(c.thread.id!))}
             onFocus={() => dispatch(focusChat(c.thread.id!))}
