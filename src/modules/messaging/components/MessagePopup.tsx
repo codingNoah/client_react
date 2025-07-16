@@ -40,11 +40,43 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
         'https://randomuser.me/api/portraits/men/33.jpg',
       ],
       names: 'David Kemp',
-      badgeIcon: <span className="ml-1"><svg className="w-[1rem] h-[1rem] text-green-600 inline" fill="currentColor" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" /></svg></span>,
+      badgeIcon: <span className="ml-1"><img src="/src/assets/images/home_despo.svg" alt="badge" className="w-[1rem] h-[1rem] inline" /></span>,
       lastMessage: 'I want to buy this property...',
       lastMessageStatus: 'unread' as const,
       time: 'Today, 9.52pm',
       unreadCount: 1,
+    },
+    // Sample group thread with multiple avatars
+    {
+      id: 3,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/34.jpg',
+        'https://randomuser.me/api/portraits/women/44.jpg',
+        'https://randomuser.me/api/portraits/men/35.jpg',
+        'https://randomuser.me/api/portraits/women/45.jpg',
+      ],
+      names: 'Bob, Samantha, Maria and 2 others',
+      badgeIcon: <span className="ml-1"><img src="/src/assets/images/home_despo.svg" alt="badge" className="w-[1rem] h-[1rem] inline" /></span>,
+      lastMessage: 'I want to buy..',
+      lastMessageStatus: 'read' as const,
+      time: 'Today, 9.52pm',
+      unreadCount: 2,
+    },
+
+
+    {
+      id: 3,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/34.jpg',
+        'https://randomuser.me/api/portraits/women/44.jpg',
+        'https://randomuser.me/api/portraits/men/35.jpg',
+      ],
+      names: 'Bob, Samantha, Maria and 2 others',
+      badgeIcon: <span className="ml-1"><img src="/src/assets/images/home_despo.svg" alt="badge" className="w-[1rem] h-[1rem] inline" /></span>,
+      lastMessage: 'I want to buy..',
+      lastMessageStatus: 'read' as const,
+      time: 'Today, 9.52pm',
+      unreadCount: 2,
     },
     // ... more example threads ...
   ];
@@ -52,7 +84,7 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
   return (
     <div className="relative z-50">
       {/* Triangle Indicator - absolutely positioned above the popup */}
-      <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none" style={{ height: '1.5rem' }}>
+      <div className="absolute left-1/2 top-0 -translate-x-1/2  z-20 pointer-events-none" style={{ height: '1.5rem' }}>
         <img src={TriangleIndictor} alt="Triangle Indicator" className="h-[1.5rem] w-[2rem]" />
       </div>
       {/* Popup Container */}
@@ -60,7 +92,7 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
         className={`bg-card text-popover-foreground border border-border shadow-lg transition-all duration-200 font-sans rounded-xl overflow-hidden ${
           isMobile
             ? 'inset-0 rounded-none w-full h-full fixed'
-            : 'w-[25rem] h-[53.3125rem] fixed top-[5.75rem] right-[7rem]'
+            : 'w-[25rem] h-[53.3125rem] fixed top-[4.75rem] right-[7rem]'
         }`}
         style={{
           maxWidth: isMobile ? '100vw' : '25rem',
@@ -68,7 +100,7 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
         }}
       >
         {/* Tabs and Actions Row */}
-        <div className="bg-[#F5F6FA] px-[1rem] pt-[0.5rem] pb-[0.75rem] rounded-t-xl flex items-center" style={{ minHeight: '3.875rem' }}>
+        <div className="bg-[#F9FAFB] px-[1rem] py-[0.75rem] rounded-t-xl flex items-center" style={{ minHeight: '3.875rem' }}>
           <div className="flex-1">
             <MessageTabs
               activeTab={activeTab}
@@ -77,17 +109,17 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
               propertyCount={propertyCount}
             />
           </div>
-          <div className="flex items-center gap-[0.5rem] ml-[1rem]">
+          <div className="flex items-center gap-[0.5rem]">
             {/* Message Starter icon (always shown, right of tabs) */}
             <button
-              className="p-[0.5rem] rounded hover:bg-accent transition-colors"
+              className="rounded hover:bg-accent transition-colors"
               aria-label="Start new message"
             >
               <img src={MessageStart} alt="Start new message" className="h-[1.25rem] w-[1.25rem]" />
             </button>
             {/* Expand or Dismiss icon (rightmost) */}
             <button
-              className="p-[0.5rem] rounded hover:bg-accent transition-colors"
+              className="rounded hover:bg-accent transition-colors"
               aria-label={isMobile ? 'Close' : 'Expand'}
               onClick={onClose}
             >

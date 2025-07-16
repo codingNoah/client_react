@@ -21,12 +21,12 @@ interface TabNavigationProps {
 export const TabNavigation: React.FC<TabNavigationProps> = ({ tabs, value, onChange, className }) => {
   return (
     <Tabs value={value} onValueChange={onChange} className={className || "w-full"}>
-      <TabsList className="bg-[#F5F6FA] rounded-lg p-1 flex flex-wrap w-full">
+      <TabsList className="bg-[#ECEDF3] rounded-lg p-1 flex flex-wrap w-full">
         {tabs.map((tab) => (
           <TabsTrigger
             key={tab.value}
             value={tab.value}
-            className="flex-1 min-w-[6.25rem] px-[0.75rem] py-[0.5rem] rounded-lg font-medium text-sm text-center data-[state=active]:bg-white data-[state=active]:border data-[state=active]:border-blue-500 data-[state=active]:text-blue-700 data-[state=active]:shadow-sm"
+            className="flex-1 min-w-[6.25rem] px-[0.75rem] py-[0.5rem] rounded-lg font-medium text-sm text-center data-[state=active]:bg-white data-[state=active]:border data-[state=active]:border-blue-500 data-[state=active]:text-[color:var(--foreground)] data-[state=active]:shadow-sm data-[state=active]:[box-shadow:0px_0px_0px_4px_#106EB824]"
           >
             {tab.label}
             {tab.badge !== undefined && (
