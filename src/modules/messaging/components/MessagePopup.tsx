@@ -141,9 +141,9 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
       </div>
       {/* Popup Container */}
       <div
-        className={`bg-card text-popover-foreground border border-border shadow-lg transition-all duration-200 rounded-xl overflow-hidden ${
+        className={`bg-card text-popover-foreground border border-border shadow-lg transition-all duration-200 overflow-hidden ${
           isMobile
-            ? 'inset-0 rounded-none w-full h-full fixed'
+            ? 'inset-0 rounded-none w-full h-full fixed top-[3.75rem]'
             : 'w-full max-w-[25rem] h-[53.3125rem] fixed top-[4.75rem] right-[7rem]'
         }`}
         style={{
