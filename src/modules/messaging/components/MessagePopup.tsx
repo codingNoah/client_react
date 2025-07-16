@@ -2,6 +2,10 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { useState } from 'react';
 import MessageTabs from './MessageTabs';
 import MessageList from './MessageList';
+import ArrowExpand from '@/assets/images/arrow-expand.svg';
+import TriangleIndictor from '@/assets/images/triangle_indicator.svg';
+import MessageStart from '@/assets/images/edit.svg'
+
 
 interface MessagePopupProps {
   onClose: () => void;
@@ -46,46 +50,64 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
 
   return (
     <div
-      className={`fixed z-50 bg-white border shadow-lg transition-all duration-200 ${
+      className={`fixed z-50 bg-popover text-popover-foreground border border-border shadow-lg transition-all duration-200 font-sans ${
         isMobile
           ? 'inset-0 rounded-none w-full h-full' // Fullscreen on mobile
-          : 'top-16 right-4 w-[400px] h-[600px] rounded-lg' // Floating panel on desktop
+          : 'top-20 right-28 w-[400px] h-[600px] rounded-lg' // Floating panel on desktop
       }`}
       style={{ maxWidth: isMobile ? '100vw' : 400, maxHeight: isMobile ? '100vh' : 600 }}
     >
-      {/* Header */}
-      <div className="flex justify-between items-center p-4 border-b bg-gray-50">
-        <span className="font-semibold">Messages</span>
-        <button
-          onClick={onClose}
-          className="text-gray-500 hover:text-gray-700 p-1 rounded transition-colors"
-          aria-label="Close messages"
-        >
-          &times;
-        </button>
+      {/* Triangle Indicator */}
+      <div className="flex justify-center relative -top-4 z-10">
+        <img src={TriangleIndictor} alt="Triangle Indicator" className="h-6 w-8" />
       </div>
-      {/* Tabs */}
-      <div className="w-full">
-        <MessageTabs
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          generalCount={generalCount}
-          propertyCount={propertyCount}
-        />
+      {/* Tabs and Actions Row */}
+      <div className="flex items-center justify-between px-4 pt-2 pb-3">
+        <div className="flex-1">
+          <MessageTabs
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            generalCount={generalCount}
+            propertyCount={propertyCount}
+          />
+        </div>
+        <div className="flex items-center gap-2 ml-4">
+          {/* Message Starter icon (always shown, right of tabs) */}
+          <button
+            className="p-2 rounded hover:bg-accent transition-colors"
+            aria-label="Start new message"
+          >
+            <img src={MessageStart} alt="Start new message" className="h-5 w-5" />
+          </button>
+          {/* Expand or Dismiss icon (rightmost) */}
+          <button
+            className="p-2 rounded hover:bg-accent transition-colors"
+            aria-label={isMobile ? 'Close' : 'Expand'}
+            onClick={onClose}
+          >
+            {isMobile ? (
+              <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            ) : (
+              <img src={ArrowExpand} alt="Expand" className="h-5 w-5" />
+            )}
+          </button>
+        </div>
       </div>
       {/* Search Bar */}
       <div className="px-4 pb-2">
-        <div className="flex items-center bg-[#F5F6FA] rounded-lg px-3 py-2 border border-gray-200">
+        <div className="flex items-center bg-muted rounded-lg px-3 py-2 border border-border font-sans">
           <span className="mr-2">
-            {/* Example home icon, replace with your own if needed */}
             <img src="/src/assets/images/home_despo.svg" alt="Home" className="w-5 h-5" />
           </span>
           <input
             type="text"
             placeholder="Search Messages..."
-            className="flex-1 bg-transparent outline-none border-0 text-sm placeholder-gray-400"
+            className="flex-1 bg-transparent outline-none border-0 text-sm placeholder:text-muted-foreground font-sans"
           />
-          <svg className="w-5 h-5 text-gray-400 ml-2" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+          <svg className="w-5 h-5 text-muted-foreground ml-2" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>

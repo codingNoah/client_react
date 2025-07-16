@@ -1,4 +1,5 @@
 import React from 'react';
+import UserProfileCluster from '../../../components/shared/UserProfileCluster';
 
 export interface MessageListItemProps {
   id?: string | number;
@@ -21,31 +22,16 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
   unreadCount,
 }) => {
   return (
-    <div className="flex items-center gap-3 py-3 px-2 hover:bg-gray-50 cursor-pointer">
+    <div className="flex items-center gap-3 py-3 px-2 hover:bg-accent bg-card text-card-foreground cursor-pointer font-sans">
       {/* Avatars */}
-      <div className="flex -space-x-2">
-        {avatars.slice(0, 3).map((src, idx) => (
-          <img
-            key={idx}
-            src={src}
-            alt="Avatar"
-            className="w-10 h-10 rounded-full border-2 border-white object-cover"
-            style={{ zIndex: 10 - idx }}
-          />
-        ))}
-        {avatars.length > 3 && (
-          <span className="w-10 h-10 rounded-full bg-gray-200 border-2 border-white flex items-center justify-center text-xs font-semibold text-gray-600" style={{ zIndex: 7 }}>
-            +{avatars.length - 3}
-          </span>
-        )}
-      </div>
+      <UserProfileCluster avatars={avatars} totalCount={avatars.length} size={40} />
       {/* Main content */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1">
-          <span className="font-semibold text-base text-gray-800 truncate">{names}</span>
+          <span className="font-semibold text-base truncate font-sans text-card-foreground">{names}</span>
           {badgeIcon && <span className="ml-1">{badgeIcon}</span>}
         </div>
-        <div className="flex items-center gap-1 text-gray-500 text-sm truncate">
+        <div className="flex items-center gap-1 text-muted-foreground text-sm truncate font-sans">
           {lastMessageStatus === 'read' && <span>✓</span>}
           {lastMessageStatus === 'sent' && <span>✓</span>}
           {lastMessageStatus === 'unread' && <span className="font-bold">👁️</span>}
@@ -54,9 +40,9 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
       </div>
       {/* Time & Unread */}
       <div className="flex flex-col items-end min-w-[60px]">
-        <span className="text-xs text-gray-400 mb-1">{time}</span>
+        <span className="text-xs text-muted-foreground mb-1 font-sans">{time}</span>
         {unreadCount ? (
-          <span className="bg-blue-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-semibold">
+          <span className="bg-primary text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-semibold font-sans">
             {unreadCount}
           </span>
         ) : null}
