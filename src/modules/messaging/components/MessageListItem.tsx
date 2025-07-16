@@ -1,6 +1,6 @@
 import React from 'react';
-import UserProfileCluster from '../../../components/shared/UserProfileCluster';
-
+import UserProfileCluster from '@/components/shared/UserProfileCluster';
+import Eye from '@/assets/images/eye.svg'
 export interface MessageListItemProps {
   id?: string | number;
   avatars: string[];
@@ -22,7 +22,7 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
   unreadCount,
 }) => {
   return (
-    <div className="flex items-center gap-3 py-3 px-2 hover:bg-accent bg-card text-card-foreground cursor-pointer font-sans">
+    <div className="flex items-center gap-3 py-3 px-4 hover:bg-accent bg-card text-card-foreground cursor-pointer font-sans">
       {/* Avatars */}
       <UserProfileCluster avatars={avatars} totalCount={avatars.length} size={40} />
       {/* Main content */}
@@ -34,7 +34,9 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
         <div className="flex items-center gap-1 text-muted-foreground text-sm truncate font-sans">
           {lastMessageStatus === 'read' && <span>✓</span>}
           {lastMessageStatus === 'sent' && <span>✓</span>}
-          {lastMessageStatus === 'unread' && <span className="font-bold">👁️</span>}
+          {lastMessageStatus === 'unread' && (
+              <img src={Eye} alt="Unread" className="inline w-4 h-4 align-text-bottom" />
+          )}
           <span className="truncate">{lastMessage}</span>
         </div>
       </div>
