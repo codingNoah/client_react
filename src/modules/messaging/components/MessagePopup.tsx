@@ -50,24 +50,25 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
   ];
 
   return (
-    <div
-      className={`fixed z-50 bg-card text-popover-foreground border border-border shadow-lg transition-all duration-200 font-sans ${
-        isMobile
-          ? 'inset-0 rounded-none w-full h-full' // Fullscreen on mobile
-          : 'top-[5rem] right-[7rem] w-[25rem] h-[53.3125rem] rounded-lg' // Floating panel on desktop
-      }`}
-      style={{
-        maxWidth: isMobile ? '100vw' : '25rem',
-        maxHeight: isMobile ? '100vh' : '53.3125rem'
-      }}
-    >
-      {/* Triangle Indicator */}
-      <div className="flex justify-center relative -top-[1rem] z-10">
+    <div className="relative z-50">
+      {/* Triangle Indicator - absolutely positioned above the popup */}
+      <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none" style={{ height: '1.5rem' }}>
         <img src={TriangleIndictor} alt="Triangle Indicator" className="h-[1.5rem] w-[2rem]" />
       </div>
-      {/* Tabs and Actions Row */}
-      <div className="bg-muted px-[1rem] pt-[0.5rem] pb-[0.75rem]">
-        <div className="rounded-lg w-[25rem] h-[3.875rem] mx-auto flex items-center bg-[#F5F6FA]">
+      {/* Popup Container */}
+      <div
+        className={`bg-card text-popover-foreground border border-border shadow-lg transition-all duration-200 font-sans rounded-xl overflow-hidden ${
+          isMobile
+            ? 'inset-0 rounded-none w-full h-full fixed'
+            : 'w-[25rem] h-[53.3125rem] fixed top-[5.75rem] right-[7rem]'
+        }`}
+        style={{
+          maxWidth: isMobile ? '100vw' : '25rem',
+          maxHeight: isMobile ? '100vh' : '53.3125rem',
+        }}
+      >
+        {/* Tabs and Actions Row */}
+        <div className="bg-[#F5F6FA] px-[1rem] pt-[0.5rem] pb-[0.75rem] rounded-t-xl flex items-center" style={{ minHeight: '3.875rem' }}>
           <div className="flex-1">
             <MessageTabs
               activeTab={activeTab}
@@ -101,25 +102,24 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
             </button>
           </div>
         </div>
-      </div>
-      {/* Search Bar */}
-      <div className="px-[1rem] pt-[0.5rem]">
-        <div className="flex items-center bg-input rounded-lg px-[0.75rem] py-[0.5rem] border border-border font-sans">
-          <span className="mr-[0.5rem]">
-            <img src={ReiIcon} alt="Home" className="w-[1.25rem] h-[1.25rem]" />
-          </span>
-          <input
-            type="text"
-            placeholder="Search Messages..."
-            className="flex-1 bg-transparent outline-none border-0 text-sm placeholder:text-muted-foreground font-sans"
-          />
-          <img src={SearchIcon} alt="Search" className="w-[1.25rem] h-[1.25rem] text-muted-foreground ml-[0.5rem]" />
-
+        {/* Search Bar */}
+        <div className="px-[1rem] pt-[0.5rem]">
+          <div className="flex items-center bg-input rounded-lg px-[0.75rem] py-[0.5rem] border border-border font-sans">
+            <span className="mr-[0.5rem]">
+              <img src={ReiIcon} alt="Home" className="w-[1.25rem] h-[1.25rem]" />
+            </span>
+            <input
+              type="text"
+              placeholder="Search Messages..."
+              className="flex-1 bg-transparent outline-none border-0 text-sm placeholder:text-muted-foreground font-sans"
+            />
+            <img src={SearchIcon} alt="Search" className="w-[1.25rem] h-[1.25rem] text-muted-foreground ml-[0.5rem]" />
+          </div>
         </div>
-      </div>
-      {/* Content */}
-      <div className="overflow-y-auto" style={{ height: 'calc(100% - 10rem)' }}>
-        <MessageList threads={threads} />
+        {/* Content */}
+        <div className="overflow-y-auto" style={{ height: 'calc(100% - 10rem)' }}>
+          <MessageList threads={threads} />
+        </div>
       </div>
     </div>
   );
