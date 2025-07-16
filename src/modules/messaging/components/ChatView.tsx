@@ -1,0 +1,51 @@
+import UserProfileCluster from '@/components/shared/UserProfileCluster';
+import type { Thread } from './MessageListItem';
+
+interface ChatViewProps {
+  thread: Thread;
+  onBack: () => void;
+  isMobile: boolean;
+}
+
+const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile }) => {
+  if (!thread) return null;
+  return (
+    <div className="flex flex-col h-full w-full bg-card">
+      {/* Header */}
+      <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-card">
+        <div className="flex items-center gap-2">
+          {/* Back button for mobile */}
+          {isMobile && (
+            <button onClick={onBack} className="mr-2 p-1 rounded hover:bg-accent">
+              <svg width="1.5rem" height="1.5rem" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+          )}
+          {/* Avatar and name */}
+          <UserProfileCluster avatars={thread.avatars} totalCount={thread.avatars.length} size={32} />
+          <span className="font-semibold text-base ml-2">{thread.names}</span>
+        </div>
+        {/* Close/minimize for desktop */}
+        {!isMobile && (
+          <button onClick={onBack} className="p-1 rounded hover:bg-accent">
+            <svg width="1.5rem" height="1.5rem" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        )}
+      </div>
+      {/* Chat content placeholder */}
+      <div className="flex-1 flex flex-col justify-center items-center text-muted-foreground">
+        <span>Chat view for <b>{thread.names}</b> (implement messages here)</span>
+      </div>
+      {/* Input area placeholder */}
+      <div className="p-4 border-t border-border bg-card">
+        <input className="w-full rounded-lg border border-border px-3 py-2" placeholder="Type a message..." />
+      </div>
+    </div>
+  );
+};
+
+export default ChatView; 

@@ -24,9 +24,9 @@ import { useSidebar } from '@/context/SidebarContext'
 import { useTheme } from '@/components/theme-provider'
 import { Link } from 'react-router'
 import { useDispatch, useSelector } from 'react-redux';
-import { openMessagePopup, closeMessagePopup } from '@/redux/api/messaging/messagingSlice';
+import { openInbox, closeInbox } from '@/redux/api/messaging/messagingSlice';
 import { useRef } from 'react';
-import { MessagePopup } from '@/modules/messaging/components/MessagePopup';
+import InboxPanel from '@/modules/messaging/components/MessagePopup';
 import type { RootState } from '@/redux/store';
 
 // Custom SVG Icons (you can replace these with your own SVGs)
@@ -76,16 +76,16 @@ const AppsIcon = () => (
 const MessagingSection = () => {
     const isMobile = useIsMobile();
     const dispatch = useDispatch();
-    const isMessagePopupOpen = useSelector((state: RootState) => state.messaging.isMessagePopupOpen);
+    const inboxOpen = useSelector((state: RootState) => state.messaging.inboxOpen);
     const closeTimeout = useRef<NodeJS.Timeout | null>(null);
 
     const handleOpen = () => {
         if (closeTimeout.current) clearTimeout(closeTimeout.current);
-        dispatch(openMessagePopup());
+        dispatch(openInbox());
     };
     const handleClose = () => {
         closeTimeout.current = setTimeout(() => {
-            dispatch(closeMessagePopup());
+            dispatch(closeInbox());
         }, 200); // Debounce close for better UX
     };
 
@@ -101,8 +101,8 @@ const MessagingSection = () => {
                         1
                     </span>
                 </button>
-                {isMessagePopupOpen && (
-                    <MessagePopup onClose={() => dispatch(closeMessagePopup())} />
+                {inboxOpen && (
+                    <InboxPanel onClose={() => dispatch(closeInbox())} />
                 )}
             </>
         );
@@ -122,8 +122,8 @@ const MessagingSection = () => {
                     1
                 </span>
             </button>
-            {isMessagePopupOpen && (
-                <MessagePopup onClose={() => dispatch(closeMessagePopup())} />
+            {inboxOpen && (
+                <InboxPanel onClose={() => dispatch(closeInbox())} />
             )}
         </div>
     );

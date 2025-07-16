@@ -7,28 +7,31 @@ import TriangleIndictor from '@/assets/images/triangle_indicator.svg';
 import MessageStart from '@/assets/images/edit.svg'
 import ReiIcon from '@/assets/images/homedipo_icon.svg'
 import SearchIcon from "@/assets/images/search_icon.svg"
+import type { Thread } from './MessageListItem';
+import { useAppDispatch, useAppSelector } from '@/redux/hook';
+import { openChat, openMobileChat, closeInbox } from '@/redux/api/messaging/messagingSlice';
 
 interface MessagePopupProps {
-  onClose: () => void;
+  onClose?: () => void;
 }
 
-export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
+export const InboxPanel: React.FC<MessagePopupProps> = () => {
   const isMobile = useIsMobile();
-  const [activeTab, setActiveTab] = useState<'general' | 'property'>('general');
-
+  const dispatch = useAppDispatch();
+  // Redux state for inbox and chats
+  const inboxOpen = useAppSelector(state => state.messaging.inboxOpen);
   // Example counts, replace with real data as needed
   const generalCount = 3;
   const propertyCount = 2;
-
   // Example threads data (replace with real data)
-  const threads = [
+  const threads: Thread[] = [
     {
       id: 1,
       avatars: [
         'https://randomuser.me/api/portraits/men/32.jpg',
       ],
       names: 'Bob Simons',
-      badgeIcon: <span className="ml-1"><img src="/src/assets/images/home_despo.svg" alt="badge" className="w-[1rem] h-[1rem] inline" /></span>,
+      badgeIcon: "",
       lastMessage: 'Hahahahah!',
       lastMessageStatus: 'unread' as const,
       time: 'Today, 9.52pm',
@@ -40,13 +43,12 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
         'https://randomuser.me/api/portraits/men/33.jpg',
       ],
       names: 'David Kemp',
-      badgeIcon: <span className="ml-1"><img src="/src/assets/images/home_despo.svg" alt="badge" className="w-[1rem] h-[1rem] inline" /></span>,
+      badgeIcon: "",
       lastMessage: 'I want to buy this property...',
       lastMessageStatus: 'unread' as const,
       time: 'Today, 9.52pm',
       unreadCount: 1,
     },
-    // Sample group thread with multiple avatars
     {
       id: 3,
       avatars: [
@@ -56,7 +58,7 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
         'https://randomuser.me/api/portraits/women/45.jpg',
       ],
       names: 'Bob, Samantha, Maria and 2 others',
-      badgeIcon: <span className="ml-1"><img src="/src/assets/images/home_despo.svg" alt="badge" className="w-[1rem] h-[1rem] inline" /></span>,
+      badgeIcon: "",
       lastMessage: 'I want to buy..',
       lastMessageStatus: 'read' as const,
       time: 'Today, 9.52pm',
@@ -70,15 +72,25 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
         'https://randomuser.me/api/portraits/men/35.jpg',
       ],
       names: 'Bob, Samantha, Maria and 2 others',
-      badgeIcon: <span className="ml-1"><img src="/src/assets/images/home_despo.svg" alt="badge" className="w-[1rem] h-[1rem] inline" /></span>,
+      badgeIcon: "",
       lastMessage: 'I want to buy..',
       lastMessageStatus: 'read' as const,
       time: 'Today, 9.52pm',
       unreadCount: 2,
     },
-    // ... more example threads ...
   ];
-
+  const [activeTab, setActiveTab] = useState<'general' | 'property'>('general');
+  const handleThreadClick = (thread: Thread) => {
+    if (isMobile) {
+      dispatch(openMobileChat(thread));
+    } else {
+      dispatch(openChat(thread));
+    }
+  };
+  const handleClose = () => {
+    dispatch(closeInbox());
+  };
+  if (!inboxOpen) return null;
   const tabs = [
     {
       label: "General Messages",
@@ -100,7 +112,7 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
             </div>
           </div>
           <div className="overflow-y-auto" style={{ height: 'calc(100% - 10rem)' }}>
-            <MessageList threads={threads} />
+            <MessageList threads={threads} onThreadClick={handleThreadClick} />
           </div>
         </>
       )
@@ -125,14 +137,12 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
             </div>
           </div>
           <div className="overflow-y-auto" style={{ height: 'calc(100% - 10rem)' }}>
-            {/* Replace with property threads if needed */}
-            <MessageList threads={threads} />
+            <MessageList threads={threads} onThreadClick={handleThreadClick} />
           </div>
         </>
       )
     }
   ];
-
   return (
     <div className="relative z-50">
       {/* Triangle Indicator - absolutely positioned above the popup */}
@@ -151,8 +161,6 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
           maxHeight: isMobile ? '100vh' : '53.3125rem',
         }}
       >
-        {/* Tabs and Actions Row */}
-        
         <TabNavigation
           tabs={tabs}
           value={activeTab}
@@ -169,7 +177,7 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
               <button
                 className="rounded hover:bg-accent transition-colors"
                 aria-label={isMobile ? 'Close' : 'Expand'}
-                onClick={onClose}
+                onClick={handleClose}
               >
                 {isMobile ? (
                   <svg width="1.375rem" height="1.375rem" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -183,9 +191,9 @@ export const MessagePopup: React.FC<MessagePopupProps> = ({ onClose }) => {
             </>
           }
         />
-        </div>
       </div>
+    </div>
   );
 };
 
-export default MessagePopup; 
+export default InboxPanel; 
