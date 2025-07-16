@@ -22,7 +22,7 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
   unreadCount,
 }) => {
   return (
-    <div className="flex items-center gap-3 py-3 px-4 hover:bg-accent bg-card text-card-foreground cursor-pointer font-sans">
+    <div className="flex items-center gap-3 py-3 px-4 hover:bg-accent bg-card text-card-foreground cursor-pointer">
       {/* Avatars */}
       <UserProfileCluster avatars={avatars} totalCount={avatars.length} size={40} />
       {/* Main content */}
@@ -31,7 +31,7 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
           <span className="font-semibold text-base truncate font-sans text-card-foreground">{names}</span>
           {badgeIcon && <span className="ml-1">{badgeIcon}</span>}
         </div>
-        <div className="flex items-center gap-1 text-muted-foreground text-sm truncate font-sans">
+        <div className="flex items-center gap-1 text-muted-foreground text-sm truncate">
           {lastMessageStatus === 'read' && <span>✓</span>}
           {lastMessageStatus === 'sent' && <span>✓</span>}
           {lastMessageStatus === 'unread' && (
