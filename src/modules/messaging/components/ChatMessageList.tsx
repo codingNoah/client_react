@@ -1,0 +1,34 @@
+import React from 'react';
+import type { ChatMessage } from '../types/chatMessage';
+import ChatMessageItem from '@/modules/messaging/components/ChatMessageItem';
+
+interface ChatMessageListProps {
+  chatMessages: ChatMessage[];
+  onLoadMore?: () => void; // For pagination/infinite scroll
+  hasMore?: boolean;
+  isLoading?: boolean;
+}
+
+const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, onLoadMore, hasMore, isLoading }) => {
+  // Placeholder for infinite scroll logic
+  // You can use a library or custom logic here
+
+  return (
+    <div className="flex flex-col-reverse gap-2 overflow-y-auto h-full px-2 py-4">
+      {isLoading && <div className="text-center text-muted-foreground py-2">Loading...</div>}
+      {hasMore && (
+        <button
+          className="mx-auto mb-2 px-4 py-1 rounded bg-accent text-accent-foreground text-xs"
+          onClick={onLoadMore}
+        >
+          Load more
+        </button>
+      )}
+      {chatMessages.map((msg) => (
+        <ChatMessageItem key={msg.id} chatMessage={msg} />
+      ))}
+    </div>
+  );
+};
+
+export default ChatMessageList; 
