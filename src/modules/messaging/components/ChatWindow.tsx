@@ -15,7 +15,7 @@ interface ChatWindowProps {
 const ChatWindow: React.FC<ChatWindowProps> = ({ thread, onClose, onMinimize, onFocus, zIndex, index = 0 }) => {
   // Calculate horizontal position based on index - start from right edge
   const windowWidth = 400; // Width of each window
-  const spacing = 10; // Space between windows
+  const spacing = 5; // Space between windows
   const rightPosition = 20 + (index * (windowWidth + spacing)); // Start 20px from right edge
 
   return (
