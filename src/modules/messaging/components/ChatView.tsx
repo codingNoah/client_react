@@ -12,9 +12,9 @@ interface ChatViewProps {
 const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimize, minimized }) => {
   if (!thread) return null;
   return (
-    <div className="flex flex-col h-full w-full bg-card">
+    <div className="flex flex-col rounded-tr-[1rem] rounded-tl-[1rem] h-full w-full bg-card">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-card">
+      <div className="flex items-center rounded-tr-[1rem] rounded-tl-[1rem] justify-between px-4 py-3 border-b border-border bg-card">
         <div className="flex items-center gap-2">
           {/* Back button for mobile */}
           {isMobile && (

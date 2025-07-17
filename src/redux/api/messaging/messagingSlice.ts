@@ -62,7 +62,7 @@ const messagingSlice = createSlice({
     },
     // Mobile-specific
     openMobileChat(state, action: PayloadAction<Thread>) {
-      state.activeMobileChat = action.payload;
+      state.openChats.push({ thread: action.payload });
     },
     closeMobileChat(state) {
       state.activeMobileChat = null;

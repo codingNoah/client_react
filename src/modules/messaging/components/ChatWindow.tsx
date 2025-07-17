@@ -21,11 +21,12 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ thread, onClose, onMinimize, on
 
   return (
     <div
-      className={`fixed bottom-4 bg-card border border-border rounded-xl shadow-lg flex flex-col transition-all duration-200 ${minimized ? 'h-[3.5rem] w-[20rem]' : 'h-[32rem] w-[24rem]'} cursor-pointer`}
+      className={`fixed bottom-4 bg-card border border-border rounded-tr-[1rem] rounded-tl-[1rem] shadow-lg flex flex-col transition-all duration-200 ${minimized ? 'h-[3.5rem] w-[20rem]' : 'h-[30.25rem] w-[21.875rem]'} cursor-pointer`}
       style={{ 
         zIndex: zIndex || 100,
         right: `${rightPosition}px`,
-        left: 'auto' // Override any left positioning
+        left: 'auto',
+        bottom: '-2px',
       }}
       onClick={onFocus}
     >
