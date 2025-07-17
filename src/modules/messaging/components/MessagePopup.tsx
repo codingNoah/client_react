@@ -21,6 +21,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
   const dispatch = useAppDispatch();
   // Redux state for inbox and chats
   const inboxOpen = useAppSelector(state => state.messaging.inboxOpen);
+  const inboxExpanded = useAppSelector(state => state.messaging.inboxExpanded);
   // Example counts, replace with real data as needed
   const generalCount = 3;
   const propertyCount = 2;
@@ -92,7 +93,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
     if (isMobile) {
       dispatch(openMobileChat(thread));
     } else {
-      dispatch(openChat(thread));
+      dispatch(openChat({ thread, expanded: inboxExpanded }));
     }
   };
   const handleClose = () => {

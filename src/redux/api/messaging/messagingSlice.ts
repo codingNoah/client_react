@@ -6,17 +6,20 @@ import type { ChatMessage } from '@/modules/messaging/types/chatMessage';
 export interface ChatWindowState {
   thread: Thread;
   minimized?: boolean;
+  expanded?: boolean;
   // Optionally: position, zIndex, etc.
 }
 
 interface MessagingState {
   inboxOpen: boolean;
+  inboxExpanded: boolean;
   openChats: ChatWindowState[];
   activeMobileChat: Thread | null;
 }
 
 const initialState: MessagingState = {
   inboxOpen: false,
+  inboxExpanded: false,
   openChats: [],
   activeMobileChat: null,
 };
@@ -31,10 +34,19 @@ const messagingSlice = createSlice({
     closeInbox(state) {
       state.inboxOpen = false;
     },
-    openChat(state, action: PayloadAction<Thread>) {
-      // Only open if not already open
-      if (!state.openChats.some(c => c.thread.id === action.payload.id)) {
-        state.openChats.push({ thread: action.payload });
+    expandInbox(state) {
+      state.inboxExpanded = true;
+    },
+    minimizeInbox(state) {
+      state.inboxExpanded = false;
+    },
+    toggleInboxExpand(state) {
+      state.inboxExpanded = !state.inboxExpanded;
+    },
+    openChat(state, action: PayloadAction<{ thread: Thread, expanded?: boolean }>) {
+      const { thread, expanded } = action.payload;
+      if (!state.openChats.some(c => c.thread.id === thread.id)) {
+        state.openChats.push({ thread, expanded: expanded ?? true });
       }
     },
     closeChat(state, action: PayloadAction<string | number>) {
@@ -48,10 +60,27 @@ const messagingSlice = createSlice({
         state.openChats.push(chat);
       }
     },
+    expandChat(state, action: PayloadAction<string | number>) {
+      const chat = state.openChats.find(c => c.thread.id === action.payload);
+      if (chat) {
+        chat.expanded = true;
+      }
+    },
+
     minimizeChat(state, action: PayloadAction<string | number>) {
       const chat = state.openChats.find(c => c.thread.id === action.payload);
-      if (chat) chat.minimized = true;
+      if (chat) {
+        chat.minimized = true;
+      }
     },
+    
+    toggleChatExpand(state, action: PayloadAction<string | number>) {
+      const chat = state.openChats.find(c => c.thread.id === action.payload);
+      if (chat) {
+        chat.expanded = !chat.expanded;
+      }
+    },
+
     restoreChat(state, action: PayloadAction<string | number>) {
       const chat = state.openChats.find(c => c.thread.id === action.payload);
       if (chat) chat.minimized = false;
@@ -78,10 +107,15 @@ const messagingSlice = createSlice({
 export const {
   openInbox,
   closeInbox,
+  expandInbox,
+  minimizeInbox,
+  toggleInboxExpand,
   openChat,
   closeChat,
   focusChat,
+  expandChat,
   minimizeChat,
+  toggleChatExpand,
   restoreChat,
   openMobileChat,
   closeMobileChat,
