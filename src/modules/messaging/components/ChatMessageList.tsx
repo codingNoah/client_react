@@ -14,7 +14,7 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, onLoadM
   // I can use a library or custom logic here
 
   return (
-    <div className="flex w-full flex-col-reverse gap-2 overflow-y-auto h-full px-2 py-4">
+    <div className="flex w-full flex-col-reverse gap-2 overflow-y-auto h-full px-2 py-4" style={{ scrollbarWidth: 'none' }}>
       {isLoading && <div className="text-center text-muted-foreground py-2">Loading...</div>}
       {hasMore && (
         <button
