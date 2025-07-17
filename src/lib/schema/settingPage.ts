@@ -31,3 +31,5 @@ export const AccountSettingsSchema = passwordSchema.extend({
     path: ["confirmPassword"], 
     message: "Passwords do not match.",
 })
+
+export type TAccountSettingsSchema = z.infer<typeof AccountSettingsSchema>;
