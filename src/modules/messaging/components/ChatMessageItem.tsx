@@ -9,10 +9,13 @@ export interface ChatMessageItemProps {
 }
 
 const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage }) => {
+  const isOwn = chatMessage.senderId === 'me';
+  const alignment = isOwn ? 'ml-auto' : 'mr-auto';
+
   // Deleted message
   if (chatMessage.isDeleted) {
     return (
-      <div className="flex flex-col items-start">
+      <div className={`flex flex-col w-3/4 ${alignment}`}>
         <span className="italic text-xs text-muted-foreground">This message was deleted</span>
         <span className="text-xs text-muted-foreground mt-1">{chatMessage.time}</span>
       </div>
@@ -30,11 +33,21 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage }) => {
   }
 
   return (
-    <div className={`flex flex-col ${chatMessage.senderId === 'me' ? 'items-end' : 'items-start'}`}>
+    <div className={`flex flex-col w-3/4 ${alignment}`}>
       {chatMessage.isReply && chatMessage.replyTo && (
         <ChatMessageReplyPreview replyTo={chatMessage.replyTo} />
       )}
-      <div className={`rounded-lg px-3 py-2 shadow-sm ${chatMessage.senderId === 'me' ? 'bg-primary text-primary-foreground' : 'bg-card text-card-foreground'}`}>
+      <div
+        className={`
+          rounded-[2.625rem]
+          pt-1
+          pr-4
+          pb-1
+          pl-6
+          shadow-sm
+          ${isOwn ? 'bg-primary text-primary-foreground' : 'bg-card text-card-foreground'}
+        `}
+      >
         {chatMessage.content}
         {chatMessage.editedAt && <span className="ml-2 text-xs italic">(edited)</span>}
         <ChatMessageAttachmentGrid attachments={chatMessage.attachments || []} />

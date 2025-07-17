@@ -10,6 +10,7 @@ import SearchIcon from "@/assets/images/search_icon.svg"
 import type { Thread } from './MessageListItem';
 import { useAppDispatch, useAppSelector } from '@/redux/hook';
 import { openChat, openMobileChat, closeInbox } from '@/redux/api/messaging/messagingSlice';
+import { sampleThread } from '@/redux/api/messaging/seed'
 
 interface MessagePopupProps {
   onClose?: () => void;
@@ -36,7 +37,11 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       lastMessageStatus: 'unread' as const,
       time: 'Today, 9.52pm',
       unreadCount: 1,
+      messages: []
     },
+
+    sampleThread,
+    
     {
       id: 2,
       avatars: [
@@ -48,6 +53,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       lastMessageStatus: 'unread' as const,
       time: 'Today, 9.52pm',
       unreadCount: 1,
+      messages: []
     },
     {
       id: 3,
@@ -63,6 +69,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       lastMessageStatus: 'read' as const,
       time: 'Today, 9.52pm',
       unreadCount: 2,
+      messages: []
     },
     {
       id: 4,
@@ -77,6 +84,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       lastMessageStatus: 'read' as const,
       time: 'Today, 9.52pm',
       unreadCount: 2,
+      messages:[]
     },
   ];
   const [activeTab, setActiveTab] = useState<'general' | 'property'>('general');

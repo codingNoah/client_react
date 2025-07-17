@@ -11,10 +11,10 @@ interface ChatMessageListProps {
 
 const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, onLoadMore, hasMore, isLoading }) => {
   // Placeholder for infinite scroll logic
-  // You can use a library or custom logic here
+  // I can use a library or custom logic here
 
   return (
-    <div className="flex flex-col-reverse gap-2 overflow-y-auto h-full px-2 py-4">
+    <div className="flex w-full flex-col-reverse gap-2 overflow-y-auto h-full px-2 py-4">
       {isLoading && <div className="text-center text-muted-foreground py-2">Loading...</div>}
       {hasMore && (
         <button
