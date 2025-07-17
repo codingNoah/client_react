@@ -22,8 +22,7 @@ import { appToast } from '@/lib/appToast';
 import { useLoginMutation } from '@/redux/api/auth/authApi';
 import { useAppDispatch } from '@/redux/hook';
 import { logIn } from '@/redux/api/auth/userSlice'; // Import the login action
-import { isFetchBaseQueryError } from '@/redux/api/utils';
-import type { ApiResponse } from '@/redux/api/type';
+import { useApiMutation } from '@/hooks/useApiMutation';
 
 // A simple dummy logo component using SVG
 const Logo = () => <img src={HomedispoLogo} alt="Home Dispo Logo" className="w-36 h-12 " />;
@@ -45,52 +44,61 @@ export function LoginForm() {
             password: "",
         },
     })
+    const [executeLogin, { isLoading }] = useApiMutation(
+        login,
+        {
+            // 3. Define the condition for a true "business success"
+            checkSuccess: (response) => response.success && !!response.data,
 
-    // 2. Define the submit handler function
-    async function onSubmit(values: TloginSchema) {
-        // This function will only be called if validation is successful.
-        // The `values` object is fully type-safe!
+            // 4. This runs ONLY if `checkSuccess` returns true
+            onSuccess: (response) => {
+                // `response.data` is guaranteed to exist here because of `checkSuccess`
+                dispatch(logIn({
+                    token: {
+                        accessToken: response.data?.accessToken || "",
+                        idToken: response.data?.idToken || "",
+                        refreshToken: response.data?.refreshToken || ""
+                    },
+                    user: {} // Assuming you populate this later
+                }));
+                appToast.success("Login successful", {
+                    description: "Welcome back!",
+                });
+                navigate("/rei-directory");
+            },
 
-        try {
-            const response = await login(values).unwrap();
-            console.log("Login response:", response);
-            if (!response.success) {
+            // 5. This runs if the API call succeeded (2xx) but `checkSuccess` failed
+            onBusinessError: (response) => {
                 appToast.error("Login failed", {
                     description: response.message || "Please check your credentials and try again.",
                 });
-                return;
-            }
-            if (!response.data) {
-                appToast.error("Login failed", {
-                    description: "No user data returned. Please try again.",
-                });
-                return;
-            }
-            dispatch(logIn({
-                token: {
-                    accessToken: response.data.accessToken,
-                    idToken: response.data.idToken,
-                    refreshToken: response.data.refreshToken
-                },
-                user: {}
-            }))
-            appToast.success("Login successful", {
-                description: "Welcome back!",
-            });
-            navigate("/rei-directory");
-        } catch (error) {
-            if (isFetchBaseQueryError(error)) {
-                const data = (error.data as ApiResponse);
-                appToast.error("Login failed", {
-                    description: (data.message || "Please try again later."),
-                });
-            } else {
-                appToast.error("Login failed", {
-                    description: "Please try again later.",
-                });
-            }
-        }
+            },
 
+            // 6. This runs for API errors (4xx, 5xx)
+            onApiError: (data, args) => {
+                const errorData = data; // Safely cast here
+                appToast.error("Login failed", {
+                    description: (errorData.message || "Please try again later."),
+                });
+
+                // Check if a key called action in errorData.error exists
+                if (errorData.error?.action) {
+                    if (errorData.error.action === "Redirect_to_otp_confirmation_page") {
+                        navigate("/email-2fa-otp", {
+                            state: {
+                                email: args.email
+                            },
+                        });
+                    }
+                }
+            }
+
+            // Note: We can omit `onGenericError` to use the default toast message
+            // from the hook for network issues.
+        }
+    );
+    async function onSubmit(values: TloginSchema) {
+        executeLogin(values);
     }
 
     return (
@@ -160,7 +168,7 @@ export function LoginForm() {
 
                         type="submit"
                         className="w-full !mt-6 "
-                        isLoading={form.formState.isSubmitting}
+                        isLoading={isLoading}
                         loadingText="Logging in..."
                     >
                         Login
