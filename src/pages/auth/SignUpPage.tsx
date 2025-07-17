@@ -26,8 +26,7 @@ import { useNavigate } from "react-router";
 
 import { useSignupMutation } from "@/redux/api/auth/authApi"
 import { appToast } from "@/lib/appToast"
-import { isFetchBaseQueryError } from "@/redux/api/utils"
-import type { ApiResponse } from "@/redux/api/type"
+import { useApiMutation } from "@/hooks/useApiMutation"
 
 // A simple dummy logo component using SVG
 const Logo = () => <img src={HomedispoLogo} alt="Home Dispo Logo" className="w-36 h-12 " />;
@@ -50,73 +49,61 @@ export function SignUpPage() {
     })
 
     // 3. Define the submit handler
-    async function onSubmit(values: TSignUpSchema) {
-        try {
-            const response = await signup({
-                email: values.email,
-                password: values.password,
-                name: values.fullName,
-                phone_number: values.phoneNumber, // Clean the phone number to digits only
-            }).unwrap();
+    const [executeSignup] = useApiMutation(
+        signup,
+        {
+            // A. Define what a true "success" means.
+            // This handles the `if (response.success)` check.
+            checkSuccess: (response) => response.success,
 
-            // navigate user with more data to the next page
-            if (response.success) {
+            // B. Define what to do on a true success.
+            // This replaces the main success block in your `try` statement.
+            onSuccess: (_, args) => {
+                // `args` is the object passed to executeSignup, containing all form values.
                 appToast.success("Signup successful", {
                     description: "Welcome aboard!",
                 });
                 navigate("/email-2fa-otp", {
                     state: {
-                        email: values.email,
-                        fullName: values.fullName,
-                        phoneNumber: values.phoneNumber,
+                        email: args.email,
+                        fullName: args.name,
+                        phoneNumber: args.phone_number,
                     }
-                })
-                return;
-            }
+                });
+            },
 
-            console.log("SIGN UP RESPONSE:", response);
-
-
-
-            if (!response.success) {
-                // Handle the error case
-                console.error("Signup failed:", response.message);
-
+            // C. Define what to do on a business logic failure (200 OK, but success: false).
+            // This handles the `if (!response.success)` block.
+            onBusinessError: (data) => {
                 appToast.error("Signup failed", {
-                    description: response.message || "Please try again later.",
-                })
-                return;
-            }
-
-            appToast.success("Signup successful", {
-                description: "Welcome aboard!",
-            });
-
-
-            console.log("SIGN UP SUCCESSFUL:", {
-                fullName: values.fullName,
-                email: values.email,
-                // The phone number is the clean, raw string of digits
-                phoneNumber: values.phoneNumber,
-                password: values.password, // You'd typically only send the main password
-                termsAccepted: values.terms,
-            });
-            console.log("Form submitted with:", values)
-
-        } catch (error) {
-            if (isFetchBaseQueryError(error)) {
-                const data = (error.data as ApiResponse);
-                appToast.error("Login failed", {
-                    description: (data.message || "Please try again later."),
+                    description: data.message || "Please try again later.",
                 });
-            } else {
-                appToast.error("Login failed", {
-                    description: "Please try again later.",
-                });
-            }
-        }        // In a real app, you would make an API call here to register the user.
-    }
+            },
 
+            // D. Define what to do on an API error (4xx/5xx status).
+            // This replaces the `isFetchBaseQueryError` block in your `catch`.
+            // The `data` here is already typed as ApiResponse.
+            onApiError: (data) => {
+                appToast.error("Signup failed", {
+                    description: data.message || "An unknown API error occurred.",
+                });
+            },
+
+            // E. (Optional) The hook has a default fallback for generic/network errors,
+            // which is sufficient here. You don't need to implement onGenericError
+            // unless you want custom behavior.
+        }
+    );
+
+    // 3. Your onSubmit function is now incredibly simple and clean.
+    async function onSubmit(values: TSignUpSchema) {
+        await executeSignup({
+            email: values.email,
+            password: values.password,
+            name: values.fullName,
+            phone_number: values.phoneNumber,
+        });
+      }
     return (
         <div className="w-full">
             <div className='flex flex-col items-center mb-8 gap-4'>
