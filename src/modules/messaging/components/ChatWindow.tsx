@@ -27,7 +27,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ thread, onClose, onMinimize, on
         left: 'auto',
         bottom: '-2px',
       }}
-      onClick={onFocus}
+      // onClick={onFocus}
     >
       {/* Chat content - no separate header, ChatView handles it */}
       <div className="flex-1 min-h-0">
