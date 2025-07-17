@@ -12,9 +12,10 @@ interface ChatViewProps {
   onBack: () => void;
   isMobile: boolean;
   onMinimize?: () => void;
+  isChatWindow: boolean;
 }
 
-const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimize }) => {
+const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimize, isChatWindow }) => {
   const dispatch = useDispatch();
   // Get the up-to-date thread from Redux (by id)
   const reduxThread = useSelector((state: RootState) =>
@@ -39,7 +40,7 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
       <ChatViewHeader thread={thread} isMobile={isMobile} onBack={onBack} onMinimize={onMinimize} />
       {/* Chat messages */}
       <div className="flex-1 overflow-y-auto">
-        <ChatMessageList chatMessages={messages} />
+        <ChatMessageList isChatWindow={isChatWindow} chatMessages={messages} />
       </div>
       {/* Input area */}
       <div className="py-2 px-3">

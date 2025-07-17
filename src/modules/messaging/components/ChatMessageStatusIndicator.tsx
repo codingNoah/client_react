@@ -1,5 +1,11 @@
 import React from 'react';
 import type { ChatMessageStatus } from '../types/chatMessage';
+import Delivered from '@/assets/images/delivered.svg';
+import Read from '@/assets/images/message_eye.svg';
+import Sent from '@/assets/images/tick.svg';
+import Pending from '@/assets/images/pending.svg';
+import Failed from '@/assets/images/failure.svg';
+
 
 interface ChatMessageStatusIndicatorProps {
   status?: ChatMessageStatus;
@@ -10,24 +16,24 @@ const ChatMessageStatusIndicator: React.FC<ChatMessageStatusIndicatorProps> = ({
   let label = '';
   switch (status) {
     case 'pending':
-      label = '⏳';
+      label = Pending;
       break;
     case 'sent':
-      label = '✓';
+      label = Sent;
       break;
     case 'delivered':
-      label = '✓✓';
+      label = Delivered;
       break;
     case 'read':
-      label = '👁️';
+      label = Read;
       break;
     case 'failed':
-      label = '❌';
+      label = Failed;
       break;
     default:
       label = '';
   }
-  return <span className="ml-2 text-xs">{label}</span>;
+  return <span><img src={label} alt={status} className="inline w-4 h-4 align-text-bottom" /></span>;
 };
 
 export default ChatMessageStatusIndicator; 

@@ -2,7 +2,6 @@ import React from 'react';
 import type { Thread } from './MessageListItem';
 import ChatView from './ChatView';
 
-
 interface ChatWindowProps {
   thread: Thread;
   onClose: () => void;
@@ -36,6 +35,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ thread, onClose, onMinimize, on
           onBack={onClose} 
           isMobile={false} 
           onMinimize={onMinimize}
+          isChatWindow={true}
         />
       </div>
     </div>
