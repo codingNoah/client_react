@@ -1,4 +1,4 @@
-import { LogOut, LogOutIcon, Menu, Moon, MoreVertical, Search, Sun } from 'lucide-react'
+import { LogOutIcon, Menu, Moon,  Search, Sun } from 'lucide-react'
 
 import REILogo from '@/assets/rei_logo.svg'
 import MobileLogo from '@/assets/images/homedipo_icon.svg'
@@ -23,6 +23,11 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { useSidebar } from '@/context/SidebarContext'
 import { useTheme } from '@/components/theme-provider'
 import { Link } from 'react-router'
+import { useDispatch, useSelector } from 'react-redux';
+import { openInbox, closeInbox } from '@/redux/api/messaging/messagingSlice';
+import { useRef } from 'react';
+import InboxPanel from '@/modules/messaging/components/MessagePopup';
+import type { RootState } from '@/redux/store';
 
 // Custom SVG Icons (you can replace these with your own SVGs)
 const ChatIcon = () => (
@@ -68,11 +73,66 @@ const AppsIcon = () => (
     </svg>
 )
 
+const MessagingSection = () => {
+    const isMobile = useIsMobile();
+    const dispatch = useDispatch();
+    const inboxOpen = useSelector((state: RootState) => state.messaging.inboxOpen);
+    const closeTimeout = useRef<NodeJS.Timeout | null>(null);
 
+    const handleOpen = () => {
+        if (closeTimeout.current) clearTimeout(closeTimeout.current);
+        dispatch(openInbox());
+    };
+    const handleClose = () => {
+        closeTimeout.current = setTimeout(() => {
+            dispatch(closeInbox());
+        }, 200); // Debounce close for better UX
+    };
+
+    if (isMobile) {
+        return (
+            <>
+                <button
+                    className='relative p-2 text-success hover:text-success/80 transition-colors'
+                    onClick={handleOpen}
+                >
+                    <ChatIcon />
+                    <span className='absolute -top-1 -right-1 bg-success text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium'>
+                        1
+                    </span>
+                </button>
+                {inboxOpen && (
+                    <InboxPanel onClose={() => dispatch(closeInbox())} />
+                )}
+            </>
+        );
+    }
+    // Desktop: open on hover, close on mouse leave
+    return (
+        <div
+            className='relative'
+            onMouseEnter={handleOpen}
+            onMouseLeave={handleClose}
+        >
+            <button
+                className='relative p-2 text-success hover:text-success/80 transition-colors'
+            >
+                <ChatIcon />
+                <span className='absolute -top-1 -right-1 bg-success text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium'>
+                    1
+                </span>
+            </button>
+            {inboxOpen && (
+                <InboxPanel onClose={() => dispatch(closeInbox())} />
+            )}
+        </div>
+    );
+};
 
 const MobileTopNavBar = () => {
-    const { toggleMobileSidebar } = useSidebar()
-     const { setTheme } = useTheme()
+    const { toggleMobileSidebar } = useSidebar();
+    const { setTheme } = useTheme();
+    const dispatch = useDispatch();
     return (
         <header className='bg-card border-b px-4 py-2'>
             <div className='flex items-center justify-between'>
@@ -89,9 +149,7 @@ const MobileTopNavBar = () => {
                     <Button variant='outline' size='icon'>
                         <Search className='h-5 w-5' />
                     </Button>
-                    <Button variant='outline' size='icon'>
-                        <ChatIcon />
-                    </Button>
+                    <MessagingSection />
                     <Button variant='outline' size='icon'>
                         <NotificationIcon />
                     </Button>
@@ -185,10 +243,11 @@ const MobileTopNavBar = () => {
     )
 }
 const TopNavBar = () => {
-    const isMobile: boolean = useIsMobile()
+    const isMobile: boolean = useIsMobile();
+    const dispatch = useDispatch();
 
     if (isMobile) {
-        return <MobileTopNavBar />
+        return <MobileTopNavBar />;
     }
 
     return (
@@ -221,13 +280,7 @@ const TopNavBar = () => {
                         <ModeToggle />
                         {/* <ThemeToggle /> */}
                         {/* Chat Icon */}
-                        <button className='relative p-2 text-success hover:text-success/80 transition-colors'>
-                            <ChatIcon />
-                            <span className='absolute -top-1 -right-1 bg-success text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium'>
-                                1
-                            </span>
-                        </button>
-
+                        <MessagingSection />
                         {/* Notification Icon */}
                         <button className='relative p-2 text-warning hover:text-warning/80 transition-colors'>
                             <NotificationIcon />
@@ -241,14 +294,12 @@ const TopNavBar = () => {
                             <AppsIcon />
                         </button>
                     </div>
-
                     {/* User Profile Dropdown */}
-
                     <UserAvatar />
                 </div>
             </div>
         </header>
-    )
-}
+    );
+};
 
 export default TopNavBar

@@ -4,17 +4,17 @@ import TopNavBar from '@/modules/AppNav/TopNavBar'
 import { useEffect } from 'react'
 import { Outlet } from 'react-router'
 import { useNavigate } from 'react-router'
+import type { RootState } from '@/redux/store';
+import MessagingOverlay from '@/modules/messaging/components/MessagingOverlay';
 
 function AppLayout() {
     const { isLoggedIn } = useAuth();
     const navigate = useNavigate();
     // Redirect to login if not authenticated
     useEffect(() => {
-
         if (!isLoggedIn) {
             navigate('/login');
         }
-
     }, [isLoggedIn, navigate]);
     // If the user is not logged in, redirect to the login page
     return (
@@ -28,6 +28,8 @@ function AppLayout() {
                     <Outlet />
                 </div>
             </div>
+            {/* Messaging overlay for chat windows and mobile chat modal */}
+            <MessagingOverlay />
         </div>
     )
 }
