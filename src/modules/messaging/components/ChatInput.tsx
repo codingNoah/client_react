@@ -1,0 +1,157 @@
+"use client"
+
+import React, { useState, useRef, useEffect } from "react"
+import { Paperclip, Smile, Send } from "lucide-react"
+
+interface ChatInputProps {
+  onSendMessage?: (message: string) => void
+  onAttachFile?: () => void
+  onEmojiClick?: () => void
+  placeholder?: string
+  disabled?: boolean
+}
+
+const ChatInput: React.FC<ChatInputProps> = ({
+  onSendMessage,
+  onAttachFile,
+  onEmojiClick,
+  placeholder = "",
+  disabled = false,
+}) => {
+  const [message, setMessage] = useState("")
+  const [isExpanded, setIsExpanded] = useState(false)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const value = e.target.value
+    setMessage(value)
+    setIsExpanded(value.length > 0)
+
+    // Auto-resize textarea
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "auto"
+      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 120)}px`
+    }
+  }
+
+  const handleSendMessage = () => {
+    if (message.trim() && onSendMessage && !disabled) {
+      onSendMessage(message.trim())
+      setMessage("")
+      setIsExpanded(false)
+
+      // Reset textarea height
+      if (textareaRef.current) {
+        textareaRef.current.style.height = "auto"
+      }
+    }
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault()
+      handleSendMessage()
+    }
+  }
+
+  const handleAttachFile = () => {
+    if (onAttachFile && !disabled) {
+      onAttachFile()
+    }
+  }
+
+  const handleEmojiClick = () => {
+    if (onEmojiClick && !disabled) {
+      onEmojiClick()
+    }
+  }
+
+  useEffect(() => {
+    if (textareaRef.current && !message) {
+      textareaRef.current.style.height = "auto"
+    }
+  }, [message])
+
+  return (
+    <div
+      className={`
+        flex items-end gap-3 p-1 bg-surface-3 rounded-[0.75rem] 
+        transition-all duration-200 ease-in-out
+        ${disabled ? "opacity-50 cursor-not-allowed" : ""}
+      `}
+    >
+      {/* Attachment Button */}
+      <button
+        onClick={handleAttachFile}
+        disabled={disabled}
+        className="flex-shrink-0 p-2 text-muted-foreground hover:text-foreground transition-colors duration-200 hover:bg-accent rounded-full disabled:cursor-not-allowed"
+        aria-label="Attach file"
+        type="button"
+      >
+        <Paperclip className="w-5 h-5" />
+      </button>
+
+      {/* Text Input */}
+      <div className="flex-1 relative">
+        <textarea
+          ref={textareaRef}
+          value={message}
+          onChange={handleInputChange}
+          onKeyDown={handleKeyDown}
+          placeholder={placeholder}
+          disabled={disabled}
+          rows={1}
+          className={`
+            w-full resize-none bg-transparent border-none outline-none
+            text-foreground placeholder-muted-foreground
+            font-sans text-sm leading-5
+            transition-all duration-200 ease-in-out
+            disabled:cursor-not-allowed
+            ${isExpanded ? "py-2" : "py-1"}
+          `}
+          style={{
+            minHeight: "24px",
+            maxHeight: "120px",
+            overflow: "hidden",
+          }}
+        />
+        {!message && !isExpanded && (
+          <div className="absolute left-0 top-1/2 -translate-y-1/2 text-muted-foreground text-sm font-medium pointer-events-none">
+            Aa
+          </div>
+        )}
+      </div>
+
+      {/* Emoji Button */}
+      <button
+        onClick={handleEmojiClick}
+        disabled={disabled}
+        className="flex-shrink-0 py-2 text-muted-foreground hover:text-foreground transition-colors duration-200 hover:bg-accent rounded-full disabled:cursor-not-allowed"
+        aria-label="Add emoji"
+        type="button"
+      >
+        <Smile className="w-5 h-5" />
+      </button>
+
+      {/* Send Button */}
+      <button
+        onClick={handleSendMessage}
+        disabled={disabled || !message.trim()}
+        className={`
+          flex-shrink-0 py-2 mr-1.5 rounded-full transition-all duration-200
+          ${
+            message.trim() && !disabled
+              ? "text-muted-foreground"
+              : "bg-muted text-muted-foreground cursor-not-allowed"
+          }
+        `}
+        aria-label="Send message"
+        type="button"
+      >
+        <Send className="w-5 h-5" />
+      </button>
+    </div>
+  )
+}
+
+export default ChatInput

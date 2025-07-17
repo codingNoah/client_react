@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Thread } from './MessageListItem';
 import ChatView from './ChatView';
-import UserProfileCluster from '@/components/shared/UserProfileCluster';
+
 
 interface ChatWindowProps {
   thread: Thread;

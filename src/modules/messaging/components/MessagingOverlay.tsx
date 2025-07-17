@@ -2,7 +2,7 @@ import React from 'react';
 import { useAppDispatch, useAppSelector } from '@/redux/hook';
 import ChatWindow from './ChatWindow';
 import ChatView from './ChatView';
-import { closeChat, minimizeChat, restoreChat, focusChat, closeMobileChat } from '@/redux/api/messaging/messagingSlice';
+import { closeChat, minimizeChat, focusChat, closeMobileChat } from '@/redux/api/messaging/messagingSlice';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 const MessagingOverlay: React.FC = () => {

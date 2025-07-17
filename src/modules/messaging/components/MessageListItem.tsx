@@ -33,7 +33,7 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
       {/* Main content */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1">
-          <span className="font-semibold text-base truncate text-card-foreground">{names}</span>
+          <span className="font-[500] text-base truncate text-card-foreground">{names}</span>
           {badgeIcon && <span className="ml-1">{badgeIcon}</span>}
         </div>
         <div className="flex items-center gap-1 text-muted-foreground text-sm truncate">
