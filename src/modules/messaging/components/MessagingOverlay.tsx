@@ -11,26 +11,16 @@ const MessagingOverlay: React.FC = () => {
   const activeMobileChat = useAppSelector(state => state.messaging.activeMobileChat);
   const isMobile = useIsMobile();
 
-  // Debug logging
-  console.log('MessagingOverlay render:', {
-    openChats,
-    activeMobileChat,
-    isMobile,
-    openChatsLength: openChats.length
-  });
-
-  // Desktop: render all open chat windows
+  // Desktop: render all open (non-minimized) chat windows
   if (!isMobile) {
-    console.log('Rendering desktop chat windows:', openChats.length);
     return (
       <>
-        {openChats.map((c, i) => (
+        {openChats.filter(c => !c.minimized).map((c, i) => (
           <ChatWindow
             key={c.thread.id}
             thread={c.thread}
-            minimized={c.minimized}
             zIndex={100 + i}
-            index={i} // Pass the index for horizontal positioning
+            index={i}
             onClose={() => dispatch(closeChat(c.thread.id!))}
             onMinimize={() => dispatch(minimizeChat(c.thread.id!))}
             onFocus={() => dispatch(focusChat(c.thread.id!))}
@@ -42,7 +32,6 @@ const MessagingOverlay: React.FC = () => {
 
   // Mobile: render modal ChatView if active
   if (isMobile && activeMobileChat) {
-    console.log('Rendering mobile chat modal');
     return (
       <div className="fixed inset-0 z-[200] flex items-end">
         <div className="w-full h-[calc(100vh-3.75rem)] bg-card rounded-t-xl shadow-lg">
@@ -52,7 +41,6 @@ const MessagingOverlay: React.FC = () => {
     );
   }
 
-  console.log('MessagingOverlay returning null');
   return null;
 };
 

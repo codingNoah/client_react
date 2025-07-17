@@ -2,7 +2,7 @@ import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import type { Thread } from '@/modules/messaging/components/MessageListItem';
 
-interface ChatWindowState {
+export interface ChatWindowState {
   thread: Thread;
   minimized?: boolean;
   // Optionally: position, zIndex, etc.

@@ -6,6 +6,7 @@ import { Outlet } from 'react-router'
 import { useNavigate } from 'react-router'
 import type { RootState } from '@/redux/store';
 import MessagingOverlay from '@/modules/messaging/components/MessagingOverlay';
+import MinimizedChatsBar from '@/modules/messaging/components/MinimizedChatsBar';
 
 function AppLayout() {
     const { isLoggedIn } = useAuth();
@@ -30,6 +31,7 @@ function AppLayout() {
             </div>
             {/* Messaging overlay for chat windows and mobile chat modal */}
             <MessagingOverlay />
+            <MinimizedChatsBar />
         </div>
     )
 }
