@@ -1,6 +1,7 @@
 import React from 'react';
 import UserProfileCluster from '@/components/shared/UserProfileCluster';
 import Eye from '@/assets/images/eye.svg'
+import type { ChatMessage } from '@/modules/messaging/types/chatMessage';
 export interface Thread {
   id?: string | number;
   avatars: string[];
@@ -10,6 +11,7 @@ export interface Thread {
   lastMessageStatus?: 'read' | 'unread' | 'sent';
   time: string;
   unreadCount?: number;
+  messages: ChatMessage[];
 }
 
 export interface MessageListItemProps extends Thread {

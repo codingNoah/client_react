@@ -1,6 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import type { Thread } from '@/modules/messaging/components/MessageListItem';
+import type { ChatMessage } from '@/modules/messaging/types/chatMessage';
 
 export interface ChatWindowState {
   thread: Thread;
@@ -31,14 +32,9 @@ const messagingSlice = createSlice({
       state.inboxOpen = false;
     },
     openChat(state, action: PayloadAction<Thread>) {
-      console.log('openChat reducer called with:', action.payload);
-      console.log('Current openChats:', state.openChats);
       // Only open if not already open
       if (!state.openChats.some(c => c.thread.id === action.payload.id)) {
         state.openChats.push({ thread: action.payload });
-        console.log('Added chat to openChats. New length:', state.openChats.length);
-      } else {
-        console.log('Chat already open, not adding');
       }
     },
     closeChat(state, action: PayloadAction<string | number>) {
@@ -60,6 +56,15 @@ const messagingSlice = createSlice({
       const chat = state.openChats.find(c => c.thread.id === action.payload);
       if (chat) chat.minimized = false;
     },
+    // Append a message to a thread by threadId
+    appendMessageToThread(state, action: PayloadAction<{ threadId: string | number, message: ChatMessage }>) {
+      const { threadId, message } = action.payload;
+      const chat = state.openChats.find(c => c.thread.id === threadId);
+      if (chat) {
+        if (!chat.thread.messages) chat.thread.messages = [];
+        chat.thread.messages.unshift(message); // Add to start for reverse order
+      }
+    },
     // Mobile-specific
     openMobileChat(state, action: PayloadAction<Thread>) {
       state.activeMobileChat = action.payload;
@@ -80,6 +85,7 @@ export const {
   restoreChat,
   openMobileChat,
   closeMobileChat,
+  appendMessageToThread,
 } = messagingSlice.actions;
 
 export default messagingSlice.reducer;

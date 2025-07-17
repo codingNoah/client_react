@@ -1,6 +1,11 @@
 import ChatViewHeader from '@/modules/messaging/components/ChatViewHeader';
 import ChatInput from '@/modules/messaging/components/ChatInput';
 import type { Thread } from './MessageListItem';
+import { useSelector, useDispatch } from 'react-redux';
+import { appendMessageToThread } from '@/redux/api/messaging/messagingSlice';
+import ChatMessageList from '@/modules/messaging/components/ChatMessageList';
+import type { RootState } from '@/redux/store';
+import type { ChatMessage } from '@/modules/messaging/types/chatMessage';
 
 interface ChatViewProps {
   thread: Thread;
@@ -10,18 +15,35 @@ interface ChatViewProps {
 }
 
 const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimize }) => {
-  if (!thread) return null;
+  const dispatch = useDispatch();
+  // Get the up-to-date thread from Redux (by id)
+  const reduxThread = useSelector((state: RootState) =>
+    state.messaging.openChats.find(c => c.thread.id === thread.id)?.thread
+  );
+  const messages = reduxThread?.messages || [];
+
+  const handleSendMessage = (text: string) => {
+    const newMessage: ChatMessage = {
+      id: Date.now().toString(),
+      senderId: 'me',
+      content: text,
+      time: new Date().toLocaleTimeString(),
+      status: 'pending',
+    };
+    dispatch(appendMessageToThread({ threadId: thread.id!, message: newMessage }));
+  };
+
   return (
     <div className="flex flex-col rounded-tr-[1rem] rounded-tl-[1rem] h-full w-full bg-card">
       {/* Header */}
       <ChatViewHeader thread={thread} isMobile={isMobile} onBack={onBack} onMinimize={onMinimize} />
-      {/* Chat content placeholder */}
-      <div className="flex-1 flex flex-col justify-center items-center text-muted-foreground">
-        <span>Chat view for <b>{thread.names}</b> (implement messages here)</span>
+      {/* Chat messages */}
+      <div className="flex-1 overflow-y-auto">
+        <ChatMessageList chatMessages={messages} />
       </div>
-      {/* Input area placeholder */}
+      {/* Input area */}
       <div className="py-2 px-3">
-        <ChatInput />
+        <ChatInput onSendMessage={handleSendMessage} />
       </div>
     </div>
   );
