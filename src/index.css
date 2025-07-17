@@ -38,6 +38,10 @@
   --sidebar-border: hsl(218 26% 92%);
   --sidebar-ring: hsl(216 99% 40%);
 
+  /* Custom surface variables in HSL */
+  --color-surface-1: hsl(210, 20%, 98%); /* #F9FAFB */
+  --color-surface-2: hsl(230, 20%, 94%); /* #ECEDF3 */
+
   --font-sans: Inter, sans-serif;
   --font-serif: Source Serif 4, serif;
   --font-mono: IBM Plex Mono, monospace;
@@ -87,6 +91,10 @@
   --sidebar-accent-foreground: hsl(218 26% 92%);
   --sidebar-border: hsl(218 26% 25%);
   --sidebar-ring: hsl(216 98% 50%);
+
+  /* Custom surface variables in HSL for dark mode */
+  --color-surface-1: hsl(220, 13%, 12%); /* dark equivalent for #F9FAFB */
+  --color-surface-2: hsl(228, 12%, 17%); /* dark equivalent for #ECEDF3 */
   
   --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
   --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
@@ -130,6 +138,9 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground, hsl(0 0% 9%));
   --color-sidebar-border: var(--sidebar-border, hsl(0 0% 89%));
   --color-sidebar-ring: var(--sidebar-ring, hsl(0 0% 63%));
+
+  --color-surface-1: var(--color-surface-1, hsl(210, 20%, 98%));
+  --color-surface-2: var(--color-surface-2, hsl(230, 20%, 94%));
 
   /* Unchanged Font, Radius, and Shadow Variables */
   --font-sans: var(--font-sans);
