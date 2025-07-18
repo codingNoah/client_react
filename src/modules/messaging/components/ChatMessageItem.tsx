@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import type { ChatMessage } from '@/modules/messaging/types/chatMessage';
 import ChatMessageReplyPreview from '@/modules/messaging/components/ChatMessageReplyPreview';
 import ChatMessageAttachmentGrid from '@/modules/messaging/components/ChatMessageAttachmentGrid';
 import ChatMessageStatusIndicator from '@/modules/messaging/components/ChatMessageStatusIndicator';
+import MessageOptions from '@/modules/messaging/components/MessageOptions';
+import { useIsMobile } from '@/hooks/use-mobile';
 import clsx from 'clsx';
 
 export interface ChatMessageItemProps {
@@ -18,11 +20,34 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
   const alignment = isOwn ? 'justify-end' : 'justify-start';
   const avatarUrl = chatMessage.senderAvatar || fallbackAvatar;
   const showAvatar = chatMessage.senderId !== previousSenderId;
+  const isMobile = useIsMobile();
+  const [showEllipsis, setShowEllipsis] = useState(false);
+  const itemRef = useRef<HTMLDivElement>(null);
+
+  // For mobile: show ellipsis on tap, hide on outside tap
+  useEffect(() => {
+    if (!isMobile || !showEllipsis) return;
+    function handleClick(e: MouseEvent) {
+      if (itemRef.current && !itemRef.current.contains(e.target as Node)) {
+        setShowEllipsis(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, [isMobile, showEllipsis]);
+
+  // Message options placement
+  const optionsPlacement = isOwn
+    ? 'left-0 -translate-x-full'
+    : 'right-0 translate-x-full';
 
   // Deleted message
   if (chatMessage.isDeleted) {
     return (
-      <div className={clsx('flex items-end', alignment)}>
+      <div
+        className={clsx('flex items-end', alignment, 'relative')}
+        ref={itemRef}
+      >
         {/* Avatar for received */}
         {!isOwn && (
           showAvatar ? (
@@ -69,7 +94,13 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
   }
 
   return (
-    <div className={clsx('flex items-end', alignment)}>
+    <div
+      className={clsx('flex max-w items-end', alignment, 'relative')}
+      ref={itemRef}
+      onClick={() => {
+        if (isMobile) setShowEllipsis(true);
+      }}
+    >
       {/* Avatar for received */}
       {!isOwn && (
         showAvatar ? (
@@ -78,7 +109,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
           <div className="w-6 h-6 mr-2" />
         )
       )}
-      <div className={clsx('flex flex-col max-w-4/5 min-w-1/3')}>
+      <div className={clsx('flex flex-col max-w-4/5 min-w-1/3 group')}>
         {chatMessage.isReply && chatMessage.replyTo && (
           <ChatMessageReplyPreview replyTo={chatMessage.replyTo} />
         )}
@@ -90,6 +121,20 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
             'pt-2 pb-5 px-3'
           )}
         >
+          {/* Message options - inside bubble, vertically centered, opposite avatar */}
+          <div
+            className={clsx(
+              'absolute top-1/2 -translate-y-1/2 z-10',
+              isOwn ? 'left-0 -translate-x-full' : 'right-0 translate-x-full',
+              isMobile
+                ? showEllipsis
+                  ? 'flex'
+                  : 'hidden'
+                : 'hidden group-hover:flex'
+            )}
+          >
+            <MessageOptions />
+          </div>
           <ChatMessageAttachmentGrid attachments={chatMessage.attachments || []} />
           {chatMessage.content}
           {/* Timestamp and status at bottom right, overlaying the bubble */}
