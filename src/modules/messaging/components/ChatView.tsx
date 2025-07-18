@@ -39,7 +39,7 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
       {/* Header */}
       <ChatViewHeader thread={thread} isMobile={isMobile} onBack={onBack} onMinimize={onMinimize} />
       {/* Chat messages */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 message-list-scrollable overflow-y-auto">
         <ChatMessageList isChatWindow={isChatWindow} chatMessages={messages} />
       </div>
       {/* Input area */}
