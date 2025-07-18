@@ -18,9 +18,20 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
   // Deleted message
   if (chatMessage.isDeleted) {
     return (
-      <div className={clsx('flex flex-col w-3/4', alignment)}>
-        <span className="italic text-xs text-muted-foreground">This message was deleted</span>
-        <span className="text-xs text-muted-foreground mt-1">{chatMessage.time}</span>
+      <div className={clsx('flex flex-col max-w-4/5 min-w-1/3', alignment)}>
+        <div
+          className={clsx(
+            'relative shadow-sm break-words bg-surface-2 rounded-[0.25rem] text-card-foreground',
+            isChatWindow ? 'text-[0.75rem]' : 'text-[1rem]',
+            'pt-2 pb-5 px-3'
+          )}
+        >
+          <span className="italic text-xs text-muted-foreground">This message was deleted</span>
+          {/* Timestamp at bottom right, overlaying the bubble */}
+          <div className="flex items-center gap-2 absolute bottom-1 right-3 text-xs text-muted-foreground">
+            <span>{chatMessage.time}</span>
+          </div>
+        </div>
       </div>
     );
   }
@@ -28,24 +39,24 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
   // System message
   if (chatMessage.isSystem) {
     return (
-      <div className="flex flex-col items-center my-2">
-        <span className="text-xs text-muted-foreground bg-accent/40 px-2 py-1 rounded">{chatMessage.content}</span>
+      <div className="flex flex-col w-3/4 items-center my-2">
+        <span className="italic text-xs text-muted-foreground">This message was deleted</span>
         <span className="text-xs text-muted-foreground mt-1">{chatMessage.time}</span>
       </div>
     );
   }
 
   return (
-    <div className={clsx('flex flex-col w-4/5', alignment)}>
+    <div className={clsx('flex flex-col max-w-4/5 min-w-1/3', alignment)}>
       {chatMessage.isReply && chatMessage.replyTo && (
         <ChatMessageReplyPreview replyTo={chatMessage.replyTo} />
       )}
       <div
         className={clsx(
           'relative shadow-sm break-words',
-          isChatWindow ? 'text-[0.75rem] rounded-[1.5rem]' : 'text-[1rem] rounded-[2.625rem]',
-          isOwn ? 'bg-primary text-primary-foreground pr-4' : 'bg-card text-card-foreground',
-          'pt-1 pb-1 pl-6'
+          isChatWindow ? 'text-[0.75rem] rounded-[1.5rem]' : 'text-[1rem] rounded-[2.625rem] ',
+          isOwn ? 'bg-primary text-primary-foreground' : 'bg-card text-card-foreground',
+          'pt-2 pb-5 px-3'
         )}
       >
         <ChatMessageAttachmentGrid attachments={chatMessage.attachments || []} />

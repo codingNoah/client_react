@@ -5,6 +5,7 @@ import Read from '@/assets/images/message_eye.svg';
 import Sent from '@/assets/images/tick.svg';
 import Pending from '@/assets/images/pending.svg';
 import Failed from '@/assets/images/failure.svg';
+import DoubleTick from '@/assets/images/double_tick.svg';
 
 
 interface ChatMessageStatusIndicatorProps {
@@ -16,7 +17,7 @@ const ChatMessageStatusIndicator: React.FC<ChatMessageStatusIndicatorProps> = ({
   let label = '';
   switch (status) {
     case 'pending':
-      label = Pending;
+      label = DoubleTick;
       break;
     case 'sent':
       label = Sent;
