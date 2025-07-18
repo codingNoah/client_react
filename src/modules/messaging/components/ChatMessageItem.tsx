@@ -29,7 +29,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
         <div className={clsx('flex flex-col max-w-4/5 min-w-1/3')}>
           <div
             className={clsx(
-              'relative shadow-sm break-words bg-surface-2 rounded-[0.25rem] text-card-foreground',
+              'relative shadow-sm break-words bg-surface-2 rounded-[0.75rem] text-card-foreground',
               isChatWindow ? 'text-[0.75rem]' : 'text-[1rem]',
               'pt-2 pb-5 px-3'
             )}
@@ -79,18 +79,12 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
         >
           <ChatMessageAttachmentGrid attachments={chatMessage.attachments || []} />
           {chatMessage.content}
-          {chatMessage.editedAt && (
-            <span
-              className="absolute -top-3 right-3 text-xs italic text-primary px-1 rounded z-10"
-            >
-              edited
-            </span>
-          )}
           {/* Timestamp and status at bottom right, overlaying the bubble */}
           <div className={clsx(
             "flex items-center gap-2 absolute bottom-1 right-3 text-xs",
-            isOwn ? "text-gray-200" : "text-black"  
+            isOwn ? "text-gray-200" : "text-muted-foreground"  
           )}>
+            <span className='text-[0.6rem]'>{chatMessage.editedAt ? 'Edited' : ''}</span>
             <span>{chatMessage.time}</span>
             <ChatMessageStatusIndicator status={chatMessage.status} />
           </div>

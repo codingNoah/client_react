@@ -23,7 +23,7 @@ export const sampleThread: Thread = {
     {
       id: '2',
       senderId: 'me',
-      content: 'This message was edited.',
+      content: 'This message was edited now and then so dont get confused with changes in its conentent please.',
       time: '10:01 AM',
       status: 'sent',
       editedAt: '10:02 AM',
