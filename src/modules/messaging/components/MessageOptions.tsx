@@ -1,5 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { EllipsisVertical } from 'lucide-react';
+import Delete from '@/assets/images/delete.svg'
+import Reply from '@/assets/images/Reply.svg';
+import Star from '@/assets/images/star.svg';
+import Pin from '@/assets/images/pin.svg';
+import Edit from'@/assets/images/forward.svg';
+
 
 interface MessageOptionsProps {
   onReply?: () => void;
@@ -11,11 +17,11 @@ interface MessageOptionsProps {
 }
 
 const options = [
-  { label: 'Reply', key: 'reply', icon: <span className="mr-2">↩️</span> },
-  { label: 'Pin', key: 'pin', icon: <span className="mr-2">📌</span> },
-  { label: 'Star', key: 'star', icon: <span className="mr-2">⭐</span> },
-  { label: 'Edit', key: 'edit', icon: <span className="mr-2">✏️</span> },
-  { label: 'Delete', key: 'delete', icon: <span className="mr-2">🗑️</span>, destructive: true },
+  { label: 'Reply', key: 'reply', icon: <span className="mr-2"><img src={Reply} alt="" /></span> },
+  { label: 'Pin', key: 'pin', icon: <span className="mr-2"><img src={Pin} alt="" /></span> },
+  { label: 'Star', key: 'star', icon: <span className="mr-2"><img src={Star} alt="" /></span> },
+  { label: 'Edit', key: 'edit', icon: <span className="mr-2"><img src={Edit} alt="" /></span> },
+  { label: 'Delete', key: 'delete', icon: <span className="mr-2"><img src={Delete} alt="" /></span>, destructive: true },
 ];
 
 const MENU_HEIGHT = 220; // px, estimate

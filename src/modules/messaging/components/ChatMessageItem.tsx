@@ -59,7 +59,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
       const containerRect = chatWindow instanceof HTMLElement ? chatWindow.getBoundingClientRect() : document.body.getBoundingClientRect();
       const spaceLeft = btnRect.left - containerRect.left;
       const spaceRight = containerRect.right - btnRect.right;
-      setOptionsDirection(spaceLeft > spaceRight ? 'right' : 'left');
+      setOptionsDirection(spaceLeft > spaceRight ? 'left' : 'right');
     }
   };
 
