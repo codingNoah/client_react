@@ -19,7 +19,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ thread, onClose, onMinimize, on
 
   return (
     <div
-      className={"fixed bottom-4 bg-card border border-border rounded-tr-[1rem] rounded-tl-[1rem] shadow-lg flex flex-col transition-all duration-200 h-[30.25rem] w-[21.875rem] cursor-pointer"}
+      className={"fixed chat-window bottom-4 bg-card border border-border rounded-tr-[1rem] rounded-tl-[1rem] shadow-lg flex flex-col transition-all duration-200 h-[30.25rem] w-[21.875rem] cursor-pointer"}
       style={{ 
         zIndex: zIndex || 100,
         right: `${rightPosition}px`,

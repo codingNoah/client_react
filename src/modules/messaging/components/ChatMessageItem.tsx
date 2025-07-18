@@ -23,6 +23,9 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
   const isMobile = useIsMobile();
   const [showEllipsis, setShowEllipsis] = useState(false);
   const itemRef = useRef<HTMLDivElement>(null);
+  const [optionsDirection, setOptionsDirection] = useState<'left' | 'right'>('right');
+  const optionsBtnRef = useRef<HTMLDivElement>(null);
+  const [showOptionsBtn, setShowOptionsBtn] = useState(false);
 
   // For mobile: show ellipsis on tap, hide on outside tap
   useEffect(() => {
@@ -36,10 +39,30 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
     return () => document.removeEventListener('mousedown', handleClick);
   }, [isMobile, showEllipsis]);
 
-  // Message options placement
-  const optionsPlacement = isOwn
-    ? 'left-0 -translate-x-full'
-    : 'right-0 translate-x-full';
+  // For mobile: show options button on tap, hide on outside tap
+  useEffect(() => {
+    if (!isMobile || !showOptionsBtn) return;
+    function handleClick(e: MouseEvent) {
+      if (itemRef.current && !itemRef.current.contains(e.target as Node)) {
+        setShowOptionsBtn(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, [isMobile, showOptionsBtn]);
+
+  // Smart positioning for MessageOptions
+  const handleShowEllipsis = () => {
+    if (optionsBtnRef.current) {
+      const btnRect = optionsBtnRef.current.getBoundingClientRect();
+      const chatWindow = document.querySelector('.chat-window');
+      const containerRect = chatWindow instanceof HTMLElement ? chatWindow.getBoundingClientRect() : document.body.getBoundingClientRect();
+      const spaceLeft = btnRect.left - containerRect.left;
+      const spaceRight = containerRect.right - btnRect.right;
+      setOptionsDirection(spaceLeft > spaceRight ? 'right' : 'left');
+    }
+  };
+
 
   // Deleted message
   if (chatMessage.isDeleted) {
@@ -95,10 +118,10 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
 
   return (
     <div
-      className={clsx('flex max-w items-end', alignment, 'relative')}
+      className={clsx('flex max-w items-end', alignment, 'relative', !isMobile && 'group')}
       ref={itemRef}
       onClick={() => {
-        if (isMobile) setShowEllipsis(true);
+        if (isMobile) setShowOptionsBtn(true);
       }}
     >
       {/* Avatar for received */}
@@ -109,7 +132,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
           <div className="w-6 h-6 mr-2" />
         )
       )}
-      <div className={clsx('flex flex-col max-w-4/5 min-w-1/3 group')}>
+      <div className={clsx('flex flex-col max-w-4/5 min-w-1/3')}>
         {chatMessage.isReply && chatMessage.replyTo && (
           <ChatMessageReplyPreview replyTo={chatMessage.replyTo} />
         )}
@@ -123,17 +146,19 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
         >
           {/* Message options - inside bubble, vertically centered, opposite avatar */}
           <div
+            ref={optionsBtnRef}
             className={clsx(
               'absolute top-1/2 -translate-y-1/2 z-10',
               isOwn ? 'left-0 -translate-x-full' : 'right-0 translate-x-full',
               isMobile
-                ? showEllipsis
+                ? showOptionsBtn
                   ? 'flex'
                   : 'hidden'
                 : 'hidden group-hover:flex'
             )}
+            onClick={handleShowEllipsis}
           >
-            <MessageOptions />
+            <MessageOptions direction={optionsDirection} />
           </div>
           <ChatMessageAttachmentGrid attachments={chatMessage.attachments || []} />
           {chatMessage.content}
