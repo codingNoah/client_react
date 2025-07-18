@@ -5,18 +5,19 @@ import ChatMessageAttachmentGrid from '@/modules/messaging/components/ChatMessag
 import ChatMessageStatusIndicator from '@/modules/messaging/components/ChatMessageStatusIndicator';
 import clsx from 'clsx';
 
-
 export interface ChatMessageItemProps {
   chatMessage: ChatMessage;
   isChatWindow: boolean;
+  previousSenderId?: string;
 }
 
 const fallbackAvatar = 'https://randomuser.me/api/portraits/men/32.jpg';
 
-const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWindow }) => {
+const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWindow, previousSenderId }) => {
   const isOwn = chatMessage.senderId === 'me';
   const alignment = isOwn ? 'justify-end' : 'justify-start';
   const avatarUrl = chatMessage.senderAvatar || fallbackAvatar;
+  const showAvatar = chatMessage.senderId !== previousSenderId;
 
   // Deleted message
   if (chatMessage.isDeleted) {
@@ -24,7 +25,11 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
       <div className={clsx('flex items-end', alignment)}>
         {/* Avatar for received */}
         {!isOwn && (
-          <img src={avatarUrl} alt="avatar" className="w-8 h-8 rounded-full mr-2" />
+          showAvatar ? (
+            <img src={avatarUrl} alt="avatar" className="w-6 h-6 rounded-full mr-2" />
+          ) : (
+            <div className="w-6 h-6 mr-2" />
+          )
         )}
         <div className={clsx('flex flex-col max-w-4/5 min-w-1/3')}>
           <div
@@ -43,7 +48,11 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
         </div>
         {/* Avatar for sent */}
         {isOwn && (
-          <img src={avatarUrl} alt="avatar" className="w-8 h-8 rounded-full ml-2" />
+          showAvatar ? (
+            <img src={avatarUrl} alt="avatar" className="w-6 h-6 rounded-full ml-2" />
+          ) : (
+            <div className="w-6 h-6 ml-2" />
+          )
         )}
       </div>
     );
@@ -63,7 +72,11 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
     <div className={clsx('flex items-end', alignment)}>
       {/* Avatar for received */}
       {!isOwn && (
-        <img src={avatarUrl} alt="avatar" className="w-8 h-8 rounded-full mr-2" />
+        showAvatar ? (
+          <img src={avatarUrl} alt="avatar" className="w-6 h-6 rounded-full mr-2" />
+        ) : (
+          <div className="w-6 h-6 mr-2" />
+        )
       )}
       <div className={clsx('flex flex-col max-w-4/5 min-w-1/3')}>
         {chatMessage.isReply && chatMessage.replyTo && (
@@ -92,7 +105,11 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
       </div>
       {/* Avatar for sent */}
       {isOwn && (
-        <img src={avatarUrl} alt="avatar" className="w-8 h-8 rounded-full ml-2" />
+        showAvatar ? (
+          <img src={avatarUrl} alt="avatar" className="w-6 h-6 rounded-full ml-2" />
+        ) : (
+          <div className="w-6 h-6  ml-2" />
+        )
       )}
     </div>
   );

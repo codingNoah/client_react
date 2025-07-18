@@ -7,7 +7,7 @@ interface ChatMessageListProps {
   onLoadMore?: () => void; // For pagination/infinite scroll
   hasMore?: boolean;
   isLoading?: boolean;
-  isChatWindow: boolean
+  isChatWindow: boolean;
 }
 
 const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, onLoadMore, hasMore, isLoading }) => {
@@ -25,8 +25,13 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatW
           Load more
         </button>
       )}
-      {chatMessages.map((msg) => (
-        <ChatMessageItem isChatWindow={isChatWindow} key={msg.id} chatMessage={msg} />
+      {chatMessages.map((msg, idx) => (
+        <ChatMessageItem
+          key={msg.id}
+          chatMessage={msg}
+          isChatWindow={isChatWindow}
+          previousSenderId={idx < chatMessages.length - 1 ? chatMessages[idx + 1].senderId : undefined}
+        />
       ))}
     </div>
   );
