@@ -8,7 +8,6 @@ interface MessageOptionsProps {
   onEdit?: () => void;
   onDelete?: () => void;
   direction?: 'left' | 'right';
-  messageRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 const options = [
@@ -19,18 +18,19 @@ const options = [
   { label: 'Delete', key: 'delete', icon: <span className="mr-2">🗑️</span>, destructive: true },
 ];
 
-const MessageOptions: React.FC<MessageOptionsProps> = ({ onReply, onPin, onStar, onEdit, onDelete, direction = 'right', messageRef }) => {
+const MENU_HEIGHT = 220; // px, estimate
+
+const MessageOptions: React.FC<MessageOptionsProps> = ({ onReply, onPin, onStar, onEdit, onDelete, direction = 'right' }) => {
   const [open, setOpen] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const [openUp, setOpenUp] = useState(false);
+  const [align, setAlign] = useState<'left' | 'right'>(direction);
 
   // Close menu on outside click
   useEffect(() => {
     if (!open) return;
     function handleClick(e: MouseEvent) {
       if (
-        menuRef.current &&
-        !menuRef.current.contains(e.target as Node) &&
         btnRef.current &&
         !btnRef.current.contains(e.target as Node)
       ) {
@@ -41,21 +41,18 @@ const MessageOptions: React.FC<MessageOptionsProps> = ({ onReply, onPin, onStar,
     return () => document.removeEventListener('mousedown', handleClick);
   }, [open]);
 
-  // Scroll message into view if menu is clipped
+  // On open, decide if menu should open up or down and align left/right
   useEffect(() => {
-    if (!open || !menuRef.current || !messageRef?.current) return;
-    setTimeout(() => {
-      const menu = menuRef.current;
-      const chatWindow = document.querySelector('.message-list-scrollable') || document.querySelector('.chat-window');
-      if (menu && chatWindow) {
-        const menuRect = menu.getBoundingClientRect();
-        const chatRect = chatWindow.getBoundingClientRect();
-        if (menuRect.bottom > chatRect.bottom) {
-          messageRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        }
-      }
-    }, 0);
-  }, [open, messageRef]);
+    if (!open || !btnRef.current) return;
+    const btnRect = btnRef.current.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - btnRect.bottom;
+    const spaceAbove = btnRect.top;
+    setOpenUp(spaceBelow < MENU_HEIGHT && spaceAbove > spaceBelow);
+    // Smart horizontal alignment
+    const spaceLeft = btnRect.left;
+    const spaceRight = window.innerWidth - btnRect.right;
+    setAlign(spaceRight > spaceLeft ? 'right' : 'left');
+  }, [open]);
 
   // Map actions
   const actionMap: Record<string, (() => void) | undefined> = {
@@ -66,8 +63,12 @@ const MessageOptions: React.FC<MessageOptionsProps> = ({ onReply, onPin, onStar,
     delete: onDelete,
   };
 
+  // Menu absolute positioning classes
+  const horizontal = align === 'left' ? 'left-0' : 'right-0';
+  const vertical = openUp ? 'bottom-full mb-2' : 'top-full mt-2';
+
   return (
-    <div className="relative select-none">
+    <div className="relative select-none flex items-center">
       <button
         ref={btnRef}
         className="p-1 rounded-full hover:bg-accent focus:bg-accent transition-colors"
@@ -79,11 +80,8 @@ const MessageOptions: React.FC<MessageOptionsProps> = ({ onReply, onPin, onStar,
       </button>
       {open && (
         <div
-          ref={menuRef}
-          className={
-            `absolute z-50 min-w-[160px] top-7 bg-popover border border-border rounded-lg shadow-lg py-2 flex flex-col animate-fade-in ` +
-            (direction === 'left' ? 'left-0' : 'right-0')
-          }
+          className={`absolute z-50 min-w-[160px] bg-popover border border-border rounded-lg shadow-lg py-2 flex flex-col animate-fade-in ${horizontal} ${vertical}`}
+          style={{ width: 200 }}
         >
           {options.map((opt) => (
             <button

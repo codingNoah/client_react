@@ -158,7 +158,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
             )}
             onClick={handleShowEllipsis}
           >
-            <MessageOptions direction={optionsDirection} messageRef={itemRef} />
+            <MessageOptions direction={optionsDirection} />
           </div>
           <ChatMessageAttachmentGrid attachments={chatMessage.attachments || []} />
           {chatMessage.content}
