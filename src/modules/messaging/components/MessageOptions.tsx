@@ -1,11 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { EllipsisVertical } from 'lucide-react';
-import Delete from '@/assets/images/delete.svg'
+import Delete from '@/assets/images/delete.svg';
 import Reply from '@/assets/images/Reply.svg';
 import Star from '@/assets/images/star.svg';
 import Pin from '@/assets/images/pin.svg';
-import Edit from'@/assets/images/forward.svg';
-
+import Edit from '@/assets/images/forward.svg';
 
 interface MessageOptionsProps {
   onReply?: () => void;
@@ -30,16 +29,14 @@ const MessageOptions: React.FC<MessageOptionsProps> = ({ onReply, onPin, onStar,
   const [open, setOpen] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
   const [openUp, setOpenUp] = useState(false);
-  const [align, setAlign] = useState<'left' | 'right'>(direction);
+  // ===== REMOVED STATE =====
+  // const [align, setAlign] = useState<'left' | 'right'>(direction); // This was redundant and causing issues.
 
   // Close menu on outside click
   useEffect(() => {
     if (!open) return;
     function handleClick(e: MouseEvent) {
-      if (
-        btnRef.current &&
-        !btnRef.current.contains(e.target as Node)
-      ) {
+      if (btnRef.current && !btnRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
     }
@@ -47,17 +44,17 @@ const MessageOptions: React.FC<MessageOptionsProps> = ({ onReply, onPin, onStar,
     return () => document.removeEventListener('mousedown', handleClick);
   }, [open]);
 
-  // On open, decide if menu should open up or down and align left/right
+  // On open, ONLY decide if menu should open up or down.
+  // The horizontal alignment is now controlled by the `direction` prop.
   useEffect(() => {
     if (!open || !btnRef.current) return;
     const btnRect = btnRef.current.getBoundingClientRect();
     const spaceBelow = window.innerHeight - btnRect.bottom;
     const spaceAbove = btnRect.top;
     setOpenUp(spaceBelow < MENU_HEIGHT && spaceAbove > spaceBelow);
-    // Smart horizontal alignment
-    const spaceLeft = btnRect.left;
-    const spaceRight = window.innerWidth - btnRect.right;
-    setAlign(spaceRight > spaceLeft ? 'right' : 'left');
+    
+    // ===== REMOVED FAULTY LOGIC =====
+    // The incorrect logic that calculated alignment based on window.innerWidth has been removed.
   }, [open]);
 
   // Map actions
@@ -69,8 +66,11 @@ const MessageOptions: React.FC<MessageOptionsProps> = ({ onReply, onPin, onStar,
     delete: onDelete,
   };
 
-  // Menu absolute positioning classes
-  const horizontal = align === 'left' ? 'left-0' : 'right-0';
+  // ===== UPDATED POSITIONING LOGIC =====
+  // Use the `direction` prop directly.
+  // If direction is 'left', we align the menu's RIGHT edge (`right-0`).
+  // If direction is 'right', we align the menu's LEFT edge (`left-0`).
+  const horizontal = direction === 'left' ? 'right-0' : 'left-0';
   const vertical = openUp ? 'bottom-full mb-2' : 'top-full mt-2';
 
   return (
