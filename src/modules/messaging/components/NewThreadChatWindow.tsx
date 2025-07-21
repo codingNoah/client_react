@@ -12,7 +12,7 @@ import { createThread } from '@/redux/api/messaging/messagingSlice';
 const sampleUsers = [
   {
     id: '1',
-    name: 'Jeremy Smith',
+    name: 'Alex Johnson',
     avatar: 'https://randomuser.me/api/portraits/men/1.jpg',
     location: 'New York, NY',
     role: 'N/A',
@@ -20,7 +20,7 @@ const sampleUsers = [
   },
   {
     id: '2',
-    name: 'Gordon Sran',
+    name: 'Taylor Lee',
     avatar: 'https://randomuser.me/api/portraits/men/2.jpg',
     location: 'Scottsdale, AZ',
     role: 'Acquisitions',
@@ -28,7 +28,7 @@ const sampleUsers = [
   },
   {
     id: '3',
-    name: 'Hamza Javed',
+    name: 'Morgan Patel',
     avatar: 'https://randomuser.me/api/portraits/men/3.jpg',
     location: 'New York, NY',
     role: 'N/A',
@@ -36,7 +36,7 @@ const sampleUsers = [
   },
   {
     id: '4',
-    name: 'Simon Williams',
+    name: 'Jordan Kim',
     avatar: 'https://randomuser.me/api/portraits/men/4.jpg',
     location: 'Wasco, CA',
     role: 'Buyer',
@@ -44,7 +44,7 @@ const sampleUsers = [
   },
   {
     id: '5',
-    name: 'Abdulmejid Kelil Shifa',
+    name: 'Casey Nguyen',
     avatar: 'https://randomuser.me/api/portraits/men/5.jpg',
     location: 'New York, NY',
     role: 'N/A',
@@ -81,6 +81,8 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
 
   if (minimized) return null;
 
+  const isDirect = threadType === 'direct';
+
   // Filter users based on search and not already selected
   const filteredUsers = sampleUsers.filter(
     (u) =>
@@ -88,8 +90,13 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
       !selectedUsers.some((sel) => sel.id === u.id)
   );
 
+  // Modified handleUserSelect for direct message
   const handleUserSelect = (user: any) => {
-    setSelectedUsers((prev) => [...prev, user]);
+    if (isDirect) {
+      setSelectedUsers([user]);
+    } else {
+      setSelectedUsers((prev) => [...prev, user]);
+    }
     setSearch('');
   };
 
@@ -110,8 +117,8 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
   // UI logic
   const showSuggestedList = search.length > 0 || selectedUsers.length === 0;
   const showSingleUserPreview = search.length === 0 && selectedUsers.length === 1;
-  const showGroupPreview = search.length === 0 && selectedUsers.length > 1;
-  const showChatInput = search.length === 0 && selectedUsers.length > 0;
+  const showGroupPreview = !isDirect && search.length === 0 && selectedUsers.length > 1;
+  const showChatInput = search.length === 0 && selectedUsers.length === 1 && (isDirect || !isDirect || selectedUsers.length > 0);
 
   return (
     <div
@@ -144,8 +151,8 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
       {threadType === 'property' && <PropertyDetails property={sampleProperty} />}
       {/* User Search Bar */}
       <UserSearchBar value={search} onChange={setSearch} />
-      {/* Selected Users Chips */}
-      <SelectedUsersChips users={selectedUsers} onRemove={handleUserRemove} />
+      {/* Selected Users Chips (not for direct) */}
+      {!isDirect && <SelectedUsersChips users={selectedUsers} onRemove={handleUserRemove} />}
       {/* Suggested Users List */}
       {showSuggestedList && (
         <SuggestedUsersList users={filteredUsers} onSelect={handleUserSelect} />
@@ -157,7 +164,7 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
           <div className="font-semibold text-lg">{selectedUsers[0].name}</div>
         </div>
       )}
-      {/* Group Preview */}
+      {/* Group Preview (not for direct) */}
       {showGroupPreview && (
         <div className="flex flex-col items-center py-8">
           <div className="flex -space-x-2 mb-2">
