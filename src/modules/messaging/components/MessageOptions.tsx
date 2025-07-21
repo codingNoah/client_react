@@ -1,7 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { EllipsisVertical } from 'lucide-react';
 import Delete from '@/assets/images/delete.svg';
-import Reply from '@/assets/images/Reply.svg';
+import Reply from '@/assets/images/reply.svg';
 import Star from '@/assets/images/star.svg';
 import Pin from '@/assets/images/pin.svg';
 import Edit from '@/assets/images/forward.svg';
