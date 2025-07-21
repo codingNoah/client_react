@@ -77,7 +77,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
       <div className={clsx('flex items-end', alignment, 'relative')} ref={itemRef}>
         {!isOwn && (showAvatar ? <img src={avatarUrl} alt="avatar" className="w-6 h-6 rounded-full mr-2" /> : <div className="w-6 h-6 mr-2" />)}
         <div className={clsx('flex flex-col max-w-4/5 min-w-1/3')}>
-          <div className={clsx('relative shadow-sm break-words bg-surface-2 rounded-[0.75rem] text-card-foreground', isChatWindow ? 'text-[0.875rem]' : 'text-[1rem]', 'pt-2 pb-5 px-3')}>
+          <div className={clsx('relative shadow-sm break-words bg-surface-2 dark:bg-custom-hsl-233 rounded-[0.75rem] text-card-foreground', isChatWindow ? 'text-[0.875rem]' : 'text-[1rem]', 'pt-2 pb-5 px-3')}>
             <span className="italic text-xs text-muted-foreground">This message was deleted</span>
             <div className="flex items-center gap-2 absolute bottom-1 right-3 text-xs text-muted-foreground">
               <span>{chatMessage.time}</span>

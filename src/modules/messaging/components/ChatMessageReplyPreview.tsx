@@ -37,7 +37,7 @@ const ChatMessageReplyPreview: React.FC<ChatMessageReplyPreviewProps> = ({
         </span>
       </div>
       <div
-        className={`mt-1 ml-2 rounded-2xl bg-[#f4f6fa] dark:bg-[#23263a] ${contentFontSize} text-muted-foreground break-words ${containerPadding}`}
+        className={`mt-1 ml-2 mb-[-1rem] rounded-2xl bg-[#f4f6fa] dark:bg-[#23263a] ${contentFontSize} text-muted-foreground break-words ${containerPadding}`}
       >
         {replyTo.content
           ? shortenString(replyTo.content, 80, "…")

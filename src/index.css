@@ -102,7 +102,7 @@
   --color-surface-3: hsl(234, 16%, 22%); /* dark equivalent for #F5F6FC */
 
   /* Added dark equivalent for custom color */
-  --custom-hsl-233: hsl(233, 15%, 18%);
+  --custom-hsl-233: hsl(230, 18%, 35%);
 
   --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
   --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
