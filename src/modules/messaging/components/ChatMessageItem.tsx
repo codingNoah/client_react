@@ -114,7 +114,20 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
   );
 
   return (
-    <div className={clsx('flex max-w items-end', alignment, 'relative', !isMobile && 'group')} ref={itemRef} onClick={() => { if (isMobile) setShowOptionsBtn(true); }}>
+    <div
+      className={clsx('flex max-w items-end', alignment, 'relative', !isMobile && 'group')}
+      ref={itemRef}
+      onMouseLeave={() => {
+        if (!isMobile) {
+          setIsOptionsOpen(false); // This resets the state on hover-out for desktop
+        }
+      }}
+      onClick={() => {
+        if (isMobile) {
+          setShowOptionsBtn(true);
+        }
+      }}
+    >
       {!isOwn && (showAvatar ? <img src={avatarUrl} alt="avatar" className="w-6 h-6 rounded-full mr-2" /> : <div className="w-6 h-6 mr-2" />)}
       
       <div className={clsx('flex flex-col max-w-4/5 min-w-1/3')}>
