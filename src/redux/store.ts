@@ -10,7 +10,7 @@ export const store = configureStore({
     messaging: messagingReducer,
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(authApi.middleware),
+    getDefaultMiddleware().concat([authApi.middleware]),
 })
 
 export type RootState = ReturnType<typeof store.getState>
