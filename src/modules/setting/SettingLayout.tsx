@@ -119,7 +119,7 @@ export function SettingLayout() {
                 </div>
             )}
 
-            <div className="overflow-y-auto max-h-[83vh] px-2">
+            <div className="overflow-y-auto h-[83vh] px-2">
                 <Outlet />
             </div>
         </div>

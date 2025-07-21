@@ -4,7 +4,6 @@ import TopNavBar from '@/modules/AppNav/TopNavBar'
 import { useEffect } from 'react'
 import { Outlet } from 'react-router'
 import { useNavigate } from 'react-router'
-import type { RootState } from '@/redux/store';
 import MessagingOverlay from '@/modules/messaging/components/MessagingOverlay';
 import MinimizedChatsBar from '@/modules/messaging/components/MinimizedChatsBar';
 
@@ -25,7 +24,7 @@ function AppLayout() {
                 <div className="py-1 pl-1 md:py-4 md:pl-4 rounded-2xl">
                     <Sidebar />
                 </div>
-                <div className="flex-1 bg-background rounded-lg grow overflow-y-auto mr-1  md:mr-4 mt-4">
+                <div className="flex-1 bg-background rounded-lg grow overflow-y-auto mr-1  md:mr-4 mt-4 h-[calc(100vh-7rem)]">
                     <Outlet />
                 </div>
             </div>

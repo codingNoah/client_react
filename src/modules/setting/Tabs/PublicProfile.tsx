@@ -10,6 +10,8 @@ import { BriefcaseBusiness, CaptionsIcon, FacebookIcon, GlobeIcon, InstagramIcon
 import { Textarea } from "@/components/ui/textarea";
 import { LoadingButton } from "@/components/shared/LoadingButton";
 import { Button } from "@/components/ui/button";
+import { FormPatternInput } from "@/components/shared/FormPatternInput";
+import { cn } from "@/lib/utils";
 
 export function PublicProfile() {
     const form = useForm<TPublicProfileSchema>({
@@ -76,8 +78,43 @@ export function PublicProfile() {
                                                     <FormItem>
                                                         <FormLabel>Phone Number</FormLabel>
                                                         <FormControl>
-                                                            {/* Use our reusable component */}
-                                                            <EnhancedInput placeholder="Enter your phone number" {...field} showLeftSeparator leftElement={<Phone />} />
+                                                            <div
+                                                                className={cn(
+                                                                    // Base container styles
+                                                                    "flex h-10 w-full items-center rounded-md border border-input bg-popover text-sm ring-offset-background",
+                                                                    // Focus ring behavior for the entire container
+                                                                    "focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
+                                                                    "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50",
+                                                                    "has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-destructive/20 dark:has-[[aria-invalid=true]]:ring-destructive/40",
+                                                                )}
+                                                            >
+                                                                {/* 1. Left Element (Your Icon) */}
+                                                                <div className="flex h-full shrink-0 items-center pl-3 pr-2 text-muted-foreground">
+                                                                    <Phone size={18} />
+                                                                </div>
+
+                                                                {/* 2. Left Separator (Vertical Line) */}
+                                                                <div className="h-5 w-px shrink-0 bg-border" />
+
+                                                                {/* 3. The Actual Input Component */}
+                                                                <FormPatternInput
+                                                                    className={cn(
+                                                                        "h-full w-full flex-1 border-0 bg-transparent px-3 py-2 shadow-none",
+                                                                        "focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0",
+                                                                        "py-6"
+                                                                    )}
+                                                                    format="(###) ###-####"
+                                                                    mask={"_"}
+                                                                    placeholder="(123) 456-7890"
+                                                                    onValueChange={(values) => {
+                                                                        field.onChange(values.value);
+                                                                    }}
+                                                                    ref={field.ref}
+                                                                    name={field.name}
+                                                                    onBlur={field.onBlur}
+                                                                    disabled={field.disabled}
+                                                                />
+                                                            </div>
                                                         </FormControl>
                                                         <FormMessage />
                                                     </FormItem>

@@ -28,7 +28,7 @@ const SideImageLayout = () => {
                             Welcome Back!
                         </h1>
                         <p className="text-3xl md:text-4xl xl:text-5xl font-bold leading-tight">
-                            Please Log in to your <span className='text-nowrap'>Home Dispo</span> account
+                            Please Log in to your <span className='text-nowrap'>ReiSearch</span> account
                         </p>
                         <p className="mt-2 text-base xl:text-lg text-blue-200">
                             Enter your credentials to access your account

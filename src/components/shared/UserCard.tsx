@@ -10,8 +10,8 @@ type prop = {
     connection: string
     location: string
     expertise: string[]
-    phone: string
-    email: string
+    phone?: string
+    email?: string
     profilePicture: string
 
 }
