@@ -132,7 +132,17 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
       
       <div className={clsx('flex flex-col max-w-4/5 min-w-1/3')}>
         {chatMessage.isReply && chatMessage.replyTo && (<ChatMessageReplyPreview replyTo={chatMessage.replyTo} />)}
-        <div className={clsx('relative shadow-sm break-words', isMobile || isChatWindow ? 'text-[0.875rem] rounded-[1.5rem]' : 'text-[1rem] rounded-[2.625rem]', isOwn ? 'bg-primary text-primary-foreground' : 'bg-custom-hsl-233 text-card-foreground', 'px-3 pt-2 pb-1')}>
+        <div
+          className={clsx(
+            'relative shadow-sm break-words',
+            chatMessage.attachments && chatMessage.attachments.length > 0
+              ? 'p-2 rounded-[0.75rem]'
+              : isMobile || isChatWindow
+                ? 'text-[0.875rem] rounded-[1.5rem] px-3 pt-2 pb-1'
+                : 'text-[1rem] rounded-[2.625rem] px-3 pt-2 pb-1',
+            isOwn ? 'bg-primary text-primary-foreground' : 'bg-custom-hsl-233 text-card-foreground'
+          )}
+        >
           
           <div ref={optionsBtnRef} className={clsx('absolute top-1/2 -translate-y-1/2 z-10', isOwn ? 'left-0 -translate-x-full' : 'right-0 translate-x-full', isMobile ? (showOptionsBtn ? 'flex' : 'hidden') : 'hidden group-hover:flex')}>
             {/* Pass the state and handlers down to the child component */}

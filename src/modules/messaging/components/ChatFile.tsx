@@ -18,7 +18,7 @@ function formatFileSize(size?: number) {
 
 const ChatFile: React.FC<ChatFileProps> = ({ name, size, extension, url }) => {
   return (
-    <div className="flex items-center gap-3 bg-surface-2 rounded-lg px-3 py-2 shadow-sm max-w-xs w-full">
+    <div className="flex items-center gap-3 bg-[#2E6ECD] dark:bg-[#204080] rounded-lg px-3 py-2 shadow-sm max-w-xs w-full">
       {/* File Icon */}
       <div className="flex-shrink-0 w-10 h-10 bg-accent flex items-center justify-center rounded-md">
         <FileText className="w-6 h-6 text-accent-foreground" />
@@ -36,7 +36,6 @@ const ChatFile: React.FC<ChatFileProps> = ({ name, size, extension, url }) => {
         href={url}
         download
         className="flex-shrink-0 p-2 rounded-md hover:bg-accent transition-colors"
-        title="Download file"
       >
         <Download className="w-5 h-5 text-accent-foreground" />
       </a>
