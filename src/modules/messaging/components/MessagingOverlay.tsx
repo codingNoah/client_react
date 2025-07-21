@@ -12,9 +12,36 @@ const MessagingOverlay: React.FC = () => {
   const openChats = useAppSelector(state => state.messaging.openChats);
   const openWindows = useAppSelector(state => state.messaging.openWindows);
   const activeMobileChat = useAppSelector(state => state.messaging.activeMobileChat);
+  const activeMobileNewThreadType = useAppSelector(state => state.messaging.activeMobileNewThreadType);
   const isMobile = useIsMobile();
   const newThreadWindowOpen = useAppSelector(state => state.messaging.newThreadWindowOpen);
   const newThreadType = useAppSelector(state => state.messaging.newThreadType);
+
+  // Mobile: render NewThreadChatWindow fullscreen if activeMobileNewThreadType is set
+  if (isMobile && activeMobileNewThreadType) {
+    return (
+      <div className="fixed inset-0 z-[200] flex items-end">
+        <div className="w-full h-full bg-card rounded-t-xl shadow-lg">
+          <NewThreadChatWindow
+            onClose={() => dispatch({ type: 'messaging/clearActiveMobileNewThreadType' })}
+            threadType={activeMobileNewThreadType}
+            index={0}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // Mobile: render modal ChatView if active
+  if (isMobile && activeMobileChat) {
+    return (
+      <div className="fixed inset-0 z-[200] flex items-end">
+        <div className="w-full h-[calc(100vh-3.75rem)] bg-card rounded-t-xl shadow-lg">
+          <ChatView isChatWindow={false} thread={activeMobileChat} onBack={() => dispatch(closeMobileChat())} isMobile={true} />
+        </div>
+      </div>
+    );
+  }
 
   // Desktop: render all open windows in order
   if (!isMobile) {
@@ -48,17 +75,6 @@ const MessagingOverlay: React.FC = () => {
           return null;
         })}
       </>
-    );
-  }
-
-  // Mobile: render modal ChatView if active
-  if (isMobile && activeMobileChat) {
-    return (
-      <div className="fixed inset-0 z-[200] flex items-end">
-        <div className="w-full h-[calc(100vh-3.75rem)] bg-card rounded-t-xl shadow-lg">
-          <ChatView isChatWindow={false} thread={activeMobileChat} onBack={() => dispatch(closeMobileChat())} isMobile={true} />
-        </div>
-      </div>
     );
   }
 

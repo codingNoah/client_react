@@ -128,11 +128,10 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
 
   return (
     <div
-      className="fixed bottom-4 bg-white shadow-lg flex flex-col overflow-hidden z-50
-        md:w-[21.875rem] md:h-[30.25rem] md:rounded-tl-[1rem] md:rounded-tr-[1rem]
+      className="bg-white shadow-lg flex flex-col overflow-hidden z-50
+        md:fixed md:bottom-4 md:w-[21.875rem] md:h-[30.25rem] md:rounded-tl-[1rem] md:rounded-tr-[1rem] md:right-[var(--right-position,0px)]
         sm:w-full sm:h-full sm:bottom-0 sm:right-0 sm:rounded-none"
-      style={{ right: rightPosition }}
-    //   onClick={() => dispatch(focusWindow({ type: 'new-thread' }))}
+      style={{ ...(window.innerWidth >= 768 ? { right: rightPosition, bottom: -2 } : {height: "100%"}) }}
       tabIndex={0}
     >
       {/* Header with minimize and close */}

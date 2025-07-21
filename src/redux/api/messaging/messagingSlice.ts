@@ -17,6 +17,7 @@ interface MessagingState {
   openChats: ChatWindowState[];
   openWindows: Array<{ type: 'chat', id: string } | { type: 'new-thread' }>;
   activeMobileChat: Thread | null;
+  activeMobileNewThreadType: 'property' | 'general' | 'direct' | null;
   newThreadWindowOpen: boolean;
   newThreadWindowMinimized: boolean;
   newThreadType: 'property' | 'general' | 'direct' | null;
@@ -28,6 +29,7 @@ const initialState: MessagingState = {
   openChats: [],
   openWindows: [],
   activeMobileChat: null,
+  activeMobileNewThreadType: null,
   newThreadWindowOpen: false,
   newThreadWindowMinimized: false,
   newThreadType: null,
@@ -149,6 +151,12 @@ const messagingSlice = createSlice({
     resetNewThreadType(state) {
       state.newThreadType = null;
     },
+    setActiveMobileNewThreadType(state, action: PayloadAction<'property' | 'general' | 'direct'>) {
+      state.activeMobileNewThreadType = action.payload;
+    },
+    clearActiveMobileNewThreadType(state) {
+      state.activeMobileNewThreadType = null;
+    },
   },
 });
 
@@ -175,6 +183,8 @@ export const {
   focusWindow,
   setNewThreadType,
   resetNewThreadType,
+  setActiveMobileNewThreadType,
+  clearActiveMobileNewThreadType,
 } = messagingSlice.actions;
 
 // Thunk to create a new thread and open it as a chat window

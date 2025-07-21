@@ -9,7 +9,7 @@ import ReiIcon from '@/assets/images/homedipo_icon.svg'
 import SearchIcon from "@/assets/images/search_icon.svg"
 import type { Thread } from './MessageListItem';
 import { useAppDispatch, useAppSelector } from '@/redux/hook';
-import { openChat, openMobileChat, closeInbox, openNewThreadWindow, setNewThreadType } from '@/redux/api/messaging/messagingSlice';
+import { openChat, openMobileChat, closeInbox, openNewThreadWindow, setNewThreadType, setActiveMobileNewThreadType } from '@/redux/api/messaging/messagingSlice';
 import { sampleThread } from '@/redux/api/messaging/seed'
 import StartThreadTypePopover from './StartThreadTypePopover';
 
@@ -190,8 +190,12 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
                 {showThreadTypePopover && (
                   <StartThreadTypePopover
                     onSelect={(type) => {
-                      dispatch(setNewThreadType(type));
-                      dispatch(openNewThreadWindow());
+                      if (isMobile) {
+                        dispatch(setActiveMobileNewThreadType(type));
+                      } else {
+                        dispatch(setNewThreadType(type));
+                        dispatch(openNewThreadWindow());
+                      }
                     }}
                     onClose={() => setShowThreadTypePopover(false)}
                   />
