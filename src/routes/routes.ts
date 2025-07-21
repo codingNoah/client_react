@@ -12,7 +12,7 @@ import ReiDirectoryPage from "@/pages/ReiDirectoryPage";
 import { SettingLayout } from "@/modules/setting/SettingLayout";
 import { PublicProfile } from "@/modules/setting/Tabs/PublicProfile";
 import AccountSetting from "@/modules/setting/Tabs/AccountSetting";
-import Expertise from "@/modules/setting/Tabs/expertise";
+import Expertise from "@/modules/setting/Tabs/Expertise";
 
 export const router = createBrowserRouter([
     {  
@@ -43,7 +43,7 @@ export const router = createBrowserRouter([
             Component: PasswordForgetPage
          },
          {
-            path: "reset-password",
+            path: "reset-password/:token",
             Component: PasswordResetPage
          }
       ]
