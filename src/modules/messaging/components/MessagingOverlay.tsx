@@ -4,28 +4,49 @@ import ChatWindow from './ChatWindow';
 import ChatView from './ChatView';
 import { closeChat, minimizeChat, focusChat, closeMobileChat } from '@/redux/api/messaging/messagingSlice';
 import { useIsMobile } from '@/hooks/use-mobile';
+import NewThreadChatWindow from './NewThreadChatWindow';
+import { closeNewThreadWindow } from '@/redux/api/messaging/messagingSlice';
 
 const MessagingOverlay: React.FC = () => {
   const dispatch = useAppDispatch();
   const openChats = useAppSelector(state => state.messaging.openChats);
+  const openWindows = useAppSelector(state => state.messaging.openWindows);
   const activeMobileChat = useAppSelector(state => state.messaging.activeMobileChat);
   const isMobile = useIsMobile();
+  const newThreadWindowOpen = useAppSelector(state => state.messaging.newThreadWindowOpen);
+  const newThreadType = useAppSelector(state => state.messaging.newThreadType);
 
-  // Desktop: render all open (non-minimized) chat windows
+  // Desktop: render all open windows in order
   if (!isMobile) {
     return (
       <>
-        {openChats.filter(c => !c.minimized).map((c, i) => (
-          <ChatWindow
-            key={c.thread.id}
-            thread={c.thread}
-            zIndex={100 + i}
-            index={i}
-            onClose={() => dispatch(closeChat(c.thread.id!))}
-            onMinimize={() => dispatch(minimizeChat(c.thread.id!))}
-            onFocus={() => dispatch(focusChat(c.thread.id!))}
-          />
-        ))}
+        {openWindows.map((win, i) => {
+          if (win.type === 'chat') {
+            const chat = openChats.find(c => String(c.thread.id) === win.id);
+            if (!chat) return null;
+            return (
+              <ChatWindow
+                key={win.id}
+                thread={chat.thread}
+                zIndex={100 + i}
+                index={i}
+                onClose={() => dispatch(closeChat(chat.thread.id!))}
+                onMinimize={() => dispatch(minimizeChat(chat.thread.id!))}
+                onFocus={() => dispatch(focusChat(chat.thread.id!))}
+              />
+            );
+          } else if (win.type === 'new-thread' && newThreadWindowOpen && newThreadType) {
+            return (
+              <NewThreadChatWindow
+                key="new-thread"
+                onClose={() => dispatch(closeNewThreadWindow())}
+                threadType={newThreadType}
+                index={i}
+              />
+            );
+          }
+          return null;
+        })}
       </>
     );
   }
