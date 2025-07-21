@@ -131,7 +131,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
       {!isOwn && (showAvatar ? <img src={avatarUrl} alt="avatar" className="w-6 h-6 rounded-full mr-2" /> : <div className="w-6 h-6 mr-2" />)}
       
       <div className={clsx('flex flex-col max-w-4/5 min-w-1/3')}>
-        {chatMessage.isReply && chatMessage.replyTo && (<ChatMessageReplyPreview replyTo={chatMessage.replyTo} />)}
+        {chatMessage.isReply && chatMessage.replyTo && (<ChatMessageReplyPreview replyTo={chatMessage.replyTo} isMobile={isMobile} isChatWindow={isChatWindow} />)}
         <div
           className={clsx(
             'relative shadow-sm break-words',
