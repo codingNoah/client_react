@@ -5,8 +5,9 @@ import SelectedUsersChips from '@/modules/messaging/components/NewThreadSelected
 import SuggestedUsersList from '@/modules/messaging/components/NewThreadSuggestedUsersList';
 import ChatInput from '@/modules/messaging/components/ChatInput';
 import { useAppDispatch, useAppSelector } from '@/redux/hook';
-import { minimizeNewThreadWindow, focusWindow } from '@/redux/api/messaging/messagingSlice';
+import Dismiss from '@/assets/images/dismiss.svg'
 import { createThread } from '@/redux/api/messaging/messagingSlice';
+import clsx from 'clsx';
 
 // Sample data for users
 const sampleUsers = [
@@ -127,28 +128,30 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
 
   return (
     <div
-      className="fixed bottom-4 bg-white rounded-lg shadow-lg flex flex-col max-h-[80vh] overflow-hidden z-50 md:w-[400px] sm:w-full sm:bottom-0 sm:right-0 sm:rounded-none"
-      style={{ right: rightPosition, width: windowWidth }}
-      onClick={() => dispatch(focusWindow({ type: 'new-thread' }))}
+      className="fixed bottom-4 bg-white shadow-lg flex flex-col overflow-hidden z-50
+        md:w-[21.875rem] md:h-[30.25rem] md:rounded-tl-[1rem] md:rounded-tr-[1rem]
+        sm:w-full sm:h-full sm:bottom-0 sm:right-0 sm:rounded-none"
+      style={{ right: rightPosition }}
+    //   onClick={() => dispatch(focusWindow({ type: 'new-thread' }))}
       tabIndex={0}
     >
       {/* Header with minimize and close */}
-      <div className="flex items-center justify-between px-4 py-2 border-b bg-white">
-        <span className="font-semibold text-base">New Thread</span>
+      <div className="flex items-center justify-between px-4 py-3 border-b bg-white">
+        <span className="font-semibold text-[0.875rem]">{isDirect ? "Direct Message" : "New Thread"}</span>
         <div className="flex items-center gap-2">
-          <button
+          {/* <button
             className="text-gray-400 hover:text-gray-700 text-xl"
             onClick={e => { e.stopPropagation(); dispatch(minimizeNewThreadWindow()); }}
             aria-label="Minimize new thread window"
           >
             &minus;
-          </button>
+          </button> */}
           <button
             className="text-gray-400 hover:text-gray-700 text-xl"
             onClick={e => { e.stopPropagation(); onClose(); }}
             aria-label="Close new thread window"
           >
-            ×
+            <img src={Dismiss} alt="chat window dismissing icon." />
           </button>
         </div>
       </div>
@@ -196,9 +199,8 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
       )}
       {/* Chat input for first message */}
       {showChatInput && (
-        <div className="p-4 border-t mt-auto">
+        <div className="p-2 mt-auto">
           <ChatInput
-            placeholder={selectedUsers.length === 0 ? 'Select users to start a conversation' : 'Type to start a conversation'}
             disabled={selectedUsers.length === 0}
             onSendMessage={handleSendFirstMessage}
           />
