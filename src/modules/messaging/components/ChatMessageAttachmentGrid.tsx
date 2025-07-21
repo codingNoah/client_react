@@ -1,34 +1,20 @@
 import React from 'react';
 import type { ChatMessageAttachment } from '../types/chatMessage';
+import ChatFile from './ChatFile'; // Use the shared component
 
 interface ChatMessageAttachmentGridProps {
   attachments: ChatMessageAttachment[];
 }
 
-// ChatFile component for file attachments
-const ChatFile: React.FC<{ file: ChatMessageAttachment }> = ({ file }) => (
-  <div className="flex items-center gap-2 bg-muted rounded p-2 text-xs mt-2">
-    <span className="font-semibold">{file.name || 'File'}</span>
-    {file.extension && <span className="text-muted-foreground">.{file.extension}</span>}
-    {file.url && (
-      <a
-        href={file.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-primary underline ml-2"
-        download
-      >
-        Download
-      </a>
-    )}
-    {file.size && <span className="ml-auto text-muted-foreground">{(file.size / 1024).toFixed(1)} KB</span>}
-  </div>
-);
-
 const ChatMessageAttachmentGrid: React.FC<ChatMessageAttachmentGridProps> = ({ attachments }) => {
   // Only show image attachments in the grid
   const images = attachments.filter(att => att.type === 'image');
-  const files = attachments.filter(att => att.type === 'file');
+  // Use a type guard to ensure files have the required props for ChatFile
+  const files = attachments.filter(
+    (att): att is ChatMessageAttachment & { url: string; name: string } =>
+      att.type === 'file' && !!att.url && !!att.name
+  );
+
   const count = images.length;
   if (count === 0 && files.length === 0) return null;
 
@@ -87,9 +73,17 @@ const ChatMessageAttachmentGrid: React.FC<ChatMessageAttachmentGridProps> = ({ a
   return (
     <>
       {imageGrid}
-      {files.map(file => (
-        <ChatFile key={file.id} file={file} />
-      ))}
+      <div className="flex flex-col gap-2 mt-2">
+        {files.map(file => (
+          <ChatFile
+            key={file.id}
+            name={file.name}
+            url={file.url}
+            size={file.size}
+            extension={file.extension}
+          />
+        ))}
+      </div>
     </>
   );
 };
