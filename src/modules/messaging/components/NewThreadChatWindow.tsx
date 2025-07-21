@@ -118,7 +118,12 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
   const showSuggestedList = search.length > 0 || selectedUsers.length === 0;
   const showSingleUserPreview = search.length === 0 && selectedUsers.length === 1;
   const showGroupPreview = !isDirect && search.length === 0 && selectedUsers.length > 1;
-  const showChatInput = search.length === 0 && selectedUsers.length === 1 && (isDirect || !isDirect || selectedUsers.length > 0);
+  const showChatInput =
+    search.length === 0 &&
+    (
+      (isDirect && selectedUsers.length === 1) ||
+      (!isDirect && selectedUsers.length > 0)
+    );
 
   return (
     <div
