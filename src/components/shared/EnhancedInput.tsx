@@ -34,12 +34,14 @@ const EnhancedInput = React.forwardRef<HTMLInputElement, EnhancedInputProps>(
                     "focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
                     // Handle disabled state
                     "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50",
+                    // Handle error state using has selector on the inner input's aria-invalid attribute
+                    "has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-destructive/20 dark:has-[[aria-invalid=true]]:ring-destructive/40",
                     containerClassName
                 )}
             >
                 {/* Left Element */}
                 {leftElement && (
-                    <div className="flex h-full items-center pl-3 pr-2 text-muted-foreground">
+                    <div className="flex h-full items-center pl-2 pr-2 text-muted-foreground">
                         {leftElement}
                     </div>
                 )}

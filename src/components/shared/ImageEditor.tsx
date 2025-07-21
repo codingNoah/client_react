@@ -260,7 +260,7 @@ export default function GlobalImageEditor({ children, imageSrc, onSave, config =
     return (
         <Dialog open={isEditorOpen} onOpenChange={handleOpenChange}>
             <DialogTrigger asChild>{children}</DialogTrigger>
-            <DialogContent className="bg-card p-0 min-w-[95vw] lg:min-w-[75vw] max-w-6xl h-[90vh] flex flex-col lg:flex-row overflow-hidden gap-0">
+            <DialogContent className="bg-card p-0 min-w-[95vw] lg:min-w-[75vw] max-w-6xl h-[98vh] md:h-[90vh] flex flex-col lg:flex-row overflow-hidden gap-0">
                 {/* Image Preview Panel */}
                 <div className="flex-1 bg-muted relative flex items-center justify-center p-4 overflow-hidden">
                     <Button
@@ -296,9 +296,9 @@ export default function GlobalImageEditor({ children, imageSrc, onSave, config =
                 </div>
 
                 {/* Control Panel */}
-                <div className="w-full h-2/3 lg:h-auto lg:w-96 bg-card flex flex-col">
+                <div className="w-full h-[55%] lg:h-auto lg:w-96 bg-card flex flex-col">
                     {/* Header */}
-                    <div className="flex items-center justify-between p-4 border-b">
+                    <div className="flex items-center justify-between p-1 md:p-4 border-b">
                         <div className="flex items-center gap-3">
                             <Button variant="ghost" size="icon" onClick={handleCloseAttempt}>
                                 <ArrowLeft className="w-4 h-4" />
@@ -316,7 +316,7 @@ export default function GlobalImageEditor({ children, imageSrc, onSave, config =
                             <button
                                 key={tab}
                                 onClick={() => setActiveTab(tab)}
-                                className={`flex-1 py-3 px-4 text-sm font-medium border-b-2 transition-colors ${activeTab === tab
+                                className={`flex-1 py-2 px-4 text-sm font-medium border-b-2 transition-colors ${activeTab === tab
                                     ? "border-primary text-primary"
                                     : "border-transparent text-muted-foreground hover:text-muted-foreground"
                                     }`}
