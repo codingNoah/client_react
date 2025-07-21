@@ -1,21 +1,25 @@
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import type { Thread } from '@/modules/messaging/components/MessageListItem';
+import type { ChatMessage } from '@/modules/messaging/types/chatMessage';
 
-interface ChatWindowState {
+export interface ChatWindowState {
   thread: Thread;
   minimized?: boolean;
+  expanded?: boolean;
   // Optionally: position, zIndex, etc.
 }
 
 interface MessagingState {
   inboxOpen: boolean;
+  inboxExpanded: boolean;
   openChats: ChatWindowState[];
   activeMobileChat: Thread | null;
 }
 
 const initialState: MessagingState = {
   inboxOpen: false,
+  inboxExpanded: false,
   openChats: [],
   activeMobileChat: null,
 };
@@ -30,15 +34,19 @@ const messagingSlice = createSlice({
     closeInbox(state) {
       state.inboxOpen = false;
     },
-    openChat(state, action: PayloadAction<Thread>) {
-      console.log('openChat reducer called with:', action.payload);
-      console.log('Current openChats:', state.openChats);
-      // Only open if not already open
-      if (!state.openChats.some(c => c.thread.id === action.payload.id)) {
-        state.openChats.push({ thread: action.payload });
-        console.log('Added chat to openChats. New length:', state.openChats.length);
-      } else {
-        console.log('Chat already open, not adding');
+    expandInbox(state) {
+      state.inboxExpanded = true;
+    },
+    minimizeInbox(state) {
+      state.inboxExpanded = false;
+    },
+    toggleInboxExpand(state) {
+      state.inboxExpanded = !state.inboxExpanded;
+    },
+    openChat(state, action: PayloadAction<{ thread: Thread, expanded?: boolean }>) {
+      const { thread, expanded } = action.payload;
+      if (!state.openChats.some(c => c.thread.id === thread.id)) {
+        state.openChats.push({ thread, expanded: expanded ?? true });
       }
     },
     closeChat(state, action: PayloadAction<string | number>) {
@@ -52,13 +60,39 @@ const messagingSlice = createSlice({
         state.openChats.push(chat);
       }
     },
+    expandChat(state, action: PayloadAction<string | number>) {
+      const chat = state.openChats.find(c => c.thread.id === action.payload);
+      if (chat) {
+        chat.expanded = true;
+      }
+    },
+
     minimizeChat(state, action: PayloadAction<string | number>) {
       const chat = state.openChats.find(c => c.thread.id === action.payload);
-      if (chat) chat.minimized = true;
+      if (chat) {
+        chat.minimized = true;
+      }
     },
+    
+    toggleChatExpand(state, action: PayloadAction<string | number>) {
+      const chat = state.openChats.find(c => c.thread.id === action.payload);
+      if (chat) {
+        chat.expanded = !chat.expanded;
+      }
+    },
+
     restoreChat(state, action: PayloadAction<string | number>) {
       const chat = state.openChats.find(c => c.thread.id === action.payload);
       if (chat) chat.minimized = false;
+    },
+    // Append a message to a thread by threadId
+    appendMessageToThread(state, action: PayloadAction<{ threadId: string | number, message: ChatMessage }>) {
+      const { threadId, message } = action.payload;
+      const chat = state.openChats.find(c => c.thread.id === threadId);
+      if (chat) {
+        if (!chat.thread.messages) chat.thread.messages = [];
+        chat.thread.messages.unshift(message); // Add to start for reverse order
+      }
     },
     // Mobile-specific
     openMobileChat(state, action: PayloadAction<Thread>) {
@@ -73,13 +107,19 @@ const messagingSlice = createSlice({
 export const {
   openInbox,
   closeInbox,
+  expandInbox,
+  minimizeInbox,
+  toggleInboxExpand,
   openChat,
   closeChat,
   focusChat,
+  expandChat,
   minimizeChat,
+  toggleChatExpand,
   restoreChat,
   openMobileChat,
   closeMobileChat,
+  appendMessageToThread,
 } = messagingSlice.actions;
 
 export default messagingSlice.reducer;

@@ -1,5 +1,3 @@
-import React from 'react';
-
 interface UserProfileClusterProps {
   avatars: string[]; // Array of up to 4 avatar URLs (sample)
   totalCount: number; // Total number of members

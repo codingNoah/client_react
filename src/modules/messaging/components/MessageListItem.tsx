@@ -1,6 +1,7 @@
 import React from 'react';
 import UserProfileCluster from '@/components/shared/UserProfileCluster';
 import Eye from '@/assets/images/eye.svg'
+import type { ChatMessage } from '@/modules/messaging/types/chatMessage';
 export interface Thread {
   id?: string | number;
   avatars: string[];
@@ -10,6 +11,7 @@ export interface Thread {
   lastMessageStatus?: 'read' | 'unread' | 'sent';
   time: string;
   unreadCount?: number;
+  messages: ChatMessage[];
 }
 
 export interface MessageListItemProps extends Thread {
@@ -33,7 +35,7 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
       {/* Main content */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1">
-          <span className="font-semibold text-base truncate text-card-foreground">{names}</span>
+          <span className="font-[500] text-base truncate text-card-foreground">{names}</span>
           {badgeIcon && <span className="ml-1">{badgeIcon}</span>}
         </div>
         <div className="flex items-center gap-1 text-muted-foreground text-sm truncate">
