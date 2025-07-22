@@ -10,7 +10,7 @@ export const sampleThread: Thread = {
   badgeIcon: '',
   lastMessage: 'I agree with this!',
   lastMessageStatus: 'sent',
-  time: '10:06 AM',
+  time: 1718062320000,
   unreadCount: 0,
   type: 'general',
   messages: [
