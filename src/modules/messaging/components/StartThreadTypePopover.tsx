@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface StartThreadTypePopoverProps {
-  onSelect: (type: 'property' | 'general' | 'direct') => void;
+  onSelect: (type: 'property' | 'general') => void;
   onClose: () => void;
 }
 
@@ -19,12 +19,6 @@ const StartThreadTypePopover: React.FC<StartThreadTypePopoverProps> = ({ onSelec
         onClick={() => { onSelect('general'); onClose(); }}
       >
         Start General Message
-      </button>
-      <button
-        className="px-4 py-3 text-left hover:bg-gray-100 rounded-xl text-gray-700 font-medium focus:bg-gray-100"
-        onClick={() => { onSelect('direct'); onClose(); }}
-      >
-        Direct Message
       </button>
     </div>
   );

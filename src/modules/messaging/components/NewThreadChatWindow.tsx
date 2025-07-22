@@ -65,7 +65,7 @@ const sampleProperty = {
 
 interface NewThreadChatWindowProps {
   onClose: () => void;
-  threadType: 'property' | 'general' | 'direct';
+  threadType: 'property' | 'general';
   index: number;
 }
 
@@ -82,8 +82,6 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
 
   if (minimized) return null;
 
-  const isDirect = threadType === 'direct';
-
   // Filter users based on search and not already selected
   const filteredUsers = sampleUsers.filter(
     (u) =>
@@ -91,13 +89,9 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
       !selectedUsers.some((sel) => sel.id === u.id)
   );
 
-  // Modified handleUserSelect for direct message
+  // handleUserSelect for group (no direct logic)
   const handleUserSelect = (user: any) => {
-    if (isDirect) {
-      setSelectedUsers([user]);
-    } else {
-      setSelectedUsers((prev) => [...prev, user]);
-    }
+    setSelectedUsers((prev) => [...prev, user]);
     setSearch('');
   };
 
@@ -118,13 +112,8 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
   // UI logic
   const showSuggestedList = search.length > 0 || selectedUsers.length === 0;
   const showSingleUserPreview = search.length === 0 && selectedUsers.length === 1;
-  const showGroupPreview = !isDirect && search.length === 0 && selectedUsers.length > 1;
-  const showChatInput =
-    search.length === 0 &&
-    (
-      (isDirect && selectedUsers.length === 1) ||
-      (!isDirect && selectedUsers.length > 0)
-    );
+  const showGroupPreview = search.length === 0 && selectedUsers.length > 1;
+  const showChatInput = search.length === 0 && selectedUsers.length > 0;
 
   return (
     <div
@@ -136,15 +125,8 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
     >
       {/* Header with minimize and close */}
       <div className="flex items-center justify-between px-4 py-3 bg-white">
-        <span className="font-semibold text-[0.875rem]">{isDirect ? "Direct Message" : "New Thread"}</span>
+        <span className="font-semibold text-[0.875rem]">New Thread</span>
         <div className="flex items-center gap-2">
-          {/* <button
-            className="text-gray-400 hover:text-gray-700 text-xl"
-            onClick={e => { e.stopPropagation(); dispatch(minimizeNewThreadWindow()); }}
-            aria-label="Minimize new thread window"
-          >
-            &minus;
-          </button> */}
           <button
             className="text-gray-400 hover:text-gray-700 text-xl"
             onClick={e => { e.stopPropagation(); onClose(); }}
@@ -157,11 +139,11 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
       {/* Property Details (only for property thread) */}
       {threadType === 'property' && <PropertyDetails property={sampleProperty} />}
 
-      {/* Selected Users Chips (not for direct) */}
-      {!isDirect && <SelectedUsersChips users={selectedUsers} onRemove={handleUserRemove} />}
+      {/* Selected Users Chips */}
+      <SelectedUsersChips users={selectedUsers} onRemove={handleUserRemove} />
 
       {/* User Search Bar */}
-      <UserSearchBar value={search} onChange={setSearch} isDirect={isDirect}/>
+      <UserSearchBar value={search} onChange={setSearch} />
       
       {/* Suggested Users List */}
       {showSuggestedList && (
@@ -174,7 +156,7 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
           <div className="font-semibold text-lg">{selectedUsers[0].name}</div>
         </div>
       )}
-      {/* Group Preview (not for direct) */}
+      {/* Group Preview */}
       {showGroupPreview && (
         <div className="flex flex-col items-center py-8">
           <div className="flex -space-x-2 mb-2">

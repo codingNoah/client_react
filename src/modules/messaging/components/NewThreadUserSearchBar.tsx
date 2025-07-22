@@ -5,15 +5,13 @@ import clsx from 'clsx';
 interface UserSearchBarProps {
   value: string;
   onChange: (val: string) => void;
-  isDirect: boolean;
 }
 
-const UserSearchBar: React.FC<UserSearchBarProps> = ({ value, onChange, isDirect }) => {
+const UserSearchBar: React.FC<UserSearchBarProps> = ({ value, onChange }) => {
   return (
     <div
       className={clsx(
-        "py-3 px-4 border-b flex items-center gap-2",
-        !isDirect && "inline-flex"
+        "py-3 px-4 border-b items-center gap-2 inline-flex",
       )}
     >
       <input

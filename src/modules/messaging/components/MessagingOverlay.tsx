@@ -24,7 +24,7 @@ const MessagingOverlay: React.FC = () => {
         <div className="w-full h-full bg-card rounded-t-xl shadow-lg">
           <NewThreadChatWindow
             onClose={() => dispatch({ type: 'messaging/clearActiveMobileNewThreadType' })}
-            threadType={activeMobileNewThreadType}
+            threadType={activeMobileNewThreadType as 'property' | 'general'}
             index={0}
           />
         </div>
@@ -67,7 +67,7 @@ const MessagingOverlay: React.FC = () => {
               <NewThreadChatWindow
                 key="new-thread"
                 onClose={() => dispatch(closeNewThreadWindow())}
-                threadType={newThreadType}
+                threadType={newThreadType as 'property' | 'general'}
                 index={i}
               />
             );
