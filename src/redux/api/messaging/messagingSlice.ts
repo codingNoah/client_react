@@ -104,10 +104,16 @@ const messagingSlice = createSlice({
     // Append a message to a thread by threadId
     appendMessageToThread(state, action: PayloadAction<{ threadId: string | number, message: ChatMessage }>) {
       const { threadId, message } = action.payload;
+      // Update openChats (desktop)
       const chat = state.openChats.find(c => c.thread.id === threadId);
       if (chat) {
         if (!chat.thread.messages) chat.thread.messages = [];
         chat.thread.messages.unshift(message); // Add to start for reverse order
+      }
+      // Update activeMobileChat (mobile)
+      if (state.activeMobileChat && state.activeMobileChat.id === threadId) {
+        if (!state.activeMobileChat.messages) state.activeMobileChat.messages = [];
+        state.activeMobileChat.messages.unshift(message);
       }
     },
     // Mobile-specific
