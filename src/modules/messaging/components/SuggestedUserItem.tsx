@@ -1,0 +1,48 @@
+import React from 'react';
+import SampleBadge from '@/assets/images/sample_badge.svg'
+import AddSuggested from '@/assets/images/add_suggested.svg'
+import { MapPin } from "lucide-react"
+
+interface User {
+  id: string;
+  name: string;
+  avatar: string;
+  location: string;
+  badge?: string;
+  role?: string;
+}
+
+interface SuggestedUserItemProps {
+  user: User;
+  onSelect: (user: User) => void;
+}
+
+const SuggestedUserItem: React.FC<SuggestedUserItemProps> = ({ user, onSelect }) => (
+  <div className="flex items-center justify-between gap-3 px-4 py-4 hover:bg-gray-50">
+    <div className='flex gap-2.5 items-center'>
+      <img src={user.avatar} alt={user.name} className="w-8 h-8 rounded-full" />
+      <div className="flex-col min-w-0">
+        <div className='flex'>
+          <div className="font-medium text-sm truncate">{user.name}</div>
+          <span className="rounded px-2 py-0.5 text-xs ml-2"><img src={SampleBadge}  alt= "user's badge" /></span>
+        </div>
+        <div className='flex gap-2 items-center'>
+          <div className='flex gap-1'>
+            <span><MapPin className="w-3.5 h-3.5 text-[red]" /></span>
+            <span className='text-[#3A3D5A] text-[0.75rem]'>{user.location}</span>
+          </div>
+          <span className='bg-[#DFF9E5] text-[#22973F] font-light rounded-[0.25rem] px-1.5 py-[0.0625rem]'>Acquisitions</span>
+        </div>
+      </div>
+    </div>
+    <button
+      className="ml-2 text-blue-500 hover:text-blue-700 text-lg"
+      onClick={() => onSelect(user)}
+      aria-label={`Add ${user.name}`}
+    >
+      <img src={AddSuggested} alt='A button to add suggested user' />
+    </button>
+  </div>
+);
+
+export default SuggestedUserItem; 

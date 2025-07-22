@@ -1,5 +1,5 @@
 import { useIsMobile } from '@/hooks/use-mobile';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import TabNavigation from '@/components/shared/TabNavigation';
 import MessageList from './MessageList';
 import ArrowExpand from '@/assets/images/arrow-expand.svg';
@@ -9,8 +9,9 @@ import ReiIcon from '@/assets/images/homedipo_icon.svg'
 import SearchIcon from "@/assets/images/search_icon.svg"
 import type { Thread } from './MessageListItem';
 import { useAppDispatch, useAppSelector } from '@/redux/hook';
-import { openChat, openMobileChat, closeInbox } from '@/redux/api/messaging/messagingSlice';
+import { openChat, openMobileChat, closeInbox, openNewThreadWindow, setNewThreadType, setActiveMobileNewThreadType } from '@/redux/api/messaging/messagingSlice';
 import { sampleThread } from '@/redux/api/messaging/seed'
+import StartThreadTypePopover from './StartThreadTypePopover';
 
 interface MessagePopupProps {
   onClose?: () => void;
@@ -152,6 +153,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       )
     }
   ];
+  const [showThreadTypePopover, setShowThreadTypePopover] = useState(false);
   return (
     <div className="relative z-50">
       {/* Triangle Indicator - absolutely positioned above the popup */}
@@ -177,12 +179,28 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
           className="w-full"
           actions={
             <>
-              <button
-                className="rounded hover:bg-accent transition-colors"
-                aria-label="Start new message"
-              >
-                <img src={MessageStart} alt="Start new message" className="h-[1.5rem] w-[1.5rem]" />
-              </button>
+              <div className="relative inline-block">
+                <button
+                  className="rounded hover:bg-accent transition-colors"
+                  aria-label="Start new message"
+                  onClick={() => setShowThreadTypePopover((v) => !v)}
+                >
+                  <img src={MessageStart} alt="Start new message" className="h-[1.5rem] w-[1.5rem]" />
+                </button>
+                {showThreadTypePopover && (
+                  <StartThreadTypePopover
+                    onSelect={(type) => {
+                      if (isMobile) {
+                        dispatch(setActiveMobileNewThreadType(type));
+                      } else {
+                        dispatch(setNewThreadType(type));
+                        dispatch(openNewThreadWindow());
+                      }
+                    }}
+                    onClose={() => setShowThreadTypePopover(false)}
+                  />
+                )}
+              </div>
               <button
                 className="rounded hover:bg-accent transition-colors"
                 aria-label={isMobile ? 'Close' : 'Expand'}
