@@ -1,10 +1,8 @@
-import { Link } from 'react-router'; // For navigation links
+import { Link, useLocation } from 'react-router'; // For navigation links
 import { Input } from '@/components/ui/input';
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 
-
-// Import shadcn/ui components
 import {
     Form,
     FormControl,
@@ -13,6 +11,17 @@ import {
     FormLabel,
     FormMessage,
 } from "@/components/ui/form"
+import {
+    AlertDialog,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+
+
 import HomedispoLogo from '@/assets/rei_logo.svg'; // Import your logo image
 import { PasswordInput } from '@/components/shared/PasswordInput';
 import { loginSchema, type TloginSchema } from '@/lib/schema/auth';
@@ -23,6 +32,7 @@ import { useLoginMutation } from '@/redux/api/auth/authApi';
 import { useAppDispatch } from '@/redux/hook';
 import { logIn } from '@/redux/api/auth/userSlice'; // Import the login action
 import { useApiMutation } from '@/hooks/useApiMutation';
+import { useEffect, useState } from 'react';
 
 // A simple dummy logo component using SVG
 const Logo = () => <img src={HomedispoLogo} alt="Home Dispo Logo" className="w-36 h-12 " />;
@@ -32,9 +42,17 @@ export function LoginForm() {
     const navigate = useNavigate();
     const [login] = useLoginMutation();
     const dispatch = useAppDispatch();
+    const location = useLocation();
+    const [showResetPasswordRequestSuccess, setShowResetPasswordRequestSuccess] = useState(false);
 
 
-
+    //get state from navigate
+    const state = location.state;
+    useEffect(() => {
+        if (state && state.action === "showResetPasswordRequestSuccess") {
+            setShowResetPasswordRequestSuccess(true);
+        }
+    }, [state]);
 
     // 1. Initialize the form with react-hook-form
     const form = useForm<TloginSchema>({
@@ -175,6 +193,22 @@ export function LoginForm() {
                     </LoadingButton>
                 </form>
             </Form>
+
+
+
+            <AlertDialog open={showResetPasswordRequestSuccess} onOpenChange={setShowResetPasswordRequestSuccess}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Password Reset Request Successful</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Please check your email for a link to reset your password.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Ok</AlertDialogCancel>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
 
             <p className="mt-8  text-center text-muted-foreground">
                 Don't have an account?{' '}

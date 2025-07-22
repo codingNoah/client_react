@@ -5,6 +5,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import MailIcon from "@/assets/images/pass_reset.svg"
 import { PasswordInput } from "@/components/shared/PasswordInput";
+import { useNavigate, useParams } from "react-router";
+import { useResetPasswordMutation } from "@/redux/api/auth/authApi";
+import { useApiMutation } from "@/hooks/useApiMutation";
+import  { appToast } from "@/lib/appToast";
 
 
 export function PasswordResetPage() {
@@ -14,13 +18,50 @@ export function PasswordResetPage() {
             password: "",
             confirmPassword: "",
         },
-    })
+    });
+    const navigate = useNavigate();
+
+    const [PasswordReset] = useResetPasswordMutation()
+      const [executePasswordReset] = useApiMutation(
+        PasswordReset,
+        {
+          // 3. Define the condition for a true "business success"
+          checkSuccess: (response) => response.success,
+    
+          // 4. This runs ONLY if `checkSuccess` returns true
+          onSuccess: (_) => {
+            navigate("/login");
+            appToast.success('Password Reset successfully');
+          },
+    
+          // 5. This runs if the API call succeeded (2xx) but `checkSuccess` failed
+          onBusinessError: (response) => {
+            appToast.error("Password reset failed", {
+              description: response.message || "Please try again later.",
+            });
+          },
+    
+          // 6. This runs for API errors (4xx, 5xx)
+          onApiError: (data, _) => {
+            const errorData = data; // Safely cast here
+            appToast.error("Password reset failed", {
+              description: (errorData.message || "Please try again later."),
+            });
+          }
+        }
+      );
+    
+      
+
+    //get tokem from the url params using react-router
+    const { token } = useParams<{ token: string }>();
+
 
     async function onSubmit(values: TPasswordResetSchema) {
-        // This function will only be called if validation is successful.
-        // The `values` object is fully type-safe!
-        await new Promise((resolve) => setTimeout(resolve, 3000));
-        console.log("Form submitted with:", values)
+        if (!token){
+            return
+        }
+        await executePasswordReset({newPassword:values.password, token:token})
     }
     return (
         <div className="w-full max-w-lg space-y-10 relative rounded-xl p-10 bg-card text-card-foreground shadow-none  md:p-8">
