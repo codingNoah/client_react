@@ -12,6 +12,7 @@ export const sampleThread: Thread = {
   lastMessageStatus: 'sent',
   time: '10:06 AM',
   unreadCount: 0,
+  type: 'general',
   messages: [
     {
       id: '1',
