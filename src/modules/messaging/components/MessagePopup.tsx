@@ -2,11 +2,11 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import React, { useState } from 'react';
 import TabNavigation from '@/components/shared/TabNavigation';
 import MessageList from './MessageList';
-import ArrowExpand from '@/assets/images/arrow-expand.svg';
-import TriangleIndictor from '@/assets/images/triangle_indicator.svg';
-import MessageStart from '@/assets/images/edit.svg'
-import ReiIcon from '@/assets/images/homedipo_icon.svg'
-import SearchIcon from "@/assets/images/search_icon.svg"
+import ArrowExpand from '@/assets/images/arrow-expand.svg?react';
+import TriangleIndictor from '@/assets/images/triangle_indicator.svg?react';
+import MessageStart from '@/assets/images/edit.svg?react'
+import ReiIcon from '@/assets/images/homedipo_icon.svg?react'
+import SearchIcon from '@/assets/images/search_icon.svg?react'
 import type { Thread } from './MessageListItem';
 import { useAppDispatch, useAppSelector } from '@/redux/hook';
 import { openChat, openMobileChat, closeInbox, openNewThreadWindow, setNewThreadType, setActiveMobileNewThreadType } from '@/redux/api/messaging/messagingSlice';
@@ -273,14 +273,14 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
           <div className="px-[1rem] pt-[0.5rem] bg-card">
             <div className="flex items-center bg-input rounded-lg px-[0.75rem] py-[0.5rem] border border-border">
               <span className="mr-[0.5rem]">
-                <img src={ReiIcon} alt="Home" className="w-[1.25rem] h-[1.25rem]" />
+                <ReiIcon className="w-[1.25rem] h-[1.25rem]" />
               </span>
               <input
                 type="text"
                 placeholder="Search Messages..."
                 className="flex-1 bg-transparent outline-none border-0 text-sm placeholder:text-muted-foreground"
               />
-              <img src={SearchIcon} alt="Search" className="w-[1.25rem] h-[1.25rem] text-muted-foreground ml-[0.5rem]" />
+              <SearchIcon className="w-[1.25rem] h-[1.25rem] text-muted-foreground ml-[0.5rem] dark:stroke-white" />
             </div>
           </div>
           <div
@@ -304,14 +304,14 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
           <div className="px-[1rem] pt-[0.5rem] bg-card">
             <div className="flex items-center bg-input rounded-lg px-[0.75rem] py-[0.5rem] border border-border">
               <span className="mr-[0.5rem]">
-                <img src={ReiIcon} alt="Home" className="w-[1.25rem] h-[1.25rem]" />
+                <ReiIcon className="w-[1.25rem] h-[1.25rem]" />
               </span>
               <input
                 type="text"
                 placeholder="Search Property Threads..."
                 className="flex-1 bg-transparent outline-none border-0 text-sm placeholder:text-muted-foreground"
               />
-              <img src={SearchIcon} alt="Search" className="w-[1.25rem] h-[1.25rem] text-muted-foreground ml-[0.5rem]" />
+              <SearchIcon className="w-[1.25rem] h-[1.25rem] text-muted-foreground ml-[0.5rem] dark:stroke-white" />
             </div>
           </div>
           <div
@@ -332,7 +332,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
     <div className="relative z-50">
       {/* Triangle Indicator - absolutely positioned above the popup */}
       <div className="absolute left-1/2 top-0 -translate-x-1/2  z-20 pointer-events-none" style={{ height: '1.5rem' }}>
-        <img src={TriangleIndictor} alt="Triangle Indicator" className="h-[1.5rem] w-[2rem]" />
+        <TriangleIndictor className="h-[1.5rem] w-[2rem] dark:fill-card" />
       </div>
       {/* Popup Container */}
       <div
@@ -359,7 +359,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
                   aria-label="Start new message"
                   onClick={() => setShowThreadTypePopover((v) => !v)}
                 >
-                  <img src={MessageStart} alt="Start new message"/>
+                  <MessageStart className="h-[1.25rem] w-[1.25rem] md:h-[1.5rem] md:w-[1.5rem] dark:stroke-white"/>
                 </button>
                 {showThreadTypePopover && (
                   <StartThreadTypePopover
@@ -386,7 +386,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
                     <line x1="6" y1="6" x2="18" y2="18" />
                   </svg>
                 ) : (
-                  <img src={ArrowExpand} alt="Expand" className="h-[1.5rem] w-[1.5rem]" />
+                  <ArrowExpand className="h-[1.5rem] w-[1.5rem] dark:stroke-white"/>
                 )}
               </button>
             </>
@@ -397,4 +397,4 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
   );
 };
 
-export default InboxPanel; 
+export default InboxPanel;
