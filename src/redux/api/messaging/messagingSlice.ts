@@ -195,11 +195,12 @@ export const {
 } = messagingSlice.actions;
 
 // Thunk to create a new thread and open it as a chat window
-export const createThread = ({ type, users, property, firstMessage }: {
+export const createThread = ({ type, users, property, firstMessage, isMobile }: {
   type: 'property' | 'general',
   users: Array<{ id: string, name: string, avatar: string }>,
   property?: any,
-  firstMessage: string
+  firstMessage: string,
+  isMobile?: boolean
 }) => (dispatch: any) => {
   // Generate a unique thread id
   const threadId = nanoid();
@@ -230,7 +231,12 @@ export const createThread = ({ type, users, property, firstMessage }: {
     property,
     users,
   };
-  dispatch(messagingSlice.actions.openChat({ thread, expanded: true }));
+  if (isMobile) {
+    dispatch(messagingSlice.actions.openMobileChat(thread));
+    dispatch(messagingSlice.actions.clearActiveMobileNewThreadType());
+  } else {
+    dispatch(messagingSlice.actions.openChat({ thread, expanded: true }));
+  }
   dispatch(messagingSlice.actions.closeNewThreadWindow());
   dispatch(messagingSlice.actions.resetNewThreadType());
 };

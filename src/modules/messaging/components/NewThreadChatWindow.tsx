@@ -9,6 +9,7 @@ import Dismiss from '@/assets/images/dismiss.svg'
 import { createThread } from '@/redux/api/messaging/messagingSlice';
 import GroupPreview from './GroupPreview';
 import SingleUserPreview from './SingleUserPreview';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 // Sample data for users
 const sampleUsers = [
@@ -78,6 +79,7 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
   const [selectedUsers, setSelectedUsers] = useState<any[]>([]);
   const dispatch = useAppDispatch();
   const minimized = useAppSelector(state => state.messaging.newThreadWindowMinimized);
+  const isMobile = useIsMobile();
 
   const rightPosition = 20 + (index * (windowWidth + spacing)); // Start 20px from right edge
 
@@ -106,6 +108,7 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
       users: selectedUsers,
       property: threadType === 'property' ? sampleProperty : undefined,
       firstMessage: message,
+      isMobile,
     }));
     // No need to call onClose, handled by Redux
   };
