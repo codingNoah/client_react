@@ -14,7 +14,7 @@ interface SelectedUsersChipsProps {
 const SelectedUsersChips: React.FC<SelectedUsersChipsProps> = ({ users, onRemove }) => {
   if (users.length === 0) return null;
   return (
-    <div className="inline-flex flex-wrap gap-2 px-4 py-2">
+    <div className="inline-flex flex-wrap gap-2">
       {users.map(user => (
         <span key={user.id} className="flex items-center gap-2 bg-[#CCE0FF] text-[#0066FF] rounded-[0.3125rem] px-2 py-1 text-xs">
           {user.name}

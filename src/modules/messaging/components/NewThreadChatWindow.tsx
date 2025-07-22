@@ -140,7 +140,7 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
       {/* Property Details (only for property thread) */}
       {threadType === 'property' && <PropertyDetails property={sampleProperty} />}
 
-      <div className=" gap-2">
+      <div className="gap-2 border-b px-4">
         <SelectedUsersChips users={selectedUsers} onRemove={handleUserRemove} />
         <UserSearchBar value={search} onChange={setSearch} />
       </div>
@@ -170,4 +170,4 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
   );
 };
 
-export default NewThreadChatWindow; 
+export default NewThreadChatWindow;
