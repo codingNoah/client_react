@@ -135,7 +135,7 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
       tabIndex={0}
     >
       {/* Header with minimize and close */}
-      <div className="flex items-center justify-between px-4 py-3 border-b bg-white">
+      <div className="flex items-center justify-between px-4 py-3 bg-white">
         <span className="font-semibold text-[0.875rem]">{isDirect ? "Direct Message" : "New Thread"}</span>
         <div className="flex items-center gap-2">
           {/* <button
@@ -156,10 +156,13 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
       </div>
       {/* Property Details (only for property thread) */}
       {threadType === 'property' && <PropertyDetails property={sampleProperty} />}
-      {/* User Search Bar */}
-      <UserSearchBar value={search} onChange={setSearch} />
+
       {/* Selected Users Chips (not for direct) */}
       {!isDirect && <SelectedUsersChips users={selectedUsers} onRemove={handleUserRemove} />}
+
+      {/* User Search Bar */}
+      <UserSearchBar value={search} onChange={setSearch} isDirect={isDirect}/>
+      
       {/* Suggested Users List */}
       {showSuggestedList && (
         <SuggestedUsersList users={filteredUsers} onSelect={handleUserSelect} />
