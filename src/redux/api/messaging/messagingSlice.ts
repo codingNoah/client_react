@@ -8,6 +8,7 @@ export interface ChatWindowState {
   thread: Thread;
   minimized?: boolean;
   expanded?: boolean;
+  type: 'property' | 'general' | 'one-on-one';
   // Optionally: position, zIndex, etc.
 }
 
@@ -17,10 +18,10 @@ interface MessagingState {
   openChats: ChatWindowState[];
   openWindows: Array<{ type: 'chat', id: string } | { type: 'new-thread' }>;
   activeMobileChat: Thread | null;
-  activeMobileNewThreadType: 'property' | 'general' | 'direct' | null;
+  activeMobileNewThreadType: 'property' | 'general' | null;
   newThreadWindowOpen: boolean;
   newThreadWindowMinimized: boolean;
-  newThreadType: 'property' | 'general' | 'direct' | null;
+  newThreadType: 'property' | 'general' | null;
 }
 
 const initialState: MessagingState = {
@@ -57,7 +58,7 @@ const messagingSlice = createSlice({
     openChat(state, action: PayloadAction<{ thread: Thread, expanded?: boolean }>) {
       const { thread, expanded } = action.payload;
       if (!state.openChats.some(c => c.thread.id === thread.id)) {
-        state.openChats.push({ thread, expanded: expanded ?? true });
+        state.openChats.push({ thread, expanded: expanded ?? true, type: thread.type ?? 'general' });
       }
       if (!state.openWindows.some(w => w.type === 'chat' && w.id === String(thread.id))) {
         state.openWindows.push({ type: 'chat', id: String(thread.id) });
@@ -103,10 +104,16 @@ const messagingSlice = createSlice({
     // Append a message to a thread by threadId
     appendMessageToThread(state, action: PayloadAction<{ threadId: string | number, message: ChatMessage }>) {
       const { threadId, message } = action.payload;
+      // Update openChats (desktop)
       const chat = state.openChats.find(c => c.thread.id === threadId);
       if (chat) {
         if (!chat.thread.messages) chat.thread.messages = [];
         chat.thread.messages.unshift(message); // Add to start for reverse order
+      }
+      // Update activeMobileChat (mobile)
+      if (state.activeMobileChat && state.activeMobileChat.id === threadId) {
+        if (!state.activeMobileChat.messages) state.activeMobileChat.messages = [];
+        state.activeMobileChat.messages.unshift(message);
       }
     },
     // Mobile-specific
@@ -145,13 +152,13 @@ const messagingSlice = createSlice({
         state.openWindows.push(win);
       }
     },
-    setNewThreadType(state, action: PayloadAction<'property' | 'general' | 'direct'>) {
+    setNewThreadType(state, action: PayloadAction<'property' | 'general'>) {
       state.newThreadType = action.payload;
     },
     resetNewThreadType(state) {
       state.newThreadType = null;
     },
-    setActiveMobileNewThreadType(state, action: PayloadAction<'property' | 'general' | 'direct'>) {
+    setActiveMobileNewThreadType(state, action: PayloadAction<'property' | 'general'>) {
       state.activeMobileNewThreadType = action.payload;
     },
     clearActiveMobileNewThreadType(state) {
@@ -188,11 +195,12 @@ export const {
 } = messagingSlice.actions;
 
 // Thunk to create a new thread and open it as a chat window
-export const createThread = ({ type, users, property, firstMessage }: {
-  type: 'property' | 'general' | 'direct',
+export const createThread = ({ type, users, property, firstMessage, isMobile }: {
+  type: 'property' | 'general',
   users: Array<{ id: string, name: string, avatar: string }>,
   property?: any,
-  firstMessage: string
+  firstMessage: string,
+  isMobile?: boolean
 }) => (dispatch: any) => {
   // Generate a unique thread id
   const threadId = nanoid();
@@ -223,7 +231,12 @@ export const createThread = ({ type, users, property, firstMessage }: {
     property,
     users,
   };
-  dispatch(messagingSlice.actions.openChat({ thread, expanded: true }));
+  if (isMobile) {
+    dispatch(messagingSlice.actions.openMobileChat(thread));
+    dispatch(messagingSlice.actions.clearActiveMobileNewThreadType());
+  } else {
+    dispatch(messagingSlice.actions.openChat({ thread, expanded: true }));
+  }
   dispatch(messagingSlice.actions.closeNewThreadWindow());
   dispatch(messagingSlice.actions.resetNewThreadType());
 };

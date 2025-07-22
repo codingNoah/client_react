@@ -20,11 +20,11 @@ const MessagingOverlay: React.FC = () => {
   // Mobile: render NewThreadChatWindow fullscreen if activeMobileNewThreadType is set
   if (isMobile && activeMobileNewThreadType) {
     return (
-      <div className="fixed inset-0 z-[200] flex items-end">
+      <div className="fixed inset-0 z-[200] flex items-end top-[3.75rem]">
         <div className="w-full h-full bg-card rounded-t-xl shadow-lg">
           <NewThreadChatWindow
             onClose={() => dispatch({ type: 'messaging/clearActiveMobileNewThreadType' })}
-            threadType={activeMobileNewThreadType}
+            threadType={activeMobileNewThreadType as 'property' | 'general'}
             index={0}
           />
         </div>
@@ -35,7 +35,7 @@ const MessagingOverlay: React.FC = () => {
   // Mobile: render modal ChatView if active
   if (isMobile && activeMobileChat) {
     return (
-      <div className="fixed inset-0 z-[200] flex items-end">
+      <div className="fixed inset-0 z-[200] flex items-end top-[3.75rem]">
         <div className="w-full h-[calc(100vh-3.75rem)] bg-card rounded-t-xl shadow-lg">
           <ChatView isChatWindow={false} thread={activeMobileChat} onBack={() => dispatch(closeMobileChat())} isMobile={true} />
         </div>
@@ -67,7 +67,7 @@ const MessagingOverlay: React.FC = () => {
               <NewThreadChatWindow
                 key="new-thread"
                 onClose={() => dispatch(closeNewThreadWindow())}
-                threadType={newThreadType}
+                threadType={newThreadType as 'property' | 'general'}
                 index={i}
               />
             );

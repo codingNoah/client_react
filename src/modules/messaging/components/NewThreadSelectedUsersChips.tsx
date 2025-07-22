@@ -14,13 +14,12 @@ interface SelectedUsersChipsProps {
 const SelectedUsersChips: React.FC<SelectedUsersChipsProps> = ({ users, onRemove }) => {
   if (users.length === 0) return null;
   return (
-    <div className="flex flex-wrap gap-2 px-4 py-2 border-b bg-gray-50">
+    <div className="inline-flex flex-wrap gap-2">
       {users.map(user => (
-        <span key={user.id} className="flex items-center gap-1 bg-blue-100 text-blue-800 rounded-full px-2 py-1 text-xs">
-          <img src={user.avatar} alt={user.name} className="w-5 h-5 rounded-full mr-1" />
+        <span key={user.id} className="flex items-center gap-2 bg-[#CCE0FF] text-[#0066FF] rounded-[0.3125rem] px-2 py-1 text-xs">
           {user.name}
           <button
-            className="ml-1 text-blue-500 hover:text-red-500"
+            className="ml-1 text-[#007AFF] hover:text-red-500"
             onClick={() => onRemove(user.id)}
             aria-label={`Remove ${user.name}`}
           >

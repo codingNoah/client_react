@@ -2,6 +2,7 @@ import React from 'react';
 import UserProfileCluster from '@/components/shared/UserProfileCluster';
 import Eye from '@/assets/images/eye.svg'
 import type { ChatMessage } from '@/modules/messaging/types/chatMessage';
+import { formatTime} from '@/lib/utils';
 export interface Thread {
   id?: string | number;
   avatars: string[];
@@ -9,9 +10,10 @@ export interface Thread {
   badgeIcon?: React.ReactNode;
   lastMessage: string;
   lastMessageStatus?: 'read' | 'unread' | 'sent';
-  time: string;
+  time: string | number | Date;
   unreadCount?: number;
   messages: ChatMessage[];
+  type: 'property' | 'general' | 'one-on-one';
 }
 
 export interface MessageListItemProps extends Thread {
@@ -26,7 +28,8 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
   lastMessageStatus,
   time,
   unreadCount,
-  onClick,
+  type,
+  onClick
 }) => {
   return (
     <div className="flex items-center gap-3 py-3 px-4 hover:bg-accent bg-card text-card-foreground cursor-pointer" onClick={onClick}>
@@ -41,15 +44,18 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
         <div className="flex items-center gap-1 text-muted-foreground text-sm truncate">
           {lastMessageStatus === 'read' && <span>✓</span>}
           {lastMessageStatus === 'sent' && <span>✓</span>}
-          {lastMessageStatus === 'unread' && (
-              <img src={Eye} alt="Unread" className="inline w-4 h-4 align-text-bottom" />
-          )}
+          {lastMessageStatus === 'unread'}
           <span className="truncate">{lastMessage}</span>
         </div>
       </div>
       {/* Time & Unread */}
       <div className="flex flex-col items-end min-w-[60px]">
-        <span className="text-xs text-muted-foreground mb-1">{time}</span>
+        <span className="flex items-center gap-1">
+          {lastMessageStatus === 'unread' && (
+              <img src={Eye} alt="Unread" className="inline w-4 h-4 align-text-bottom mb-1" />
+          )}
+          <span className="text-xs text-muted-foreground mb-1">{formatTime(time)}</span>
+        </span>
         {unreadCount ? (
           <span className="bg-primary text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-semibold">
             {unreadCount}

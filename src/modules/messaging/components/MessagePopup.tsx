@@ -2,11 +2,11 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import React, { useState } from 'react';
 import TabNavigation from '@/components/shared/TabNavigation';
 import MessageList from './MessageList';
-import ArrowExpand from '@/assets/images/arrow-expand.svg';
-import TriangleIndictor from '@/assets/images/triangle_indicator.svg';
-import MessageStart from '@/assets/images/edit.svg'
-import ReiIcon from '@/assets/images/homedipo_icon.svg'
-import SearchIcon from "@/assets/images/search_icon.svg"
+import ArrowExpand from '@/assets/images/arrow-expand.svg?react';
+import TriangleIndictor from '@/assets/images/triangle_indicator.svg?react';
+import MessageStart from '@/assets/images/edit.svg?react'
+import ReiIcon from '@/assets/images/homedipo_icon.svg?react'
+import SearchIcon from '@/assets/images/search_icon.svg?react'
 import type { Thread } from './MessageListItem';
 import { useAppDispatch, useAppSelector } from '@/redux/hook';
 import { openChat, openMobileChat, closeInbox, openNewThreadWindow, setNewThreadType, setActiveMobileNewThreadType } from '@/redux/api/messaging/messagingSlice';
@@ -27,6 +27,10 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
   const generalCount = 3;
   const propertyCount = 2;
   // Example threads data (replace with real data)
+  // Use a fixed timestamp for demo purposes (e.g., 9:52pm today)
+  const demoTimestamp = 1718062320000; 
+  
+
   const threads: Thread[] = [
     {
       id: 1,
@@ -37,11 +41,186 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       badgeIcon: "",
       lastMessage: 'Hahahahah!',
       lastMessageStatus: 'unread' as const,
-      time: 'Today, 9.52pm',
+      time: demoTimestamp,
       unreadCount: 1,
-      messages: []
+      messages: [],
+      type: 'one-on-one'
     },
 
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: demoTimestamp,
+      unreadCount: 1,
+      messages: [],
+      type: 'one-on-one'
+    },
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: demoTimestamp,
+      unreadCount: 1,
+      messages: [],
+      type: 'one-on-one'
+    },
+
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: demoTimestamp,
+      unreadCount: 1,
+      messages: [],
+      type: 'one-on-one'
+    },
+
+
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: demoTimestamp,
+      unreadCount: 1,
+      messages: [],
+      type: 'one-on-one'
+    },
+
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: demoTimestamp,
+      unreadCount: 1,
+      messages: [],
+      type: 'general'
+    },
+
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: demoTimestamp,
+      unreadCount: 1,
+      messages: [],
+      type: 'one-on-one'
+    },
+
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: demoTimestamp,
+      unreadCount: 1,
+      messages: [],
+      type: 'one-on-one'
+    },
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: demoTimestamp,
+      unreadCount: 1,
+      messages: [],
+      type: 'one-on-one'
+    },
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: demoTimestamp,
+      unreadCount: 1,
+      messages: [],
+      type: 'one-on-one'
+    },
+
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: demoTimestamp,
+      unreadCount: 1,
+      messages: [],
+      type: 'general'
+    },
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: demoTimestamp,
+      unreadCount: 1,
+      messages: [],
+      type: 'one-on-one'
+    },
+
+    // sampleThread should already have a type property if it's a valid Thread
     sampleThread,
     
     {
@@ -53,9 +232,10 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       badgeIcon: "",
       lastMessage: 'I want to buy this property...',
       lastMessageStatus: 'unread' as const,
-      time: 'Today, 9.52pm',
+      time: demoTimestamp,
       unreadCount: 1,
-      messages: []
+      messages: [],
+      type: 'property'
     },
     {
       id: 3,
@@ -69,9 +249,10 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       badgeIcon: "",
       lastMessage: 'I want to buy..',
       lastMessageStatus: 'read' as const,
-      time: 'Today, 9.52pm',
+      time: demoTimestamp,
       unreadCount: 2,
-      messages: []
+      messages: [],
+      type: 'property'
     },
     {
       id: 4,
@@ -84,9 +265,10 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       badgeIcon: "",
       lastMessage: 'I want to buy..',
       lastMessageStatus: 'read' as const,
-      time: 'Today, 9.52pm',
+      time: demoTimestamp,
       unreadCount: 2,
-      messages:[]
+      messages: [],
+      type: 'property'
     },
   ];
   const [activeTab, setActiveTab] = useState<'general' | 'property'>('general');
@@ -111,17 +293,23 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
           <div className="px-[1rem] pt-[0.5rem] bg-card">
             <div className="flex items-center bg-input rounded-lg px-[0.75rem] py-[0.5rem] border border-border">
               <span className="mr-[0.5rem]">
-                <img src={ReiIcon} alt="Home" className="w-[1.25rem] h-[1.25rem]" />
+                <ReiIcon className="w-[1.25rem] h-[1.25rem]" />
               </span>
               <input
                 type="text"
                 placeholder="Search Messages..."
                 className="flex-1 bg-transparent outline-none border-0 text-sm placeholder:text-muted-foreground"
               />
-              <img src={SearchIcon} alt="Search" className="w-[1.25rem] h-[1.25rem] text-muted-foreground ml-[0.5rem]" />
+              <SearchIcon className="w-[1.25rem] h-[1.25rem] text-muted-foreground ml-[0.5rem] dark:stroke-white" />
             </div>
           </div>
-          <div className="overflow-y-auto" style={{ height: 'calc(100% - 10rem)' }}>
+          <div
+            className="overflow-y-auto pb-4 md:h-[53.3125rem]"
+            style={{
+              scrollbarWidth: "none",
+              height: isMobile ? "calc(100vh - 4.5rem)" : undefined,
+            }}
+          >
             <MessageList threads={threads} onThreadClick={handleThreadClick} />
           </div>
         </>
@@ -136,17 +324,23 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
           <div className="px-[1rem] pt-[0.5rem] bg-card">
             <div className="flex items-center bg-input rounded-lg px-[0.75rem] py-[0.5rem] border border-border">
               <span className="mr-[0.5rem]">
-                <img src={ReiIcon} alt="Home" className="w-[1.25rem] h-[1.25rem]" />
+                <ReiIcon className="w-[1.25rem] h-[1.25rem]" />
               </span>
               <input
                 type="text"
                 placeholder="Search Property Threads..."
                 className="flex-1 bg-transparent outline-none border-0 text-sm placeholder:text-muted-foreground"
               />
-              <img src={SearchIcon} alt="Search" className="w-[1.25rem] h-[1.25rem] text-muted-foreground ml-[0.5rem]" />
+              <SearchIcon className="w-[1.25rem] h-[1.25rem] text-muted-foreground ml-[0.5rem] dark:stroke-white" />
             </div>
           </div>
-          <div className="overflow-y-auto" style={{ height: 'calc(100% - 10rem)' }}>
+          <div
+            className="overflow-y-auto pb-4 md:h-[53.3125rem]"
+            style={{
+              scrollbarWidth: "none",
+              height: isMobile ? "calc(100vh - 4.5rem)" : undefined,
+            }}
+          >
             <MessageList threads={threads} onThreadClick={handleThreadClick} />
           </div>
         </>
@@ -158,7 +352,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
     <div className="relative z-50">
       {/* Triangle Indicator - absolutely positioned above the popup */}
       <div className="absolute left-1/2 top-0 -translate-x-1/2  z-20 pointer-events-none" style={{ height: '1.5rem' }}>
-        <img src={TriangleIndictor} alt="Triangle Indicator" className="h-[1.5rem] w-[2rem]" />
+        <TriangleIndictor className="h-[1.5rem] w-[2rem] text-[#F9FAFB] dark:text-[#18181B]" />
       </div>
       {/* Popup Container */}
       <div
@@ -179,13 +373,13 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
           className="w-full"
           actions={
             <>
-              <div className="relative inline-block">
+              <div className="relative inline-block h-[1.375rem] w-[1.375rem] md:h-[1.5rem] md:w-[1.5rem]">
                 <button
                   className="rounded hover:bg-accent transition-colors"
                   aria-label="Start new message"
                   onClick={() => setShowThreadTypePopover((v) => !v)}
                 >
-                  <img src={MessageStart} alt="Start new message" className="h-[1.5rem] w-[1.5rem]" />
+                  <MessageStart className="h-[1.25rem] w-[1.25rem] md:h-[1.5rem] md:w-[1.5rem] dark:stroke-white"/>
                 </button>
                 {showThreadTypePopover && (
                   <StartThreadTypePopover
@@ -212,7 +406,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
                     <line x1="6" y1="6" x2="18" y2="18" />
                   </svg>
                 ) : (
-                  <img src={ArrowExpand} alt="Expand" className="h-[1.5rem] w-[1.5rem]" />
+                  <ArrowExpand className="h-[1.5rem] w-[1.5rem] dark:stroke-white"/>
                 )}
               </button>
             </>
@@ -223,4 +417,4 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
   );
 };
 
-export default InboxPanel; 
+export default InboxPanel;
