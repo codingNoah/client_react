@@ -11,7 +11,7 @@ const UserSearchBar: React.FC<UserSearchBarProps> = ({ value, onChange }) => {
   return (
     <div
       className={clsx(
-        "py-3 px-4 border-b items-center gap-2 inline-flex",
+        "py-3 px-4 border-b items-center gap-2 inline-flex w-full",
       )}
     >
       <input
