@@ -1,14 +1,18 @@
 import MailIcon from "@/assets/images/pass_reset.svg"
 import { LoadingButton } from "@/components/shared/LoadingButton"
 import { Button } from "@/components/ui/button"
-import  { FormField, FormItem, FormLabel, FormControl, FormMessage, Form } from "@/components/ui/form"
+import { FormField, FormItem, FormLabel, FormControl, FormMessage, Form } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { useApiMutation } from "@/hooks/useApiMutation"
+import { appToast } from "@/lib/appToast"
+import { useRequestPasswordResetMutation } from "@/redux/api/auth/authApi"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
-import { Link } from "react-router"
-import {z} from "zod"
+import { Link, useNavigate } from "react-router"
+import { z } from "zod"
 
 export function PasswordForgetPage() {
+  const navigate = useNavigate();
   const ResetPassSchema = z.object({
     email: z.string().email({
       message: "Please enter a valid email address.",
@@ -17,16 +21,44 @@ export function PasswordForgetPage() {
   type TResetPassSchema = z.infer<typeof ResetPassSchema>
   const form = useForm<TResetPassSchema>({
     resolver: zodResolver(ResetPassSchema),
-          defaultValues: {
-              email: "",
-          },
-      })
+    defaultValues: {
+      email: "",
+    },
+  });
+  const [RequestPasswordReset] = useRequestPasswordResetMutation()
+  const [executeRequestPasswordReset] = useApiMutation(
+    RequestPasswordReset,
+    {
+      // 3. Define the condition for a true "business success"
+      checkSuccess: (response) => response.success,
+
+      // 4. This runs ONLY if `checkSuccess` returns true
+      onSuccess: (_) => {
+        navigate("/login", {state: {action: "showResetPasswordRequestSuccess"}});
+      },
+
+      // 5. This runs if the API call succeeded (2xx) but `checkSuccess` failed
+      onBusinessError: (response) => {
+        appToast.error("Password reset request failed", {
+          description: response.message || "Please try again later.",
+        });
+      },
+
+      // 6. This runs for API errors (4xx, 5xx)
+      onApiError: (data, _) => {
+        const errorData = data; // Safely cast here
+        appToast.error("Password reset request failed", {
+          description: (errorData.message || "Please try again later."),
+        });
+      }
+
+      // Note: We can omit `onGenericError` to use the default toast message
+      // from the hook for network issues.
+    }
+  );
 
   async function onSubmit(values: TResetPassSchema) {
-    // This function will only be called if validation is successful.
-    // The `values` object is fully type-safe!
-    await new Promise((resolve) => setTimeout(resolve, 3000));
-    console.log("Form submitted with:", values)
+    await executeRequestPasswordReset({email: values.email});
   }
   return (
     <div className="w-full max-w-lg space-y-10 relative rounded-xl p-10 bg-card text-card-foreground shadow-none  md:p-8">
@@ -54,7 +86,7 @@ export function PasswordForgetPage() {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>
-                Registered Email <span className="text-red-500">*</span>
+                  Registered Email <span className="text-red-500">*</span>
                 </FormLabel>
                 <FormControl>
                   <Input
