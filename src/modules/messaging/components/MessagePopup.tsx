@@ -42,6 +42,168 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       messages: []
     },
 
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: 'Today, 9.52pm',
+      unreadCount: 1,
+      messages: []
+    },
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: 'Today, 9.52pm',
+      unreadCount: 1,
+      messages: []
+    },
+
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: 'Today, 9.52pm',
+      unreadCount: 1,
+      messages: []
+    },
+
+
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: 'Today, 9.52pm',
+      unreadCount: 1,
+      messages: []
+    },
+
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: 'Today, 9.52pm',
+      unreadCount: 1,
+      messages: []
+    },
+
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: 'Today, 9.52pm',
+      unreadCount: 1,
+      messages: []
+    },
+
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: 'Today, 9.52pm',
+      unreadCount: 1,
+      messages: []
+    },
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: 'Today, 9.52pm',
+      unreadCount: 1,
+      messages: []
+    },
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: 'Today, 9.52pm',
+      unreadCount: 1,
+      messages: []
+    },
+
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: 'Today, 9.52pm',
+      unreadCount: 1,
+      messages: []
+    },
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: 'Today, 9.52pm',
+      unreadCount: 1,
+      messages: []
+    },
+
     sampleThread,
     
     {
@@ -121,7 +283,13 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
               <img src={SearchIcon} alt="Search" className="w-[1.25rem] h-[1.25rem] text-muted-foreground ml-[0.5rem]" />
             </div>
           </div>
-          <div className="overflow-y-auto" style={{ height: 'calc(100% - 10rem)' }}>
+          <div
+            className="overflow-y-auto pb-4 md:h-[53.3125rem]"
+            style={{
+              scrollbarWidth: "none",
+              height: isMobile ? "calc(100vh - 4.5rem)" : undefined,
+            }}
+          >
             <MessageList threads={threads} onThreadClick={handleThreadClick} />
           </div>
         </>
@@ -146,7 +314,13 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
               <img src={SearchIcon} alt="Search" className="w-[1.25rem] h-[1.25rem] text-muted-foreground ml-[0.5rem]" />
             </div>
           </div>
-          <div className="overflow-y-auto" style={{ height: 'calc(100% - 10rem)' }}>
+          <div
+            className="overflow-y-auto pb-4 md:h-[53.3125rem]"
+            style={{
+              scrollbarWidth: "none",
+              height: isMobile ? "calc(100vh - 4.5rem)" : undefined,
+            }}
+          >
             <MessageList threads={threads} onThreadClick={handleThreadClick} />
           </div>
         </>
@@ -179,13 +353,13 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
           className="w-full"
           actions={
             <>
-              <div className="relative inline-block">
+              <div className="relative inline-block h-[1.375rem] w-[1.375rem] md:h-[1.5rem] md:w-[1.5rem]">
                 <button
                   className="rounded hover:bg-accent transition-colors"
                   aria-label="Start new message"
                   onClick={() => setShowThreadTypePopover((v) => !v)}
                 >
-                  <img src={MessageStart} alt="Start new message" className="h-[1.5rem] w-[1.5rem]" />
+                  <img src={MessageStart} alt="Start new message"/>
                 </button>
                 {showThreadTypePopover && (
                   <StartThreadTypePopover
