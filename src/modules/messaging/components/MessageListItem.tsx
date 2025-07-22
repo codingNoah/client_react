@@ -12,6 +12,7 @@ export interface Thread {
   time: string;
   unreadCount?: number;
   messages: ChatMessage[];
+  type: 'property' | 'general' | 'one-on-one';
 }
 
 export interface MessageListItemProps extends Thread {
@@ -26,7 +27,8 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
   lastMessageStatus,
   time,
   unreadCount,
-  onClick,
+  type,
+  onClick
 }) => {
   return (
     <div className="flex items-center gap-3 py-3 px-4 hover:bg-accent bg-card text-card-foreground cursor-pointer" onClick={onClick}>

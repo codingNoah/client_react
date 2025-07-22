@@ -26,9 +26,11 @@ const ChatViewHeader: React.FC<ChatViewHeaderProps> = ({ thread, isMobile, onBac
       {/* Avatar and name */}
       <HorizontalAvatarStack avatars={thread.avatars} totalCount={thread.avatars.length} size={32} />
       <span className="font-semibold text-[0.75rem] ml-2">{shortenString(thread.names, 16)}</span>
-      <button>
-        <img src={MoreIcon} alt="" />
-      </button>
+      {thread.type !== 'one-on-one' && (
+        <button>
+          <img src={MoreIcon} alt="" />
+        </button>
+      )}
     </div>
     {/* Controls for desktop */}
     {!isMobile && (

@@ -39,7 +39,8 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       lastMessageStatus: 'unread' as const,
       time: 'Today, 9.52pm',
       unreadCount: 1,
-      messages: []
+      messages: [],
+      type: 'one-on-one'
     },
 
 
@@ -54,7 +55,8 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       lastMessageStatus: 'unread' as const,
       time: 'Today, 9.52pm',
       unreadCount: 1,
-      messages: []
+      messages: [],
+      type: 'one-on-one'
     },
 
     {
@@ -68,38 +70,8 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       lastMessageStatus: 'unread' as const,
       time: 'Today, 9.52pm',
       unreadCount: 1,
-      messages: []
-    },
-
-
-    {
-      id: 1,
-      avatars: [
-        'https://randomuser.me/api/portraits/men/32.jpg',
-      ],
-      names: 'Bob Simons',
-      badgeIcon: "",
-      lastMessage: 'Hahahahah!',
-      lastMessageStatus: 'unread' as const,
-      time: 'Today, 9.52pm',
-      unreadCount: 1,
-      messages: []
-    },
-
-
-
-    {
-      id: 1,
-      avatars: [
-        'https://randomuser.me/api/portraits/men/32.jpg',
-      ],
-      names: 'Bob Simons',
-      badgeIcon: "",
-      lastMessage: 'Hahahahah!',
-      lastMessageStatus: 'unread' as const,
-      time: 'Today, 9.52pm',
-      unreadCount: 1,
-      messages: []
+      messages: [],
+      type: 'one-on-one'
     },
 
 
@@ -114,7 +86,25 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       lastMessageStatus: 'unread' as const,
       time: 'Today, 9.52pm',
       unreadCount: 1,
-      messages: []
+      messages: [],
+      type: 'one-on-one'
+    },
+
+
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: 'Today, 9.52pm',
+      unreadCount: 1,
+      messages: [],
+      type: 'one-on-one'
     },
 
 
@@ -129,7 +119,8 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       lastMessageStatus: 'unread' as const,
       time: 'Today, 9.52pm',
       unreadCount: 1,
-      messages: []
+      messages: [],
+      type: 'general'
     },
 
 
@@ -144,35 +135,8 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       lastMessageStatus: 'unread' as const,
       time: 'Today, 9.52pm',
       unreadCount: 1,
-      messages: []
-    },
-
-    {
-      id: 1,
-      avatars: [
-        'https://randomuser.me/api/portraits/men/32.jpg',
-      ],
-      names: 'Bob Simons',
-      badgeIcon: "",
-      lastMessage: 'Hahahahah!',
-      lastMessageStatus: 'unread' as const,
-      time: 'Today, 9.52pm',
-      unreadCount: 1,
-      messages: []
-    },
-
-    {
-      id: 1,
-      avatars: [
-        'https://randomuser.me/api/portraits/men/32.jpg',
-      ],
-      names: 'Bob Simons',
-      badgeIcon: "",
-      lastMessage: 'Hahahahah!',
-      lastMessageStatus: 'unread' as const,
-      time: 'Today, 9.52pm',
-      unreadCount: 1,
-      messages: []
+      messages: [],
+      type: 'one-on-one'
     },
 
 
@@ -187,7 +151,8 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       lastMessageStatus: 'unread' as const,
       time: 'Today, 9.52pm',
       unreadCount: 1,
-      messages: []
+      messages: [],
+      type: 'one-on-one'
     },
 
     {
@@ -201,9 +166,57 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       lastMessageStatus: 'unread' as const,
       time: 'Today, 9.52pm',
       unreadCount: 1,
-      messages: []
+      messages: [],
+      type: 'one-on-one'
     },
 
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: 'Today, 9.52pm',
+      unreadCount: 1,
+      messages: [],
+      type: 'one-on-one'
+    },
+
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: 'Today, 9.52pm',
+      unreadCount: 1,
+      messages: [],
+      type: 'general'
+    },
+
+    {
+      id: 1,
+      avatars: [
+        'https://randomuser.me/api/portraits/men/32.jpg',
+      ],
+      names: 'Bob Simons',
+      badgeIcon: "",
+      lastMessage: 'Hahahahah!',
+      lastMessageStatus: 'unread' as const,
+      time: 'Today, 9.52pm',
+      unreadCount: 1,
+      messages: [],
+      type: 'one-on-one'
+    },
+
+    // sampleThread should already have a type property if it's a valid Thread
     sampleThread,
     
     {
@@ -217,7 +230,8 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       lastMessageStatus: 'unread' as const,
       time: 'Today, 9.52pm',
       unreadCount: 1,
-      messages: []
+      messages: [],
+      type: 'property'
     },
     {
       id: 3,
@@ -233,7 +247,8 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       lastMessageStatus: 'read' as const,
       time: 'Today, 9.52pm',
       unreadCount: 2,
-      messages: []
+      messages: [],
+      type: 'property'
     },
     {
       id: 4,
@@ -248,7 +263,8 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       lastMessageStatus: 'read' as const,
       time: 'Today, 9.52pm',
       unreadCount: 2,
-      messages:[]
+      messages: [],
+      type: 'property'
     },
   ];
   const [activeTab, setActiveTab] = useState<'general' | 'property'>('general');

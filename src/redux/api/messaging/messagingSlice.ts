@@ -8,6 +8,7 @@ export interface ChatWindowState {
   thread: Thread;
   minimized?: boolean;
   expanded?: boolean;
+  type: 'property' | 'general' | 'one-on-one';
   // Optionally: position, zIndex, etc.
 }
 
@@ -57,7 +58,7 @@ const messagingSlice = createSlice({
     openChat(state, action: PayloadAction<{ thread: Thread, expanded?: boolean }>) {
       const { thread, expanded } = action.payload;
       if (!state.openChats.some(c => c.thread.id === thread.id)) {
-        state.openChats.push({ thread, expanded: expanded ?? true });
+        state.openChats.push({ thread, expanded: expanded ?? true, type: thread.type ?? 'general' });
       }
       if (!state.openWindows.some(w => w.type === 'chat' && w.id === String(thread.id))) {
         state.openWindows.push({ type: 'chat', id: String(thread.id) });
