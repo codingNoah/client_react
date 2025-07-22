@@ -18,9 +18,13 @@ interface ChatViewProps {
 const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimize, isChatWindow }) => {
   const dispatch = useDispatch();
   // Get the up-to-date thread from Redux (by id)
-  const reduxThread = useSelector((state: RootState) =>
-    state.messaging.openChats.find(c => c.thread.id === thread.id)?.thread
-  );
+  const reduxThread = useSelector((state: RootState) => {
+    if (isMobile) {
+      return state.messaging.activeMobileChat;
+    } else {
+      return state.messaging.openChats.find(c => c.thread.id === thread.id)?.thread;
+    }
+  });
   const messages = reduxThread?.messages || [];
 
   const handleSendMessage = (text: string) => {
