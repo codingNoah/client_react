@@ -373,28 +373,31 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
           className="w-full"
           actions={
             <>
-              <div className="relative inline-block h-[1.375rem] w-[1.375rem] md:h-[1.5rem] md:w-[1.5rem]">
-                <button
-                  className="rounded hover:bg-accent transition-colors"
-                  aria-label="Start new message"
-                  onClick={() => setShowThreadTypePopover((v) => !v)}
-                >
-                  <MessageStart className="h-[1.25rem] w-[1.25rem] md:h-[1.5rem] md:w-[1.5rem] dark:stroke-white"/>
-                </button>
-                {showThreadTypePopover && (
-                  <StartThreadTypePopover
-                    onSelect={(type) => {
-                      if (isMobile) {
-                        dispatch(setActiveMobileNewThreadType(type));
-                      } else {
-                        dispatch(setNewThreadType(type));
-                        dispatch(openNewThreadWindow());
-                      }
-                    }}
-                    onClose={() => setShowThreadTypePopover(false)}
-                  />
-                )}
-              </div>
+              {/* Only show message starter in actions if not mobile */}
+              {!isMobile && (
+                <div className="relative inline-block h-[1.375rem] w-[1.375rem] md:h-[1.5rem] md:w-[1.5rem]">
+                  <button
+                    className="rounded hover:bg-accent transition-colors"
+                    aria-label="Start new message"
+                    onClick={() => setShowThreadTypePopover((v) => !v)}
+                  >
+                    <MessageStart className="h-[1.25rem] w-[1.25rem] md:h-[1.5rem] md:w-[1.5rem] dark:stroke-white"/>
+                  </button>
+                  {showThreadTypePopover && (
+                    <StartThreadTypePopover
+                      onSelect={(type) => {
+                        if (isMobile) {
+                          dispatch(setActiveMobileNewThreadType(type));
+                        } else {
+                          dispatch(setNewThreadType(type));
+                          dispatch(openNewThreadWindow());
+                        }
+                      }}
+                      onClose={() => setShowThreadTypePopover(false)}
+                    />
+                  )}
+                </div>
+              )}
               <button
                 className="rounded hover:bg-accent transition-colors"
                 aria-label={isMobile ? 'Close' : 'Expand'}
@@ -412,6 +415,31 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
             </>
           }
         />
+        {/* Floating action button for mobile */}
+        {isMobile && (
+          <div className="fixed bottom-6 right-6 z-50">
+            <div className="relative">
+              <button
+                className="rounded-full bg-primary text-white shadow-lg p-4 flex items-center justify-center hover:bg-primary/90 transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                aria-label="Start new message"
+                onClick={() => setShowThreadTypePopover((v) => !v)}
+              >
+                <MessageStart className="h-6 w-6 dark:stroke-white" />
+              </button>
+              {showThreadTypePopover && (
+                <div className="fixed right-6 bottom-52 min-w-[12rem] w-max z-50">
+                  <StartThreadTypePopover
+                    onSelect={(type) => {
+                      dispatch(setActiveMobileNewThreadType(type));
+                      setShowThreadTypePopover(false);
+                    }}
+                    onClose={() => setShowThreadTypePopover(false)}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
