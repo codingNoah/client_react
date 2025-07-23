@@ -1,5 +1,5 @@
 import { useIsMobile } from '@/hooks/use-mobile';
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import TabNavigation from '@/components/shared/TabNavigation';
 import MessageList from './MessageList';
 import ArrowExpand from '@/assets/images/arrow-expand.svg?react';
@@ -348,11 +348,33 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
     }
   ];
   const [showThreadTypePopover, setShowThreadTypePopover] = useState(false);
+  // Refs for click-away logic
+  const starterBtnRef = useRef<HTMLButtonElement>(null); // mobile
+  const popoverRef = useRef<HTMLDivElement>(null); // mobile
+  const desktopStarterBtnRef = useRef<HTMLButtonElement>(null);
+  const desktopPopoverRef = useRef<HTMLDivElement>(null);
+
+  // Click-away handler for popover (mobile and desktop)
+  useEffect(() => {
+    if (!showThreadTypePopover) return;
+    function handleClick(event: MouseEvent) {
+      const target = event.target as Node;
+      // Mobile button and popover
+      if (starterBtnRef.current && starterBtnRef.current.contains(target)) return;
+      if (popoverRef.current && popoverRef.current.contains(target)) return;
+      // Desktop button and popover
+      if (desktopStarterBtnRef.current && desktopStarterBtnRef.current.contains(target)) return;
+      if (desktopPopoverRef.current && desktopPopoverRef.current.contains(target)) return;
+      setShowThreadTypePopover(false);
+    }
+    document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, [showThreadTypePopover]);
   return (
     <div className="relative z-50">
       {/* Triangle Indicator - absolutely positioned above the popup */}
       <div className="absolute left-1/2 top-0 -translate-x-1/2  z-20 pointer-events-none" style={{ height: '1.5rem' }}>
-        <TriangleIndictor className="h-[1.5rem] w-[2rem] text-[#F9FAFB] dark:text-[#18181B]" />
+        {!isMobile && <TriangleIndictor className="h-[1.5rem] w-[2rem] text-[#F9FAFB] dark:text-[#18181B]" />}
       </div>
       {/* Popup Container */}
       <div
@@ -377,6 +399,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
               {!isMobile && (
                 <div className="relative inline-block h-[1.375rem] w-[1.375rem] md:h-[1.5rem] md:w-[1.5rem]">
                   <button
+                    ref={desktopStarterBtnRef}
                     className="rounded hover:bg-accent transition-colors"
                     aria-label="Start new message"
                     onClick={() => setShowThreadTypePopover((v) => !v)}
@@ -384,17 +407,22 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
                     <MessageStart className="h-[1.25rem] w-[1.25rem] md:h-[1.5rem] md:w-[1.5rem] dark:stroke-white"/>
                   </button>
                   {showThreadTypePopover && (
-                    <StartThreadTypePopover
-                      onSelect={(type) => {
-                        if (isMobile) {
-                          dispatch(setActiveMobileNewThreadType(type));
-                        } else {
-                          dispatch(setNewThreadType(type));
-                          dispatch(openNewThreadWindow());
-                        }
-                      }}
-                      onClose={() => setShowThreadTypePopover(false)}
-                    />
+                    <div
+                      ref={desktopPopoverRef}
+                    >
+                      <StartThreadTypePopover
+                        onSelect={(type) => {
+                          if (isMobile) {
+                            dispatch(setActiveMobileNewThreadType(type));
+                          } else {
+                            dispatch(setNewThreadType(type));
+                            dispatch(openNewThreadWindow());
+                          }
+                          setShowThreadTypePopover(false);
+                        }}
+                        onClose={() => setShowThreadTypePopover(false)}
+                      />
+                    </div>
                   )}
                 </div>
               )}
@@ -420,6 +448,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
           <div className="fixed bottom-6 right-6 z-50">
             <div className="relative">
               <button
+                ref={starterBtnRef}
                 className="rounded-full bg-primary text-white shadow-lg p-4 flex items-center justify-center hover:bg-primary/90 transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                 aria-label="Start new message"
                 onClick={() => setShowThreadTypePopover((v) => !v)}
@@ -427,7 +456,10 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
                 <MessageStart className="h-6 w-6 dark:stroke-white" />
               </button>
               {showThreadTypePopover && (
-                <div className="fixed right-6 bottom-52 min-w-[12rem] w-max z-50">
+                <div
+                  ref={popoverRef}
+                  className="fixed right-6 bottom-52 min-w-[12rem] w-max z-50"
+                >
                   <StartThreadTypePopover
                     onSelect={(type) => {
                       dispatch(setActiveMobileNewThreadType(type));
