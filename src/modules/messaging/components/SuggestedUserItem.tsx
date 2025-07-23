@@ -25,7 +25,7 @@ const SuggestedUserItem: React.FC<SuggestedUserItemProps> = ({ user, onSelect })
     }}
   >
     <div className='flex gap-2.5 items-center'>
-      <img src={user.avatar} alt={user.name} className="w-8 h-8 rounded-full" />
+      <img src={user.avatar} alt={user.name} className="w-10 h-10 rounded-full" />
       <div className="flex-col min-w-0">
         <div className='flex'>
           <div className="font-medium text-sm truncate">{user.name}</div>
