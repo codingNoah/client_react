@@ -9,13 +9,13 @@ const StartThreadTypePopover: React.FC<StartThreadTypePopoverProps> = ({ onSelec
   return (
     <div className="absolute z-50 mt-2 right-0 w-56 bg-card rounded-xl shadow-lg border-border flex flex-col py-2">
       <button
-        className="px-4 py-3 text-left hover:bg-gray-100 rounded-xl text-foreground font-medium focus:bg-gray-100"
+        className="px-4 py-3 text-left hover:bg-accent rounded-xl text-foreground font-medium focus:bg-gray-100"
         onClick={() => { onSelect('property'); onClose(); }}
       >
         Start Property Thread
       </button>
       <button
-        className="px-4 py-3 text-left hover:bg-gray-100 rounded-xl text-foreground font-medium focus:bg-gray-100"
+        className="px-4 py-3 text-left hover:bg-accent rounded-xl text-foreground font-medium focus:bg-gray-100"
         onClick={() => { onSelect('general'); onClose(); }}
       >
         Start General Message

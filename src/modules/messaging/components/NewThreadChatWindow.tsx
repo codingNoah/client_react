@@ -121,7 +121,7 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
 
   return (
     <div
-      className="bg-card shadow-lg flex flex-col overflow-hidden z-50
+      className="bg-card shadow-lg flex flex-col overflow-hidden z-50 border-border border-1
         md:fixed md:bottom-4 md:w-[21.875rem] md:h-[30.25rem] md:rounded-tl-[1rem] md:rounded-tr-[1rem] md:right-[var(--right-position,0px)]
         sm:w-full sm:h-full sm:bottom-0 sm:right-0 sm:rounded-none"
       style={{ ...(window.innerWidth >= 768 ? { right: rightPosition, bottom: -2 } : {height: "100%"}) }}
