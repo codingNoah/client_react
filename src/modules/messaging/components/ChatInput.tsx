@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useRef, useEffect } from "react"
+import React, { useState, useRef, useEffect, forwardRef } from "react"
 import { Paperclip, Smile, Send } from "lucide-react"
 
 interface ChatInputProps {
@@ -11,66 +11,77 @@ interface ChatInputProps {
   disabled?: boolean
 }
 
-const ChatInput: React.FC<ChatInputProps> = ({
-  onSendMessage,
-  onAttachFile,
-  onEmojiClick,
-  placeholder = "",
-  disabled = false,
-}) => {
-  const [message, setMessage] = useState("")
-  const [isExpanded, setIsExpanded] = useState(false)
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
+const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
+  ({
+    onSendMessage,
+    onAttachFile,
+    onEmojiClick,
+    placeholder = "",
+    disabled = false,
+  }, ref) => {
+    const [message, setMessage] = useState("")
+    const [isExpanded, setIsExpanded] = useState(false)
+    const textareaRef = useRef<HTMLTextAreaElement>(null)
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const value = e.target.value
-    setMessage(value)
-    setIsExpanded(value.length > 0)
+    const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+      const value = e.target.value
+      setMessage(value)
+      setIsExpanded(value.length > 0)
 
-    // Auto-resize textarea
-    if (textareaRef.current) {
-      textareaRef.current.style.height = "auto"
-      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 120)}px`
-    }
-  }
-
-  const handleSendMessage = () => {
-    if (message.trim() && onSendMessage && !disabled) {
-      onSendMessage(message.trim())
-      setMessage("")
-      setIsExpanded(false)
-
-      // Reset textarea height
+      // Auto-resize textarea
       if (textareaRef.current) {
         textareaRef.current.style.height = "auto"
+        textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 120)}px`
       }
     }
-  }
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault()
-      handleSendMessage()
-    }
-  }
+    const handleSendMessage = () => {
+      if (message.trim() && onSendMessage && !disabled) {
+        onSendMessage(message.trim())
+        setMessage("")
+        setIsExpanded(false)
 
-  const handleAttachFile = () => {
-    if (onAttachFile && !disabled) {
-      onAttachFile()
+        // Reset textarea height
+        if (textareaRef.current) {
+          textareaRef.current.style.height = "auto"
+        }
+      }
     }
-  }
 
-  const handleEmojiClick = () => {
-    if (onEmojiClick && !disabled) {
-      onEmojiClick()
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault()
+        handleSendMessage()
+      }
     }
-  }
 
-  useEffect(() => {
-    if (textareaRef.current && !message) {
-      textareaRef.current.style.height = "auto"
+    const handleAttachFile = () => {
+      if (onAttachFile && !disabled) {
+        onAttachFile()
+      }
     }
-  }, [message])
+
+    const handleEmojiClick = () => {
+      if (onEmojiClick && !disabled) {
+        onEmojiClick()
+      }
+    }
+
+    useEffect(() => {
+      if (textareaRef.current && !message) {
+        textareaRef.current.style.height = "auto"
+      }
+    }, [message])
+
+    // Forward ref to textarea
+    useEffect(() => {
+      if (!ref) return;
+      if (typeof ref === 'function') {
+        ref(textareaRef.current);
+      } else if (ref && typeof ref === 'object' && 'current' in ref) {
+        (ref as React.RefObject<HTMLTextAreaElement | null>).current = textareaRef.current;
+      }
+    }, [ref]);
 
   return (
     <div
@@ -152,6 +163,6 @@ const ChatInput: React.FC<ChatInputProps> = ({
       </button>
     </div>
   )
-}
+});
 
-export default ChatInput
+export default ChatInput;

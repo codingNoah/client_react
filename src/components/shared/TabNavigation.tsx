@@ -33,7 +33,7 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
   return (
     <Tabs value={value} onValueChange={onChange} className={className || "w-full"}>
       <div className="py-[0.75rem] px-[1rem] flex flex-row items-center w-full bg-surface-1">
-        <TabsList className="bg-surface-2 h-[2.375rem] p-0 mr-[0] md:mr-[0.5rem] rounded-lg flex flex-row w-full sm:w-fit">
+        <TabsList className="bg-surface-2 h-[2.375rem] p-0 mr-[0] md:mr-[0.5rem] rounded-lg flex flex-row w-full">
           {tabs.map((tab) => (
             <TabsTrigger
               key={tab.value}

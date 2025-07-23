@@ -216,14 +216,14 @@ export const createThread = ({ type, users, property, firstMessage, isMobile }: 
     badgeIcon: '',
     lastMessage: firstMessage,
     lastMessageStatus: 'sent' as const,
-    time: new Date().toLocaleTimeString(),
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     unreadCount: 0,
     messages: [
       {
         id: nanoid(),
         senderId: 'me',
         content: firstMessage,
-        time: new Date().toLocaleTimeString(),
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         status: 'sent' as const,
       },
     ],
