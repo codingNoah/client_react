@@ -108,10 +108,7 @@ interface GlobalImageEditorProps {
   children: React.ReactNode;
   imageSrc: string;
   onSave: (imageData: string) => void;
-  config?: {
-    aspectRatio?: number | "free" | null;
-    allowedTabs?: string[];
-  };
+  config?: { aspectRatio?: number | "free" | null; allowedTabs?: string[] };
 }
 interface ImageTransforms {
   brightness: number;
@@ -151,35 +148,26 @@ export default function GlobalImageEditor({
   onSave,
   config = {},
 }: GlobalImageEditorProps) {
-  // Core State
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("Crop");
-  const [hasChanges, setHasChanges] = useState(false);
   const [selectedAspectRatio, setSelectedAspectRatio] = useState<number | null>(
     null,
   );
-  const [zoomLevel, setZoomLevel] = useState(1);
-
-  // Main state for committed transforms
+  const [hasChanges, setHasChanges] = useState(false);
   const [transforms, setTransforms] =
     useState<ImageTransforms>(DEFAULT_TRANSFORMS);
-  // Temporary state for live slider previews
   const [liveTransforms, setLiveTransforms] =
     useState<ImageTransforms>(DEFAULT_TRANSFORMS);
-
-  // Undo/Redo State
+  const [zoomLevel, setZoomLevel] = useState(1);
   const [undoStack, setUndoStack] = useState<Command[]>([]);
   const [redoStack, setRedoStack] = useState<Command[]>([]);
   const actionStateRef = useRef<ImageTransforms | null>(null);
-
-  // Markup State
   const [markupTool, setMarkupTool] = useState<"pen" | "text">("pen");
   const [brushColor, setBrushColor] = useState("#ff0000");
   const [brushWidth, setBrushWidth] = useState(5);
   const [fontSize, setFontSize] = useState(48);
 
-  // Refs
   const cropperRef = useRef<Cropper>(null);
   const finalCanvasRef = useRef<HTMLCanvasElement>(null);
   const cropperContainerRef = useRef<HTMLDivElement>(null);
@@ -193,31 +181,27 @@ export default function GlobalImageEditor({
     "Markup",
   ];
 
-  // --- CORE UNDO/REDO LOGIC ---
   const executeCommand = useCallback((command: Command) => {
     command.execute();
     setUndoStack((prev) => [...prev, command]);
     setRedoStack([]);
     setHasChanges(true);
   }, []);
-
   const handleUndo = () => {
     if (undoStack.length === 0) return;
-    const commandToUndo = undoStack[undoStack.length - 1];
-    commandToUndo.undo();
+    const cmd = undoStack[undoStack.length - 1];
+    cmd.undo();
     setUndoStack((prev) => prev.slice(0, -1));
-    setRedoStack((prev) => [...prev, commandToUndo]);
+    setRedoStack((prev) => [...prev, cmd]);
   };
-
   const handleRedo = () => {
     if (redoStack.length === 0) return;
-    const commandToRedo = redoStack[redoStack.length - 1];
-    commandToRedo.execute();
+    const cmd = redoStack[redoStack.length - 1];
+    cmd.execute();
     setRedoStack((prev) => prev.slice(0, -1));
-    setUndoStack((prev) => [...prev, commandToRedo]);
+    setUndoStack((prev) => [...prev, cmd]);
   };
 
-  // --- STATE AND UI MANAGEMENT ---
   const resetState = useCallback(() => {
     setTransforms(DEFAULT_TRANSFORMS);
     setLiveTransforms(DEFAULT_TRANSFORMS);
@@ -226,7 +210,6 @@ export default function GlobalImageEditor({
       typeof config.aspectRatio === "number" ? config.aspectRatio : null;
     setSelectedAspectRatio(newAspectRatio);
     fabricInstanceRef.current?.clear();
-
     const cropper = (cropperRef.current as any)?.cropper;
     if (cropper) {
       cropper.reset();
@@ -245,7 +228,10 @@ export default function GlobalImageEditor({
     return { filter: filterValue };
   }, []);
 
-  // --- USEEFFECT HOOKS ---
+  useEffect(() => {
+    setLiveTransforms(transforms);
+  }, [transforms]);
+
   useEffect(() => {
     if (cropperContainerRef.current) {
       const style = getImageStyle(liveTransforms);
@@ -259,10 +245,6 @@ export default function GlobalImageEditor({
   }, [liveTransforms, getImageStyle]);
 
   useEffect(() => {
-    setLiveTransforms(transforms);
-  }, [transforms]);
-
-  useEffect(() => {
     if (isEditorOpen) {
       resetState();
       setActiveTab(allowedTabs[0] || "Crop");
@@ -272,49 +254,88 @@ export default function GlobalImageEditor({
     }
   }, [isEditorOpen, resetState]);
 
-  // Initializes and manages the Fabric.js canvas
+  // --- FABRIC.JS & CROPPER SYNC LOGIC ---
+  const syncFabricCanvas = useCallback(() => {
+    const fabricCanvas = fabricInstanceRef.current;
+    if (
+      !fabricCanvas ||
+      !fabricCanvasRef.current ||
+      !cropperContainerRef.current
+    )
+      return;
+
+    // FIX: Find the cropper's view box element in the DOM
+    const viewBoxEl =
+      cropperContainerRef.current.querySelector(".cropper-view-box");
+    if (!viewBoxEl) return;
+
+    const containerRect = cropperContainerRef.current.getBoundingClientRect();
+    const viewPortRect = viewBoxEl.getBoundingClientRect();
+
+    const newTop = viewPortRect.top - containerRect.top;
+    const newLeft = viewPortRect.left - containerRect.left;
+
+    const canvasEl = fabricCanvasRef.current;
+    canvasEl.style.top = `${newTop}px`;
+    canvasEl.style.left = `${newLeft}px`;
+    canvasEl.style.width = `${viewPortRect.width}px`;
+    canvasEl.style.height = `${viewPortRect.height}px`;
+
+    fabricCanvas.setDimensions({
+      width: viewPortRect.width,
+      height: viewPortRect.height,
+    });
+    fabricCanvas.renderAll();
+  }, []);
+
   useEffect(() => {
     const cropper = (cropperRef.current as any)?.cropper;
-    if (
-      isEditorOpen &&
-      activeTab === "Markup" &&
-      fabricCanvasRef.current &&
-      cropper
-    ) {
+    if (isEditorOpen && activeTab === "Markup" && cropper) {
       if (!fabricInstanceRef.current) {
-        const canvasData = cropper.getCanvasData();
-        const fabricCanvas = new fabric.Canvas(fabricCanvasRef.current, {
-          width: canvasData.width,
-          height: canvasData.height,
-        });
-        fabricInstanceRef.current = fabricCanvas;
+        fabricInstanceRef.current = new fabric.Canvas(fabricCanvasRef.current);
       }
-
       const fabricCanvas = fabricInstanceRef.current;
-
-      // THIS IS THE CRITICAL FIX
       fabricCanvas.isDrawingMode = markupTool === "pen";
       if (fabricCanvas.isDrawingMode && fabricCanvas.freeDrawingBrush) {
         fabricCanvas.freeDrawingBrush.color = brushColor;
         fabricCanvas.freeDrawingBrush.width = brushWidth;
       }
-    }
-  }, [isEditorOpen, activeTab, markupTool, brushColor, brushWidth]);
 
-  // --- EVENT HANDLERS ---
+      // Sync once on activation and set up listeners
+      syncFabricCanvas();
+      cropper.options.crop = syncFabricCanvas;
+      cropper.options.zoom = syncFabricCanvas;
+
+      return () => {
+        if (cropper.options) {
+          cropper.options.crop = undefined;
+          cropper.options.zoom = undefined;
+        }
+      };
+    }
+  }, [
+    isEditorOpen,
+    activeTab,
+    markupTool,
+    brushColor,
+    brushWidth,
+    syncFabricCanvas,
+  ]);
+
+  // --- OTHER HANDLERS ---
   const handleZoom = (value: number) => {
-    const cropper = (cropperRef.current as any)?.cropper;
-    if (cropper) {
-      cropper.zoomTo(value);
+    const c = (cropperRef.current as any)?.cropper;
+    if (c) {
+      c.zoomTo(value);
       setZoomLevel(value);
       setHasChanges(true);
     }
   };
   const handleAspectRatioChange = (ratio: number | null) => {
-    const cropper = (cropperRef.current as any)?.cropper;
-    if (cropper) {
+    const c = (cropperRef.current as any)?.cropper;
+    if (c) {
       setSelectedAspectRatio(ratio);
-      cropper.setAspectRatio(ratio || NaN);
+      c.setAspectRatio(ratio || NaN);
       setHasChanges(true);
     }
   };
@@ -336,7 +357,7 @@ export default function GlobalImageEditor({
       left: fabricCanvas.width! / 2,
       top: fabricCanvas.height! / 2,
       fontFamily: "sans-serif",
-      fontSize: fontSize,
+      fontSize,
       fill: brushColor,
       originX: "center",
       originY: "center",
@@ -362,60 +383,40 @@ export default function GlobalImageEditor({
     const cropper = (cropperRef.current as any)?.cropper;
     if (!cropper) return;
     try {
-      const fabricCanvas = fabricInstanceRef.current;
-      let finalImageSource = imageSrc;
-
-      // If there is markup, composite it with the original image first
-      if (fabricCanvas && !fabricCanvas.isEmpty()) {
-        const sourceImage = new Image();
-        sourceImage.crossOrigin = "anonymous";
-        sourceImage.src = imageSrc;
-        await new Promise((res) => {
-          if (sourceImage.complete) res(true);
-          else sourceImage.onload = res;
-        });
-
-        const compositeCanvas = document.createElement("canvas");
-        compositeCanvas.width = sourceImage.naturalWidth;
-        compositeCanvas.height = sourceImage.naturalHeight;
-        const compositeCtx = compositeCanvas.getContext("2d");
-        if (!compositeCtx) return;
-
-        compositeCtx.drawImage(sourceImage, 0, 0);
-
-        const scale = sourceImage.naturalWidth / fabricCanvas.width!;
-        const markupDataUrl = fabricCanvas.toDataURL({ multiplier: scale });
-        const markupImage = new Image();
-        markupImage.src = markupDataUrl;
-        await new Promise((res) => {
-          if (markupImage.complete) res(true);
-          else markupImage.onload = res;
-        });
-        compositeCtx.drawImage(markupImage, 0, 0);
-        finalImageSource = compositeCanvas.toDataURL();
-      }
-
-      // Temporarily replace the cropper image with the composited one
-      cropper.replace(finalImageSource);
-      await new Promise((res) => setTimeout(res, 100));
-
       const croppedCanvas = cropper.getCroppedCanvas({
         width: 1600,
         height: 1200,
         imageSmoothingEnabled: true,
         imageSmoothingQuality: "high",
       });
-
       const finalCanvas = finalCanvasRef.current;
       if (!croppedCanvas || !finalCanvas) return;
-
       const ctx = finalCanvas.getContext("2d");
       if (!ctx) return;
       finalCanvas.width = croppedCanvas.width;
       finalCanvas.height = croppedCanvas.height;
 
-      ctx.filter = getImageStyle(transforms).filter;
       ctx.drawImage(croppedCanvas, 0, 0);
+
+      const fabricCanvas = fabricInstanceRef.current;
+      if (fabricCanvas && !fabricCanvas.isEmpty()) {
+        const markupDataUrl = fabricCanvas.toDataURL({
+          multiplier: croppedCanvas.width / fabricCanvas.width!,
+        });
+        const markupImage = new Image();
+        markupImage.src = markupDataUrl;
+        await new Promise((res) => (markupImage.onload = res));
+        ctx.drawImage(markupImage, 0, 0);
+      }
+
+      const currentCanvasState = ctx.getImageData(
+        0,
+        0,
+        finalCanvas.width,
+        finalCanvas.height,
+      );
+      ctx.filter = getImageStyle(transforms).filter;
+      ctx.putImageData(currentCanvasState, 0, 0);
 
       if (transforms.vignette > 0) {
         const gradient = ctx.createRadialGradient(
@@ -431,7 +432,6 @@ export default function GlobalImageEditor({
         ctx.fillStyle = gradient;
         ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
       }
-
       const imageData = finalCanvas.toDataURL("image/jpeg", 0.9);
       onSave(imageData);
       setIsEditorOpen(false);
@@ -448,10 +448,7 @@ export default function GlobalImageEditor({
     <Dialog open={isEditorOpen} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="bg-card flex h-[98vh] max-w-6xl min-w-[95vw] flex-col gap-0 overflow-hidden p-0 md:h-[90vh] lg:min-w-[75vw] lg:flex-row">
-        <div
-          className="bg-muted relative flex flex-1 items-center justify-center overflow-hidden"
-          ref={cropperContainerRef}
-        >
+        <div className="bg-muted relative flex-1" ref={cropperContainerRef}>
           <div className="text-card absolute top-4 left-4 z-20 flex gap-2 rounded-full bg-black/20 p-1">
             <Button
               variant="ghost"
@@ -486,7 +483,7 @@ export default function GlobalImageEditor({
               <Redo className="h-4 w-4" />
             </Button>
           </div>
-          <div className="h-full w-full">
+          <div className="absolute top-0 left-0 h-full w-full">
             <Cropper
               ref={cropperRef as any}
               src={imageSrc}
@@ -497,9 +494,6 @@ export default function GlobalImageEditor({
               responsive
               autoCropArea={1}
               checkOrientation={false}
-              ready={() => {
-                if (activeTab === "Markup") setActiveTab((prev) => `${prev}`);
-              }}
             />
           </div>
           <canvas
@@ -523,11 +517,7 @@ export default function GlobalImageEditor({
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`flex-1 border-b-2 px-4 py-2 text-sm font-medium transition-colors ${
-                  activeTab === tab
-                    ? "border-primary text-primary"
-                    : "text-muted-foreground hover:text-muted-foreground border-transparent"
-                }`}
+                className={`flex-1 border-b-2 px-4 py-2 text-sm font-medium transition-colors ${activeTab === tab ? "border-primary text-primary" : "text-muted-foreground hover:text-muted-foreground border-transparent"}`}
               >
                 {tab}
               </button>
@@ -594,30 +584,28 @@ export default function GlobalImageEditor({
                     </Button>
                   </div>
                 ) : (
-                  showAspectRatios && (
-                    <div>
-                      <label className="mb-3 block text-sm font-medium">
-                        Aspect Ratio
-                      </label>
-                      <div className="flex flex-wrap gap-2">
-                        {ASPECT_RATIOS.map((ratio) => (
-                          <Button
-                            key={ratio.label}
-                            variant={
-                              selectedAspectRatio === ratio.value
-                                ? "default"
-                                : "outline"
-                            }
-                            size="sm"
-                            className="rounded-full px-4"
-                            onClick={() => handleAspectRatioChange(ratio.value)}
-                          >
-                            {ratio.label}
-                          </Button>
-                        ))}
-                      </div>
+                  <div>
+                    <label className="mb-3 block text-sm font-medium">
+                      Aspect Ratio
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      {ASPECT_RATIOS.map((ratio) => (
+                        <Button
+                          key={ratio.label}
+                          variant={
+                            selectedAspectRatio === ratio.value
+                              ? "default"
+                              : "outline"
+                          }
+                          size="sm"
+                          className="rounded-full px-4"
+                          onClick={() => handleAspectRatioChange(ratio.value)}
+                        >
+                          {ratio.label}
+                        </Button>
+                      ))}
                     </div>
-                  )
+                  </div>
                 )}
                 <div>
                   <label className="mb-3 block text-sm font-medium">Zoom</label>

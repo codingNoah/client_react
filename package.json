@@ -33,6 +33,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
+    "fabric": "^6.7.1",
     "framer-motion": "^12.23.6",
     "input-otp": "^1.4.2",
     "lucide-react": "^0.525.0",
@@ -46,6 +47,7 @@
     "react-router": "^7.6.3",
     "sonner": "^2.0.6",
     "tailwind-merge": "^3.3.1",
+    "tailwind-scrollbar-hide": "^4.0.0",
     "tailwindcss": "^4.1.11",
     "zod": "^3.25.76"
   },
