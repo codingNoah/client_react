@@ -1,15 +1,11 @@
-import { Card } from "@/components/ui/card"
+import { Card } from "@/components/ui/card";
 
 function DashboardPage() {
-
-
   return (
-    <Card className="w-full h-full flex items-center justify-center bg-card">
-
+    <Card className="bg-card flex h-full w-full items-center justify-center">
       Dashboard
     </Card>
-
-  )
+  );
 }
 
-export default DashboardPage
+export default DashboardPage;

@@ -1,6 +1,6 @@
-import { createSlice } from '@reduxjs/toolkit';
-import type { PayloadAction } from '@reduxjs/toolkit';
-import type { Thread } from '@/modules/messaging/components/MessageListItem';
+import { createSlice } from "@reduxjs/toolkit";
+import type { PayloadAction } from "@reduxjs/toolkit";
+import type { Thread } from "@/modules/messaging/components/MessageListItem";
 
 interface ChatWindowState {
   thread: Thread;
@@ -21,7 +21,7 @@ const initialState: MessagingState = {
 };
 
 const messagingSlice = createSlice({
-  name: 'messaging',
+  name: "messaging",
   initialState,
   reducers: {
     openInbox(state) {
@@ -31,33 +31,40 @@ const messagingSlice = createSlice({
       state.inboxOpen = false;
     },
     openChat(state, action: PayloadAction<Thread>) {
-      console.log('openChat reducer called with:', action.payload);
-      console.log('Current openChats:', state.openChats);
+      console.log("openChat reducer called with:", action.payload);
+      console.log("Current openChats:", state.openChats);
       // Only open if not already open
-      if (!state.openChats.some(c => c.thread.id === action.payload.id)) {
+      if (!state.openChats.some((c) => c.thread.id === action.payload.id)) {
         state.openChats.push({ thread: action.payload });
-        console.log('Added chat to openChats. New length:', state.openChats.length);
+        console.log(
+          "Added chat to openChats. New length:",
+          state.openChats.length,
+        );
       } else {
-        console.log('Chat already open, not adding');
+        console.log("Chat already open, not adding");
       }
     },
     closeChat(state, action: PayloadAction<string | number>) {
-      state.openChats = state.openChats.filter(c => c.thread.id !== action.payload);
+      state.openChats = state.openChats.filter(
+        (c) => c.thread.id !== action.payload,
+      );
     },
     focusChat(state, action: PayloadAction<string | number>) {
       // Move chat to end (top/front)
-      const idx = state.openChats.findIndex(c => c.thread.id === action.payload);
+      const idx = state.openChats.findIndex(
+        (c) => c.thread.id === action.payload,
+      );
       if (idx !== -1) {
         const [chat] = state.openChats.splice(idx, 1);
         state.openChats.push(chat);
       }
     },
     minimizeChat(state, action: PayloadAction<string | number>) {
-      const chat = state.openChats.find(c => c.thread.id === action.payload);
+      const chat = state.openChats.find((c) => c.thread.id === action.payload);
       if (chat) chat.minimized = true;
     },
     restoreChat(state, action: PayloadAction<string | number>) {
-      const chat = state.openChats.find(c => c.thread.id === action.payload);
+      const chat = state.openChats.find((c) => c.thread.id === action.payload);
       if (chat) chat.minimized = false;
     },
     // Mobile-specific

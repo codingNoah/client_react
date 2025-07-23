@@ -1,15 +1,19 @@
-import { useIsMobile } from '@/hooks/use-mobile';
-import { useState } from 'react';
-import TabNavigation from '@/components/shared/TabNavigation';
-import MessageList from './MessageList';
-import ArrowExpand from '@/assets/images/arrow-expand.svg';
-import TriangleIndictor from '@/assets/images/triangle_indicator.svg';
-import MessageStart from '@/assets/images/edit.svg'
-import ReiIcon from '@/assets/images/homedipo_icon.svg'
-import SearchIcon from "@/assets/images/search_icon.svg"
-import type { Thread } from './MessageListItem';
-import { useAppDispatch, useAppSelector } from '@/redux/hook';
-import { openChat, openMobileChat, closeInbox } from '@/redux/api/messaging/messagingSlice';
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useState } from "react";
+import TabNavigation from "@/components/shared/TabNavigation";
+import MessageList from "./MessageList";
+import ArrowExpand from "@/assets/images/arrow-expand.svg";
+import TriangleIndictor from "@/assets/images/triangle_indicator.svg";
+import MessageStart from "@/assets/images/edit.svg";
+import ReiIcon from "@/assets/images/homedipo_icon.svg";
+import SearchIcon from "@/assets/images/search_icon.svg";
+import type { Thread } from "./MessageListItem";
+import { useAppDispatch, useAppSelector } from "@/redux/hook";
+import {
+  openChat,
+  openMobileChat,
+  closeInbox,
+} from "@/redux/api/messaging/messagingSlice";
 
 interface MessagePopupProps {
   onClose?: () => void;
@@ -19,7 +23,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
   const isMobile = useIsMobile();
   const dispatch = useAppDispatch();
   // Redux state for inbox and chats
-  const inboxOpen = useAppSelector(state => state.messaging.inboxOpen);
+  const inboxOpen = useAppSelector((state) => state.messaging.inboxOpen);
   // Example counts, replace with real data as needed
   const generalCount = 3;
   const propertyCount = 2;
@@ -27,59 +31,55 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
   const threads: Thread[] = [
     {
       id: 1,
-      avatars: [
-        'https://randomuser.me/api/portraits/men/32.jpg',
-      ],
-      names: 'Bob Simons',
+      avatars: ["https://randomuser.me/api/portraits/men/32.jpg"],
+      names: "Bob Simons",
       badgeIcon: "",
-      lastMessage: 'Hahahahah!',
-      lastMessageStatus: 'unread' as const,
-      time: 'Today, 9.52pm',
+      lastMessage: "Hahahahah!",
+      lastMessageStatus: "unread" as const,
+      time: "Today, 9.52pm",
       unreadCount: 1,
     },
     {
       id: 2,
-      avatars: [
-        'https://randomuser.me/api/portraits/men/33.jpg',
-      ],
-      names: 'David Kemp',
+      avatars: ["https://randomuser.me/api/portraits/men/33.jpg"],
+      names: "David Kemp",
       badgeIcon: "",
-      lastMessage: 'I want to buy this property...',
-      lastMessageStatus: 'unread' as const,
-      time: 'Today, 9.52pm',
+      lastMessage: "I want to buy this property...",
+      lastMessageStatus: "unread" as const,
+      time: "Today, 9.52pm",
       unreadCount: 1,
     },
     {
       id: 3,
       avatars: [
-        'https://randomuser.me/api/portraits/men/34.jpg',
-        'https://randomuser.me/api/portraits/women/44.jpg',
-        'https://randomuser.me/api/portraits/men/35.jpg',
-        'https://randomuser.me/api/portraits/women/45.jpg',
+        "https://randomuser.me/api/portraits/men/34.jpg",
+        "https://randomuser.me/api/portraits/women/44.jpg",
+        "https://randomuser.me/api/portraits/men/35.jpg",
+        "https://randomuser.me/api/portraits/women/45.jpg",
       ],
-      names: 'Bob, Samantha, Maria and 2 others',
+      names: "Bob, Samantha, Maria and 2 others",
       badgeIcon: "",
-      lastMessage: 'I want to buy..',
-      lastMessageStatus: 'read' as const,
-      time: 'Today, 9.52pm',
+      lastMessage: "I want to buy..",
+      lastMessageStatus: "read" as const,
+      time: "Today, 9.52pm",
       unreadCount: 2,
     },
     {
       id: 4,
       avatars: [
-        'https://randomuser.me/api/portraits/men/34.jpg',
-        'https://randomuser.me/api/portraits/women/44.jpg',
-        'https://randomuser.me/api/portraits/men/35.jpg',
+        "https://randomuser.me/api/portraits/men/34.jpg",
+        "https://randomuser.me/api/portraits/women/44.jpg",
+        "https://randomuser.me/api/portraits/men/35.jpg",
       ],
-      names: 'Bob, Samantha, Maria and 2 others',
+      names: "Bob, Samantha, Maria and 2 others",
       badgeIcon: "",
-      lastMessage: 'I want to buy..',
-      lastMessageStatus: 'read' as const,
-      time: 'Today, 9.52pm',
+      lastMessage: "I want to buy..",
+      lastMessageStatus: "read" as const,
+      time: "Today, 9.52pm",
       unreadCount: 2,
     },
   ];
-  const [activeTab, setActiveTab] = useState<'general' | 'property'>('general');
+  const [activeTab, setActiveTab] = useState<"general" | "property">("general");
   const handleThreadClick = (thread: Thread) => {
     if (isMobile) {
       dispatch(openMobileChat(thread));
@@ -98,24 +98,35 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       badge: generalCount,
       content: (
         <>
-          <div className="px-[1rem] pt-[0.5rem] bg-card">
-            <div className="flex items-center bg-input rounded-lg px-[0.75rem] py-[0.5rem] border border-border">
+          <div className="bg-card px-[1rem] pt-[0.5rem]">
+            <div className="bg-input border-border flex items-center rounded-lg border px-[0.75rem] py-[0.5rem]">
               <span className="mr-[0.5rem]">
-                <img src={ReiIcon} alt="Home" className="w-[1.25rem] h-[1.25rem]" />
+                <img
+                  src={ReiIcon}
+                  alt="Home"
+                  className="h-[1.25rem] w-[1.25rem]"
+                />
               </span>
               <input
                 type="text"
                 placeholder="Search Messages..."
-                className="flex-1 bg-transparent outline-none border-0 text-sm placeholder:text-muted-foreground"
+                className="placeholder:text-muted-foreground flex-1 border-0 bg-transparent text-sm outline-none"
               />
-              <img src={SearchIcon} alt="Search" className="w-[1.25rem] h-[1.25rem] text-muted-foreground ml-[0.5rem]" />
+              <img
+                src={SearchIcon}
+                alt="Search"
+                className="text-muted-foreground ml-[0.5rem] h-[1.25rem] w-[1.25rem]"
+              />
             </div>
           </div>
-          <div className="overflow-y-auto" style={{ height: 'calc(100% - 10rem)' }}>
+          <div
+            className="overflow-y-auto"
+            style={{ height: "calc(100% - 10rem)" }}
+          >
             <MessageList threads={threads} onThreadClick={handleThreadClick} />
           </div>
         </>
-      )
+      ),
     },
     {
       label: "Property Threads",
@@ -123,69 +134,102 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
       badge: propertyCount,
       content: (
         <>
-          <div className="px-[1rem] pt-[0.5rem] bg-card">
-            <div className="flex items-center bg-input rounded-lg px-[0.75rem] py-[0.5rem] border border-border">
+          <div className="bg-card px-[1rem] pt-[0.5rem]">
+            <div className="bg-input border-border flex items-center rounded-lg border px-[0.75rem] py-[0.5rem]">
               <span className="mr-[0.5rem]">
-                <img src={ReiIcon} alt="Home" className="w-[1.25rem] h-[1.25rem]" />
+                <img
+                  src={ReiIcon}
+                  alt="Home"
+                  className="h-[1.25rem] w-[1.25rem]"
+                />
               </span>
               <input
                 type="text"
                 placeholder="Search Property Threads..."
-                className="flex-1 bg-transparent outline-none border-0 text-sm placeholder:text-muted-foreground"
+                className="placeholder:text-muted-foreground flex-1 border-0 bg-transparent text-sm outline-none"
               />
-              <img src={SearchIcon} alt="Search" className="w-[1.25rem] h-[1.25rem] text-muted-foreground ml-[0.5rem]" />
+              <img
+                src={SearchIcon}
+                alt="Search"
+                className="text-muted-foreground ml-[0.5rem] h-[1.25rem] w-[1.25rem]"
+              />
             </div>
           </div>
-          <div className="overflow-y-auto" style={{ height: 'calc(100% - 10rem)' }}>
+          <div
+            className="overflow-y-auto"
+            style={{ height: "calc(100% - 10rem)" }}
+          >
             <MessageList threads={threads} onThreadClick={handleThreadClick} />
           </div>
         </>
-      )
-    }
+      ),
+    },
   ];
   return (
     <div className="relative z-50">
       {/* Triangle Indicator - absolutely positioned above the popup */}
-      <div className="absolute left-1/2 top-0 -translate-x-1/2  z-20 pointer-events-none" style={{ height: '1.5rem' }}>
-        <img src={TriangleIndictor} alt="Triangle Indicator" className="h-[1.5rem] w-[2rem]" />
+      <div
+        className="pointer-events-none absolute top-0 left-1/2 z-20 -translate-x-1/2"
+        style={{ height: "1.5rem" }}
+      >
+        <img
+          src={TriangleIndictor}
+          alt="Triangle Indicator"
+          className="h-[1.5rem] w-[2rem]"
+        />
       </div>
       {/* Popup Container */}
       <div
-        className={`bg-card text-popover-foreground border border-border shadow-lg transition-all duration-200 overflow-hidden ${
+        className={`bg-card text-popover-foreground border-border overflow-hidden border shadow-lg transition-all duration-200 ${
           isMobile
-            ? 'inset-0 rounded-none w-full h-full fixed top-[3.75rem]'
-            : 'w-full max-w-[25rem] h-[53.3125rem] fixed top-[4.75rem] right-[7rem]'
+            ? "fixed inset-0 top-[3.75rem] h-full w-full rounded-none"
+            : "fixed top-[4.75rem] right-[7rem] h-[53.3125rem] w-full max-w-[25rem]"
         }`}
         style={{
-          maxWidth: isMobile ? '100vw' : '25rem',
-          maxHeight: isMobile ? '100vh' : '53.3125rem',
+          maxWidth: isMobile ? "100vw" : "25rem",
+          maxHeight: isMobile ? "100vh" : "53.3125rem",
         }}
       >
         <TabNavigation
           tabs={tabs}
           value={activeTab}
-          onChange={(val) => setActiveTab(val as 'general' | 'property')}
+          onChange={(val) => setActiveTab(val as "general" | "property")}
           className="w-full"
           actions={
             <>
               <button
-                className="rounded hover:bg-accent transition-colors"
+                className="hover:bg-accent rounded transition-colors"
                 aria-label="Start new message"
               >
-                <img src={MessageStart} alt="Start new message" className="h-[1.5rem] w-[1.5rem]" />
+                <img
+                  src={MessageStart}
+                  alt="Start new message"
+                  className="h-[1.5rem] w-[1.5rem]"
+                />
               </button>
               <button
-                className="rounded hover:bg-accent transition-colors"
-                aria-label={isMobile ? 'Close' : 'Expand'}
+                className="hover:bg-accent rounded transition-colors"
+                aria-label={isMobile ? "Close" : "Expand"}
                 onClick={handleClose}
               >
                 {isMobile ? (
-                  <svg width="1.375rem" height="1.375rem" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <svg
+                    width="1.375rem"
+                    height="1.375rem"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
                     <line x1="18" y1="6" x2="6" y2="18" />
                     <line x1="6" y1="6" x2="18" y2="18" />
                   </svg>
                 ) : (
-                  <img src={ArrowExpand} alt="Expand" className="h-[1.5rem] w-[1.5rem]" />
+                  <img
+                    src={ArrowExpand}
+                    alt="Expand"
+                    className="h-[1.5rem] w-[1.5rem]"
+                  />
                 )}
               </button>
             </>
@@ -196,4 +240,4 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
   );
 };
 
-export default InboxPanel; 
+export default InboxPanel;

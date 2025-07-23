@@ -19,13 +19,12 @@ export function MessageTabs({
     { label: "Property Threads", value: "property", badge: propertyCount },
   ];
   return (
-      <TabNavigation
-        tabs={tabs}
-        value={activeTab}
-        onChange={(val) => onTabChange(val as "general" | "property")}
-      />
+    <TabNavigation
+      tabs={tabs}
+      value={activeTab}
+      onChange={(val) => onTabChange(val as "general" | "property")}
+    />
   );
 }
 
 export default MessageTabs;
-     

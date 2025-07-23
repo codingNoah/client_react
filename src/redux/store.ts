@@ -1,7 +1,7 @@
-import { configureStore } from '@reduxjs/toolkit'
-import { authApi } from './api/auth/authApi'
-import authReducer from './api/auth/userSlice'
-import messagingReducer from './api/messaging/messagingSlice'
+import { configureStore } from "@reduxjs/toolkit";
+import { authApi } from "./api/auth/authApi";
+import authReducer from "./api/auth/userSlice";
+import messagingReducer from "./api/messaging/messagingSlice";
 
 export const store = configureStore({
   reducer: {
@@ -11,7 +11,7 @@ export const store = configureStore({
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat([authApi.middleware]),
-})
+});
 
-export type RootState = ReturnType<typeof store.getState>
-export type AppDispatch = typeof store.dispatch
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;

@@ -1,4 +1,3 @@
-
 import React from "react";
 import {
   Tabs,
@@ -31,19 +30,23 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
   actions,
 }) => {
   return (
-    <Tabs value={value} onValueChange={onChange} className={className || "w-full"}>
-      <div className="py-[0.75rem] px-[1rem] flex flex-row items-center w-full bg-surface-1">
-        <TabsList className="bg-surface-2 h-[2.375rem] p-0 mr-[0.5rem] rounded-lg flex flex-row w-full sm:w-fit">
+    <Tabs
+      value={value}
+      onValueChange={onChange}
+      className={className || "w-full"}
+    >
+      <div className="bg-surface-1 flex w-full flex-row items-center px-[1rem] py-[0.75rem]">
+        <TabsList className="bg-surface-2 mr-[0.5rem] flex h-[2.375rem] w-full flex-row rounded-lg p-0 sm:w-fit">
           {tabs.map((tab) => (
             <TabsTrigger
               key={tab.value}
               value={tab.value}
-              className="px-[0.5rem] py-[0.75rem] rounded-lg font-medium text-[0.75rem] text-center transition-all duration-300 data-[state=active]:border data-[state=active]:border-[#1179EC] data-[state=active]:shadow-[0_0_0_4px_#106EB824]"
+              className="rounded-lg px-[0.5rem] py-[0.75rem] text-center text-[0.75rem] font-medium transition-all duration-300 data-[state=active]:border data-[state=active]:border-[#1179EC] data-[state=active]:shadow-[0_0_0_4px_#106EB824]"
             >
               {tab.label}
               {tab.badge !== undefined && (
                 <span
-                  className="ml-2 inline-flex items-center justify-center rounded-full text-xs font-semibold bg-blue-500 text-white"
+                  className="ml-2 inline-flex items-center justify-center rounded-full bg-blue-500 text-xs font-semibold text-white"
                   style={{ minWidth: 20, height: 20 }}
                 >
                   {tab.badge}
@@ -67,4 +70,4 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
   );
 };
 
-export default TabNavigation; 
+export default TabNavigation;

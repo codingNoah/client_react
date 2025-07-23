@@ -1,257 +1,277 @@
-"use client" // This component uses client-side hooks and interactivity
+"use client"; // This component uses client-side hooks and interactivity
 
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { Link } from "react-router"
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Link } from "react-router";
 
 // 1. Import your final, assembled schema and its TypeScript type
-import { signUpSchema, type TSignUpSchema } from "@/lib/schema/auth"
+import { signUpSchema, type TSignUpSchema } from "@/lib/schema/auth";
 
 // Import all necessary UI components
-import { Checkbox } from "@/components/ui/checkbox"
+import { Checkbox } from "@/components/ui/checkbox";
 import {
-    Form,
-    FormControl,
-    FormField,
-    FormItem,
-    FormLabel,
-    FormMessage,
-} from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import { PasswordInput } from "@/components/shared/PasswordInput"
-import { FormPatternInput } from "@/components/shared/FormPatternInput"
-import HomedispoLogo from '@/assets/rei_logo.svg'; // Import your logo image
-import { LoadingButton } from "@/components/shared/LoadingButton"
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/shared/PasswordInput";
+import { FormPatternInput } from "@/components/shared/FormPatternInput";
+import HomedispoLogo from "@/assets/rei_logo.svg"; // Import your logo image
+import { LoadingButton } from "@/components/shared/LoadingButton";
 import { useNavigate } from "react-router";
 
-import { useSignupMutation } from "@/redux/api/auth/authApi"
-import { appToast } from "@/lib/appToast"
-import { useApiMutation } from "@/hooks/useApiMutation"
+import { useSignupMutation } from "@/redux/api/auth/authApi";
+import { appToast } from "@/lib/appToast";
+import { useApiMutation } from "@/hooks/useApiMutation";
 
 // A simple dummy logo component using SVG
-const Logo = () => <img src={HomedispoLogo} alt="Home Dispo Logo" className="w-36 h-12 " />;
+const Logo = () => (
+  <img src={HomedispoLogo} alt="Home Dispo Logo" className="h-12 w-36" />
+);
 
 export function SignUpPage() {
-    const [signup] = useSignupMutation();
-    const navigate = useNavigate();
-    // 2. Initialize the form with react-hook-form, connecting our schema
-    const form = useForm<TSignUpSchema>({
-        resolver: zodResolver(signUpSchema),
-        // Provide default values to initialize the form state
-        defaultValues: {
-            fullName: "",
-            email: "",
-            phoneNumber: "", // The raw, unformatted state is just a string
-            password: "",
-            confirmPassword: "",
-            terms: false, // Default the checkbox to unchecked
+  const [signup] = useSignupMutation();
+  const navigate = useNavigate();
+  // 2. Initialize the form with react-hook-form, connecting our schema
+  const form = useForm<TSignUpSchema>({
+    resolver: zodResolver(signUpSchema),
+    // Provide default values to initialize the form state
+    defaultValues: {
+      fullName: "",
+      email: "",
+      phoneNumber: "", // The raw, unformatted state is just a string
+      password: "",
+      confirmPassword: "",
+      terms: false, // Default the checkbox to unchecked
+    },
+  });
+
+  // 3. Define the submit handler
+  const [executeSignup] = useApiMutation(signup, {
+    // A. Define what a true "success" means.
+    // This handles the `if (response.success)` check.
+    checkSuccess: (response) => response.success,
+
+    // B. Define what to do on a true success.
+    // This replaces the main success block in your `try` statement.
+    onSuccess: (_, args) => {
+      // `args` is the object passed to executeSignup, containing all form values.
+      appToast.success("Signup successful", {
+        description: "Welcome aboard!",
+      });
+      navigate("/email-2fa-otp", {
+        state: {
+          email: args.email,
+          fullName: args.name,
+          phoneNumber: args.phone_number,
         },
-    })
+      });
+    },
 
-    // 3. Define the submit handler
-    const [executeSignup] = useApiMutation(
-        signup,
-        {
-            // A. Define what a true "success" means.
-            // This handles the `if (response.success)` check.
-            checkSuccess: (response) => response.success,
+    // C. Define what to do on a business logic failure (200 OK, but success: false).
+    // This handles the `if (!response.success)` block.
+    onBusinessError: (data) => {
+      appToast.error("Signup failed", {
+        description: data.message || "Please try again later.",
+      });
+    },
 
-            // B. Define what to do on a true success.
-            // This replaces the main success block in your `try` statement.
-            onSuccess: (_, args) => {
-                // `args` is the object passed to executeSignup, containing all form values.
-                appToast.success("Signup successful", {
-                    description: "Welcome aboard!",
-                });
-                navigate("/email-2fa-otp", {
-                    state: {
-                        email: args.email,
-                        fullName: args.name,
-                        phoneNumber: args.phone_number,
-                    }
-                });
-            },
+    // D. Define what to do on an API error (4xx/5xx status).
+    // This replaces the `isFetchBaseQueryError` block in your `catch`.
+    // The `data` here is already typed as ApiResponse.
+    onApiError: (data) => {
+      appToast.error("Signup failed", {
+        description: data.message || "An unknown API error occurred.",
+      });
+    },
 
-            // C. Define what to do on a business logic failure (200 OK, but success: false).
-            // This handles the `if (!response.success)` block.
-            onBusinessError: (data) => {
-                appToast.error("Signup failed", {
-                    description: data.message || "Please try again later.",
-                });
-            },
+    // E. (Optional) The hook has a default fallback for generic/network errors,
+    // which is sufficient here. You don't need to implement onGenericError
+    // unless you want custom behavior.
+  });
 
-            // D. Define what to do on an API error (4xx/5xx status).
-            // This replaces the `isFetchBaseQueryError` block in your `catch`.
-            // The `data` here is already typed as ApiResponse.
-            onApiError: (data) => {
-                appToast.error("Signup failed", {
-                    description: data.message || "An unknown API error occurred.",
-                });
-            },
+  // 3. Your onSubmit function is now incredibly simple and clean.
+  async function onSubmit(values: TSignUpSchema) {
+    await executeSignup({
+      email: values.email,
+      password: values.password,
+      name: values.fullName,
+      phone_number: values.phoneNumber,
+    });
+  }
+  return (
+    <div className="w-full">
+      <div className="mb-8 flex flex-col items-center gap-4">
+        <Logo />
+        <h1 className="text-3xl font-bold">Create an Account</h1>
+        <p className="text-muted-foreground">
+          Enter your details below to get started.
+        </p>
+      </div>
 
-            // E. (Optional) The hook has a default fallback for generic/network errors,
-            // which is sufficient here. You don't need to implement onGenericError
-            // unless you want custom behavior.
-        }
-    );
+      {/* 4. The main shadcn/ui Form component */}
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          {/* === Full Name Field === */}
+          <FormField
+            control={form.control}
+            name="fullName"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Full Name</FormLabel>
+                <FormControl>
+                  <Input
+                    className="py-6"
+                    placeholder="e.g., Mike Smith"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-    // 3. Your onSubmit function is now incredibly simple and clean.
-    async function onSubmit(values: TSignUpSchema) {
-        await executeSignup({
-            email: values.email,
-            password: values.password,
-            name: values.fullName,
-            phone_number: values.phoneNumber,
-        });
-      }
-    return (
-        <div className="w-full">
-            <div className='flex flex-col items-center mb-8 gap-4'>
-                <Logo />
-                <h1 className="text-3xl font-bold">Create an Account</h1>
-                <p className="text-muted-foreground">Enter your details below to get started.</p>
-            </div>
+          {/* === Email Field === */}
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email</FormLabel>
+                <FormControl>
+                  <Input
+                    className="py-6"
+                    type="email"
+                    placeholder="example@domain.com"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-            {/* 4. The main shadcn/ui Form component */}
-            <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          {/* === Phone Number Field (with special handling) === */}
+          <FormField
+            control={form.control}
+            name="phoneNumber"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Phone Number</FormLabel>
+                <FormControl>
+                  <FormPatternInput
+                    className="py-6"
+                    format="(###) ###-####"
+                    mask={"_"}
+                    placeholder="(123) 456-7890"
+                    // Manually connect the change handler
+                    onValueChange={(values) => {
+                      // Pass the raw string of digits ("1234567890") to the form state
+                      field.onChange(values.value);
+                    }}
+                    // Manually pass the ref and name
+                    ref={field.ref}
+                    name={field.name}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-                    {/* === Full Name Field === */}
-                    <FormField
-                        control={form.control}
-                        name="fullName"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Full Name</FormLabel>
-                                <FormControl>
-                                    <Input className='py-6' placeholder="e.g., Mike Smith" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
+          {/* === Password Field === */}
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Password</FormLabel>
+                <FormControl>
+                  {/* Use our reusable component */}
+                  <PasswordInput
+                    className="py-6"
+                    placeholder="Enter your password"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-                    {/* === Email Field === */}
-                    <FormField
-                        control={form.control}
-                        name="email"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Email</FormLabel>
-                                <FormControl>
-                                    <Input className='py-6' type="email" placeholder="example@domain.com" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
+          {/* === Confirm Password Field === */}
+          <FormField
+            control={form.control}
+            name="confirmPassword"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Confirm Password</FormLabel>
+                <FormControl>
+                  {/* Reuse the component for consistency */}
+                  <PasswordInput
+                    className="py-6"
+                    placeholder="Confirm your password"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-                    {/* === Phone Number Field (with special handling) === */}
-                    <FormField
-                        control={form.control}
-                        name="phoneNumber"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Phone Number</FormLabel>
-                                <FormControl>
-                                    <FormPatternInput
-                                        className='py-6'
-                                        format="(###) ###-####"
-                                        mask={"_"}
-                                        placeholder="(123) 456-7890"
-                                        // Manually connect the change handler
-                                        onValueChange={(values) => {
-                                            // Pass the raw string of digits ("1234567890") to the form state
-                                            field.onChange(values.value);
-                                        }}
-                                        // Manually pass the ref and name
-                                        ref={field.ref}
-                                        name={field.name}
-                                    />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
+          {/* === Terms of Service Checkbox (with special handling) === */}
+          <FormField
+            control={form.control}
+            name="terms"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-center space-y-0 space-x-3 pt-2">
+                <FormControl>
+                  <Checkbox
+                    // Manually connect the checked state and the change handler
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </FormControl>
+                <div className="space-y-1 leading-none">
+                  <FormLabel>
+                    I agree to the{" "}
+                    <Link to="/terms" className="text-blue-600 hover:underline">
+                      Terms of Service
+                    </Link>
+                  </FormLabel>
+                  <FormMessage />
+                </div>
+              </FormItem>
+            )}
+          />
 
-                    {/* === Password Field === */}
-                    <FormField
-                        control={form.control}
-                        name="password"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Password</FormLabel>
-                                <FormControl>
-                                    {/* Use our reusable component */}
-                                    <PasswordInput className='py-6' placeholder="Enter your password" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-
-                    {/* === Confirm Password Field === */}
-                    <FormField
-                        control={form.control}
-                        name="confirmPassword"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Confirm Password</FormLabel>
-                                <FormControl>
-                                    {/* Reuse the component for consistency */}
-                                    <PasswordInput className='py-6' placeholder="Confirm your password" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-
-                    {/* === Terms of Service Checkbox (with special handling) === */}
-                    <FormField
-                        control={form.control}
-                        name="terms"
-                        render={({ field }) => (
-                            <FormItem className="flex flex-row items-center space-x-3 space-y-0 pt-2">
-                                <FormControl>
-                                    <Checkbox
-                                        // Manually connect the checked state and the change handler
-                                        checked={field.value}
-                                        onCheckedChange={field.onChange}
-                                    />
-                                </FormControl>
-                                <div className="space-y-1 leading-none">
-                                    <FormLabel>
-                                        I agree to the{" "}
-                                        <Link to="/terms" className="text-blue-600 hover:underline">
-                                            Terms of Service
-                                        </Link>
-                                    </FormLabel>
-                                    <FormMessage />
-                                </div>
-                            </FormItem>
-                        )}
-                    />
-
-                    {/* <Button type="submit" className="w-full !mt-6">
+          {/* <Button type="submit" className="w-full !mt-6">
                         Create Account
                     </Button> */}
-                    <LoadingButton
-                        type="submit"
-                        className="w-full !mt-6"
-                        isLoading={form.formState.isSubmitting}
-                        loadingText="Creating Account..."
-                    >
-                        Create Account
-                    </LoadingButton>
+          <LoadingButton
+            type="submit"
+            className="!mt-6 w-full"
+            isLoading={form.formState.isSubmitting}
+            loadingText="Creating Account..."
+          >
+            Create Account
+          </LoadingButton>
 
-                    <div className="text-center  text-muted-foreground pt-2">
-                        Already have an account?{" "}
-                        <Link to="/login" className="font-semibold text-primary hover:underline">
-                            Log In
-                        </Link>
-                    </div>
-                </form>
-            </Form>
-        </div>
-    )
+          <div className="text-muted-foreground pt-2 text-center">
+            Already have an account?{" "}
+            <Link
+              to="/login"
+              className="text-primary font-semibold hover:underline"
+            >
+              Log In
+            </Link>
+          </div>
+        </form>
+      </Form>
+    </div>
+  );
 }
