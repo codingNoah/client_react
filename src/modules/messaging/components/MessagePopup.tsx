@@ -371,7 +371,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
     return () => document.removeEventListener('mousedown', handleClick);
   }, [showThreadTypePopover]);
   return (
-    <div className="relative z-50">
+    <div className="relative z-10">
       {/* Triangle Indicator - absolutely positioned above the popup */}
       <div className="absolute left-1/2 top-0 -translate-x-1/2  z-20 pointer-events-none" style={{ height: '1.5rem' }}>
         {!isMobile && <TriangleIndictor className="h-[1.5rem] w-[2rem] text-[#F9FAFB] dark:text-[#18181B]" />}
