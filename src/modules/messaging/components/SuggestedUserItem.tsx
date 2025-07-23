@@ -18,7 +18,12 @@ interface SuggestedUserItemProps {
 }
 
 const SuggestedUserItem: React.FC<SuggestedUserItemProps> = ({ user, onSelect }) => (
-  <div className="flex items-center justify-between gap-3 px-4 py-4 hover:bg-gray-50">
+  <div className="flex items-center justify-between gap-3 px-4 py-4 hover:bg-gray-50"
+    onClick={(e) => {
+      e.stopPropagation();
+      onSelect(user);
+    }}
+  >
     <div className='flex gap-2.5 items-center'>
       <img src={user.avatar} alt={user.name} className="w-8 h-8 rounded-full" />
       <div className="flex-col min-w-0">
@@ -37,7 +42,10 @@ const SuggestedUserItem: React.FC<SuggestedUserItemProps> = ({ user, onSelect })
     </div>
     <button
       className="ml-2 text-blue-500 hover:text-blue-700 text-lg"
-      onClick={() => onSelect(user)}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect(user);
+      }}
       aria-label={`Add ${user.name}`}
     >
       <img src={AddSuggested} alt='A button to add suggested user' />
