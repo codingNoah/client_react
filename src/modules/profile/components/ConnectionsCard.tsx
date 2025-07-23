@@ -118,8 +118,12 @@ const ProfileItem: React.FC<ProfileItemProps> = ({ person }) => (
     to={`/profile/${person.id}`}
     className="group flex flex-col items-center gap-2 text-center"
   >
-    <Avatar className="group-hover:border-primary h-16 w-16 border-2 border-transparent transition-colors">
-      <AvatarImage src={person.imageUrl} alt={person.name} />
+    <Avatar className="group-hover:border-primary h-16 w-16 border-2 border-transparent object-cover transition-colors">
+      <AvatarImage
+        src={person.imageUrl}
+        alt={person.name}
+        className="object-cover object-center"
+      />
       <AvatarFallback>{person.name.charAt(0)}</AvatarFallback>
     </Avatar>
     <p className="text-muted-foreground group-hover:text-foreground w-full truncate text-sm transition-colors">
@@ -179,29 +183,14 @@ const ConnectionGrid: React.FC<ConnectionGridProps> = ({
 
 export function ConnectionsCard() {
   return (
-    <Card className="bg-card text-card-foreground w-full max-w-lg rounded-2xl shadow-sm">
-      <CardHeader className="p-4 pb-0 sm:p-6">
+    <Card className="bg-card text-card-foreground w-full rounded-2xl border-none shadow-none">
+      <CardHeader className="px-4">
         <Tabs defaultValue="connections" className="w-full">
-          <TabsList className="grid h-auto w-full grid-cols-3 justify-start rounded-none border-b bg-transparent p-0">
+          <TabsList className="flex h-auto w-full justify-start rounded-none border-b bg-transparent p-0 text-center text-sm">
             {/* The custom styling here matches the image's look and feel */}
-            <TabsTrigger
-              value="connections"
-              className="text-muted-foreground data-[state=active]:text-foreground after:bg-primary relative justify-start rounded-none bg-transparent px-1 pb-3 text-base font-semibold shadow-none after:absolute after:right-0 after:bottom-[-1px] after:left-0 after:hidden after:h-[2px] after:content-[''] data-[state=active]:after:block"
-            >
-              Connections
-            </TabsTrigger>
-            <TabsTrigger
-              value="team"
-              className="text-muted-foreground data-[state=active]:text-foreground after:bg-primary relative justify-start rounded-none bg-transparent px-1 pb-3 text-base font-semibold shadow-none after:absolute after:right-0 after:bottom-[-1px] after:left-0 after:hidden after:h-[2px] after:content-[''] data-[state=active]:after:block"
-            >
-              Team
-            </TabsTrigger>
-            <TabsTrigger
-              value="jv-partners"
-              className="text-muted-foreground data-[state=active]:text-foreground after:bg-primary relative justify-start rounded-none bg-transparent px-1 pb-3 text-base font-semibold shadow-none after:absolute after:right-0 after:bottom-[-1px] after:left-0 after:hidden after:h-[2px] after:content-[''] data-[state=active]:after:block"
-            >
-              JV Partners
-            </TabsTrigger>
+            <TabsTrigger value="connections">Connections</TabsTrigger>
+            <TabsTrigger value="team">Team</TabsTrigger>
+            <TabsTrigger value="jv-partners">JV Partners</TabsTrigger>
           </TabsList>
           <CardContent className="p-0">
             <TabsContent value="connections">

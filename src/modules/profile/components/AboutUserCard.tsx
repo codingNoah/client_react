@@ -118,14 +118,14 @@ export function ProfileAboutCard() {
   ];
 
   return (
-    <Card className="bg-card text-card-foreground w-full max-w-md rounded-2xl shadow-sm">
-      <CardHeader className="flex flex-row items-center justify-between p-4 pb-4 sm:p-6">
+    <Card className="bg-card text-card-foreground w-full rounded-lg border-none py-4 shadow-none">
+      <CardHeader className="flex flex-row items-center justify-between p-4 pb-0">
         <CardTitle className="text-xl font-bold">About Me</CardTitle>
         <Link to="/profile/edit" aria-label="Edit Profile">
           <Pencil className="text-muted-foreground hover:text-foreground h-5 w-5 transition-colors" />
         </Link>
       </CardHeader>
-      <CardContent className="p-4 pt-0 sm:p-6">
+      <CardContent className="px-4">
         <p className="text-card-foreground/90 leading-relaxed">
           Professional real estate investor with 10+ years of experience in
           residential and commercial properties. Focused on value add

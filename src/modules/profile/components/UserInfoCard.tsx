@@ -25,27 +25,21 @@ export default function UserInfoCard({
   name,
   location,
   stats,
-  isPrimaryCtaMessage = false,
+  isPrimaryCtaMessage = true,
 }: UserInfoCardProps) {
   return (
-    <Card className="mx-auto max-w-sm rounded-lg shadow-md">
+    <Card className="rounded-lg border-none p-4 shadow-none">
       <div className="relative">
         <img
           src={bannerUrl}
           alt={`${name}'s banner`}
           className="h-28 w-full rounded-t-lg object-cover"
         />
-        <div className="absolute -bottom-12 left-6">
-          <Avatar className="border-border h-24 w-24 rounded-full border-4">
-            <AvatarImage src={avatarUrl} alt={`${name}'s avatar`} />
-            <AvatarFallback>{name.charAt(0)}</AvatarFallback>
-          </Avatar>
-        </div>
       </div>
-      <CardContent className="px-6 pt-16 pb-6">
+      <CardContent className="p-0">
         <UserCard
           name={name}
-          connection=""
+          connection="1st"
           location={location}
           profilePicture={avatarUrl}
         />
@@ -53,7 +47,7 @@ export default function UserInfoCard({
         <div className="mt-6 flex justify-around border-t border-b py-4 text-center">
           {stats.map((stat) => (
             <div key={stat.label}>
-              <p className="text-xl font-bold">{stat.value}</p>
+              <p className="text-sm">{stat.value}</p>
               <p className="text-muted-foreground text-sm">{stat.label}</p>
             </div>
           ))}
@@ -62,7 +56,7 @@ export default function UserInfoCard({
         <div className="mt-6 flex gap-3">
           {isPrimaryCtaMessage ? (
             <>
-              <Button className="flex-1">
+              <Button className="flex-1" variant="outline">
                 <Mail className="mr-2 h-4 w-4" />
                 Message
               </Button>
