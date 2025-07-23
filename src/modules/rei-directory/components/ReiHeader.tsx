@@ -1,20 +1,18 @@
 import { Card } from "@/components/ui/card";
 import { EnhancedInput } from "@/components/shared/EnhancedInput";
 import { Button } from "@/components/ui/button";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Search, User, MapPin, ChevronDown, Plus, ChevronsUpDownIcon, Filter } from "lucide-react";
+import { Search, User, MapPin, Plus, Filter } from "lucide-react";
 import ReiDirectoryLogo from "@/assets/images/reidirectory_com.svg";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { ExpertiseDropdown } from "@/components/shared/ExpertiseBadge";
+import { useState } from "react";
 
 export default function ReiHeader() {
 
-    const isMobile = useIsMobile()
+    const isMobile = useIsMobile();
+
+    const [selectedExpertise, setSelectedExpertise] = useState<string[]>([]);
 
     const FilterComponents = () => (
         <>
@@ -33,20 +31,7 @@ export default function ReiHeader() {
                     rightElement={<Search className="h-5 w-5 text-muted-foreground" />}
                     containerClassName="w-full sm:w-auto flex-1"
                 />
-
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="outline" className="w-full sm:w-auto justify-between min-w-[150px]">
-                            <span>Expertise</span>
-                            <ChevronDown className="h-4 w-4" />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent>
-                        <DropdownMenuItem>Wholesaling</DropdownMenuItem>
-                        <DropdownMenuItem>Fix & Flip</DropdownMenuItem>
-                        <DropdownMenuItem>Landlording</DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                <ExpertiseDropdown onChange={(value) => setSelectedExpertise(value)} value={selectedExpertise}/>
             </div>
         </>
     )

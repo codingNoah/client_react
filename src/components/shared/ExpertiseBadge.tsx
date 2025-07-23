@@ -1,7 +1,26 @@
+/* eslint-disable react-refresh/only-export-components */
 import { Badge } from "@/components/ui/badge";
 import { cn } from '@/lib/utils';
 
+import * as React from "react";
+import {  ChevronsUpDown } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+import {
+    Command,
+    CommandEmpty,
+    CommandGroup,
+    CommandInput,
+    CommandItem,
+    CommandList,
+} from "@/components/ui/command";
+
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover";
 
 //=================================================================
 //  UTILITY FUNCTION
@@ -97,7 +116,7 @@ interface ExpertiseBadgeProps {
  * A component that displays a styled badge for a user expertise.
  * It automatically handles the correct label and color based on the expertise prop.
  */
-export function ExpertiseBadge({ expertise,className , isPlural = false }: ExpertiseBadgeProps) {
+export function ExpertiseBadge({ expertise, className, isPlural = false }: ExpertiseBadgeProps) {
     // 1. Get the display label for the badge using the utility function.
     const label = getExpertiseLabel(expertise, isPlural);
 
@@ -112,8 +131,92 @@ export function ExpertiseBadge({ expertise,className , isPlural = false }: Exper
 
     // 4. Render the Badge component with the correct label and styles.
     return (
-        <Badge className={cn(colorClasses,"font-light",  className)}>
+        <Badge className={cn(colorClasses, "font-light", className)}>
             {label}
         </Badge>
+    );
+}
+
+
+interface ExpertiseDropdownProps {
+    /**
+     * An array of the currently selected expertise keys.
+     */
+    value: string[];
+    /**
+     * A callback function that is called when the selection changes.
+     * It receives an array of the new selected expertise keys.
+     */
+    onChange: (value: string[]) => void;
+    className?: string;
+}
+
+
+export function ExpertiseDropdown({
+    value,
+    onChange,
+    className,
+}: ExpertiseDropdownProps) {
+    const [open, setOpen] = React.useState(false);
+
+    const handleSelect = (currentValue: string) => {
+        const newValue = value.includes(currentValue)
+            ? value.filter((item) => item !== currentValue)
+            : [...value, currentValue];
+        onChange(newValue);
+    };
+
+    const expertiseOptions = Object.keys(EXPERTISE_DATA);
+
+    return (
+        <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger asChild>
+                <Button
+                    variant="outline"
+                    role="combobox"
+                    aria-expanded={open}
+                    className={cn("w-[200px] justify-between", className)}
+                >
+                    {value.length > 1
+                        ? `Expertise (${value.length})`
+                        : value.length === 1
+                            ? getExpertiseLabel(value[0])
+                            : "Select Expertise"}
+                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-xs p-0">
+                <Command>
+                    <CommandInput placeholder="Search expertise..." />
+                    <CommandList>
+                        <CommandEmpty>No expertise found.</CommandEmpty>
+                        <CommandGroup>
+                            {expertiseOptions.map((expertiseKey) => {
+                                const isSelected = value.includes(expertiseKey);
+                                return (
+                                    <CommandItem
+                                        key={expertiseKey}
+                                        // We handle the selection logic on a pointer event (click) to prevent the popover from closing.
+                                        // The onSelect prop is what causes the popover to close by default.
+                                        className="cursor-pointer [&_svg:not([class*='text-'])]:text-primary-foreground"
+                                        onPointerDown={() => handleSelect(expertiseKey)}
+                                    >
+                                        <Checkbox
+                                            className="mr-2" // The problematic class has been removed.
+                                            checked={isSelected}
+                                            id={expertiseKey}
+                                            aria-labelledby={`${expertiseKey}-label`}
+                                        />
+                                        <span id={`${expertiseKey}-label`} className="w-full">
+                                            {getExpertiseLabel(expertiseKey)}
+                                        </span>
+                                    </CommandItem>
+                                );
+                            })}
+                        </CommandGroup>
+                    </CommandList>
+                </Command>
+            </PopoverContent>
+        </Popover>
     );
 }

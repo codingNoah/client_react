@@ -5,6 +5,7 @@ import {
     LayoutDashboard,
     LogOut,
     Network,
+    RssIcon,
     SearchCode,
     Settings,
     User,
@@ -52,6 +53,11 @@ export const primaryNavLinks: NavLink[] = [
         logo: ReiDirectoryLogo,
         isCustomLogo: true,
         url: "/rei-directory",
+    },
+    {
+        title: "Feed",
+        icon: RssIcon,
+        url: "/feed",
     },
     {
         title: "Profile",

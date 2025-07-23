@@ -60,6 +60,20 @@ export const authApi = createApi({
         body: data,
       }),
     }),
+    requestPasswordReset: builder.mutation<ApiResponse, { email: string }>({
+      query: (data) => ({
+        url: 'auth/request-reset-password',
+        method: 'POST',
+        body: data,
+      }),
+    }),
+    resetPassword: builder.mutation < ApiResponse, { token: string; newPassword : string }>({
+      query: (data) => ({
+        url: `auth/reset-password`,
+        method: 'POST',
+        body: data,
+      })
+    })
   }),
 });
 
@@ -68,5 +82,7 @@ export const {
   useLoginMutation,
   useConfirmSignupMutation,
   useResendCodeMutation,
+  useRequestPasswordResetMutation,
+  useResetPasswordMutation,
 } = authApi;
 

@@ -28,6 +28,8 @@ import { openInbox, closeInbox } from '@/redux/api/messaging/messagingSlice';
 import { useRef } from 'react';
 import InboxPanel from '@/modules/messaging/components/MessagePopup';
 import type { RootState } from '@/redux/store';
+import { REISearch } from '@/components/shared/REISearch'
+import { Dialog, DialogTrigger, DialogContent } from "@/components/ui/dialog"
 
 // Custom SVG Icons (you can replace these with your own SVGs)
 const ChatIcon = () => (
@@ -132,7 +134,6 @@ const MessagingSection = () => {
 const MobileTopNavBar = () => {
     const { toggleMobileSidebar } = useSidebar();
     const { setTheme } = useTheme();
-    const dispatch = useDispatch();
     return (
         <header className='bg-card border-b px-4 py-2'>
             <div className='flex items-center justify-between'>
@@ -146,36 +147,22 @@ const MobileTopNavBar = () => {
 
                 {/* Right Side */}
                 <div className='flex items-center gap-2'>
-                    <Button variant='outline' size='icon'>
-                        <Search className='h-5 w-5' />
-                    </Button>
+
+                    <Dialog>
+                        <DialogTrigger asChild>
+                            <Button variant='outline' size='icon'>
+                                <Search className='h-5 w-5' />
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent className='top-0 mt-6 translate-y-0 sm:max-w-[425px]'>
+                            <REISearch />
+                        </DialogContent>
+                    </Dialog>
+                    
                     <MessagingSection />
                     <Button variant='outline' size='icon'>
                         <NotificationIcon />
                     </Button>
-                    {/* <DropdownMenu >
-                        <DropdownMenuTrigger>
-                            <Button variant='ghost' size='icon'>
-                                <Avatar  >
-                                    <AvatarImage src='https://i.pravatar.cc/150?u=a042581f4e29026704d' alt='User Avatar' />
-                                    <AvatarFallback>U</AvatarFallback>
-                                </Avatar>
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align='end'>
-                            <DropdownMenuItem variant='default' className='gap-2'>
-                                <UserAvatar  />
-
-                            </DropdownMenuItem>
-                            <DropdownMenuItem className='gap-2'>
-                                <AppsIcon /> Apps
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem className='gap-2'>
-                                <ModeToggle />
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu> */}
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <Button variant='ghost' size='icon'>
@@ -244,7 +231,6 @@ const MobileTopNavBar = () => {
 }
 const TopNavBar = () => {
     const isMobile: boolean = useIsMobile();
-    const dispatch = useDispatch();
 
     if (isMobile) {
         return <MobileTopNavBar />;
@@ -260,16 +246,7 @@ const TopNavBar = () => {
 
                 {/* Search Bar */}
                 <div className='flex-1 max-w-2xl mx-8'>
-                    <div className='relative'>
-                        <input
-                            type='text'
-                            placeholder='Search for People or Properties...'
-                            className='w-full px-4 py-2.5 pl-4 pr-12 border border-border rounded-lg bg-surface text-text-main placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent'
-                        />
-                        <button className='absolute right-3 top-1/2 transform -translate-y-1/2 p-1 text-text-muted hover:text-text-main transition-colors'>
-                            <Search className='w-5 h-5' />
-                        </button>
-                    </div>
+                    <REISearch />
                 </div>
 
                 {/* User Actions */}
@@ -279,6 +256,7 @@ const TopNavBar = () => {
                         {/* Theme Toggle */}
                         <ModeToggle />
                         {/* <ThemeToggle /> */}
+                        
                         {/* Chat Icon */}
                         <MessagingSection />
                         {/* Notification Icon */}

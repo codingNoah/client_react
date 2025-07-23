@@ -52,3 +52,49 @@ export const passwordSchema = z.object({
 });
    
 
+
+
+
+const facebookRegex = new RegExp(
+    /(?:https?:\/\/)?(?:www\.)?(?:facebook\.com|fb\.me)\/(?:(?:\w)*#!\/)?(?:pages\/)?(?:[\w-]*\/)*([\w\-.]+)/
+);
+const instagramRegex = new RegExp(
+    /(?:(?:http|https):\/\/)?(?:www\.)?(?:instagram\.com|instagr\.am)\/([A-Za-z0-9_]+)/
+);
+const youtubeRegex = new RegExp(
+    /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com|youtu\.be)\/(?:watch\?v=)?(?:channel\/)?(?:user\/)?([a-zA-Z0-9\-_]+)/
+);
+const linkedinRegex = new RegExp(
+    /(?:https?:\/\/)?(?:www\.)?linkedin\.com\/(?:in|pub|profile)\/([a-zA-Z0-9\-_]+)/
+);
+
+export const socialLinksSchema = z.object({
+    facebookLink: z
+        .string()
+        .optional()
+        .or(z.literal(""))
+        .refine((val) => !val || facebookRegex.test(val), {
+            message: "Invalid Facebook link",
+        }),
+    instagramLink: z
+        .string()
+        .optional()
+        .or(z.literal(""))
+        .refine((val) => !val || instagramRegex.test(val), {
+            message: "Invalid Instagram link",
+        }),
+    youtubeLink: z
+        .string()
+        .optional()
+        .or(z.literal(""))
+        .refine((val) => !val || youtubeRegex.test(val), {
+            message: "Invalid Youtube link",
+        }),
+    linkedinLink: z
+        .string()
+        .optional()
+        .or(z.literal(""))
+        .refine((val) => !val || linkedinRegex.test(val), {
+            message: "Invalid LinkedIn link",
+        }),
+});
