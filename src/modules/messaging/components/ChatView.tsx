@@ -6,6 +6,7 @@ import { appendMessageToThread } from '@/redux/api/messaging/messagingSlice';
 import ChatMessageList from '@/modules/messaging/components/ChatMessageList';
 import type { RootState } from '@/redux/store';
 import type { ChatMessage } from '@/modules/messaging/types/chatMessage';
+import React, { useRef, useEffect } from 'react';
 
 interface ChatViewProps {
   thread: Thread;
@@ -38,6 +39,14 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
     dispatch(appendMessageToThread({ threadId: thread.id!, message: newMessage }));
   };
 
+  // Ref and effect to focus ChatInput when chat opens or thread changes
+  const chatInputRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (chatInputRef.current) {
+      chatInputRef.current.focus();
+    }
+  }, [thread?.id]);
+
   return (
     <div className="flex flex-col rounded-tr-[1rem] rounded-tl-[1rem] h-full w-full bg-card">
       {/* Header */}
@@ -48,7 +57,7 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
       </div>
       {/* Input area */}
       <div className="py-2 px-3">
-        <ChatInput onSendMessage={handleSendMessage} />
+        <ChatInput ref={chatInputRef} onSendMessage={handleSendMessage} />
       </div>
     </div>
   );
