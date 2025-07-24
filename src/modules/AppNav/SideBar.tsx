@@ -191,7 +191,8 @@ function NavItem({
   const handleClick = () => {
     if (isMobile && activeMobileChat) {
       dispatch(closeMobileChat());
-    } else if (isMobile && inboxOpen) {
+    }
+    if (isMobile && inboxOpen) {
       dispatch(closeInbox());
     }
   };
@@ -254,6 +255,7 @@ function NavItem({
                 "flex flex-1 items-center gap-x-4",
                 link.isActive && "font-semibold",
               )}
+              onClick={handleClick}
             >
               <Icon className="h-5 w-5" />
               <span className="flex-1 text-left">{link.title}</span>
@@ -275,7 +277,7 @@ function NavItem({
                 className={cn("h-10 justify-start pl-4 text-slate-600")}
                 asChild
               >
-                <Link to={item.url}>{item.title}</Link>
+                <Link to={item.url} onClick={handleClick}>{item.title}</Link>
               </Button>
             ))}
           </div>
