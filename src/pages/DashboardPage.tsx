@@ -1,15 +1,13 @@
-import { Card } from "@/components/ui/card"
+import { Card } from "@/components/ui/card";
+import FabricTest from "@/modules/setting/Tabs/test";
 
 function DashboardPage() {
-
-
   return (
-    <Card className="w-full h-full flex items-center justify-center bg-card">
-
+    <Card className="bg-card flex h-full w-full items-center justify-center">
       Dashboard
+      <FabricTest />
     </Card>
-
-  )
+  );
 }
 
-export default DashboardPage
+export default DashboardPage;

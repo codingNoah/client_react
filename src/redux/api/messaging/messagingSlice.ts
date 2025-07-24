@@ -1,14 +1,14 @@
-import { createSlice } from '@reduxjs/toolkit';
-import type { PayloadAction } from '@reduxjs/toolkit';
-import type { Thread } from '@/modules/messaging/components/MessageListItem';
-import type { ChatMessage } from '@/modules/messaging/types/chatMessage';
-import { nanoid } from '@reduxjs/toolkit';
+import { createSlice } from "@reduxjs/toolkit";
+import type { PayloadAction } from "@reduxjs/toolkit";
+import type { Thread } from "@/modules/messaging/components/MessageListItem";
+import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
+import { nanoid } from "@reduxjs/toolkit";
 
 export interface ChatWindowState {
   thread: Thread;
   minimized?: boolean;
   expanded?: boolean;
-  type: 'property' | 'general' | 'one-on-one';
+  type: "property" | "general" | "one-on-one";
   // Optionally: position, zIndex, etc.
 }
 
@@ -16,12 +16,12 @@ interface MessagingState {
   inboxOpen: boolean;
   inboxExpanded: boolean;
   openChats: ChatWindowState[];
-  openWindows: Array<{ type: 'chat', id: string } | { type: 'new-thread' }>;
+  openWindows: Array<{ type: "chat"; id: string } | { type: "new-thread" }>;
   activeMobileChat: Thread | null;
-  activeMobileNewThreadType: 'property' | 'general' | null;
+  activeMobileNewThreadType: "property" | "general" | null;
   newThreadWindowOpen: boolean;
   newThreadWindowMinimized: boolean;
-  newThreadType: 'property' | 'general' | null;
+  newThreadType: "property" | "general" | null;
 }
 
 const initialState: MessagingState = {
@@ -37,7 +37,7 @@ const initialState: MessagingState = {
 };
 
 const messagingSlice = createSlice({
-  name: 'messaging',
+  name: "messaging",
   initialState,
   reducers: {
     openInbox(state) {
@@ -55,64 +55,88 @@ const messagingSlice = createSlice({
     toggleInboxExpand(state) {
       state.inboxExpanded = !state.inboxExpanded;
     },
-    openChat(state, action: PayloadAction<{ thread: Thread, expanded?: boolean }>) {
+    openChat(
+      state,
+      action: PayloadAction<{ thread: Thread; expanded?: boolean }>,
+    ) {
       const { thread, expanded } = action.payload;
-      if (!state.openChats.some(c => c.thread.id === thread.id)) {
-        state.openChats.push({ thread, expanded: expanded ?? true, type: thread.type ?? 'general' });
+      if (!state.openChats.some((c) => c.thread.id === thread.id)) {
+        state.openChats.push({
+          thread,
+          expanded: expanded ?? true,
+          type: thread.type ?? "general",
+        });
       }
-      if (!state.openWindows.some(w => w.type === 'chat' && w.id === String(thread.id))) {
-        state.openWindows.push({ type: 'chat', id: String(thread.id) });
+      if (
+        !state.openWindows.some(
+          (w) => w.type === "chat" && w.id === String(thread.id),
+        )
+      ) {
+        state.openWindows.push({ type: "chat", id: String(thread.id) });
       }
     },
     closeChat(state, action: PayloadAction<string | number>) {
-      state.openChats = state.openChats.filter(c => c.thread.id !== action.payload);
-      state.openWindows = state.openWindows.filter(w => !(w.type === 'chat' && w.id === String(action.payload)));
+      state.openChats = state.openChats.filter(
+        (c) => c.thread.id !== action.payload,
+      );
+      state.openWindows = state.openWindows.filter(
+        (w) => !(w.type === "chat" && w.id === String(action.payload)),
+      );
     },
     focusChat(state, action: PayloadAction<string | number>) {
       // Move chat to end (top/front)
-      const idx = state.openChats.findIndex(c => c.thread.id === action.payload);
+      const idx = state.openChats.findIndex(
+        (c) => c.thread.id === action.payload,
+      );
       if (idx !== -1) {
         const [chat] = state.openChats.splice(idx, 1);
         state.openChats.push(chat);
       }
     },
     expandChat(state, action: PayloadAction<string | number>) {
-      const chat = state.openChats.find(c => c.thread.id === action.payload);
+      const chat = state.openChats.find((c) => c.thread.id === action.payload);
       if (chat) {
         chat.expanded = true;
       }
     },
 
     minimizeChat(state, action: PayloadAction<string | number>) {
-      const chat = state.openChats.find(c => c.thread.id === action.payload);
+      const chat = state.openChats.find((c) => c.thread.id === action.payload);
       if (chat) {
         chat.minimized = true;
       }
     },
-    
+
     toggleChatExpand(state, action: PayloadAction<string | number>) {
-      const chat = state.openChats.find(c => c.thread.id === action.payload);
+      const chat = state.openChats.find((c) => c.thread.id === action.payload);
       if (chat) {
         chat.expanded = !chat.expanded;
       }
     },
 
     restoreChat(state, action: PayloadAction<string | number>) {
-      const chat = state.openChats.find(c => c.thread.id === action.payload);
+      const chat = state.openChats.find((c) => c.thread.id === action.payload);
       if (chat) chat.minimized = false;
     },
     // Append a message to a thread by threadId
-    appendMessageToThread(state, action: PayloadAction<{ threadId: string | number, message: ChatMessage }>) {
+    appendMessageToThread(
+      state,
+      action: PayloadAction<{
+        threadId: string | number;
+        message: ChatMessage;
+      }>,
+    ) {
       const { threadId, message } = action.payload;
       // Update openChats (desktop)
-      const chat = state.openChats.find(c => c.thread.id === threadId);
+      const chat = state.openChats.find((c) => c.thread.id === threadId);
       if (chat) {
         if (!chat.thread.messages) chat.thread.messages = [];
         chat.thread.messages.unshift(message); // Add to start for reverse order
       }
       // Update activeMobileChat (mobile)
       if (state.activeMobileChat && state.activeMobileChat.id === threadId) {
-        if (!state.activeMobileChat.messages) state.activeMobileChat.messages = [];
+        if (!state.activeMobileChat.messages)
+          state.activeMobileChat.messages = [];
         state.activeMobileChat.messages.unshift(message);
       }
     },
@@ -126,15 +150,17 @@ const messagingSlice = createSlice({
     openNewThreadWindow(state) {
       state.newThreadWindowOpen = true;
       state.newThreadWindowMinimized = false;
-      if (!state.openWindows.some(w => w.type === 'new-thread')) {
-        state.openWindows.push({ type: 'new-thread' });
+      if (!state.openWindows.some((w) => w.type === "new-thread")) {
+        state.openWindows.push({ type: "new-thread" });
       }
     },
     closeNewThreadWindow(state) {
       state.newThreadWindowOpen = false;
       state.newThreadWindowMinimized = false;
       state.newThreadType = null;
-      state.openWindows = state.openWindows.filter(w => w.type !== 'new-thread');
+      state.openWindows = state.openWindows.filter(
+        (w) => w.type !== "new-thread",
+      );
     },
     minimizeNewThreadWindow(state) {
       state.newThreadWindowMinimized = true;
@@ -142,23 +168,30 @@ const messagingSlice = createSlice({
     restoreNewThreadWindow(state) {
       state.newThreadWindowMinimized = false;
     },
-    focusWindow(state, action: PayloadAction<{ type: 'chat' | 'new-thread', id?: string }>) {
-      const idx = state.openWindows.findIndex(w =>
-        w.type === action.payload.type &&
-        (w.type !== 'chat' || w.id === action.payload.id)
+    focusWindow(
+      state,
+      action: PayloadAction<{ type: "chat" | "new-thread"; id?: string }>,
+    ) {
+      const idx = state.openWindows.findIndex(
+        (w) =>
+          w.type === action.payload.type &&
+          (w.type !== "chat" || w.id === action.payload.id),
       );
       if (idx !== -1) {
         const [win] = state.openWindows.splice(idx, 1);
         state.openWindows.push(win);
       }
     },
-    setNewThreadType(state, action: PayloadAction<'property' | 'general'>) {
+    setNewThreadType(state, action: PayloadAction<"property" | "general">) {
       state.newThreadType = action.payload;
     },
     resetNewThreadType(state) {
       state.newThreadType = null;
     },
-    setActiveMobileNewThreadType(state, action: PayloadAction<'property' | 'general'>) {
+    setActiveMobileNewThreadType(
+      state,
+      action: PayloadAction<"property" | "general">,
+    ) {
       state.activeMobileNewThreadType = action.payload;
     },
     clearActiveMobileNewThreadType(state) {
@@ -195,50 +228,64 @@ export const {
 } = messagingSlice.actions;
 
 // Thunk to create a new thread and open it as a chat window
-export const createThread = ({ type, users, property, firstMessage, isMobile }: {
-  type: 'property' | 'general',
-  users: Array<{ id: string, name: string, avatar: string }>,
-  property?: any,
-  firstMessage: string,
-  isMobile?: boolean
-}) => (dispatch: any) => {
-  // Generate a unique thread id
-  const threadId = nanoid();
-  // Compose thread name from users
-  const names = users.map(u => u.name).join(', ');
-  // Compose avatars from users
-  const avatars = users.map(u => u.avatar);
-  // Create thread object
-  const thread = {
-    id: threadId,
-    avatars,
-    names,
-    badgeIcon: '',
-    lastMessage: firstMessage,
-    lastMessageStatus: 'sent' as const,
-    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    unreadCount: 0,
-    messages: [
-      {
-        id: nanoid(),
-        senderId: 'me',
-        content: firstMessage,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        status: 'sent' as const,
-      },
-    ],
+export const createThread =
+  ({
     type,
-    property,
     users,
+    property,
+    firstMessage,
+    isMobile,
+  }: {
+    type: "property" | "general";
+    users: Array<{ id: string; name: string; avatar: string }>;
+    property?: any;
+    firstMessage: string;
+    isMobile?: boolean;
+  }) =>
+  (dispatch: any) => {
+    // Generate a unique thread id
+    const threadId = nanoid();
+    // Compose thread name from users
+    const names = users.map((u) => u.name).join(", ");
+    // Compose avatars from users
+    const avatars = users.map((u) => u.avatar);
+    // Create thread object
+    const thread = {
+      id: threadId,
+      avatars,
+      names,
+      badgeIcon: "",
+      lastMessage: firstMessage,
+      lastMessageStatus: "sent" as const,
+      time: new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      unreadCount: 0,
+      messages: [
+        {
+          id: nanoid(),
+          senderId: "me",
+          content: firstMessage,
+          time: new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+          status: "sent" as const,
+        },
+      ],
+      type,
+      property,
+      users,
+    };
+    if (isMobile) {
+      dispatch(messagingSlice.actions.openMobileChat(thread));
+      dispatch(messagingSlice.actions.clearActiveMobileNewThreadType());
+    } else {
+      dispatch(messagingSlice.actions.openChat({ thread, expanded: true }));
+    }
+    dispatch(messagingSlice.actions.closeNewThreadWindow());
+    dispatch(messagingSlice.actions.resetNewThreadType());
   };
-  if (isMobile) {
-    dispatch(messagingSlice.actions.openMobileChat(thread));
-    dispatch(messagingSlice.actions.clearActiveMobileNewThreadType());
-  } else {
-    dispatch(messagingSlice.actions.openChat({ thread, expanded: true }));
-  }
-  dispatch(messagingSlice.actions.closeNewThreadWindow());
-  dispatch(messagingSlice.actions.resetNewThreadType());
-};
 
 export default messagingSlice.reducer;

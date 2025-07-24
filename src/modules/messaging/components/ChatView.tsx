@@ -1,12 +1,12 @@
-import ChatViewHeader from '@/modules/messaging/components/ChatViewHeader';
-import ChatInput from '@/modules/messaging/components/ChatInput';
-import type { Thread } from './MessageListItem';
-import { useSelector, useDispatch } from 'react-redux';
-import { appendMessageToThread } from '@/redux/api/messaging/messagingSlice';
-import ChatMessageList from '@/modules/messaging/components/ChatMessageList';
-import type { RootState } from '@/redux/store';
-import type { ChatMessage } from '@/modules/messaging/types/chatMessage';
-import React, { useRef, useEffect } from 'react';
+import ChatViewHeader from "@/modules/messaging/components/ChatViewHeader";
+import ChatInput from "@/modules/messaging/components/ChatInput";
+import type { Thread } from "./MessageListItem";
+import { useSelector, useDispatch } from "react-redux";
+import { appendMessageToThread } from "@/redux/api/messaging/messagingSlice";
+import ChatMessageList from "@/modules/messaging/components/ChatMessageList";
+import type { RootState } from "@/redux/store";
+import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
+import React, { useRef, useEffect } from "react";
 
 interface ChatViewProps {
   thread: Thread;
@@ -16,14 +16,21 @@ interface ChatViewProps {
   isChatWindow: boolean;
 }
 
-const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimize, isChatWindow }) => {
+const ChatView: React.FC<ChatViewProps> = ({
+  thread,
+  onBack,
+  isMobile,
+  onMinimize,
+  isChatWindow,
+}) => {
   const dispatch = useDispatch();
   // Get the up-to-date thread from Redux (by id)
   const reduxThread = useSelector((state: RootState) => {
     if (isMobile) {
       return state.messaging.activeMobileChat;
     } else {
-      return state.messaging.openChats.find(c => c.thread.id === thread.id)?.thread;
+      return state.messaging.openChats.find((c) => c.thread.id === thread.id)
+        ?.thread;
     }
   });
   const messages = reduxThread?.messages || [];
@@ -31,12 +38,17 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
   const handleSendMessage = (text: string) => {
     const newMessage: ChatMessage = {
       id: Date.now().toString(),
-      senderId: 'me',
+      senderId: "me",
       content: text,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      status: 'pending',
+      time: new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      status: "pending",
     };
-    dispatch(appendMessageToThread({ threadId: thread.id!, message: newMessage }));
+    dispatch(
+      appendMessageToThread({ threadId: thread.id!, message: newMessage }),
+    );
   };
 
   // Ref and effect to focus ChatInput when chat opens or thread changes
@@ -48,15 +60,20 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
   }, [thread?.id]);
 
   return (
-    <div className="flex flex-col rounded-tr-[1rem] rounded-tl-[1rem] h-full w-full bg-card">
+    <div className="bg-card flex h-full w-full flex-col rounded-tl-[1rem] rounded-tr-[1rem]">
       {/* Header */}
-      <ChatViewHeader thread={thread} isMobile={isMobile} onBack={onBack} onMinimize={onMinimize} />
+      <ChatViewHeader
+        thread={thread}
+        isMobile={isMobile}
+        onBack={onBack}
+        onMinimize={onMinimize}
+      />
       {/* Chat messages */}
-      <div className="flex-1 message-list-scrollable overflow-y-auto">
+      <div className="message-list-scrollable flex-1 overflow-y-auto">
         <ChatMessageList isChatWindow={isChatWindow} chatMessages={messages} />
       </div>
       {/* Input area */}
-      <div className="py-2 px-3">
+      <div className="px-3 py-2">
         <ChatInput ref={chatInputRef} onSendMessage={handleSendMessage} />
       </div>
     </div>
