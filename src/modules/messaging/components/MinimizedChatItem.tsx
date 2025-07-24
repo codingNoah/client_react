@@ -33,9 +33,9 @@ const MinimizedChatItem: React.FC<MinimizedChatItemProps> = ({ chat, isMobile })
             chatId && dispatch(restoreMobileChat(chatId));
           } else {
             chatId && dispatch(restoreChat(chatId));
+            console.log('restoreChat', chatId);
           }
         }}
-        className={hovered ? 'pointer-events-none' : 'pointer-events-auto'}
       >
         <UserProfileCluster avatars={avatars.slice(0, 4)} totalCount={totalCount} size={44} />
       </div>
