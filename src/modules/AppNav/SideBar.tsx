@@ -183,6 +183,19 @@ function NavItem({
   //get active path from the link object from react router
   const isActivePath = useMatch(link.url);
 
+  const dispatch = useDispatch();
+  const isMobile = useIsMobile();
+  const { inboxOpen } = useSelector((state: RootState) => state.messaging);
+  const { activeMobileChat } = useSelector((state: RootState) => state.messaging);
+  
+  const handleClick = () => {
+    if (isMobile && activeMobileChat) {
+      dispatch(closeMobileChat());
+    } else if (isMobile && inboxOpen) {
+      dispatch(closeInbox());
+    }
+  };
+
   // Active styles for parent and child links
   const activeLinkClasses = "bg-accent text-accent-foreground font-semibold";
   if (isCollapsed) {
@@ -199,7 +212,7 @@ function NavItem({
               )}
               asChild
             >
-              <Link to={link.url}>
+              <Link to={link.url} onClick={handleClick}>
                 <Icon className="h-5 w-5" />
               </Link>
             </Button>
@@ -281,7 +294,7 @@ function NavItem({
       )}
       asChild
     >
-      <Link to={link.url}>
+      <Link to={link.url} onClick={handleClick}>
         {!link.isCustomLogo && <Icon className="h-5 w-5" />}
         {link.isCustomLogo && link.logo ? (
           <link.logo />
