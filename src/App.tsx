@@ -1,15 +1,14 @@
-import { useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [count, setCount] = useState(0);
 
   return (
     <>
-      
       <h1>Vite + React</h1>
       <div className="card">
-        <Button onClick={() => setCount(prev => prev + 1)} variant={'ghost'}>
+        <Button onClick={() => setCount((prev) => prev + 1)} variant={"ghost"}>
           Hello {count}
         </Button>
         <p>
@@ -20,7 +19,7 @@ function App() {
         Click on the Vite and React logos to learn more
       </p>
     </>
-  )
+  );
 }
 
-export default App
+export default App;

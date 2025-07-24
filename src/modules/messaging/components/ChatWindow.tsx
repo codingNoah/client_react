@@ -1,6 +1,6 @@
-import React from 'react';
-import type { Thread } from './MessageListItem';
-import ChatView from './ChatView';
+import React from "react";
+import type { Thread } from "./MessageListItem";
+import ChatView from "./ChatView";
 
 interface ChatWindowProps {
   thread: Thread;
@@ -11,29 +11,38 @@ interface ChatWindowProps {
   index?: number; // Added index prop
 }
 
-const ChatWindow: React.FC<ChatWindowProps> = ({ thread, onClose, onMinimize, onFocus, zIndex, index = 0 }) => {
+const ChatWindow: React.FC<ChatWindowProps> = ({
+  thread,
+  onClose,
+  onMinimize,
+  onFocus,
+  zIndex,
+  index = 0,
+}) => {
   // Calculate horizontal position based on index - start from right edge
   const windowWidth = 400; // Width of each window
   const spacing = 5; // Space between windows
-  const rightPosition = 20 + (index * (windowWidth + spacing)); // Start 20px from right edge
+  const rightPosition = 20 + index * (windowWidth + spacing); // Start 20px from right edge
 
   return (
     <div
-      className={"fixed chat-window bottom-4 bg-card border border-border rounded-tr-[1rem] rounded-tl-[1rem] shadow-lg flex flex-col transition-all duration-200 h-[30.25rem] w-[21.875rem] cursor-pointer"}
-      style={{ 
+      className={
+        "chat-window bg-card border-border fixed bottom-4 flex h-[30.25rem] w-[21.875rem] cursor-pointer flex-col rounded-tl-[1rem] rounded-tr-[1rem] border shadow-lg transition-all duration-200"
+      }
+      style={{
         zIndex: zIndex || 100,
         right: `${rightPosition}px`,
-        left: 'auto',
-        bottom: '-2px',
+        left: "auto",
+        bottom: "-2px",
       }}
       // onClick={onFocus}
     >
       {/* Chat content - no separate header, ChatView handles it */}
-      <div className="flex-1 min-h-0">
-        <ChatView 
-          thread={thread} 
-          onBack={onClose} 
-          isMobile={false} 
+      <div className="min-h-0 flex-1">
+        <ChatView
+          thread={thread}
+          onBack={onClose}
+          isMobile={false}
           onMinimize={onMinimize}
           isChatWindow={true}
         />
@@ -42,4 +51,4 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ thread, onClose, onMinimize, on
   );
 };
 
-export default ChatWindow; 
+export default ChatWindow;

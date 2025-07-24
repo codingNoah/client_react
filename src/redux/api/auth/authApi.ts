@@ -1,5 +1,5 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import type { ApiResponse } from '../type';
+import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import type { ApiResponse } from "../type";
 
 export interface SignupRequest {
   email: string;
@@ -23,57 +23,63 @@ export interface ResendCodeRequest {
 }
 
 export const authApi = createApi({
-  reducerPath: 'authApi',
+  reducerPath: "authApi",
   baseQuery: fetchBaseQuery({
-    baseUrl: 'https://tpssqbt48j.execute-api.us-east-2.amazonaws.com/dev/',
+    baseUrl: "https://tpssqbt48j.execute-api.us-east-2.amazonaws.com/dev/",
   }),
   endpoints: (builder) => ({
     signup: builder.mutation<ApiResponse, SignupRequest>({
       query: (credentials) => ({
-        url: 'auth/signup',
-        method: 'POST',
+        url: "auth/signup",
+        method: "POST",
         body: credentials,
       }),
     }),
-    login: builder.mutation<ApiResponse<{
-      accessToken: string;
-      idToken: string;
-      refreshToken: string;
-    }>, LoginRequest>({
+    login: builder.mutation<
+      ApiResponse<{
+        accessToken: string;
+        idToken: string;
+        refreshToken: string;
+      }>,
+      LoginRequest
+    >({
       query: (credentials) => ({
-        url: 'auth/login',
-        method: 'POST',
+        url: "auth/login",
+        method: "POST",
         body: credentials,
       }),
     }),
     confirmSignup: builder.mutation<ApiResponse, ConfirmSignupRequest>({
       query: (data) => ({
-        url: 'auth/confirm-signup',
-        method: 'POST',
+        url: "auth/confirm-signup",
+        method: "POST",
         body: data,
       }),
     }),
     resendCode: builder.mutation<ApiResponse, ResendCodeRequest>({
       query: (data) => ({
-        url: 'auth/resend-code',
-        method: 'POST',
+        url: "auth/resend-code",
+        method: "POST",
         body: data,
       }),
     }),
     requestPasswordReset: builder.mutation<ApiResponse, { email: string }>({
       query: (data) => ({
-        url: 'auth/request-reset-password',
-        method: 'POST',
+        url: "auth/request-reset-password",
+        method: "POST",
         body: data,
       }),
     }),
-    resetPassword: builder.mutation < ApiResponse, { token: string; newPassword : string }>({
+    resetPassword: builder.mutation<
+      ApiResponse,
+      { token: string; newPassword: string }
+    >({
       query: (data) => ({
         url: `auth/reset-password`,
-        method: 'POST',
+        method: "POST",
         body: data,
-      })
-    })
+      }),
+    }),
   }),
 });
 
@@ -85,4 +91,3 @@ export const {
   useRequestPasswordResetMutation,
   useResetPasswordMutation,
 } = authApi;
-

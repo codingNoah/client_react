@@ -4,7 +4,7 @@ import LoginPage from "@/pages/auth/LoginPage";
 import { SignUpPage } from "@/pages/auth/SignUpPage";
 import Email2FAOtpPage from "@/pages/auth/Email2FAOtpPage";
 import NoSideImageLayout from "@/routes/layouts/auth/NosideImageLayout";
-import {PasswordForgetPage} from "@/pages/auth/PasswordForgetPage";
+import { PasswordForgetPage } from "@/pages/auth/PasswordForgetPage";
 import { PasswordResetPage } from "@/pages/auth/PasswordResetPage";
 import { AppLayout } from "@/routes/layouts/dashboard/AppLayout";
 import DashboardPage from "@/pages/DashboardPage";
@@ -13,75 +13,74 @@ import { SettingLayout } from "@/modules/setting/SettingLayout";
 import { PublicProfile } from "@/modules/setting/Tabs/PublicProfile";
 import AccountSetting from "@/modules/setting/Tabs/AccountSetting";
 import Expertise from "@/modules/setting/Tabs/Expertise";
+import { ProfilePage } from "@/pages/ProfilePage";
 
 export const router = createBrowserRouter([
-    {  
-      
-       Component: SideImageLayout,
-       children:[
-         {
+  {
+    Component: SideImageLayout,
+    children: [
+      {
+        index: true,
+        path: "/login",
+        Component: LoginPage,
+      },
+      {
+        path: "/signup",
+        Component: SignUpPage,
+      },
+    ],
+  },
+  {
+    Component: NoSideImageLayout,
+    children: [
+      {
+        path: "/email-2fa-otp",
+        Component: Email2FAOtpPage,
+      },
+      {
+        path: "forgot-password",
+        Component: PasswordForgetPage,
+      },
+      {
+        path: "reset-password/:token",
+        Component: PasswordResetPage,
+      },
+    ],
+  },
+  {
+    Component: AppLayout,
+    children: [
+      {
+        path: "/",
+        index: true,
+        Component: DashboardPage,
+      },
+      {
+        path: "/rei-directory",
+        Component: ReiDirectoryPage,
+      },
+      {
+        Component: SettingLayout,
+        children: [
+          {
+            path: "settings",
             index: true,
-            path: '/login',
-            Component: LoginPage
-         },
-         {
-            path:'/signup',
-            Component: SignUpPage  
-         },
-       ]
-    },
-   {
-      Component: NoSideImageLayout,
-      children:[
-         {
-            path: '/email-2fa-otp',
-            Component: Email2FAOtpPage
-
-         },
-         {
-            path: "forgot-password",
-            Component: PasswordForgetPage
-         },
-         {
-            path: "reset-password/:token",
-            Component: PasswordResetPage
-         }
-      ]
-
-   },
-   {
-      Component: AppLayout,
-      children:[
-         {
-            path:"/",
-            index:true,
-            Component: DashboardPage
-         },
-         {
-            path: "/rei-directory",
-            Component: ReiDirectoryPage
-         },
-         {
-            Component: SettingLayout,
-            children: [
-               {
-                  path: 'settings',
-                  index: true,
-                  Component: PublicProfile
-               },
-               {
-                  path: "/settings/account-settings",
-                  Component: AccountSetting
-               },
-               {
-                  path:"settings/expertise",
-                  Component: Expertise
-               }
-
-            ]
-         }
-      ]
-   }
+            Component: PublicProfile,
+          },
+          {
+            path: "/settings/account-settings",
+            Component: AccountSetting,
+          },
+          {
+            path: "settings/expertise",
+            Component: Expertise,
+          },
+        ],
+      },
+      {
+        path: "profile",
+        Component: ProfilePage,
+      },
+    ],
+  },
 ]);
-
- 

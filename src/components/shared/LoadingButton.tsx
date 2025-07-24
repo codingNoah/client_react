@@ -1,47 +1,47 @@
-import * as React from "react"
-import { Loader2 } from "lucide-react"
-import { type VariantProps } from "class-variance-authority"
+import * as React from "react";
+import { Loader2 } from "lucide-react";
+import { type VariantProps } from "class-variance-authority";
 
 // 1. Import the original Button AND the `buttonVariants` object from your button file.
 // We need `buttonVariants` to construct the type.
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button";
 
 // 2. Manually define the props for our LoadingButton.
 // This is the core of the fix.
 export interface LoadingButtonProps
-    // It includes all standard HTML button attributes (onClick, type, etc.).
-    extends React.ComponentProps<"button">,
+  // It includes all standard HTML button attributes (onClick, type, etc.).
+  extends React.ComponentProps<"button">,
     // It includes all the CVA variants (`variant`, `size`).
     VariantProps<typeof buttonVariants> {
-    // And finally, our custom props.
-    isLoading: boolean
-    loadingText?: string
+  // And finally, our custom props.
+  isLoading: boolean;
+  loadingText?: string;
 }
 
 /**
  * We use React.forwardRef to ensure our component is a perfect drop-in replacement.
  */
 const LoadingButton = React.forwardRef<HTMLButtonElement, LoadingButtonProps>(
-    ({ isLoading, children, loadingText, ...props }, ref) => {
-        return (
-            <Button
-                ref={ref}
-                // The button should be disabled if it's loading OR if it was already disabled.
-                disabled={isLoading || props.disabled}
-                {...props}
-            >
-                {isLoading ? (
-                    <div className="flex items-center justify-center">
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        <span>{loadingText || "Loading..."}</span>
-                    </div>
-                ) : (
-                    children
-                )}
-            </Button>
-        )
-    }
-)
-LoadingButton.displayName = "LoadingButton"
+  ({ isLoading, children, loadingText, ...props }, ref) => {
+    return (
+      <Button
+        ref={ref}
+        // The button should be disabled if it's loading OR if it was already disabled.
+        disabled={isLoading || props.disabled}
+        {...props}
+      >
+        {isLoading ? (
+          <div className="flex items-center justify-center">
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <span>{loadingText || "Loading..."}</span>
+          </div>
+        ) : (
+          children
+        )}
+      </Button>
+    );
+  },
+);
+LoadingButton.displayName = "LoadingButton";
 
-export { LoadingButton }
+export { LoadingButton };

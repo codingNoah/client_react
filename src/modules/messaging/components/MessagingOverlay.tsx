@@ -1,30 +1,45 @@
-import React from 'react';
-import { useAppDispatch, useAppSelector } from '@/redux/hook';
-import ChatWindow from './ChatWindow';
-import ChatView from './ChatView';
-import { closeChat, minimizeChat, focusChat, closeMobileChat } from '@/redux/api/messaging/messagingSlice';
-import { useIsMobile } from '@/hooks/use-mobile';
-import NewThreadChatWindow from './NewThreadChatWindow';
-import { closeNewThreadWindow } from '@/redux/api/messaging/messagingSlice';
+import React from "react";
+import { useAppDispatch, useAppSelector } from "@/redux/hook";
+import ChatWindow from "./ChatWindow";
+import ChatView from "./ChatView";
+import {
+  closeChat,
+  minimizeChat,
+  focusChat,
+  closeMobileChat,
+} from "@/redux/api/messaging/messagingSlice";
+import { useIsMobile } from "@/hooks/use-mobile";
+import NewThreadChatWindow from "./NewThreadChatWindow";
+import { closeNewThreadWindow } from "@/redux/api/messaging/messagingSlice";
 
 const MessagingOverlay: React.FC = () => {
   const dispatch = useAppDispatch();
-  const openChats = useAppSelector(state => state.messaging.openChats);
-  const openWindows = useAppSelector(state => state.messaging.openWindows);
-  const activeMobileChat = useAppSelector(state => state.messaging.activeMobileChat);
-  const activeMobileNewThreadType = useAppSelector(state => state.messaging.activeMobileNewThreadType);
+  const openChats = useAppSelector((state) => state.messaging.openChats);
+  const openWindows = useAppSelector((state) => state.messaging.openWindows);
+  const activeMobileChat = useAppSelector(
+    (state) => state.messaging.activeMobileChat,
+  );
+  const activeMobileNewThreadType = useAppSelector(
+    (state) => state.messaging.activeMobileNewThreadType,
+  );
   const isMobile = useIsMobile();
-  const newThreadWindowOpen = useAppSelector(state => state.messaging.newThreadWindowOpen);
-  const newThreadType = useAppSelector(state => state.messaging.newThreadType);
+  const newThreadWindowOpen = useAppSelector(
+    (state) => state.messaging.newThreadWindowOpen,
+  );
+  const newThreadType = useAppSelector(
+    (state) => state.messaging.newThreadType,
+  );
 
   // Mobile: render NewThreadChatWindow fullscreen if activeMobileNewThreadType is set
   if (isMobile && activeMobileNewThreadType) {
     return (
-      <div className="fixed inset-0 z-[200] flex items-end top-[3.75rem]">
-        <div className="w-full h-full bg-card rounded-t-xl shadow-lg">
+      <div className="fixed inset-0 top-[3.75rem] z-[200] flex items-end">
+        <div className="bg-card h-full w-full rounded-t-xl shadow-lg">
           <NewThreadChatWindow
-            onClose={() => dispatch({ type: 'messaging/clearActiveMobileNewThreadType' })}
-            threadType={activeMobileNewThreadType as 'property' | 'general'}
+            onClose={() =>
+              dispatch({ type: "messaging/clearActiveMobileNewThreadType" })
+            }
+            threadType={activeMobileNewThreadType as "property" | "general"}
             index={0}
           />
         </div>
@@ -35,9 +50,14 @@ const MessagingOverlay: React.FC = () => {
   // Mobile: render modal ChatView if active
   if (isMobile && activeMobileChat) {
     return (
-      <div className="fixed inset-0 z-[20] flex items-end top-[3.75rem]">
-        <div className="w-full h-[calc(100vh-3.75rem)] bg-card rounded-t-xl shadow-lg">
-          <ChatView isChatWindow={false} thread={activeMobileChat} onBack={() => dispatch(closeMobileChat())} isMobile={true} />
+      <div className="fixed inset-0 top-[3.75rem] z-[20] flex items-end">
+        <div className="bg-card h-[calc(100vh-3.75rem)] w-full rounded-t-xl shadow-lg">
+          <ChatView
+            isChatWindow={false}
+            thread={activeMobileChat}
+            onBack={() => dispatch(closeMobileChat())}
+            isMobile={true}
+          />
         </div>
       </div>
     );
@@ -48,8 +68,8 @@ const MessagingOverlay: React.FC = () => {
     return (
       <>
         {openWindows.map((win, i) => {
-          if (win.type === 'chat') {
-            const chat = openChats.find(c => String(c.thread.id) === win.id);
+          if (win.type === "chat") {
+            const chat = openChats.find((c) => String(c.thread.id) === win.id);
             if (!chat) return null;
             return (
               <ChatWindow
@@ -62,12 +82,16 @@ const MessagingOverlay: React.FC = () => {
                 onFocus={() => dispatch(focusChat(chat.thread.id!))}
               />
             );
-          } else if (win.type === 'new-thread' && newThreadWindowOpen && newThreadType) {
+          } else if (
+            win.type === "new-thread" &&
+            newThreadWindowOpen &&
+            newThreadType
+          ) {
             return (
               <NewThreadChatWindow
                 key="new-thread"
                 onClose={() => dispatch(closeNewThreadWindow())}
-                threadType={newThreadType as 'property' | 'general'}
+                threadType={newThreadType as "property" | "general"}
                 index={i}
               />
             );
@@ -81,4 +105,4 @@ const MessagingOverlay: React.FC = () => {
   return null;
 };
 
-export default MessagingOverlay; 
+export default MessagingOverlay;
