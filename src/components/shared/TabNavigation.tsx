@@ -56,7 +56,9 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
           ))}
         </TabsList>
         {actions && (
-          <div className="flex items-center gap-[0.5rem]">{actions}</div>
+          <div className="flex items-center gap-[0] md:gap-[0.5rem]">
+            {actions}
+          </div>
         )}
       </div>
       <TabsContents className="bg-card -mt-2 h-full rounded-sm">

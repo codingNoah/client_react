@@ -5,56 +5,55 @@ import ChatView from "./ChatView";
 import {
   closeChat,
   minimizeChat,
-  restoreChat,
   focusChat,
   closeMobileChat,
 } from "@/redux/api/messaging/messagingSlice";
 import { useIsMobile } from "@/hooks/use-mobile";
+import NewThreadChatWindow from "./NewThreadChatWindow";
+import { closeNewThreadWindow } from "@/redux/api/messaging/messagingSlice";
 
 const MessagingOverlay: React.FC = () => {
   const dispatch = useAppDispatch();
   const openChats = useAppSelector((state) => state.messaging.openChats);
+  const openWindows = useAppSelector((state) => state.messaging.openWindows);
   const activeMobileChat = useAppSelector(
     (state) => state.messaging.activeMobileChat,
   );
+  const activeMobileNewThreadType = useAppSelector(
+    (state) => state.messaging.activeMobileNewThreadType,
+  );
   const isMobile = useIsMobile();
+  const newThreadWindowOpen = useAppSelector(
+    (state) => state.messaging.newThreadWindowOpen,
+  );
+  const newThreadType = useAppSelector(
+    (state) => state.messaging.newThreadType,
+  );
 
-  // Debug logging
-  console.log("MessagingOverlay render:", {
-    openChats,
-    activeMobileChat,
-    isMobile,
-    openChatsLength: openChats.length,
-  });
-
-  // Desktop: render all open chat windows
-  if (!isMobile) {
-    console.log("Rendering desktop chat windows:", openChats.length);
+  // Mobile: render NewThreadChatWindow fullscreen if activeMobileNewThreadType is set
+  if (isMobile && activeMobileNewThreadType) {
     return (
-      <>
-        {openChats.map((c, i) => (
-          <ChatWindow
-            key={c.thread.id}
-            thread={c.thread}
-            minimized={c.minimized}
-            zIndex={100 + i}
-            index={i} // Pass the index for horizontal positioning
-            onClose={() => dispatch(closeChat(c.thread.id!))}
-            onMinimize={() => dispatch(minimizeChat(c.thread.id!))}
-            onFocus={() => dispatch(focusChat(c.thread.id!))}
+      <div className="fixed inset-0 top-[3.75rem] z-[200] flex items-end">
+        <div className="bg-card h-full w-full rounded-t-xl shadow-lg">
+          <NewThreadChatWindow
+            onClose={() =>
+              dispatch({ type: "messaging/clearActiveMobileNewThreadType" })
+            }
+            threadType={activeMobileNewThreadType as "property" | "general"}
+            index={0}
           />
-        ))}
-      </>
+        </div>
+      </div>
     );
   }
 
   // Mobile: render modal ChatView if active
   if (isMobile && activeMobileChat) {
-    console.log("Rendering mobile chat modal");
     return (
-      <div className="fixed inset-0 z-[200] flex items-end">
+      <div className="fixed inset-0 top-[3.75rem] z-[20] flex items-end">
         <div className="bg-card h-[calc(100vh-3.75rem)] w-full rounded-t-xl shadow-lg">
           <ChatView
+            isChatWindow={false}
             thread={activeMobileChat}
             onBack={() => dispatch(closeMobileChat())}
             isMobile={true}
@@ -64,7 +63,45 @@ const MessagingOverlay: React.FC = () => {
     );
   }
 
-  console.log("MessagingOverlay returning null");
+  // Desktop: render all open windows in order
+  if (!isMobile) {
+    return (
+      <>
+        {openWindows.map((win, i) => {
+          if (win.type === "chat") {
+            const chat = openChats.find((c) => String(c.thread.id) === win.id);
+            if (!chat) return null;
+            return (
+              <ChatWindow
+                key={win.id}
+                thread={chat.thread}
+                zIndex={100 + i}
+                index={i}
+                onClose={() => dispatch(closeChat(chat.thread.id!))}
+                onMinimize={() => dispatch(minimizeChat(chat.thread.id!))}
+                onFocus={() => dispatch(focusChat(chat.thread.id!))}
+              />
+            );
+          } else if (
+            win.type === "new-thread" &&
+            newThreadWindowOpen &&
+            newThreadType
+          ) {
+            return (
+              <NewThreadChatWindow
+                key="new-thread"
+                onClose={() => dispatch(closeNewThreadWindow())}
+                threadType={newThreadType as "property" | "general"}
+                index={i}
+              />
+            );
+          }
+          return null;
+        })}
+      </>
+    );
+  }
+
   return null;
 };
 
