@@ -84,7 +84,7 @@ const MessagingOverlay: React.FC = () => {
         {openWindows.map((win, i) => {
           if (win.type === "chat") {
             const chat = openChats.find((c) => String(c.thread.id) === win.id);
-            if (!chat) return null;
+            if (!chat || chat.minimized) return null;
             return (
               <ChatWindow
                 key={win.id}
