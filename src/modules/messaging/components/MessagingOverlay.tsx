@@ -2,11 +2,13 @@ import React from "react";
 import { useAppDispatch, useAppSelector } from "@/redux/hook";
 import ChatWindow from "./ChatWindow";
 import ChatView from "./ChatView";
+import MinimizedChatItem from './MinimizedChatItem';
 import {
   closeChat,
   minimizeChat,
   focusChat,
   closeMobileChat,
+  restoreMobileChat,
 } from "@/redux/api/messaging/messagingSlice";
 import { useIsMobile } from "@/hooks/use-mobile";
 import NewThreadChatWindow from "./NewThreadChatWindow";
@@ -29,6 +31,7 @@ const MessagingOverlay: React.FC = () => {
   const newThreadType = useAppSelector(
     (state) => state.messaging.newThreadType,
   );
+  const minimizedMobileChats = useAppSelector(state => state.messaging.minimizedMobileChats);
 
   // Mobile: render NewThreadChatWindow fullscreen if activeMobileNewThreadType is set
   if (isMobile && activeMobileNewThreadType) {
@@ -59,6 +62,17 @@ const MessagingOverlay: React.FC = () => {
             isMobile={true}
           />
         </div>
+      </div>
+    );
+  }
+
+  // Mobile: render minimized chats bar
+  if (isMobile && minimizedMobileChats.length > 0) {
+    return (
+      <div className="fixed bottom-6 right-6 z-[1000] flex gap-3">
+        {minimizedMobileChats.map(chat => (
+          <MinimizedChatItem key={chat.id} chat={chat} isMobile={true} />
+        ))}
       </div>
     );
   }

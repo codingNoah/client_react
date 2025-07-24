@@ -33,19 +33,24 @@ const ChatViewHeader: React.FC<ChatViewHeaderProps> = ({ thread, isMobile, onBac
         </button>
       )}
     </div>
-    {/* Controls for desktop */}
-    {!isMobile && (
-      <div className="flex items-center gap-2">
-        {onMinimize && (
-          <button onClick={onMinimize} className="rounded hover:bg-accent" aria-label="Minimize">
-            <img src={MinimizeIcon} alt="" />
-          </button>
-        )}
+    {/* Controls for desktop and mobile minimize */}
+    <div className="flex items-center gap-2">
+      {/* {isMobile && onMinimize && (
+        <button onClick={onMinimize} className="rounded hover:bg-accent" aria-label="Minimize">
+          <img src={MinimizeIcon} alt="" />
+        </button>
+      )} */}
+      {!isMobile && onMinimize && (
+        <button onClick={onMinimize} className="rounded hover:bg-accent" aria-label="Minimize">
+          <img src={MinimizeIcon} alt="" />
+        </button>
+      )}
+      {!isMobile && (
         <button onClick={onBack} className="rounded hover:bg-accent" aria-label="Close">
           <img src={DismissIcon} alt="" />
         </button>
-      </div>
-    )}
+      )}
+    </div>
   </div>
 );
 

@@ -25,7 +25,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import MobileLogo from "@/assets/images/homedipo_icon.svg";
 import { useSidebar } from "@/context/SidebarContext";
 import { useDispatch, useSelector } from "react-redux";
-import { closeInbox, closeMobileChat } from "@/redux/api/messaging/messagingSlice";
+import { closeInbox, minimizeMobileChat} from "@/redux/api/messaging/messagingSlice";
 import type { RootState } from "@/redux/store";
 
 
@@ -190,7 +190,7 @@ function NavItem({
   
   const handleClick = () => {
     if (isMobile && activeMobileChat) {
-      dispatch(closeMobileChat());
+      dispatch(minimizeMobileChat());
     }
     if (isMobile && inboxOpen) {
       dispatch(closeInbox());

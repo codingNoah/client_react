@@ -22,6 +22,7 @@ interface MessagingState {
   newThreadWindowOpen: boolean;
   newThreadWindowMinimized: boolean;
   newThreadType: "property" | "general" | null;
+  minimizedMobileChats: Thread[];
 }
 
 const initialState: MessagingState = {
@@ -34,6 +35,7 @@ const initialState: MessagingState = {
   newThreadWindowOpen: false,
   newThreadWindowMinimized: false,
   newThreadType: null,
+  minimizedMobileChats: [],
 };
 
 const messagingSlice = createSlice({
@@ -197,6 +199,25 @@ const messagingSlice = createSlice({
     clearActiveMobileNewThreadType(state) {
       state.activeMobileNewThreadType = null;
     },
+    minimizeMobileChat(state) {
+      if (state.activeMobileChat) {
+        // Only add if not already minimized
+        if (!state.minimizedMobileChats.some(t => t.id === state.activeMobileChat?.id)) {
+          state.minimizedMobileChats.push(state.activeMobileChat);
+        }
+        state.activeMobileChat = null;
+      }
+    },
+    restoreMobileChat(state, action: PayloadAction<string | number>) {
+      const idx = state.minimizedMobileChats.findIndex(t => t.id === action.payload);
+      if (idx !== -1) {
+        state.activeMobileChat = state.minimizedMobileChats[idx];
+        state.minimizedMobileChats.splice(idx, 1);
+      }
+    },
+    dismissMobileChat(state, action: PayloadAction<string | number>) {
+      state.minimizedMobileChats = state.minimizedMobileChats.filter(t => t.id !== action.payload);
+    },
   },
 });
 
@@ -225,6 +246,9 @@ export const {
   resetNewThreadType,
   setActiveMobileNewThreadType,
   clearActiveMobileNewThreadType,
+  minimizeMobileChat,
+  restoreMobileChat,
+  dismissMobileChat,
 } = messagingSlice.actions;
 
 // Thunk to create a new thread and open it as a chat window
