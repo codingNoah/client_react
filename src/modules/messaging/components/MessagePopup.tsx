@@ -21,7 +21,7 @@ import {
 import StartThreadTypePopover from "./StartThreadTypePopover";
 import { mapChatSummaryToThread } from "@/lib/utils";
 import { useGetChatSummariesQuery } from "@/redux/api/messaging/messagingApi";
-import InfiniteScroll from 'react-infinite-scroll-component';
+
 
 interface MessagePopupProps {
   onClose?: () => void;
@@ -44,7 +44,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
   const [cursor, setCursor] = useState<Record<string, any> | undefined>(undefined);
   const [hasMore, setHasMore] = useState(true);
 
-  const { data, isLoading, isError } = useGetChatSummariesQuery(cursor ? { cursor } : undefined);
+  const { data, isLoading} = useGetChatSummariesQuery(cursor ? { cursor } : undefined);
 
   // Append new threads when data changes
   useEffect(() => {
