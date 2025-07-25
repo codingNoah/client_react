@@ -43,7 +43,6 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
   const [threads, setThreads] = useState<Thread[]>([]);
   const [cursor, setCursor] = useState<Record<string, any> | undefined>(undefined);
   const [hasMore, setHasMore] = useState(true);
-  const lastCursorRef = useRef<string | undefined>(undefined);
 
   const { data, isLoading, isError } = useGetChatSummariesQuery(cursor ? { cursor } : undefined);
 
@@ -55,21 +54,11 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
         const newThreads = data.result.map(mapChatSummaryToThread).filter(t => !ids.has(t.id));
         return [...prev, ...newThreads];
       });
-
-      const newCursor = data.lastEvaluatedKey ? JSON.stringify(data.lastEvaluatedKey) : undefined;
-      // Only update cursor and hasMore if the cursor is new and not undefined
-      if (newCursor && newCursor !== lastCursorRef.current) {
-        setCursor(data.lastEvaluatedKey);
-        lastCursorRef.current = newCursor;
-        setHasMore(true);
-      } else if (!data.lastEvaluatedKey) {
-        setHasMore(false);
-      }
+      setHasMore(!!data.lastEvaluatedKey);
     }
   }, [data]);
 
   const fetchMoreData = () => {
-    console.log("fetchMoreData", hasMore, isLoading, data?.lastEvaluatedKey);
     if (hasMore && !isLoading && data?.lastEvaluatedKey) {
       setCursor(data.lastEvaluatedKey);
     }
