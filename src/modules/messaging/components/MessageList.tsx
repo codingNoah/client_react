@@ -18,37 +18,39 @@ const MessageList: React.FC<MessageListProps> = ({
   isLoading,
 }) => {
   return (
-    <InfiniteScroll
-      dataLength={threads.length}
-      next={fetchMoreData}
-      hasMore={hasMore}
-      loader={<div className="text-muted-foreground text-center py-2">Loading more...</div>}
-      endMessage={<div className="text-muted-foreground text-center py-2">No more threads</div>}
-      scrollableTarget="scrollable-chat-list"
-      scrollThreshold={0.8}
-    >
-      <div
+    <div
         id="scrollable-chat-list"
         className="overflow-y-auto pb-4 md:h-[53.3125rem]"
         style={{ scrollbarWidth: "none" }}
       >
-        {isLoading ? (
-          <div className="text-muted-foreground mt-20 text-center">Loading threads...</div>
-        ) : threads.length === 0 ? (
-          <div className="text-muted-foreground mt-20 text-center">No threads found</div>
-        ) : (
-          <div className="divide-border divide-y">
-            {threads.map((thread, idx) => (
-              <MessageListItem
-                key={thread.id ?? idx}
-                {...thread}
-                onClick={onThreadClick ? () => onThreadClick(thread) : undefined}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-    </InfiniteScroll>
+      <InfiniteScroll
+        dataLength={threads.length}
+        next={fetchMoreData}
+        hasMore={hasMore}
+        loader={<div className="text-muted-foreground text-center py-2">Loading more...</div>}
+        endMessage={<div className="text-muted-foreground text-center py-2">No more threads</div>}
+        scrollableTarget="scrollable-chat-list"
+        scrollThreshold={0.8}
+      >
+        
+          {isLoading ? (
+            <div className="text-muted-foreground mt-20 text-center">Loading threads...</div>
+          ) : threads.length === 0 ? (
+            <div className="text-muted-foreground mt-20 text-center">No threads found</div>
+          ) : (
+            <div className="divide-border divide-y">
+              {threads.map((thread, idx) => (
+                <MessageListItem
+                  key={thread.id ?? idx}
+                  {...thread}
+                  onClick={onThreadClick ? () => onThreadClick(thread) : undefined}
+                />
+              ))}
+            </div>
+          )}
+        
+      </InfiniteScroll>
+    </div>
   );
 };
 
