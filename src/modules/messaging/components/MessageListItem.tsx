@@ -35,12 +35,14 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
     <div
       className="hover:bg-accent bg-card text-card-foreground flex cursor-pointer items-center gap-3 px-4 py-3"
       onClick={onClick}
+      aria-label={`${type} - ${names} message summary`}
     >
       {/* Avatars */}
       <UserProfileCluster
         avatars={avatars}
         totalCount={avatars.length}
         size={40}
+        
       />
       {/* Main content */}
       <div className="min-w-0 flex-1">
