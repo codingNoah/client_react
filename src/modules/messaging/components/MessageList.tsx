@@ -20,21 +20,21 @@ const MessageList: React.FC<MessageListProps> = ({
   return (
     <div
         id="scrollable-chat-list"
-        className="overflow-y-auto pb-4 md:h-[53.3125rem]"
-        style={{ scrollbarWidth: "none" }}
+        className="overflow-y-auto pb-4 h-full md:h-[45rem]"
+        style={{ scrollbarWidth: "none"}}
       >
       <InfiniteScroll
         dataLength={threads.length}
         next={fetchMoreData}
         hasMore={hasMore}
-        loader={<div className="text-muted-foreground text-center py-2">Loading more...</div>}
+        loader={<div className="text-muted-foreground text-center py-2">Loading...</div>}
         endMessage={<div className="text-muted-foreground text-center py-2">No more threads</div>}
         scrollableTarget="scrollable-chat-list"
         scrollThreshold={0.8}
       >
         
           {isLoading ? (
-            <div className="text-muted-foreground mt-20 text-center">Loading threads...</div>
+            <div className="text-muted-foreground mt-20 text-center"></div>
           ) : threads.length === 0 ? (
             <div className="text-muted-foreground mt-20 text-center">No threads found</div>
           ) : (

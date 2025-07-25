@@ -22,7 +22,7 @@ export const messagingApi = createApi({
   endpoints: (builder) => ({
     getChatSummaries: builder.query<ChatSummaryResponse, { cursor?: Record<string, any> } | void>({
       query: (arg) => {
-        const base = `/chat/all-data/${TEST_USER_ID}?limit=20`;
+        const base = `/chat/all-data/${TEST_USER_ID}?limit=15`;
         if (arg && arg.cursor) {
           const params = Object.entries(arg.cursor)
             .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
