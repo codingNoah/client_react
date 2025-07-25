@@ -1,6 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-
+import type { ChatSummaryListItem } from "@/modules/messaging/types/chatSummary";
+import type { Thread } from "@/modules/messaging/types/thread";
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
@@ -56,3 +57,35 @@ export function formatTime(time: string | number | Date) {
   return `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}`;
 }
 
+
+export function mapChatSummaryToThread(item: ChatSummaryListItem): Thread {
+  if ('partner' in item) {
+    // Direct chat
+    return {
+      id: item.partner,
+      avatars: [`https://app.homedispo.com${item.userDetails.img}`],
+      names: item.userDetails.name,
+      badgeIcon: undefined,
+      lastMessage: item.lastMessage,
+      lastMessageStatus: undefined,
+      time: item.lastMessageTimestamp,
+      unreadCount: item.unreadCount,
+      messages: [],
+      type: 'one-on-one',
+    };
+  } else {
+    // Group chat
+    return {
+      id: item.groupId,
+      avatars: item.groupDetails.members.map(m => `https://app.homedispo.com${m.img}`),
+      names: item.groupDetails.groupName,
+      badgeIcon: undefined,
+      lastMessage: item.lastMessage,
+      lastMessageStatus: undefined,
+      time: item.lastMessageTimestamp,
+      unreadCount: item.unreadCount,
+      messages: [],
+      type: 'general',
+    };
+  }
+}
