@@ -4,6 +4,7 @@ import { shortenString } from '@/lib/utils';
 import MoreIcon from '@/assets/images/more.svg';
 import DismissIcon from '@/assets/images/dismiss.svg';
 import MinimizeIcon from '@/assets/images/minimize.svg';
+import clsx from 'clsx';
 
 interface ChatViewHeaderProps {
   thread: Thread;
@@ -13,7 +14,7 @@ interface ChatViewHeaderProps {
 }
 
 const ChatViewHeader: React.FC<ChatViewHeaderProps> = ({ thread, isMobile, onBack, onMinimize }) => (
-  <div className="flex items-center rounded-tr-[1rem] rounded-tl-[1rem] justify-between px-4 py-3 border-b border-border bg-card">
+  <div className={clsx("flex items-center rounded-tr-[1rem] rounded-tl-[1rem] justify-between px-4 py-3 border-b border-border bg-card", isMobile && "sticky top-[3.75rem]")}>
     <div className="flex items-center">
       {/* Back button for mobile */}
       {isMobile && (
@@ -32,19 +33,24 @@ const ChatViewHeader: React.FC<ChatViewHeaderProps> = ({ thread, isMobile, onBac
         </button>
       )}
     </div>
-    {/* Controls for desktop */}
-    {!isMobile && (
-      <div className="flex items-center gap-2">
-        {onMinimize && (
-          <button onClick={onMinimize} className="rounded hover:bg-accent" aria-label="Minimize">
-            <img src={MinimizeIcon} alt="" />
-          </button>
-        )}
+    {/* Controls for desktop and mobile minimize */}
+    <div className="flex items-center gap-2">
+      {/* {isMobile && onMinimize && (
+        <button onClick={onMinimize} className="rounded hover:bg-accent" aria-label="Minimize">
+          <img src={MinimizeIcon} alt="" />
+        </button>
+      )} */}
+      {!isMobile && onMinimize && (
+        <button onClick={onMinimize} className="rounded hover:bg-accent" aria-label="Minimize">
+          <img src={MinimizeIcon} alt="" />
+        </button>
+      )}
+      {!isMobile && (
         <button onClick={onBack} className="rounded hover:bg-accent" aria-label="Close">
           <img src={DismissIcon} alt="" />
         </button>
-      </div>
-    )}
+      )}
+    </div>
   </div>
 );
 
