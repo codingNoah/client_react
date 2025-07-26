@@ -24,6 +24,12 @@ import { Separator } from "@/components/ui/separator";
 import { useIsMobile } from "@/hooks/use-mobile";
 import MobileLogo from "@/assets/images/homedipo_icon.svg";
 import { useSidebar } from "@/context/SidebarContext";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  closeInbox,
+  minimizeMobileChat,
+} from "@/redux/api/messaging/messagingSlice";
+import type { RootState } from "@/redux/store";
 
 // You should replace <a> with your router's <Link> component (e.g., from Next.js)
 
@@ -188,6 +194,25 @@ function NavItem({
   //get active path from the link object from react router
   const isActivePath = useMatch(link.url);
 
+  const dispatch = useDispatch();
+  const isMobile = useIsMobile();
+  const { inboxOpen } = useSelector((state: RootState) => state.messaging);
+  const { activeMobileChat } = useSelector(
+    (state: RootState) => state.messaging,
+  );
+
+  const handleClick = () => {
+    if (isMobile && activeMobileChat) {
+      dispatch(minimizeMobileChat());
+    }
+    if (isMobile && inboxOpen) {
+      dispatch(closeInbox());
+    }
+    if (onNavigate) {
+      onNavigate();
+    }
+  };
+
   // Active styles for parent and child links
   const activeLinkClasses = "bg-accent text-accent-foreground font-semibold";
   if (isCollapsed) {
@@ -204,7 +229,7 @@ function NavItem({
               )}
               asChild
             >
-              <Link to={link.url} onClick={onNavigate}>
+              <Link to={link.url} onClick={handleClick}>
                 <Icon className="h-5 w-5" />
               </Link>
             </Button>
@@ -242,11 +267,11 @@ function NavItem({
           >
             <Link
               to={link.url}
-              onClick={onNavigate}
               className={cn(
                 "flex flex-1 items-center gap-x-4",
                 link.isActive && "font-semibold",
               )}
+              onClick={handleClick}
             >
               <Icon className="h-5 w-5" />
               <span className="flex-1 text-left">{link.title}</span>
@@ -268,7 +293,7 @@ function NavItem({
                 className={cn("h-10 justify-start pl-4 text-slate-600")}
                 asChild
               >
-                <Link to={item.url} onClick={onNavigate}>
+                <Link to={item.url} onClick={handleClick}>
                   {item.title}
                 </Link>
               </Button>
@@ -288,7 +313,7 @@ function NavItem({
       )}
       asChild
     >
-      <Link to={link.url} onClick={onNavigate}>
+      <Link to={link.url} onClick={handleClick}>
         {!link.isCustomLogo && <Icon className="h-5 w-5" />}
         {link.isCustomLogo && link.logo ? (
           <link.logo />

@@ -3,6 +3,7 @@ import ChatInput from "@/modules/messaging/components/ChatInput";
 import type { Thread } from "./MessageListItem";
 import { useSelector, useDispatch } from "react-redux";
 import { appendMessageToThread } from "@/redux/api/messaging/messagingSlice";
+import { minimizeMobileChat } from "@/redux/api/messaging/messagingSlice";
 import ChatMessageList from "@/modules/messaging/components/ChatMessageList";
 import type { RootState } from "@/redux/store";
 import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
@@ -66,7 +67,7 @@ const ChatView: React.FC<ChatViewProps> = ({
         thread={thread}
         isMobile={isMobile}
         onBack={onBack}
-        onMinimize={onMinimize}
+        onMinimize={isMobile ? () => dispatch(minimizeMobileChat()) : onMinimize}
       />
       {/* Chat messages */}
       <div className="message-list-scrollable flex-1 overflow-y-auto">
