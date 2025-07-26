@@ -17,6 +17,7 @@ type prop = {
   phone?: string;
   email?: string;
   profilePicture: string;
+  isNetwork?: boolean;
 };
 export function UserCard({
   name,
@@ -25,6 +26,7 @@ export function UserCard({
   profilePicture,
   email,
   phone,
+  isNetwork = false,
 }: prop) {
   const [open, setOpen] = useState(false);
   return (
@@ -55,7 +57,7 @@ export function UserCard({
           </div>
         </div>
       </div>
-      <HoverCardContent className="relative w-max">
+      <HoverCardContent className="relative w-max" align="start">
         <Button
           variant="ghost"
           size="sm"
@@ -94,7 +96,16 @@ export function UserCard({
           </div>
           <div className="flex gap-2">
             <Button variant="default" className="w-1/2 text-center">
-              <UserPlus className="mr-2 h-4 w-4" /> Connect
+              {isNetwork ? (
+                <>
+                  <Mail className="mr-2 h-4 w-4" />
+                  Message
+                </>
+              ) : (
+                <>
+                  <UserPlus className="mr-2 h-4 w-4" /> Connect
+                </>
+              )}
             </Button>
             <Button variant="ghost" className="w-1/2 text-center">
               <Eye className="mr-2 h-4 w-4" /> View Profile

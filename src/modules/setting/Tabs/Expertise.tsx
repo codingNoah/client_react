@@ -1,47 +1,100 @@
+"use client";
+
+import { useEffect } from "react";
 import { ExpertiseSelect } from "@/components/shared/ExpertiseSelect";
 import { Label } from "@/components/ui/label";
-import SettingSection from "@/modules/setting/components/SettingSection";
-import { LeadGeneratorForm } from "@/modules/setting/components/expertice-forms/LeadGeneratorForm";
-import { AcquisitionsForm } from "@/modules/setting/components/expertice-forms/AcquisitionsForm";
-import { DispositionsForm } from "@/modules/setting/components/expertice-forms/DispositionsForm";
-import { LenderForm } from "@/modules/setting/components/expertice-forms/LenderForm";
-import { MlsAgentForm } from "@/modules/setting/components/expertice-forms/MlsAgentForm";
-import { TransactionCoordinatorForm } from "@/modules/setting/components/expertice-forms/TransactionCoordinatorForm";
-import { UnderwritingForm } from "@/modules/setting/components/expertice-forms/UnderwritingForm";
+import { Skeleton } from "@/components/ui/skeleton";
 import { LoadingButton } from "@/components/shared/LoadingButton";
 import { Button } from "@/components/ui/button";
+import { Form, FormField } from "@/components/ui/form";
+import { appToast } from "@/lib/appToast";
 import {
   type TExpertiseSchema,
   expertiseSchema,
 } from "@/lib/schema/experticeSchema";
+import SettingSection from "@/modules/setting/components/SettingSection";
+import { AcquisitionsForm } from "@/modules/setting/components/expertice-forms/AcquisitionsForm";
+import { DispositionsForm } from "@/modules/setting/components/expertice-forms/DispositionsForm";
+import { LeadGeneratorForm } from "@/modules/setting/components/expertice-forms/LeadGeneratorForm";
+import { LenderForm } from "@/modules/setting/components/expertice-forms/LenderForm";
+import { MlsAgentForm } from "@/modules/setting/components/expertice-forms/MlsAgentForm";
+import { TransactionCoordinatorForm } from "@/modules/setting/components/expertice-forms/TransactionCoordinatorForm";
+import { UnderwritingForm } from "@/modules/setting/components/expertice-forms/UnderwritingForm";
+import {
+  useGetExpertiseQuery,
+  useUpdateExpertiseMutation,
+} from "@/redux/api/user/userApi";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Form, FormField } from "@/components/ui/form";
 
+// --- Main Parent Component ---
+// This component's job is to fetch data and handle the loading state.
 export default function Expertise() {
+  const { data: expertiseData, isLoading: isLoadingExpertise } =
+    useGetExpertiseQuery();
+
+  // 1. While the initial data is loading, show a skeleton placeholder.
+  // This provides a better user experience than a blank screen.
+  if (isLoadingExpertise) {
+    return (
+      <div className="bg-card flex flex-col gap-6 rounded-lg p-4">
+        <Skeleton className="h-8 w-1/3" />
+        <Skeleton className="h-20 w-full" />
+        <Skeleton className="h-10 w-full" />
+      </div>
+    );
+  }
+
+  // 2. Once loading is complete, render the actual form component.
+  // THE KEY PROP IS CRUCIAL: By passing a unique key derived from the fetched
+  // data, we tell React to destroy the old form component and mount a brand
+  // new one whenever the data changes. This completely avoids all timing
+  // issues with useEffect and form.reset().
+  return (
+    <ExpertiseForm
+      key={JSON.stringify(expertiseData)}
+      initialData={expertiseData?.data?.expertise}
+    />
+  );
+}
+
+// --- Form Child Component ---
+// This component contains all the form logic and UI.
+// It is "born" with the correct initial data, so no useEffect is needed.
+function ExpertiseForm({ initialData }: { initialData?: TExpertiseSchema }) {
+  const [updateExpertise, { isLoading: isUpdatingExpertise }] =
+    useUpdateExpertiseMutation();
+
   const form = useForm<TExpertiseSchema>({
     resolver: zodResolver(expertiseSchema),
-    defaultValues: {
-      selected_expertise: undefined,
-      lead_generator: {},
-      acquisition: {},
-      disposition: {},
-      lender: {},
-      mls_agent: {},
-      transaction_coordinator: {},
-      underwriting: {},
-    },
+    // The form is initialized with the data passed down as props.
+    // This ensures that from the very first render, all fields are
+    // "controlled" and have the correct values.
+    defaultValues:
+      initialData || {
+        selected_expertise: undefined,
+      } ||
+      {},
   });
 
-  const onSubmit = async (data: TExpertiseSchema) => {
-    await new Promise((resolve) => setTimeout(resolve, 3000));
-    console.log("Form Data Submitted:", data);
-  };
+  async function onSubmit(values: TExpertiseSchema) {
+    // Use .unwrap() for clean promise-based error handling
+    await updateExpertise(values)
+      .unwrap()
+      .then(() => {
+        appToast.success("Expertise updated successfully.");
+      })
+      .catch((err) => {
+        console.error("Failed to update expertise:", err);
+        appToast.error("Failed to update expertise. Please try again later.");
+      });
+  }
 
   const selectedExpertise = form.watch("selected_expertise");
+  const isSaving = form.formState.isSubmitting || isUpdatingExpertise;
+
   return (
     <Form {...form}>
-      {/* 2. The native <form> element handles the actual submission */}
       <form
         onSubmit={form.handleSubmit(onSubmit)}
         className="bg-card flex flex-col gap-4 rounded-lg p-4"
@@ -64,7 +117,7 @@ export default function Expertise() {
               <FormField
                 control={form.control}
                 name="selected_expertise"
-                render={({ field }) => (
+                render={({ field, fieldState: { error } }) => (
                   <div className="mb-4 flex flex-col gap-2">
                     <Label>
                       Select Expertise <span className="text-red-500">*</span>
@@ -74,11 +127,18 @@ export default function Expertise() {
                       selectedValue={field.value}
                       className="py-5"
                     />
+                    {error && (
+                      <p className="text-destructive text-sm font-medium">
+                        {error.message}
+                      </p>
+                    )}
                   </div>
                 )}
               />
             </div>
           </SettingSection>
+
+          {/* This conditional rendering remains the same */}
           {(() => {
             if (!selectedExpertise) return null;
             switch (selectedExpertise) {
@@ -116,14 +176,23 @@ export default function Expertise() {
                 return null;
             }
           })()}
+
           <div className="ml-auto space-x-4">
-            <Button variant="outline">Discard changes</Button>
+            <Button
+              variant="outline"
+              type="button"
+              // The discard button now correctly resets to the initial data
+              // that this specific form instance was created with.
+              onClick={() => form.reset(initialData)}
+            >
+              Discard changes
+            </Button>
             <LoadingButton
               type="submit"
-              isLoading={form.formState.isSubmitting}
-              loadingText="Saving"
+              isLoading={isSaving}
+              loadingText="Saving changes..."
             >
-              Save changes
+              Save Changes
             </LoadingButton>
           </div>
         </div>

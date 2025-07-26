@@ -6,9 +6,13 @@ import { Outlet } from "react-router";
 import { useNavigate } from "react-router";
 import MessagingOverlay from "@/modules/messaging/components/MessagingOverlay";
 import MinimizedChatsBar from "@/modules/messaging/components/MinimizedChatsBar";
+import { useGetUserCoreQuery } from "@/redux/api/user/userApi";
+import { setUser } from "@/redux/api/auth/userSlice";
+import { useAppDispatch } from "@/redux/hook";
 
 function AppLayout() {
   const { isLoggedIn } = useAuth();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -16,6 +20,27 @@ function AppLayout() {
       navigate("/login");
     }
   }, [isLoggedIn, navigate]);
+
+  const { data: userCore, isFetching: isFetchingUserCore } =
+    useGetUserCoreQuery();
+  useEffect(() => {
+    console.log("User core data fetched:", userCore);
+    console.log("setting user in useEffect");
+    if (userCore?.data) {
+      dispatch(setUser(userCore.data));
+    }
+  }, [userCore]);
+
+  if (isFetchingUserCore) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <div className="text-lg">Loading user</div>
+      </div>
+    );
+  }
+
+  console.log("User data loaded:", userCore?.data);
+
   // If the user is not logged in, redirect to the login page
   return (
     <div className="bg-background flex h-screen w-full flex-col">

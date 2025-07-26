@@ -192,7 +192,7 @@ const MobileUserCard = ({ user }: { user: TUser }) => {
   );
 };
 
-const UserTables = () => {
+const UserTables = ({ isNetwork = false }: { isNetwork?: boolean }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [usersPerPage, setUsersPerPage] = useState(10);
 
@@ -314,7 +314,7 @@ const UserTables = () => {
             {currentUsers.map((user) => (
               <TableRow key={user.email} className="text-nowrap">
                 <TableCell className="font-medium">
-                  <UserCard {...user} />
+                  <UserCard {...user} isNetwork={isNetwork} />
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-wrap gap-2">
@@ -334,9 +334,11 @@ const UserTables = () => {
                 <TableCell>{user.email}</TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon">
-                      <UserPlus className="h-5 w-5" />
-                    </Button>
+                    {!isNetwork && (
+                      <Button variant="ghost" size="icon">
+                        <UserPlus className="h-5 w-5" />
+                      </Button>
+                    )}
                     <Button variant="ghost" size="icon">
                       <MessageSquare className="h-5 w-5" />
                     </Button>

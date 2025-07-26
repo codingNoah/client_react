@@ -11,12 +11,15 @@ import {
 import { ChevronDown } from "lucide-react";
 import DefaultProfile from "@/assets/default_profile.webp";
 import { Link } from "react-router"; // 1) import Link
-import { logOut } from "@/redux/api/auth/userSlice";
+import { logOut, selectCurrentUser } from "@/redux/api/auth/userSlice";
 import { useAppDispatch } from "@/redux/hook";
+import { useSelector } from "react-redux";
 
 // 2) menuItems is now an object with label + href
 
 export default function UserAvatar() {
+  const currentUser = useSelector(selectCurrentUser);
+
   const dispatch = useAppDispatch();
 
   const handleLogout = () => {
@@ -43,7 +46,9 @@ export default function UserAvatar() {
                 className="h-full w-full object-cover"
               />
             </div>
-            <span className="text-text-main text-sm font-medium">Shad</span>
+            <span className="text-text-main text-sm font-medium capitalize">
+              {currentUser?.name}
+            </span>
             <ChevronDown className="text-text-muted h-4 w-4" />
           </div>
         </TooltipTrigger>
@@ -80,9 +85,11 @@ export default function UserAvatar() {
                   </Avatar>
 
                   <div className="mt-3 mb-4 text-center">
-                    <h3 className="text-lg font-semibold">John Bale</h3>
+                    <h3 className="text-lg font-semibold capitalize">
+                      {currentUser?.name}
+                    </h3>
                     <p className="text-muted-foreground text-sm">
-                      fuaadmuhel2@gmail.com
+                      {currentUser?.email}
                     </p>
                   </div>
                 </div>
