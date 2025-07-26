@@ -36,6 +36,12 @@ export function Sidebar() {
   } = useSidebar();
   const isMobile: boolean = useIsMobile();
 
+  const handleNavigate = () => {
+    if (isMobile) {
+      setIsMobileSidebarOpen(false);
+    }
+  };
+
   const sidebarContent = (
     <>
       <div className="flex max-h-[80%] flex-col gap-y-4 overflow-y-auto p-4 pt-2 md:pt-4">
@@ -61,6 +67,7 @@ export function Sidebar() {
               key={link.title}
               link={link}
               isCollapsed={isCollapsed && !isMobile}
+              onNavigate={handleNavigate}
             />
           ))}
         </nav>
@@ -170,9 +177,11 @@ export function Sidebar() {
 function NavItem({
   link,
   isCollapsed,
+  onNavigate,
 }: {
   link: NavLink;
   isCollapsed: boolean;
+  onNavigate?: () => void;
 }) {
   const Icon = link.icon;
 
@@ -195,7 +204,7 @@ function NavItem({
               )}
               asChild
             >
-              <Link to={link.url}>
+              <Link to={link.url} onClick={onNavigate}>
                 <Icon className="h-5 w-5" />
               </Link>
             </Button>
@@ -233,6 +242,7 @@ function NavItem({
           >
             <Link
               to={link.url}
+              onClick={onNavigate}
               className={cn(
                 "flex flex-1 items-center gap-x-4",
                 link.isActive && "font-semibold",
@@ -258,7 +268,9 @@ function NavItem({
                 className={cn("h-10 justify-start pl-4 text-slate-600")}
                 asChild
               >
-                <Link to={item.url}>{item.title}</Link>
+                <Link to={item.url} onClick={onNavigate}>
+                  {item.title}
+                </Link>
               </Button>
             ))}
           </div>
@@ -267,7 +279,6 @@ function NavItem({
     );
   }
 
-  // If item is a simple link or a custom logo link
   return (
     <Button
       variant="ghost"
@@ -277,7 +288,7 @@ function NavItem({
       )}
       asChild
     >
-      <Link to={link.url}>
+      <Link to={link.url} onClick={onNavigate}>
         {!link.isCustomLogo && <Icon className="h-5 w-5" />}
         {link.isCustomLogo && link.logo ? (
           <link.logo />

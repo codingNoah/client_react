@@ -10,8 +10,68 @@ interface AuthToken {
 
 // Define a type for the slice state
 interface AuthState {
-  user: any | null; // Replace 'any' with a proper User type when available
+  user: UserCore | null; // Replace 'any' with a proper User type when available
   token: AuthToken | null;
+}
+
+export interface UserCore {
+  id: string;
+  email: string;
+  company_id: any;
+  company_name: any;
+  name: string;
+  username: any;
+  phone: string;
+  is_verified: boolean;
+  email_verified: boolean;
+  phone_verified: boolean;
+  email_verification_sent_at: any;
+  phone_verification_sent_at: any;
+  next_verification_due: any;
+  last_verification_type: any;
+  created: string;
+  subscription_type: string;
+  role: any;
+  invitation_id: any;
+  is_invited: boolean;
+  is_invitation_accepted: boolean;
+  is_virtual_assistant: boolean;
+  location: any;
+  caption: any;
+  website: any;
+  experience: any;
+  speciality: any;
+  team_members: number;
+  img: any;
+  cover_img: any;
+  temp_img: any;
+  img_processing: boolean;
+  profile_upload_status: string;
+  social_media: SocialMedia;
+  show_profile: boolean;
+  hide_email: boolean;
+  hide_number: boolean;
+  expertise: any;
+  style_preferences: any;
+  notification_settings: any;
+  last_login: any;
+  views: number;
+  points: number;
+  buyers: number;
+  completed_deals: number;
+  license: any[];
+  property_type: any[];
+  communities: any[];
+  associations: any[];
+  have_visited_directory: boolean;
+  have_watched_onboarding_intro_video: boolean;
+  is_deleted: boolean;
+}
+export interface SocialMedia {
+  facebook: string;
+  youtube: string;
+  instagram: string;
+  linkedin: string;
 }
 
 // Function to get token from local storage
@@ -40,7 +100,6 @@ export const authSlice = createSlice({
   initialState,
   reducers: {
     logIn: (state, action: PayloadAction<{ user: any; token: AuthToken }>) => {
-      state.user = action.payload.user;
       state.token = action.payload.token;
       localStorage.setItem("token", JSON.stringify(action.payload.token));
     },
@@ -49,10 +108,23 @@ export const authSlice = createSlice({
       state.token = null;
       localStorage.removeItem("token");
     },
+    updateToken: (
+      state,
+      action: PayloadAction<{ accessToken: string; idToken: string }>,
+    ) => {
+      if (state.token) {
+        state.token.accessToken = action.payload.accessToken;
+        state.token.idToken = action.payload.idToken;
+        localStorage.setItem("token", JSON.stringify(state.token));
+      }
+    },
+    setUser: (state, action: PayloadAction<UserCore>) => {
+      state.user = action.payload;
+    },
   },
 });
 
-export const { logIn, logOut } = authSlice.actions;
+export const { logIn, logOut, updateToken, setUser } = authSlice.actions;
 
 // Selectors to be used in components
 export const selectCurrentUser = (state: RootState) => state.auth.user;

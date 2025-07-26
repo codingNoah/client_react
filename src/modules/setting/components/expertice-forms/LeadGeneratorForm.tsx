@@ -29,7 +29,8 @@ export function LeadGeneratorForm({ control }: LeadGeneratorFormProps) {
           render={({ field }) => (
             <FormOptionGroup
               type="radio"
-              label="Marketing Strategy *"
+              label="Marketing Strategy"
+              required
               options={leadGeneratorFormOptionsData.strategy_type.options}
               field={field}
             />
@@ -41,7 +42,8 @@ export function LeadGeneratorForm({ control }: LeadGeneratorFormProps) {
           render={({ field }) => (
             <FormOptionGroup
               type="checkbox"
-              label="Marketing Channels *"
+              label="Marketing Channels"
+              required
               options={leadGeneratorFormOptionsData.marketing_channels.options}
               field={field}
             />
@@ -53,7 +55,8 @@ export function LeadGeneratorForm({ control }: LeadGeneratorFormProps) {
           render={({ field }) => (
             <FormOptionGroup
               type="checkbox"
-              label="Property Type *"
+              label="Property Type"
+              required
               options={leadGeneratorFormOptionsData.property_type.options}
               field={field}
             />
@@ -65,7 +68,8 @@ export function LeadGeneratorForm({ control }: LeadGeneratorFormProps) {
           render={({ field }) => (
             <FormOptionGroup
               type="checkbox"
-              label="Deal Type *"
+              label="Deal Type"
+              required
               options={leadGeneratorFormOptionsData.deal_type.options}
               field={field}
             />
@@ -77,7 +81,8 @@ export function LeadGeneratorForm({ control }: LeadGeneratorFormProps) {
           render={({ field }) => (
             <FormOptionGroup
               type="radio"
-              label="MLS *"
+              label="MLS"
+              required
               options={leadGeneratorFormOptionsData.mls.options}
               field={field}
             />
@@ -85,7 +90,7 @@ export function LeadGeneratorForm({ control }: LeadGeneratorFormProps) {
         />
         <FormSelectField
           control={control}
-          name="lead_generator.lead_generator_experience"
+          name="lead_generator.experience"
           label="Experience"
           className="w-auto md:w-52"
           placeholder="Select Experience (Years)"
@@ -93,7 +98,7 @@ export function LeadGeneratorForm({ control }: LeadGeneratorFormProps) {
         />
         <FormToggleField
           control={control}
-          name="lead_generator.lead_generator_willing_to_join_venture"
+          name="lead_generator.willing_to_join_venture"
           label="Willing to Joint Venture"
         />
       </div>
