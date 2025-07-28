@@ -2,6 +2,8 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import type { ChatSummaryListItem } from "@/modules/messaging/types/chatSummary";
 import type { Thread } from "@/modules/messaging/types/thread";
+import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
+
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
@@ -97,3 +99,7 @@ export function getOtherIdFromHashPair(currentId: string, idPair: string): strin
   if (currentId !== secondId) return secondId;
   return "";
 }
+
+export const sortMessagesChronologically = (messages: ChatMessage[]): ChatMessage[] => {
+  return [...messages].sort((a, b) => a.timestamp - b.timestamp);
+};

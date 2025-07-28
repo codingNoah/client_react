@@ -66,13 +66,13 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
     }
   }, [thread.id, thread.type, triggerGetMessages, dispatch, isFetching, hasMore]);
   
-  // --- Initial message load ---
+ 
   useEffect(() => {
     loadMessages(null);
     return () => {
       dispatch(clearMessagesForThread({ threadId: thread.id }));
     };
-  }, [thread.id]); // Re-fetch if thread changes
+  }, [thread.id]); 
 
   const messages = useSelector((state: RootState) => {
     const openChat = state.messaging.openChats.find(c => c.thread.id === thread.id);

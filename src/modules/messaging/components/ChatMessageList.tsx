@@ -12,16 +12,13 @@ interface ChatMessageListProps {
 }
 
 const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, onLoadMore, hasMore, isLoading }) => {
-  const sortedMessages = React.useMemo(() => {
-    return [...chatMessages].sort((a, b) => b.timestamp - a.timestamp);
-  }, [chatMessages]);
 
   return (
     <div id="scrollableDiv" className="flex w-full flex-col-reverse gap-2 h-full overflow-y-auto px-2 py-4" style={{ scrollbarWidth: 'none' }}>
       <InfiniteScroll
-        dataLength={sortedMessages.length}
+        dataLength={chatMessages.length} 
         next={onLoadMore!}
-        style={{ display: 'flex', flexDirection: 'column-reverse'  }}
+        style={{ display: 'flex', flexDirection: 'column-reverse' }}
         inverse={true}
         hasMore={hasMore!}
         loader={<div className="text-center text-muted-foreground py-2">Loading...</div>}
@@ -32,13 +29,13 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatW
           </p>
         }
       >
-        <div className='flex flex-col gap-2'> 
-          {sortedMessages.map((msg, idx) => (
+        <div className='flex flex-col gap-2'>
+          {chatMessages.map((msg, idx) => (
             <ChatMessageItem
               key={msg.messageId}
               chatMessage={msg}
               isChatWindow={isChatWindow}
-              previousSenderId={idx < sortedMessages.length - 1 ? sortedMessages[idx + 1].senderId : undefined}
+              previousSenderId={idx > 0 ? chatMessages[idx - 1].senderId : undefined}
             />
           ))}
         </div>

@@ -3,6 +3,7 @@ import type { PayloadAction } from "@reduxjs/toolkit";
 import type { Thread } from "@/modules/messaging/types/thread";
 import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
 import { nanoid } from "@reduxjs/toolkit";
+import { sortMessagesChronologically } from "@/lib/utils";
 
 
 export interface ChatWindowState {
@@ -145,6 +146,14 @@ const messagingSlice = createSlice({
           state.activeMobileChat.messages = [];
         state.activeMobileChat.messages.unshift(message);
       }
+
+      // Always re-sort the entire list after any modification
+      const openChat = state.openChats.find(c => String(c.thread.id) === String(threadId));
+      if (openChat) {
+        openChat.thread.messages = sortMessagesChronologically(openChat.thread.messages);
+      } else if (state.activeMobileChat) {
+        state.activeMobileChat.messages = sortMessagesChronologically(state.activeMobileChat.messages);
+      }
     },
     // Mobile-specific
     openMobileChat(state, action: PayloadAction<Thread>) {
@@ -230,13 +239,12 @@ const messagingSlice = createSlice({
       // Handle desktop chats
       const openChat = state.openChats.find(c => c.thread.id === threadId);
       if (openChat) {
-        openChat.thread.messages = messages;
-        return; // Exit early if we found the desktop chat
+        openChat.thread.messages = sortMessagesChronologically(messages); // Sort on set
       }
 
       // Handle active mobile chat
       if (state.activeMobileChat && state.activeMobileChat.id === threadId) {
-        state.activeMobileChat.messages = messages;
+        state.activeMobileChat.messages = sortMessagesChronologically(messages); // Sort on set
       }
     },
 
@@ -294,7 +302,18 @@ const messagingSlice = createSlice({
       }
 
       if (messageList) {
-        messageList.push(...messages);
+        const existingIds = new Set(messageList.map(m => m.messageId));
+        const uniqueNewMessages = messages.filter(m => !existingIds.has(m.messageId));
+        
+        const combined = [...messageList, ...uniqueNewMessages]; // Combine old and new
+
+        // Sort the entire combined list
+        const chat = state.openChats.find(c => String(c.thread.id) === String(threadId));
+        if (chat) {
+          chat.thread.messages = sortMessagesChronologically(combined);
+        } else if (state.activeMobileChat) {
+          state.activeMobileChat.messages = sortMessagesChronologically(combined);
+        }
       }
     },
   },
