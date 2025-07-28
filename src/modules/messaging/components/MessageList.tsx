@@ -17,12 +17,14 @@ const MessageList: React.FC<MessageListProps> = ({
   hasMore,
   isLoading,
 }) => {
+  // Fix for mobile scroll: use min-h-0 on flex parent, and avoid h-full on mobile
+  // h-[45rem] for desktop, min-h-0 and flex-1 for mobile
   return (
     <div
-        id="scrollable-chat-list"
-        className="overflow-y-auto pb-4 h-full md:h-[45rem]"
-        style={{ scrollbarWidth: "none"}}
-      >
+      id="scrollable-chat-list"
+      className="overflow-y-auto pb-4 flex-1 min-h-0 md:h-[45rem]"
+      style={{ scrollbarWidth: "none" }}
+    >
       <InfiniteScroll
         dataLength={threads.length}
         next={fetchMoreData}
@@ -32,23 +34,21 @@ const MessageList: React.FC<MessageListProps> = ({
         scrollableTarget="scrollable-chat-list"
         scrollThreshold={0.8}
       >
-        
-          {isLoading ? (
-            <div className="text-muted-foreground mt-20 text-center"></div>
-          ) : threads.length === 0 ? (
-            <div className="text-muted-foreground mt-20 text-center">No threads found</div>
-          ) : (
-            <div className="divide-border divide-y">
-              {threads.map((thread, idx) => (
-                <MessageListItem
-                  key={thread.id ?? idx}
-                  {...thread}
-                  onClick={onThreadClick ? () => onThreadClick(thread) : undefined}
-                />
-              ))}
-            </div>
-          )}
-        
+        {isLoading ? (
+          <div className="text-muted-foreground mt-20 text-center"></div>
+        ) : threads.length === 0 ? (
+          <div className="text-muted-foreground mt-20 text-center">No threads found</div>
+        ) : (
+          <div className="divide-border divide-y">
+            {threads.map((thread, idx) => (
+              <MessageListItem
+                key={thread.id ?? idx}
+                {...thread}
+                onClick={onThreadClick ? () => onThreadClick(thread) : undefined}
+              />
+            ))}
+          </div>
+        )}
       </InfiniteScroll>
     </div>
   );

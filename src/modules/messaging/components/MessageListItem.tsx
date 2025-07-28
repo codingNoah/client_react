@@ -4,7 +4,7 @@ import Eye from "@/assets/images/eye.svg";
 import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
 import { formatTime } from "@/lib/utils";
 export interface Thread {
-  id?: string | number;
+  id: string;
   avatars: string[];
   names: string;
   badgeIcon?: React.ReactNode;

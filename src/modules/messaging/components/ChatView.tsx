@@ -8,6 +8,12 @@ import ChatMessageList from "@/modules/messaging/components/ChatMessageList";
 import type { RootState } from "@/redux/store";
 import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
 import React, { useRef, useEffect } from "react";
+import {
+  useGetOneToOneChatsQuery,
+  useSendOneToOneMessageMutation,
+  useGetGroupMessagesQuery,
+  useSendGroupMessageMutation,
+} from "@/redux/api/messaging/messagingApi";
 
 interface ChatViewProps {
   thread: Thread;
@@ -25,6 +31,7 @@ const ChatView: React.FC<ChatViewProps> = ({
   isChatWindow,
 }) => {
   const dispatch = useDispatch();
+
   // Get the up-to-date thread from Redux (by id)
   const reduxThread = useSelector((state: RootState) => {
     if (isMobile) {
@@ -36,11 +43,31 @@ const ChatView: React.FC<ChatViewProps> = ({
   });
   const messages = reduxThread?.messages || [];
 
-  const handleSendMessage = (text: string) => {
+  // Determine which hooks to use based on thread type
+  let data, isLoading;
+  let sendMessageMutation: any;
+  if (thread.type === "one-on-one") {
+    // @ts-ignore
+    ({ data, isLoading } = useGetOneToOneChatsQuery({
+      recipientId: thread.id,
+      limit: 50,
+    }) || {});
+    [sendMessageMutation] = useSendOneToOneMessageMutation();
+  } else if (thread.type === "general") {
+    // @ts-ignore
+    ({ data, isLoading } = useGetGroupMessagesQuery({
+      groupId: thread.id,
+    }) || {});
+    [sendMessageMutation] = useSendGroupMessageMutation();
+  }
+
+  // Optionally, you could use the fetched data to update the messages in Redux here
+
+  const handleSendMessage = async (text: string) => {
     const newMessage: ChatMessage = {
       id: Date.now().toString(),
       senderId: "me",
-      content: text,
+      message: text,
       time: new Date().toLocaleTimeString([], {
         hour: "2-digit",
         minute: "2-digit",
@@ -71,7 +98,8 @@ const ChatView: React.FC<ChatViewProps> = ({
       />
       {/* Chat messages */}
       <div className="message-list-scrollable flex-1 overflow-y-auto">
-        <ChatMessageList isChatWindow={isChatWindow} chatMessages={messages} />
+        {isLoading && <div className="text-muted-foreground text-center py-2">Loading...</div>}
+        <ChatMessageList isChatWindow={isChatWindow} chatMessages={data?.messages || []} />
       </div>
       {/* Input area */}
       <div className="px-3 py-2">

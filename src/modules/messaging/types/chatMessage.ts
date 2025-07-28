@@ -13,7 +13,7 @@ export interface ChatMessage {
   id: string;
   senderId: string;
   senderAvatar?: string;
-  content: string;
+  message: string;
   time: string;
   isSystem?: boolean;
   isReply?: boolean;

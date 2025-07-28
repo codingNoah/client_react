@@ -7,6 +7,7 @@ import MessageOptions from '@/modules/messaging/components/MessageOptions';
 import { useIsMobile } from '@/hooks/use-mobile';
 import clsx from 'clsx';
 
+
 export interface ChatMessageItemProps {
   chatMessage: ChatMessage;
   isChatWindow: boolean;
@@ -16,7 +17,7 @@ export interface ChatMessageItemProps {
 const fallbackAvatar = 'https://randomuser.me/api/portraits/men/32.jpg';
 
 const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWindow, previousSenderId }) => {
-  const isOwn = chatMessage.senderId === 'me';
+  const isOwn = chatMessage.senderId === "178ecd29-7c94-4ec8-bc57-202fb8059cdf";
   const alignment = isOwn ? 'justify-end' : 'justify-start';
   const avatarUrl = chatMessage.senderAvatar || fallbackAvatar;
   const showAvatar = chatMessage.senderId !== previousSenderId;
@@ -95,7 +96,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
       <div className="flex w-full items-center justify-center my-4">
         <div className="flex items-center gap-2 bg-[#e4e6eb] dark:bg-[#3a3b3c] rounded-full px-4 py-1 shadow-sm">
           <span className="text-xs text-[#65676b] dark:text-[#b0b3b8] font-medium">
-            {chatMessage.content || "System message"}
+            {chatMessage.message || "System message"}
           </span>
           <span className="text-[0.7rem] text-[#8a8d91] dark:text-[#b0b3b8] ml-2">
             {chatMessage.time}
@@ -158,7 +159,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
           
           <div className="relative">
             <p className="whitespace-pre-wrap">
-              {chatMessage.content}
+              {chatMessage.message}
               <TimeStamp isVisible={false} />
             </p>
             <div className="absolute bottom-0 right-0">

@@ -13,7 +13,7 @@ interface ChatMessageListProps {
 const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, onLoadMore, hasMore, isLoading }) => {
   // Placeholder for infinite scroll logic
   // I can use a library or custom logic here
-
+  console.log(chatMessages);
   return (
     <div className="flex w-full flex-col-reverse gap-2 overflow-y-auto h-full px-2 py-4" style={{ scrollbarWidth: 'none' }}>
       {isLoading && <div className="text-center text-muted-foreground py-2">Loading...</div>}

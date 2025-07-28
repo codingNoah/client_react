@@ -19,6 +19,7 @@ export const messagingApi = createApi({
     },
   }),
   tagTypes: ['Threads', 'Messages'],
+
   endpoints: (builder) => ({
     getChatSummaries: builder.query<ChatSummaryResponse, { cursor?: Record<string, any> } | void>({
       query: (arg) => {
@@ -33,11 +34,63 @@ export const messagingApi = createApi({
       },
       providesTags: ['Threads'],
     }),
-    // ...other endpoints
+
+    getOneToOneChats: builder.query<{ messages: any[] }, { recipientId: string; limit?: number }>({
+      query: ({ recipientId, limit = 50 }) => ({
+        url: `/chat/${TEST_USER_ID}/${recipientId}?limit=${limit}`,
+        method: 'GET',
+      }),
+      providesTags: ['Messages'],
+    }),
+    getGroupMessages: builder.query<{ messages: any[] }, { groupId: string }>({
+      query: ({ groupId }) => ({
+        url: `/group/message/${groupId}`,
+        method: 'GET',
+      }),
+      providesTags: ['Messages'],
+    }),
+   
+
+    sendOneToOneMessage: builder.mutation<any, { recipientId: string; message: string }>({
+      query: ({ recipientId, message }) => ({
+        url: '/chat',
+        method: 'POST',
+        body: {
+          senderId: TEST_USER_ID,
+          recipientId,
+          message,
+        },
+      }),
+      invalidatesTags: ['Messages'],
+    }),
+
+    createGroup: builder.mutation<any, { name: string; propertyId: string; initialMembers: string[] }>({
+      query: (body) => ({
+        url: '/group',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['Threads'],
+    }),
+
+    sendGroupMessage: builder.mutation<any, { groupId: string; content: string }>({
+      query: (body) => ({
+        url: '/group/message',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['Messages'],
+    }),
+
   }),
 });
 
 export const {
   useGetChatSummariesQuery,
+  useGetOneToOneChatsQuery,
+  useGetGroupMessagesQuery,
+  useSendOneToOneMessageMutation,
+  useCreateGroupMutation,
+  useSendGroupMessageMutation,
 } = messagingApi;
 
