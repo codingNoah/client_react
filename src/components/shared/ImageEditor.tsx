@@ -115,12 +115,16 @@ export default function GlobalImageEditor({
   const [brushWidth, setBrushWidth] = useState(5);
   const [fontSize, setFontSize] = useState(48);
   const [zoomValue, setZoomValue] = useState(1);
+  // Add this new state variable
+  const [isAddingText, setIsAddingText] = useState(false);
   const [selectedAspectRatioValue, setSelectedAspectRatioValue] = useState<
     number | null
   >(null);
 
   // Add these after your other state variables
   // Add this ref near your other component refs
+  // Add this ref to hold live slider values during a drag
+  const liveValuesRef = useRef<UiAdjustmentValues>(DEFAULT_ADJUSTMENT_VALUES);
   const filterTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const cropperRef = useRef<Cropper | null>(null);
@@ -139,7 +143,11 @@ export default function GlobalImageEditor({
     },
     [],
   );
-
+  const commit = (key: keyof UiAdjustmentValues, v: number) => {
+    setAdjustmentValues((prev) => ({ ...prev, [key]: v }));
+    setActiveFilterName("Custom");
+    saveState(); // your undo history
+  };
   const canvasCallbackRef = useCallback((node: HTMLCanvasElement | null) => {
     if (node) {
       setCanvasNode(node);
@@ -267,6 +275,7 @@ export default function GlobalImageEditor({
   }, [history, loadCanvasState]);
 
   // Canvas Initialization and Image Loading Effect
+  // Canvas Initialization and Image Loading Effect
   useEffect(() => {
     if (!isEditorOpen || !canvasNode || !canvasContainerNode) {
       return;
@@ -314,7 +323,6 @@ export default function GlobalImageEditor({
 
         updateImageDisplay();
 
-        // **STEP 2: Save initial state**
         const initialState = JSON.stringify(canvas.toJSON());
         setHistory([initialState]);
         setHistoryIndex(0);
@@ -329,8 +337,11 @@ export default function GlobalImageEditor({
       { crossOrigin: "anonymous" },
     );
 
+    // This is the updated cleanup function for the main canvas effect
     return () => {
       if (fabricCanvasRef.current) {
+        // --- FIX PART 1: Flag the instance as disposed before destroying it. ---
+        (fabricCanvasRef.current as any).__isDisposed = true;
         fabricCanvasRef.current.dispose();
         fabricCanvasRef.current = null;
       }
@@ -338,7 +349,6 @@ export default function GlobalImageEditor({
       setHistoryIndex(-1);
     };
   }, [isEditorOpen, imageSrc, canvasNode, canvasContainerNode]);
-
   // Resets the UI state to its default values
   const resetUiState = () => {
     setActiveTab("Crop");
@@ -414,6 +424,76 @@ export default function GlobalImageEditor({
   // Handlers for the dedicated crop view
   // Replace the old crop view handlers with these new ones.
 
+  // Replace the old markup useEffect with this simplified version
+  // Replace the old markup useEffect with this robust version
+  // Replace the old markup useEffect with this fully guarded version
+  useEffect(() => {
+    const canvas = fabricCanvasRef.current;
+    if (!canvas) return;
+
+    // --- Event Handlers ---
+    const handleObjectModified = () => {
+      saveState();
+    };
+
+    // --- Cleanup Function ---
+    const cleanup = () => {
+      // --- FIX PART 2: Guard the entire cleanup logic. ---
+      // If the canvas is gone or flagged as disposed, do nothing.
+      if (!canvas || (canvas as any).__isDisposed) {
+        return;
+      }
+
+      canvas.isDrawingMode = false;
+      canvas.off("path:created", handleObjectModified);
+      canvas.off("object:modified", handleObjectModified);
+      canvas.off("text:editing:exited", handleObjectModified);
+
+      canvas.forEachObject((obj) => {
+        if (obj !== canvas.getObjects()[0]) {
+          obj.selectable = false;
+          obj.evented = false;
+        }
+      });
+
+      canvas.discardActiveObject().renderAll();
+    };
+
+    // If we are NOT on the Markup tab, clean up and do nothing else.
+    if (activeTab !== "Markup" || isCropViewActive) {
+      cleanup();
+      return;
+    }
+
+    // --- Setup for Markup Tab ---
+    canvas.forEachObject((obj) => {
+      if (obj !== canvas.getObjects()[0]) {
+        obj.selectable = true;
+        obj.evented = true;
+      }
+    });
+
+    canvas.on("object:modified", handleObjectModified);
+    canvas.on("text:editing:exited", handleObjectModified);
+
+    if (markupTool === "pen") {
+      canvas.isDrawingMode = true;
+      canvas.freeDrawingBrush.width = brushWidth;
+      canvas.freeDrawingBrush.color = brushColor;
+      canvas.on("path:created", handleObjectModified);
+    } else {
+      canvas.isDrawingMode = false;
+    }
+
+    return cleanup;
+  }, [
+    activeTab,
+    markupTool,
+    brushColor,
+    brushWidth,
+    saveState,
+    isCropViewActive,
+  ]);
   /**
    * Enters the dedicated crop view using Cropper.js.
    * This version exports ONLY the image bounds, not the whole canvas.
@@ -517,31 +597,77 @@ export default function GlobalImageEditor({
     setCropImageSrc(null);
   };
   // Handlers for dialog visibility and confirmation
+
   /**
-   * Exports the final image from the canvas and closes the editor.
+   * Exports the final composite image and closes the editor.
+   * This version exports a tight crop of all canvas objects without adding extra padding.
    */
   const handleApply = () => {
     const canvas = fabricCanvasRef.current;
-    const image = canvas?.getObjects()[0] as fabric.Image;
+    if (!canvas) return;
 
-    if (!canvas || !image) return;
+    // 1. Deselect any active object to remove transform controls from the export
+    canvas.discardActiveObject();
+    canvas.renderAll();
 
-    // Use the image bounds to export only the final image without extra whitespace
-    const imageBounds = image.getBoundingRect();
+    // 2. Find the bounding box of ALL objects on the canvas.
+    const allObjects = canvas.getObjects();
+    if (allObjects.length === 0) return; // Nothing to save
+
+    const boundingBox = new fabric.Group(allObjects).getBoundingRect();
+
+    // 3. Export ONLY the calculated bounding box area without any extra padding.
     const imageDataUrl = canvas.toDataURL({
-      format: "jpeg", // Use JPEG for better photo compression
-      quality: 0.9, // High quality
-      left: imageBounds.left,
-      top: imageBounds.top,
-      width: imageBounds.width,
-      height: imageBounds.height,
+      format: "jpeg",
+      quality: 0.9,
+      // --- THE FIX ---
+      // We now use the exact coordinates from the bounding box.
+      left: boundingBox.left,
+      top: boundingBox.top,
+      width: boundingBox.width,
+      height: boundingBox.height,
     });
 
-    // Pass the final image data to the parent component
+    // 4. Pass the final image data to the parent component
     onSave(imageDataUrl);
 
-    // Close the editor
+    // 5. Close the editor
     setIsEditorOpen(false);
+  };
+
+  // Add this new function to handle text creation
+  const handleAddText = () => {
+    const canvas = fabricCanvasRef.current;
+    if (!canvas) return;
+
+    // Create the text object
+    const text = new fabric.IText("New Text", {
+      // Place it in the center of the current view for predictability
+      left: canvas.getWidth() / 2,
+      top: canvas.getHeight() / 2,
+      originX: "center",
+      originY: "center",
+      fontSize: fontSize,
+      fill: brushColor,
+      fontFamily: "sans-serif",
+      padding: 7,
+      // Add a subtle stroke to make it visible on any background
+      stroke: "#ffffff",
+      strokeWidth: 0.5,
+      paintFirst: "stroke",
+    });
+
+    // Add it to the canvas
+    canvas.add(text);
+    // Make it the active object
+    canvas.setActiveObject(text);
+    // Immediately enter editing mode
+    text.enterEditing();
+    // Select all the default text so the user can just start typing
+    text.selectAll();
+
+    // Save this creation as a single, undoable action
+    saveState();
   };
 
   /**
@@ -574,7 +700,19 @@ export default function GlobalImageEditor({
       setIsEditorOpen(true);
     }
   };
+  // in FabricTest.tsx (run once, e.g. in a useEffect)
+  useEffect(() => {
+    const original = fabric.IText.prototype.initHiddenTextarea;
 
+    fabric.IText.prototype.initHiddenTextarea = function () {
+      original.call(this); // create the textarea as Fabric normally does
+
+      const dialogContent = document.getElementById("fabric-dialog-content");
+      if (dialogContent && this.hiddenTextarea) {
+        dialogContent.appendChild(this.hiddenTextarea); // move it inside the dialog
+      }
+    };
+  }, []);
   const isAspectRatioLocked = typeof config.aspectRatio === "number";
 
   // --- RENDER METHODS FOR UI PANELS ---
@@ -583,8 +721,6 @@ export default function GlobalImageEditor({
     const handleFilterClick = (filter: (typeof FILTERS)[0]) => {
       setActiveFilterName(filter.name);
       setAdjustmentValues(filter.values);
-      // This is a single, complete action, so save to history immediately
-      // We use a timeout to allow the state to update and the canvas to re-render first
       setTimeout(() => saveState(), 50);
     };
 
@@ -593,12 +729,10 @@ export default function GlobalImageEditor({
       value: number,
     ) => {
       setAdjustmentValues((prev) => ({ ...prev, [key]: value }));
-      // As soon as a slider is moved, it's a custom filter
       setActiveFilterName("Custom");
     };
 
     const handleSliderCommit = () => {
-      // A slider change is complete, save this state to history
       saveState();
     };
 
@@ -617,7 +751,6 @@ export default function GlobalImageEditor({
         </div>
         <div className="flex-1 space-y-6 overflow-y-auto p-6">
           {activeTab === "Crop" && (
-            // ... (Crop tab content remains the same)
             <>
               <div className="flex items-center justify-around">
                 <Button
@@ -669,7 +802,6 @@ export default function GlobalImageEditor({
                     src={imageSrc}
                     alt={f.name}
                     className="h-full w-full object-cover"
-                    // The thumbnail preview still uses CSS filters for performance
                     style={{
                       filter: `brightness(${f.values.brightness}%) contrast(${f.values.contrast}%) saturate(${f.values.saturation}%)`,
                     }}
@@ -691,9 +823,12 @@ export default function GlobalImageEditor({
                     {item}
                   </label>
                   <Slider
-                    value={[adjustmentValues[item]]}
-                    onValueChange={([val]) => handleSliderChange(item, val)}
-                    onValueCommit={handleSliderCommit} // Save to history on release
+                    key={item} // stable mount
+                    defaultValue={[adjustmentValues[item]]}
+                    onValueChange={([v]) => {
+                      liveValuesRef.current[item] = v;
+                    }}
+                    onValueCommit={([v]) => commit(item, v)} // single React update
                     min={item === "vignette" || item === "saturation" ? 0 : 50}
                     max={
                       item === "vignette"
@@ -709,7 +844,6 @@ export default function GlobalImageEditor({
             </>
           )}
           {activeTab === "Markup" && (
-            // ... (Markup tab content remains the same for now)
             <>
               <div className="flex gap-2">
                 <Button
@@ -750,16 +884,25 @@ export default function GlobalImageEditor({
                   />
                 </div>
               ) : (
-                <div className="space-y-2">
-                  <label className="block text-sm font-medium">Font Size</label>
-                  <Slider
-                    value={[fontSize]}
-                    onValueChange={([val]) => setFontSize(val)}
-                    min={12}
-                    max={128}
-                    step={1}
-                  />
-                  <Button variant="outline" className="w-full">
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium">
+                      Font Size
+                    </label>
+                    <Slider
+                      value={[fontSize]}
+                      onValueChange={([val]) => setFontSize(val)}
+                      min={12}
+                      max={128}
+                      step={1}
+                    />
+                  </div>
+                  {/* This is the new, explicit button for adding text */}
+                  <Button
+                    onClick={handleAddText}
+                    variant="outline"
+                    className="w-full"
+                  >
                     Add Text Box
                   </Button>
                 </div>
@@ -779,7 +922,6 @@ export default function GlobalImageEditor({
       </div>
     );
   };
-
   // Replace the entire CropControlPanel component with this one
   const CropControlPanel = () => {
     const handleAspectRatioChange = (ratio: number | null) => {
@@ -842,7 +984,10 @@ export default function GlobalImageEditor({
   return (
     <Dialog open={isEditorOpen} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="bg-card flex h-[98vh] max-w-6xl min-w-[95vw] flex-col gap-0 overflow-hidden p-0 md:h-[90vh] lg:min-w-[75vw] lg:flex-row">
+      <DialogContent
+        id="fabric-dialog-content"
+        className="bg-card flex h-[98vh] max-w-6xl min-w-[95vw] flex-col gap-0 overflow-hidden p-0 md:h-[90vh] lg:min-w-[75vw] lg:flex-row"
+      >
         {/* Main Editor View */}
         <div
           ref={canvasContainerCallbackRef}
