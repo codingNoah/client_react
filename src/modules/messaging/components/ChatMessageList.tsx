@@ -4,16 +4,18 @@ import ChatMessageItem from '@/modules/messaging/components/ChatMessageItem';
 
 interface ChatMessageListProps {
   chatMessages: ChatMessage[];
-  onLoadMore?: () => void; // For pagination/infinite scroll
+  onLoadMore?: () => void;
   hasMore?: boolean;
   isLoading?: boolean;
   isChatWindow: boolean;
 }
 
 const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, onLoadMore, hasMore, isLoading }) => {
-  // Placeholder for infinite scroll logic
-  // I can use a library or custom logic here
-  console.log(chatMessages);
+
+  const sortedMessages = React.useMemo(() => {
+    return [...chatMessages].sort((a, b) => b.timestamp - a.timestamp);
+  }, [chatMessages]);
+
   return (
     <div className="flex w-full flex-col-reverse gap-2 overflow-y-auto h-full px-2 py-4" style={{ scrollbarWidth: 'none' }}>
       {isLoading && <div className="text-center text-muted-foreground py-2">Loading...</div>}
@@ -25,12 +27,12 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatW
           Load more
         </button>
       )}
-      {chatMessages.map((msg, idx) => (
+      {sortedMessages.map((msg, idx) => (
         <ChatMessageItem
-          key={msg.id}
+          key={msg.messageId}
           chatMessage={msg}
           isChatWindow={isChatWindow}
-          previousSenderId={idx < chatMessages.length - 1 ? chatMessages[idx + 1].senderId : undefined}
+          previousSenderId={idx < sortedMessages.length - 1 ? sortedMessages[idx + 1].senderId : undefined}
         />
       ))}
     </div>

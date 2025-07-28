@@ -64,7 +64,7 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
   const handleSendMessage = async (text: string) => {
     const newMessage: ChatMessage = {
       chatId: thread.id,
-      senderId: "me",
+      senderId: TEST_USER_ID,
       messageId: nanoid(),
       recipientId: thread.id,
       message: text,
