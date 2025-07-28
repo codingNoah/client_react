@@ -1,3 +1,4 @@
+import { expertiseData } from "@/components/shared/ExpertiseSelect";
 import { z } from "zod";
 const propertyTypeSchema = z.object({
   single_family: z.boolean().optional(),
@@ -982,18 +983,86 @@ export const acquisitionsFormOptionsData = {
     ],
   },
 };
+// ... all your other schema imports
 
-export const expertiseSchema = z.object({
-  selected_expertise: z.string({
-    required_error: "Please select an expertise.",
-  }),
-  lead_generator: leadGeneratorSchema.optional(),
-  acquisition: acquisitionsSchema.optional(),
-  disposition: dispositionsSchema.optional(),
-  transaction_coordinator: transactionCoordinatorSchema.optional(),
-  lender: lenderSchema.optional(),
-  mls_agent: mlsAgentSchema.optional(),
-  underwriting: underwritingSchema.optional(),
+// --- Step 1: Define a schema for each possible selection ---
+const complexRoleValues = [
+  "acquisition",
+  "disposition",
+  "lead_generator",
+  "underwriting",
+  "lender",
+  "transaction_coordinator",
+  "mls_agent",
+] as const;
+
+// --- Step 2: Automatically generate the list of all other ("simple") roles ---
+const allExpertiseValues = Object.values(expertiseData).flatMap((group) =>
+  group.map((item) => item.value),
+);
+
+const simpleExpertiseValues = allExpertiseValues.filter(
+  (value) => !(complexRoleValues as readonly string[]).includes(value),
+) as [string, ...string[]]; // Type assertion for Zod's non-empty enum requirement
+// A. Schemas for the COMPLEX roles
+const acquisitionFormSchema = z.object({
+  selected_expertise: z.literal("acquisition"),
+  acquisition: acquisitionsSchema,
+});
+const dispositionFormSchema = z.object({
+  selected_expertise: z.literal("disposition"),
+  disposition: dispositionsSchema,
+});
+const leadGeneratorFormSchema = z.object({
+  selected_expertise: z.literal("lead_generator"),
+  lead_generator: leadGeneratorSchema,
+});
+const underwritingFormSchema = z.object({
+  selected_expertise: z.literal("underwriting"),
+  underwriting: underwritingSchema,
+});
+const lenderFormSchema = z.object({
+  selected_expertise: z.literal("lender"),
+  lender: lenderSchema,
+});
+const transactionCoordinatorFormSchema = z.object({
+  selected_expertise: z.literal("transaction_coordinator"),
+  transaction_coordinator: transactionCoordinatorSchema,
+});
+const mlsAgentFormSchema = z.object({
+  selected_expertise: z.literal("mls_agent"),
+  mls_agent: mlsAgentSchema,
 });
 
+// B. A SINGLE generic schema for ALL OTHER roles
+const simpleExpertiseFormSchema = z.object({
+  selected_expertise: z.enum(simpleExpertiseValues),
+});
+
+// --- Step 4: Assemble the final discriminated union ---
+export const expertiseSchema = z.discriminatedUnion(
+  "selected_expertise",
+  [
+    // List all your complex form schemas
+    acquisitionFormSchema,
+    dispositionFormSchema,
+    leadGeneratorFormSchema,
+    underwritingFormSchema,
+    lenderFormSchema,
+    transactionCoordinatorFormSchema,
+    mlsAgentFormSchema,
+
+    // Add the one generic schema that handles all other roles
+    simpleExpertiseFormSchema,
+  ],
+  // Custom error message for when nothing is selected
+  {
+    errorMap: (issue, ctx) => {
+      if (issue.code === "invalid_union_discriminator") {
+        return { message: "Please select an expertise." };
+      }
+      return { message: ctx.defaultError };
+    },
+  },
+);
 export type TExpertiseSchema = z.infer<typeof expertiseSchema>;

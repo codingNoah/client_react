@@ -11,8 +11,8 @@ import {
 } from "@/components/ui/select"; // Adjust the import path based on your project structure
 import { cn } from "@/lib/utils";
 
-// The data extracted from your HTML
-const expertiseData = {
+// The data extracted from your
+export const expertiseData = {
   "Deal Flow": [
     { title: "Acquisitions", value: "acquisition" },
     { title: "Buyer / Investor", value: "buyer" },

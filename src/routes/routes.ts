@@ -14,6 +14,7 @@ import { PublicProfile } from "@/modules/setting/Tabs/PublicProfile";
 import AccountSetting from "@/modules/setting/Tabs/AccountSetting";
 import Expertise from "@/modules/setting/Tabs/Expertise";
 import { ProfilePage } from "@/pages/ProfilePage";
+import NetworkingPage from "@/pages/NetworkPage";
 
 export const router = createBrowserRouter([
   {
@@ -58,6 +59,10 @@ export const router = createBrowserRouter([
       {
         path: "/rei-directory",
         Component: ReiDirectoryPage,
+      },
+      {
+        path: "/network",
+        Component: NetworkingPage,
       },
       {
         Component: SettingLayout,

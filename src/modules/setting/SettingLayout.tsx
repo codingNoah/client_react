@@ -118,15 +118,15 @@ export function SettingLayout() {
         // Desktop View: Horizontal tabs
         <div className="flex max-w-[90vw] items-center gap-6 overflow-auto">
           {SettingTabs.map((tab, index) => (
-            <>
-              <SettingTab tab={tab} key={tab.href} />
+            <div key={tab.href} className="flex items-center gap-6">
+              <SettingTab tab={tab} />
               {index < SettingTabs.length - 1 && (
                 <Separator
                   orientation="vertical"
                   className="bg-muted-foreground/40 h-6 w-[1px]"
                 />
               )}
-            </>
+            </div>
           ))}
         </div>
       )}

@@ -34,28 +34,54 @@ import { LoadingButton } from "@/components/shared/LoadingButton";
 import { Button } from "@/components/ui/button";
 import { FormPatternInput } from "@/components/shared/FormPatternInput";
 import { cn } from "@/lib/utils";
+import { selectCurrentUser } from "@/redux/api/auth/userSlice";
+import { useSelector } from "react-redux";
+import { useEffect } from "react";
 
 export function PublicProfile() {
+  const currentUser = useSelector(selectCurrentUser);
+
   const form = useForm<TPublicProfileSchema>({
     resolver: zodResolver(publicProfileSchema),
     // Provide default values to initialize the form state
     defaultValues: {
-      caption: "",
-      firstName: "Fuad",
-      lastName: "Muhe",
-      location: "",
-      email: "",
-      facebookLink: "",
-      instagramLink: "",
-      linkedinLink: "",
-      phoneNumber: "",
-      youtubeLink: "",
-      hidePhoneNumber: false,
-      hideEmail: false,
-      companyName: "",
+      caption: currentUser?.caption || "",
+      firstName: currentUser?.name.split(" ")[0] || "",
+      lastName: currentUser?.name.split(" ")[1] || "",
+      location: currentUser?.location || "",
+      email: currentUser?.email || "",
+      facebookLink: currentUser?.social_media.facebook || "",
+      instagramLink: currentUser?.social_media.instagram || "",
+      linkedinLink: currentUser?.social_media.linkedin || "",
+      phoneNumber: currentUser?.phone || "",
+      youtubeLink: currentUser?.social_media.youtube || "",
+      hidePhoneNumber: currentUser?.hide_number || false,
+      hideEmail: currentUser?.hide_email || false,
+      companyName: currentUser?.company_name || "",
       companyWebsite: "",
     },
   });
+
+  useEffect(() => {
+    if (currentUser) {
+      form.reset({
+        caption: currentUser.caption || "",
+        firstName: currentUser.name.split(" ")[0] || "",
+        lastName: currentUser.name.split(" ")[1] || "",
+        location: currentUser.location || "",
+        email: currentUser.email || "",
+        facebookLink: currentUser.social_media.facebook || "",
+        instagramLink: currentUser.social_media.instagram || "",
+        linkedinLink: currentUser.social_media.linkedin || "",
+        phoneNumber: currentUser.phone || "",
+        youtubeLink: currentUser.social_media.youtube || "",
+        hidePhoneNumber: currentUser.hide_number || false,
+        hideEmail: currentUser.hide_email || false,
+        companyName: currentUser.company_name || "",
+        companyWebsite: "",
+      });
+    }
+  }, [currentUser, form]);
 
   const onSubmit = async (data: TPublicProfileSchema) => {
     await new Promise((resolve) => setTimeout(resolve, 3000));
@@ -139,6 +165,7 @@ export function PublicProfile() {
                                   onValueChange={(values) => {
                                     field.onChange(values.value);
                                   }}
+                                  value={field.value}
                                   ref={field.ref}
                                   name={field.name}
                                   onBlur={field.onBlur}

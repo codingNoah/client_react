@@ -3,16 +3,18 @@ import { authApi } from "./api/auth/authApi";
 import authReducer from "./api/auth/userSlice";
 import messagingReducer from "./api/messaging/messagingSlice";
 import { messagingApi } from "./api/messaging/messagingApi";
+import { baseApi } from "./api/baseApi";
 
 export const store = configureStore({
   reducer: {
     [authApi.reducerPath]: authApi.reducer,
+    [baseApi.reducerPath]: baseApi.reducer,
     auth: authReducer,
     messaging: messagingReducer,
     [messagingApi.reducerPath]: messagingApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat([authApi.middleware, messagingApi.middleware]),
+    getDefaultMiddleware().concat([authApi.middleware, baseApi.middleware, messagingApi.middleware]),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

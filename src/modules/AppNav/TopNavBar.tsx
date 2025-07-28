@@ -35,6 +35,7 @@ import {
   DialogContent,
   DialogClose,
 } from "@/components/ui/dialog";
+import { selectCurrentUser } from "@/redux/api/auth/userSlice";
 
 // Custom SVG Icons (you can replace these with your own SVGs)
 const ChatIcon = () => (
@@ -223,6 +224,7 @@ const MessagingSection = () => {
 const MobileTopNavBar = () => {
   const { toggleMobileSidebar } = useSidebar();
   const { setTheme } = useTheme();
+  const currentUser = useSelector(selectCurrentUser);
   return (
     <header className="bg-card border-b px-4 py-2">
       <div className="flex items-center justify-between">
@@ -275,10 +277,10 @@ const MobileTopNavBar = () => {
                 </Avatar>
                 <div className="flex flex-1 flex-col">
                   <span className="text-popover-foreground">
-                    Phillip George
+                    {currentUser?.name}
                   </span>
                   <span className="text-muted-foreground text-xs">
-                    phillip@example.com
+                    {currentUser?.email}
                   </span>
                 </div>
               </DropdownMenuLabel>

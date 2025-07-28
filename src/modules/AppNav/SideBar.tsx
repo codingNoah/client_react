@@ -25,9 +25,11 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import MobileLogo from "@/assets/images/homedipo_icon.svg";
 import { useSidebar } from "@/context/SidebarContext";
 import { useDispatch, useSelector } from "react-redux";
-import { closeInbox, minimizeMobileChat} from "@/redux/api/messaging/messagingSlice";
+import {
+  closeInbox,
+  minimizeMobileChat,
+} from "@/redux/api/messaging/messagingSlice";
 import type { RootState } from "@/redux/store";
-
 
 // You should replace <a> with your router's <Link> component (e.g., from Next.js)
 
@@ -39,6 +41,12 @@ export function Sidebar() {
     setIsMobileSidebarOpen,
   } = useSidebar();
   const isMobile: boolean = useIsMobile();
+
+  const handleNavigate = () => {
+    if (isMobile) {
+      setIsMobileSidebarOpen(false);
+    }
+  };
 
   const sidebarContent = (
     <>
@@ -65,6 +73,7 @@ export function Sidebar() {
               key={link.title}
               link={link}
               isCollapsed={isCollapsed && !isMobile}
+              onNavigate={handleNavigate}
             />
           ))}
         </nav>
@@ -174,9 +183,11 @@ export function Sidebar() {
 function NavItem({
   link,
   isCollapsed,
+  onNavigate,
 }: {
   link: NavLink;
   isCollapsed: boolean;
+  onNavigate?: () => void;
 }) {
   const Icon = link.icon;
 
@@ -186,14 +197,19 @@ function NavItem({
   const dispatch = useDispatch();
   const isMobile = useIsMobile();
   const { inboxOpen } = useSelector((state: RootState) => state.messaging);
-  const { activeMobileChat } = useSelector((state: RootState) => state.messaging);
-  
+  const { activeMobileChat } = useSelector(
+    (state: RootState) => state.messaging,
+  );
+
   const handleClick = () => {
     if (isMobile && activeMobileChat) {
       dispatch(minimizeMobileChat());
     }
     if (isMobile && inboxOpen) {
       dispatch(closeInbox());
+    }
+    if (onNavigate) {
+      onNavigate();
     }
   };
 
@@ -277,7 +293,9 @@ function NavItem({
                 className={cn("h-10 justify-start pl-4 text-slate-600")}
                 asChild
               >
-                <Link to={item.url} onClick={handleClick}>{item.title}</Link>
+                <Link to={item.url} onClick={handleClick}>
+                  {item.title}
+                </Link>
               </Button>
             ))}
           </div>
@@ -286,7 +304,6 @@ function NavItem({
     );
   }
 
-  // If item is a simple link or a custom logo link
   return (
     <Button
       variant="ghost"
