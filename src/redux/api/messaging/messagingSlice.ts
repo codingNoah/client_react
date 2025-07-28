@@ -4,6 +4,7 @@ import type { Thread } from "@/modules/messaging/types/thread";
 import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
 import { nanoid } from "@reduxjs/toolkit";
 
+
 export interface ChatWindowState {
   thread: Thread;
   minimized?: boolean;
@@ -63,6 +64,7 @@ const messagingSlice = createSlice({
       action: PayloadAction<{ thread: Thread; expanded?: boolean }>,
     ) {
       const { thread, expanded } = action.payload;
+      console.log("openChat dispatching", thread);
       if (!state.openChats.some((c) => c.thread.id === thread.id)) {
         state.openChats.push({
           thread,
@@ -77,6 +79,8 @@ const messagingSlice = createSlice({
       ) {
         state.openWindows.push({ type: "chat", id: String(thread.id) });
       }
+
+      console.log("openChats finally", state.openChats);
     },
     closeChat(state, action: PayloadAction<string | number>) {
       state.openChats = state.openChats.filter(

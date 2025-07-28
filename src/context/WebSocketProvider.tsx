@@ -8,7 +8,7 @@ import {
   stopTyping,
 } from '@/redux/api/messaging/messagingSlice';
 import type { ChatMessage } from '@/modules/messaging/types/chatMessage';
-
+import { getOtherIdFromHashPair } from '@/lib/utils';
 // --- Types for Client -> Server actions ---
 type OutgoingAction =
   | { action: 'subscribe_to_presence'; payload: { userIds: string[] } }
@@ -47,6 +47,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 //   const token = useAppSelector((state) => state.auth.token);
 //  for testing purposes. 
     const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxNzhlY2QyOS03Yzk0LTRlYzgtYmM1Ny0yMDJmYjgwNTljZGYiLCJpYXQiOjE3NTMzNzY0OTZ9.H1E5A4sOEmC6SLCtSRrfynhqXQGJTrpp4iQ6fGwGXug"
+    const TEST_USER_ID = "178ecd29-7c94-4ec8-bc57-202fb8059cdf";
 
   const {
     sendJsonMessage,
@@ -66,7 +67,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     switch (event.type) {
       case 'one_to_one_message_new':
-        dispatch(appendMessageToThread({ threadId: event.payload.chatId, message: event.payload }));
+        dispatch(appendMessageToThread({ threadId: getOtherIdFromHashPair(TEST_USER_ID, event.payload.chatId), message: event.payload }));
         console.log("one to one message new", event.payload);
         break;
       case 'group_message_new':

@@ -7,7 +7,7 @@ import TriangleIndictor from "@/assets/images/triangle_indicator.svg?react";
 import MessageStart from "@/assets/images/edit.svg?react";
 import ReiIcon from "@/assets/images/homedipo_icon.svg?react";
 import SearchIcon from "@/assets/images/search_icon.svg?react";
-import type { Thread } from "./MessageListItem";
+import type { Thread } from "@/modules/messaging/types/thread";
 import { useAppDispatch, useAppSelector } from "@/redux/hook";
 import {
   openChat,
