@@ -103,3 +103,29 @@ export function getOtherIdFromHashPair(currentId: string, idPair: string): strin
 export const sortMessagesChronologically = (messages: ChatMessage[]): ChatMessage[] => {
   return [...messages].sort((a, b) => a.timestamp - b.timestamp);
 };
+
+
+export function getDefaultGroupNameFromUsers(
+  users: Array<{ name: string }>,
+  maxLength: number = 32
+): string {
+  if (!users || users.length === 0) return "New Group";
+  const names = users.map(u => u.name).filter(Boolean);
+  if (names.length === 0) return "New Group";
+  let groupName = "";
+  let count = 0;
+  for (let i = 0; i < names.length; i++) {
+    const nextName = names[i];
+    const tentative = groupName
+      ? `${groupName}, ${nextName}`
+      : nextName;
+
+    if (tentative.length > maxLength) break;
+    groupName = tentative;
+    count = i + 1;
+  }
+  if (count < names.length) {
+    groupName += "...";
+  }
+  return groupName || "New Group";
+}

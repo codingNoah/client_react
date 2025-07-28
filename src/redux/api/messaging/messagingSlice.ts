@@ -2,8 +2,8 @@ import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 import type { Thread } from "@/modules/messaging/types/thread";
 import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
-import { nanoid } from "@reduxjs/toolkit";
-import { sortMessagesChronologically } from "@/lib/utils";
+import { getDefaultGroupNameFromUsers, sortMessagesChronologically } from "@/lib/utils";
+import { messagingApi } from "./messagingApi"; // <-- Make sure this is imported
 
 
 export interface ChatWindowState {
@@ -355,61 +355,92 @@ export const {
   prependMessages,
 } = messagingSlice.actions;
 
-// Thunk to create a new thread and open it as a chat window
+// This is the new, more intelligent thunk
 export const createThread =
   ({
     type,
     users,
-    property,
     firstMessage,
     isMobile,
   }: {
-    type: "property" | "general";
+    type: "property" | "general" | "one-on-one";
     users: Array<{ id: string; name: string; avatar: string }>;
-    property?: any;
     firstMessage: string;
     isMobile?: boolean;
   }) =>
-  (dispatch: any) => {
-    // Generate a unique thread id
-    const threadId = nanoid();
-    // Compose thread name from users
-    const names = users.map((u) => u.name).join(", ");
-    // Compose avatars from users
-    const avatars = users.map((u) => u.avatar);
-    // Create thread object
-    const thread = {
-      id: threadId,
-      avatars,
-      names,
-      badgeIcon: "",
-      lastMessage: firstMessage,
-      lastMessageStatus: "sent" as const,
-      timestamp: new Date().getTime(),
-      unreadCount: 0,
-      messages: [
-        {
-          chatId: threadId,
-          messageId: nanoid(),
-          senderId: "me",
-          recipientId: users[0].id,
-          message: firstMessage,
+  async (dispatch: any, getState: any) => {
+    const myId = '178ecd29-7c94-4ec8-bc57-202fb8059cdf'
+
+    if (users.length === 1) {
+      const recipient = users[0];
+      if (!recipient) return;
+
+      try {
+        // A. Send the one-to-one message directly.
+        await dispatch(
+          messagingApi.endpoints.sendOneToOneMessage.initiate({
+            recipient: recipient.id,
+            message: firstMessage,
+          })
+        ).unwrap();
+
+        const tempThreadForUi: Thread = {
+          id: recipient.id, 
+          avatars: [recipient.avatar],
+          names: recipient.name,
+          lastMessage: firstMessage,
           timestamp: new Date().getTime(),
-          status: "sent" as const,
-        },
-      ],
-      type,
-      property,
-      users,
-    };
-    if (isMobile) {
-      dispatch(messagingSlice.actions.openMobileChat(thread));
-      dispatch(messagingSlice.actions.clearActiveMobileNewThreadType());
+          type: 'one-on-one',
+          messages: [],
+        };
+
+       
+        dispatch(closeNewThreadWindow());
+        if (isMobile) {
+          dispatch(openMobileChat(tempThreadForUi));
+          dispatch(clearActiveMobileNewThreadType());
+        } else {
+          dispatch(openChat({ thread: tempThreadForUi, expanded: true }));
+        }
+
+      } catch (error) {
+        console.error("Failed to send one-to-one message:", error);
+      }
+
     } else {
-      dispatch(messagingSlice.actions.openChat({ thread, expanded: true }));
+
+      const userIds = users.map((u) => u.id);
+      const allUserIds = [...new Set([...userIds, myId])]; 
+
+      try {
+        
+        const newGroupThread = await dispatch(
+          messagingApi.endpoints.createGroup.initiate({ initialMembers: allUserIds, name: getDefaultGroupNameFromUsers(users), propertyId: "general-message-thread" })
+        ).unwrap();
+
+        // B. If a first message exists, send it to the new group.
+        if (firstMessage.trim() && newGroupThread.id) {
+          await dispatch(
+            messagingApi.endpoints.sendGroupMessage.initiate({
+              groupId: newGroupThread.id,
+              content: firstMessage,
+            })
+          );
+        }
+        
+        
+        dispatch(closeNewThreadWindow());
+        if (isMobile) {
+          dispatch(openMobileChat(newGroupThread));
+          dispatch(clearActiveMobileNewThreadType());
+        } else {
+          dispatch(openChat({ thread: newGroupThread, expanded: true }));
+        }
+        
+      } catch (error) {
+        console.error("Failed to create group:", error);
+      }
     }
-    dispatch(messagingSlice.actions.closeNewThreadWindow());
-    dispatch(messagingSlice.actions.resetNewThreadType());
   };
 
 export default messagingSlice.reducer;

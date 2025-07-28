@@ -22,7 +22,7 @@ export interface PaginatedMessages {
 export const messagingApi = createApi({
   reducerPath: 'messagingApi',
   baseQuery: fetchBaseQuery({
-    baseUrl: 'http://localhost:3000',
+    baseUrl: 'https://message-service-dispo.onrender.com',
     prepareHeaders: (headers) => {
       headers.set('Authorization', `Bearer ${TEST_JWT}`);
       return headers;
