@@ -68,7 +68,7 @@ export function mapChatSummaryToThread(item: ChatSummaryListItem): Thread {
       badgeIcon: undefined,
       lastMessage: item.lastMessage,
       lastMessageStatus: undefined,
-      time: item.lastMessageTimestamp,
+      timestamp: item.lastMessageTimestamp,
       unreadCount: item.unreadCount,
       messages: [],
       type: 'one-on-one',
@@ -82,10 +82,29 @@ export function mapChatSummaryToThread(item: ChatSummaryListItem): Thread {
       badgeIcon: undefined,
       lastMessage: item.lastMessage,
       lastMessageStatus: undefined,
-      time: item.lastMessageTimestamp,
+      timestamp: item.lastMessageTimestamp,
       unreadCount: item.unreadCount,
       messages: [],
       type: 'general',
     };
   }
+}
+
+export function formatTimeForMessageItem(serverTimestamp: number | string | Date): string {
+  // Convert to Date object (assume serverTimestamp is UTC)
+  let date: Date;
+  if (typeof serverTimestamp === "string" || typeof serverTimestamp === "number") {
+    date = new Date(serverTimestamp);
+  } else {
+    date = serverTimestamp;
+  }
+
+  // Use user's local timezone to format as hours and minutes
+  // e.g., "14:05" or "2:05 PM" (24h or 12h format)
+  // We'll use 12h format with AM/PM for better readability
+  return date.toLocaleTimeString(undefined, {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
 }

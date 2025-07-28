@@ -14,7 +14,7 @@ export interface Thread {
   badgeIcon?: any;
   lastMessage: string;
   lastMessageStatus?: 'read' | 'unread' | 'sent';
-  time: string | number | Date;
+  timestamp: string | number | Date;
   unreadCount?: number;
   messages: any[];
   type: 'property' | 'general' | 'one-on-one';

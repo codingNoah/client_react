@@ -10,7 +10,7 @@ export interface Thread {
   badgeIcon?: React.ReactNode;
   lastMessage: string;
   lastMessageStatus?: "read" | "unread" | "sent";
-  time: string | number | Date;
+  timestamp: string | number | Date;
   unreadCount?: number;
   messages: ChatMessage[];
   type: "property" | "general" | "one-on-one";
@@ -26,7 +26,7 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
   badgeIcon,
   lastMessage,
   lastMessageStatus,
-  time,
+  timestamp,
   unreadCount,
   type,
   onClick,
@@ -70,7 +70,7 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
             />
           )}
           <span className="text-muted-foreground mb-1 text-xs">
-            {formatTime(time)}
+            {formatTime(timestamp)}
           </span>
         </span>
         {unreadCount ? (

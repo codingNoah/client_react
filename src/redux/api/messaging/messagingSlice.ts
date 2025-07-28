@@ -281,20 +281,16 @@ export const createThread =
       badgeIcon: "",
       lastMessage: firstMessage,
       lastMessageStatus: "sent" as const,
-      time: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
+      timestamp: new Date().getTime(),
       unreadCount: 0,
       messages: [
         {
-          id: nanoid(),
+          chatId: threadId,
+          messageId: nanoid(),
           senderId: "me",
-          content: firstMessage,
-          time: new Date().toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
+          recipientId: users[0].id,
+          message: firstMessage,
+          timestamp: new Date().getTime(),
           status: "sent" as const,
         },
       ],
