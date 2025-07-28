@@ -97,7 +97,7 @@ const ChatView: React.FC<ChatViewProps> = ({
         onMinimize={isMobile ? () => dispatch(minimizeMobileChat()) : onMinimize}
       />
       {/* Chat messages */}
-      <div className="message-list-scrollable flex-1 overflow-y-auto">
+      <div className="message-list-scrollable flex-1 min-h-0 overflow-y-auto">
         {isLoading && <div className="text-muted-foreground text-center py-2">Loading...</div>}
         <ChatMessageList isChatWindow={isChatWindow} chatMessages={data?.messages || []} />
       </div>
