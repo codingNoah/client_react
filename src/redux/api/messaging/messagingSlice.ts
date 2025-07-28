@@ -128,6 +128,7 @@ const messagingSlice = createSlice({
       }>,
     ) {
       const { threadId, message } = action.payload;
+     
       // Update openChats (desktop)
       const chat = state.openChats.find((c) => c.thread.id === threadId);
       if (chat) {

@@ -46,7 +46,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const dispatch = useAppDispatch();
 //   const token = useAppSelector((state) => state.auth.token);
 //  for testing purposes. 
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxYzZiYmU2MS04NWFlLTRlZWEtOGM4NS1kM2FiOWIxZWQ3NDAiLCJpYXQiOjE3NTMzNzI1MjV9.XfBWWrulYd4If48myWWvbU6AW1ehg9gOLLHlM9o0bzo"
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxNzhlY2QyOS03Yzk0LTRlYzgtYmM1Ny0yMDJmYjgwNTljZGYiLCJpYXQiOjE3NTMzNzY0OTZ9.H1E5A4sOEmC6SLCtSRrfynhqXQGJTrpp4iQ6fGwGXug"
 
   const {
     sendJsonMessage,
@@ -67,9 +67,11 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     switch (event.type) {
       case 'one_to_one_message_new':
         dispatch(appendMessageToThread({ threadId: event.payload.chatId, message: event.payload }));
+        console.log("one to one message new", event.payload);
         break;
       case 'group_message_new':
         dispatch(appendMessageToThread({ threadId: event.payload.groupId, message: event.payload.message }));
+        console.log("group message new", event.payload);
         break;
       case 'typing':
         dispatch(userTyping(event.payload));
