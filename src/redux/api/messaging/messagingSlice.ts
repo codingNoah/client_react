@@ -274,6 +274,29 @@ const messagingSlice = createSlice({
          }
       }
     },
+    prependMessages(state, action: PayloadAction<{ threadId: string | number; messages: ChatMessage[] }>) {
+      const { threadId, messages } = action.payload;
+      let messageList: ChatMessage[] | undefined;
+
+      const openChat = state.openChats.find(
+        (c) => String(c.thread.id) === String(threadId)
+      );
+
+      if (openChat) {
+        if (!openChat.thread.messages) openChat.thread.messages = [];
+        messageList = openChat.thread.messages;
+      } else if (
+        state.activeMobileChat &&
+        String(state.activeMobileChat.id) === String(threadId)
+      ) {
+        if (!state.activeMobileChat.messages) state.activeMobileChat.messages = [];
+        messageList = state.activeMobileChat.messages;
+      }
+
+      if (messageList) {
+        messageList.push(...messages);
+      }
+    },
   },
 });
 
@@ -310,6 +333,7 @@ export const {
   userTyping,
   stopTyping,
   updateMessageStatus,
+  prependMessages,
 } = messagingSlice.actions;
 
 // Thunk to create a new thread and open it as a chat window

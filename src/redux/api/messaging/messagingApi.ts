@@ -1,5 +1,6 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { ChatSummaryListItem } from "@/modules/messaging/types/chatSummary";
+import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
 
 const TEST_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6IjE3OGVjZDI5LTdjOTQtNGVjOC1iYzU3LTIwMmZiODA1OWNkZiJ9.wkmRF9QEDuomTlGaGDYzP5orYLav0O7V4rQaobP316E";
 const TEST_USER_ID = "178ecd29-7c94-4ec8-bc57-202fb8059cdf";
@@ -9,10 +10,19 @@ interface ChatSummaryResponse {
   lastEvaluatedKey?: Record<string, any>;
 }
 
+export interface PaginatedMessages {
+  messages: ChatMessage[];
+  lastEvaluatedKey?: {
+    chatId: string;
+    messageId: string;
+  };
+}
+
+
 export const messagingApi = createApi({
   reducerPath: 'messagingApi',
   baseQuery: fetchBaseQuery({
-    baseUrl: 'https://message-service-dispo.onrender.com',
+    baseUrl: 'http://localhost:3000',
     prepareHeaders: (headers) => {
       headers.set('Authorization', `Bearer ${TEST_JWT}`);
       return headers;
@@ -35,12 +45,31 @@ export const messagingApi = createApi({
       providesTags: ['Threads'],
     }),
 
-    getOneToOneChats: builder.query<{ messages: any[] }, { recipientId: string; limit?: number }>({
-      query: ({ recipientId, limit = 50 }) => ({
-        url: `/chat/${TEST_USER_ID}/${recipientId}?limit=${limit}`,
-        method: 'GET',
-      }),
-      providesTags: ['Messages'],
+    // --- Modify the getOneToOneChats endpoint ---
+    getOneToOneChats: builder.query<
+      PaginatedMessages, // Use the new return type
+      {
+        senderId: string;
+        recipientId: string;
+        limit?: number;
+        chatId?: string;
+        messageId?: string;
+      }
+    >({
+      query: ({ senderId, recipientId, limit = 20, chatId, messageId }) => {
+        const params: Record<string, any> = { limit };
+        // Only add pagination params if they exist
+        if (chatId) params.chatId = chatId;
+        if (messageId) params.messageId = messageId;
+        senderId = TEST_USER_ID;
+        return {
+          url: `/chat/${senderId}/${recipientId}`,
+          params,
+        };
+      },
+      providesTags: (result, error, { recipientId }) => [
+        { type: "Messages", id: recipientId },
+      ],
     }),
     getGroupMessages: builder.query<{ messages: any[] }, { groupId: string }>({
       query: ({ groupId }) => ({
@@ -88,9 +117,10 @@ export const messagingApi = createApi({
 export const {
   useGetChatSummariesQuery,
   useGetOneToOneChatsQuery,
-  useGetGroupMessagesQuery,
+  useLazyGetGroupMessagesQuery,
   useSendOneToOneMessageMutation,
   useCreateGroupMutation,
   useSendGroupMessageMutation,
+  useLazyGetOneToOneChatsQuery, 
 } = messagingApi;
 

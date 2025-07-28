@@ -1,15 +1,16 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import ChatViewHeader from "@/modules/messaging/components/ChatViewHeader";
 import ChatInput from "@/modules/messaging/components/ChatInput";
 import { nanoid } from '@reduxjs/toolkit';
 import ChatMessageList from "@/modules/messaging/components/ChatMessageList";
-import { useGetOneToOneChatsQuery, useSendOneToOneMessageMutation, useGetGroupMessagesQuery, useSendGroupMessageMutation } from "@/redux/api/messaging/messagingApi";
-import { appendMessageToThread, setMessagesForThread, clearMessagesForThread } from "@/redux/api/messaging/messagingSlice";
+import { useLazyGetOneToOneChatsQuery, useSendOneToOneMessageMutation, useLazyGetGroupMessagesQuery, useSendGroupMessageMutation } from "@/redux/api/messaging/messagingApi";
+import { appendMessageToThread, setMessagesForThread, clearMessagesForThread, prependMessages } from "@/redux/api/messaging/messagingSlice";
 import type { RootState } from "@/redux/store";
 import type { Thread } from "@/modules/messaging/types/thread";
 import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
 import { getOtherIdFromHashPair } from "@/lib/utils";
+import type { PaginatedMessages } from '@/redux/api/messaging/messagingApi';
 
 
 interface ChatViewProps {
@@ -24,23 +25,54 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
   const dispatch = useDispatch();
   const TEST_USER_ID = "178ecd29-7c94-4ec8-bc57-202fb8059cdf";
 
-  const { data: apiResponse, isLoading } = thread.type === "one-on-one" ? useGetOneToOneChatsQuery({
-    recipientId: thread.id,
-    limit: 50, 
-  }) : useGetGroupMessagesQuery({
-    groupId: thread.id,
-  });
 
+  const [cursor, setCursor] = useState<{ chatId: string; messageId: string } | null>(null);
+  const [hasMore, setHasMore] = useState(true);
 
-  useEffect(() => {
-    if (apiResponse?.messages) {
-      dispatch(setMessagesForThread({ threadId: thread.id, messages: apiResponse.messages }));
+  const [triggerGetMessages, { isFetching }] = thread.type === 'one-on-one' 
+    ? useLazyGetOneToOneChatsQuery() 
+    : useLazyGetGroupMessagesQuery();
+
+  
+  const loadMessages = useCallback(async (currentCursor: typeof cursor) => {
+    if (isFetching || !hasMore) return;
+
+    const queryArgs = {
+      recipientId: thread.id, // Or groupId for groups
+      groupId: thread.id,
+      limit: 20,
+      chatId: currentCursor?.chatId,
+      messageId: currentCursor?.messageId,
+    };
+    
+    try {
+      // Add 'as PaginatedMessages' to explicitly type the response
+      const response = await triggerGetMessages(queryArgs as any).unwrap() as PaginatedMessages; 
+      
+      const messages = response.messages || [];
+      const nextCursor = response.lastEvaluatedKey || null;
+      
+      if (currentCursor) {
+        dispatch(prependMessages({ threadId: thread.id, messages }));
+      } else {
+        dispatch(setMessagesForThread({ threadId: thread.id, messages }));
+      }
+
+      setCursor(nextCursor);
+      setHasMore(!!nextCursor);
+    } catch (err) {
+      console.error('Failed to fetch messages:', err);
+      setHasMore(false);
     }
-
+  }, [thread.id, thread.type, triggerGetMessages, dispatch, isFetching, hasMore]);
+  
+  // --- Initial message load ---
+  useEffect(() => {
+    loadMessages(null);
     return () => {
       dispatch(clearMessagesForThread({ threadId: thread.id }));
     };
-  }, [apiResponse, thread.id, dispatch]);
+  }, [thread.id]); // Re-fetch if thread changes
 
   const messages = useSelector((state: RootState) => {
     const openChat = state.messaging.openChats.find(c => c.thread.id === thread.id);
@@ -81,7 +113,7 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
     }
   };
   
-  const chatInputRef = useRef<HTMLTextAreaElement>(null);
+  const chatInputRef = React.useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     chatInputRef.current?.focus();
   }, [thread?.id]);
@@ -94,11 +126,13 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
         onBack={onBack}
         onMinimize={onMinimize}
       />
-      <div className="message-list-scrollable flex-1 min-h-0 overflow-y-auto">
+      <div id="message-list-scrollable" className="flex-1 min-h-0 overflow-y-auto">
         <ChatMessageList
           isChatWindow={isChatWindow}
           chatMessages={messages}
-          isLoading={isLoading && messages.length === 0}
+          isLoading={isFetching}
+          hasMore={hasMore}
+          onLoadMore={() => loadMessages(cursor)}
         />
       </div>
       <div className="px-3 py-2">
