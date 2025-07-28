@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useMemo, useEffect } from 'react';
 import useWebSocket, { ReadyState } from 'react-use-websocket';
-import { useAppDispatch, useAppSelector } from '@/redux/hook';
+import { useAppDispatch } from '@/redux/hook';
 import {
   appendMessageToThread,
   updateMessageStatus,
@@ -44,7 +44,9 @@ const WebSocketContext = createContext<WSContextType | null>(null);
 
 export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const dispatch = useAppDispatch();
-  const token = useAppSelector((state) => state.auth.token);
+//   const token = useAppSelector((state) => state.auth.token);
+//  for testing purposes. 
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxYzZiYmU2MS04NWFlLTRlZWEtOGM4NS1kM2FiOWIxZWQ3NDAiLCJpYXQiOjE3NTMzNzI1MjV9.XfBWWrulYd4If48myWWvbU6AW1ehg9gOLLHlM9o0bzo"
 
   const {
     sendJsonMessage,
@@ -53,7 +55,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   } = useWebSocket(import.meta.env.VITE_WS_URL!, {
     share: true,
     shouldReconnect: () => true,
-    queryParams: { token: token?.accessToken || '' },
+    queryParams: { token: token || '' },
     onOpen: () => console.log('WebSocket connection established.'),
     onClose: () => console.log('WebSocket connection closed.'),
   });
