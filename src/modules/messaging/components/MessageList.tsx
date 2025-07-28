@@ -1,6 +1,7 @@
 import MessageListItem from "./MessageListItem";
 import InfiniteScroll from 'react-infinite-scroll-component';
 import type { MessageListItemProps } from "./MessageListItem";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface MessageListProps {
   threads: MessageListItemProps[];
@@ -19,11 +20,12 @@ const MessageList: React.FC<MessageListProps> = ({
 }) => {
   // Fix for mobile scroll: use min-h-0 on flex parent, and avoid h-full on mobile
   // h-[45rem] for desktop, min-h-0 and flex-1 for mobile
+  const isMobile = useIsMobile();
   return (
     <div
       id="scrollable-chat-list"
-      className="overflow-y-auto pb-4 flex-1 min-h-0 md:h-[45rem]"
-      style={{ scrollbarWidth: "none" }}
+      className="overflow-y-auto pb-4 md:h-[45rem]"
+      style={{ scrollbarWidth: "none", height: isMobile ? "calc(100vh - 10rem)" : "" }}
     >
       <InfiniteScroll
         dataLength={threads.length}
