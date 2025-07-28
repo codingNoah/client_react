@@ -1,6 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
-import type { Thread } from "@/modules/messaging/components/MessageListItem";
+import type { Thread } from "@/modules/messaging/types/thread";
 import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
 import { nanoid } from "@reduxjs/toolkit";
 
@@ -220,8 +220,34 @@ const messagingSlice = createSlice({
     dismissMobileChat(state, action: PayloadAction<string | number>) {
       state.minimizedMobileChats = state.minimizedMobileChats.filter(t => t.id !== action.payload);
     },
-    
+
     // --- Add these new reducers ---
+    setMessagesForThread(state, action: PayloadAction<{ threadId: string | number; messages: ChatMessage[] }>) {
+      const { threadId, messages } = action.payload;
+
+      // Handle desktop chats
+      const openChat = state.openChats.find(c => c.thread.id === threadId);
+      if (openChat) {
+        openChat.thread.messages = messages;
+        return; // Exit early if we found the desktop chat
+      }
+
+      // Handle active mobile chat
+      if (state.activeMobileChat && state.activeMobileChat.id === threadId) {
+        state.activeMobileChat.messages = messages;
+      }
+    },
+
+    clearMessagesForThread(state, action: PayloadAction<{ threadId: string | number }>) {
+        const { threadId } = action.payload;
+        const chat = state.openChats.find(c => c.thread.id === threadId);
+        if (chat) {
+            chat.thread.messages = [];
+        }
+        if (state.activeMobileChat?.id === threadId) {
+            state.activeMobileChat.messages = [];
+        }
+    },
     userTyping(state, action: PayloadAction<{ chatId: string; senderId: string; chatType: string }>) {
       const { chatId, senderId, chatType } = action.payload;
       state.typing[chatId] = { senderId, chatType };
@@ -278,6 +304,8 @@ export const {
   restoreMobileChat,
   dismissMobileChat,
   // --- Export new actions ---
+  setMessagesForThread,
+  clearMessagesForThread,
   userTyping,
   stopTyping,
   updateMessageStatus,

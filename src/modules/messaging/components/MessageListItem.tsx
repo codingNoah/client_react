@@ -1,20 +1,8 @@
 import React from "react";
 import UserProfileCluster from "@/components/shared/UserProfileCluster";
 import Eye from "@/assets/images/eye.svg";
-import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
 import { formatTime } from "@/lib/utils";
-export interface Thread {
-  id: string;
-  avatars: string[];
-  names: string;
-  badgeIcon?: React.ReactNode;
-  lastMessage: string;
-  lastMessageStatus?: "read" | "unread" | "sent";
-  timestamp: string | number | Date;
-  unreadCount?: number;
-  messages: ChatMessage[];
-  type: "property" | "general" | "one-on-one";
-}
+import type { Thread } from "@/modules/messaging/types/thread";
 
 export interface MessageListItemProps extends Thread {
   onClick?: () => void;

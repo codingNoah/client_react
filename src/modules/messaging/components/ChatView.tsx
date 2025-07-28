@@ -1,19 +1,14 @@
+import React, { useEffect, useRef } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import ChatViewHeader from "@/modules/messaging/components/ChatViewHeader";
 import ChatInput from "@/modules/messaging/components/ChatInput";
-import type { Thread } from "./MessageListItem";
-import { useSelector, useDispatch } from "react-redux";
-import { appendMessageToThread } from "@/redux/api/messaging/messagingSlice";
-import { minimizeMobileChat } from "@/redux/api/messaging/messagingSlice";
+import { nanoid } from '@reduxjs/toolkit';
 import ChatMessageList from "@/modules/messaging/components/ChatMessageList";
+import { useGetOneToOneChatsQuery, useSendOneToOneMessageMutation } from "@/redux/api/messaging/messagingApi";
+import { appendMessageToThread, setMessagesForThread, clearMessagesForThread } from "@/redux/api/messaging/messagingSlice";
 import type { RootState } from "@/redux/store";
+import type { Thread } from "@/modules/messaging/types/thread";
 import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
-import React, { useRef, useEffect } from "react";
-import {
-  useGetOneToOneChatsQuery,
-  useSendOneToOneMessageMutation,
-  useGetGroupMessagesQuery,
-  useSendGroupMessageMutation,
-} from "@/redux/api/messaging/messagingApi";
 
 interface ChatViewProps {
   thread: Thread;
@@ -23,85 +18,86 @@ interface ChatViewProps {
   isChatWindow: boolean;
 }
 
-const ChatView: React.FC<ChatViewProps> = ({
-  thread,
-  onBack,
-  isMobile,
-  onMinimize,
-  isChatWindow,
-}) => {
+const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimize, isChatWindow }) => {
   const dispatch = useDispatch();
 
-  // Get the up-to-date thread from Redux (by id)
-  const reduxThread = useSelector((state: RootState) => {
-    if (isMobile) {
-      return state.messaging.activeMobileChat;
-    } else {
-      return state.messaging.openChats.find((c) => c.thread.id === thread.id)
-        ?.thread;
-    }
+  // 1. Fetch historical messages from the API
+  //    (Assuming one-on-one for this example)
+  const { data: apiResponse, isLoading } = useGetOneToOneChatsQuery({
+    recipientId: thread.id,
+    limit: 50, // or manage this with pagination state
   });
-  const messages = reduxThread?.messages || [];
 
-  // Determine which hooks to use based on thread type
-  let data, isLoading;
-  let sendMessageMutation: any;
-  if (thread.type === "one-on-one") {
-    // @ts-ignore
-    ({ data, isLoading } = useGetOneToOneChatsQuery({
-      recipientId: thread.id,
-      limit: 50,
-    }) || {});
-    [sendMessageMutation] = useSendOneToOneMessageMutation();
-  } else if (thread.type === "general") {
-    // @ts-ignore
-    ({ data, isLoading } = useGetGroupMessagesQuery({
-      groupId: thread.id,
-    }) || {});
-    [sendMessageMutation] = useSendGroupMessageMutation();
-  }
+  // 2. When API data arrives, dispatch it to the Redux store.
+  useEffect(() => {
+    if (apiResponse?.messages) {
+      dispatch(setMessagesForThread({ threadId: thread.id, messages: apiResponse.messages }));
+    }
 
-  // Optionally, you could use the fetched data to update the messages in Redux here
+    // Optional: Clear messages when the chat view is unmounted
+    return () => {
+      dispatch(clearMessagesForThread({ threadId: thread.id }));
+    };
+  }, [apiResponse, thread.id, dispatch]);
 
+  // 3. Select the messages for the current thread from the Redux store.
+  //    This is now the single source of truth for the UI.
+  const messages = useSelector((state: RootState) => {
+    // Check desktop chats first
+    const openChat = state.messaging.openChats.find(c => c.thread.id === thread.id);
+    if (openChat) {
+      return openChat.thread.messages ?? [];
+    }
+
+    // Then, check the active mobile chat
+    const mobileChat = state.messaging.activeMobileChat;
+    if (mobileChat && mobileChat.id === thread.id) {
+      return mobileChat.messages ?? [];
+    }
+    
+    return []; // Fallback to an empty array
+  });
+
+  // 4. Handle sending new messages (optimistic update)
+  const [sendMessageMutation] = useSendOneToOneMessageMutation();
   const handleSendMessage = async (text: string) => {
     const newMessage: ChatMessage = {
-      id: Date.now().toString(),
+      chatId: thread.id,
       senderId: "me",
+      messageId: nanoid(),
+      recipientId: thread.id,
       message: text,
-      time: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
+      timestamp: new Date().getTime(),
       status: "pending",
     };
-    dispatch(
-      appendMessageToThread({ threadId: thread.id!, message: newMessage }),
-    );
+    // This correctly dispatches to Redux for an instant UI update.
+    dispatch(appendMessageToThread({ threadId: thread.id, message: newMessage }));
+    // Then sends to the server
+    await sendMessageMutation({ recipientId: thread.id, message: text });
   };
-
-  // Ref and effect to focus ChatInput when chat opens or thread changes
+  
   const chatInputRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
-    if (chatInputRef.current) {
-      chatInputRef.current.focus();
-    }
+    chatInputRef.current?.focus();
   }, [thread?.id]);
 
   return (
     <div className="bg-card flex h-full w-full flex-col rounded-tl-[1rem] rounded-tr-[1rem]">
-      {/* Header */}
       <ChatViewHeader
         thread={thread}
         isMobile={isMobile}
         onBack={onBack}
-        onMinimize={isMobile ? () => dispatch(minimizeMobileChat()) : onMinimize}
+        onMinimize={onMinimize}
       />
-      {/* Chat messages */}
       <div className="message-list-scrollable flex-1 min-h-0 overflow-y-auto">
-        {isLoading && <div className="text-muted-foreground text-center py-2">Loading...</div>}
-        <ChatMessageList isChatWindow={isChatWindow} chatMessages={data?.messages || []} />
+        {/* 5. Pass the Redux-managed messages to the list component */}
+        <ChatMessageList
+          isChatWindow={isChatWindow}
+          chatMessages={messages}
+          isLoading={isLoading && messages.length === 0}
+          // hasMore and onLoadMore can be wired up to fetch next page from API
+        />
       </div>
-      {/* Input area */}
       <div className="px-3 py-2">
         <ChatInput ref={chatInputRef} onSendMessage={handleSendMessage} />
       </div>

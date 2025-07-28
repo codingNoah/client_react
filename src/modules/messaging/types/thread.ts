@@ -1,3 +1,5 @@
+import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
+
 export interface PropertyThread {
   compositeUserPropertyId: string;
   groupId: string;
@@ -8,16 +10,16 @@ export interface PropertyThread {
 
 // Thread type definition (move from MessageListItem.tsx or chatMessage.ts if not already present)
 export interface Thread {
-  id?: string | number;
+  id: string;
   avatars: string[];
   names: string;
-  badgeIcon?: any;
+  badgeIcon?: React.ReactNode;
   lastMessage: string;
-  lastMessageStatus?: 'read' | 'unread' | 'sent';
+  lastMessageStatus?: "read" | "unread" | "sent";
   timestamp: string | number | Date;
   unreadCount?: number;
-  messages: any[];
-  type: 'property' | 'general' | 'one-on-one';
+  messages: ChatMessage[];
+  type: "property" | "general" | "one-on-one";
 }
 
 
