@@ -23,6 +23,7 @@ interface MessagingState {
   newThreadWindowMinimized: boolean;
   newThreadType: "property" | "general" | null;
   minimizedMobileChats: Thread[];
+  typing: Record<string, { senderId: string, chatType: string } | undefined>;
 }
 
 const initialState: MessagingState = {
@@ -36,6 +37,7 @@ const initialState: MessagingState = {
   newThreadWindowMinimized: false,
   newThreadType: null,
   minimizedMobileChats: [],
+  typing: {},
 };
 
 const messagingSlice = createSlice({
@@ -218,6 +220,32 @@ const messagingSlice = createSlice({
     dismissMobileChat(state, action: PayloadAction<string | number>) {
       state.minimizedMobileChats = state.minimizedMobileChats.filter(t => t.id !== action.payload);
     },
+    
+    // --- Add these new reducers ---
+    userTyping(state, action: PayloadAction<{ chatId: string; senderId: string; chatType: string }>) {
+      const { chatId, senderId, chatType } = action.payload;
+      state.typing[chatId] = { senderId, chatType };
+    },
+    stopTyping(state, action: PayloadAction<{ chatId: string }>) {
+      delete state.typing[action.payload.chatId];
+    },
+    updateMessageStatus(state, action: PayloadAction<{ messageId: string; status: 'delivered' | 'read' }>) {
+      const { messageId, status } = action.payload;
+      // Find the chat and the message to update
+      for (const chat of state.openChats) {
+        const message = chat.thread.messages.find(m => m.messageId === messageId);
+        if (message && message.status !== 'read') { // Don't downgrade from read to delivered
+          message.status = status;
+          break;
+        }
+      }
+      if (state.activeMobileChat) {
+         const message = state.activeMobileChat.messages.find(m => m.messageId === messageId);
+         if (message && message.status !== 'read') {
+            message.status = status;
+         }
+      }
+    },
   },
 });
 
@@ -249,6 +277,10 @@ export const {
   minimizeMobileChat,
   restoreMobileChat,
   dismissMobileChat,
+  // --- Export new actions ---
+  userTyping,
+  stopTyping,
+  updateMessageStatus,
 } = messagingSlice.actions;
 
 // Thunk to create a new thread and open it as a chat window
