@@ -51,13 +51,13 @@ export const messagingApi = createApi({
     }),
    
 
-    sendOneToOneMessage: builder.mutation<any, { recipientId: string; message: string }>({
-      query: ({ recipientId, message }) => ({
+    sendOneToOneMessage: builder.mutation<any, { recipient: string; message: string }>({
+      query: ({ recipient, message }) => ({
         url: '/chat',
         method: 'POST',
         body: {
-          senderId: TEST_USER_ID,
-          recipientId,
+          sender: TEST_USER_ID,
+          recipient,
           message,
         },
       }),

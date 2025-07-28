@@ -9,7 +9,6 @@ export interface ChatWindowState {
   minimized?: boolean;
   expanded?: boolean;
   type: "property" | "general" | "one-on-one";
-  // Optionally: position, zIndex, etc.
 }
 
 interface MessagingState {
@@ -88,7 +87,6 @@ const messagingSlice = createSlice({
       );
     },
     focusChat(state, action: PayloadAction<string | number>) {
-      // Move chat to end (top/front)
       const idx = state.openChats.findIndex(
         (c) => c.thread.id === action.payload,
       );
@@ -122,7 +120,6 @@ const messagingSlice = createSlice({
       const chat = state.openChats.find((c) => c.thread.id === action.payload);
       if (chat) chat.minimized = false;
     },
-    // Append a message to a thread by threadId
     appendMessageToThread(
       state,
       action: PayloadAction<{
@@ -303,7 +300,6 @@ export const {
   minimizeMobileChat,
   restoreMobileChat,
   dismissMobileChat,
-  // --- Export new actions ---
   setMessagesForThread,
   clearMessagesForThread,
   userTyping,
