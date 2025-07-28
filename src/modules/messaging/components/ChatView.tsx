@@ -11,6 +11,7 @@ import type { Thread } from "@/modules/messaging/types/thread";
 import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
 import { getOtherIdFromHashPair } from "@/lib/utils";
 import type { PaginatedMessages } from '@/redux/api/messaging/messagingApi';
+import { transformMessageToChatMessage } from '@/lib/messageTransformer'; // <-- Import the transformer
 
 
 interface ChatViewProps {
@@ -46,16 +47,18 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
     };
     
     try {
-      // Add 'as PaginatedMessages' to explicitly type the response
       const response = await triggerGetMessages(queryArgs as any).unwrap() as PaginatedMessages; 
       
-      const messages = response.messages || [];
+      // --- Transform the raw messages before dispatching ---
+      const rawMessages = response.messages || [];
+      const transformedMessages = rawMessages.map(transformMessageToChatMessage);
+
       const nextCursor = response.lastEvaluatedKey || null;
       
       if (currentCursor) {
-        dispatch(prependMessages({ threadId: thread.id, messages }));
+        dispatch(prependMessages({ threadId: thread.id, messages: transformedMessages }));
       } else {
-        dispatch(setMessagesForThread({ threadId: thread.id, messages }));
+        dispatch(setMessagesForThread({ threadId: thread.id, messages: transformedMessages }));
       }
 
       setCursor(nextCursor);

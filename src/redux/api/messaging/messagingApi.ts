@@ -1,6 +1,6 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { ChatSummaryListItem } from "@/modules/messaging/types/chatSummary";
-import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
+import type { RawGroupMessage, RawOneToOneMessage } from '@/lib/messageTransformer'; // <-- Import the raw types
 
 const TEST_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6IjE3OGVjZDI5LTdjOTQtNGVjOC1iYzU3LTIwMmZiODA1OWNkZiJ9.wkmRF9QEDuomTlGaGDYzP5orYLav0O7V4rQaobP316E";
 const TEST_USER_ID = "178ecd29-7c94-4ec8-bc57-202fb8059cdf";
@@ -11,7 +11,7 @@ interface ChatSummaryResponse {
 }
 
 export interface PaginatedMessages {
-  messages: ChatMessage[];
+  messages: (RawGroupMessage | RawOneToOneMessage)[]; // <-- Use a union type
   lastEvaluatedKey?: {
     chatId: string;
     messageId: string;
