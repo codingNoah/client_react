@@ -369,7 +369,7 @@ export const createThread =
     isMobile?: boolean;
   }) =>
   async (dispatch: any, getState: any) => {
-    const myId = '178ecd29-7c94-4ec8-bc57-202fb8059cdf'
+    const myId = '178ecd29-7c94-4ec8-bc57-202fb8059cdf'; // Replace with dynamic user ID later
 
     if (users.length === 1) {
       const recipient = users[0];
@@ -414,11 +414,25 @@ export const createThread =
 
       try {
         
-        const newGroupThread = await dispatch(
-          messagingApi.endpoints.createGroup.initiate({ initialMembers: allUserIds, name: getDefaultGroupNameFromUsers(users), propertyId: "general-message-thread" })
+        const apiResponse = await dispatch(
+          messagingApi.endpoints.createGroup.initiate({ 
+            initialMembers: allUserIds, 
+            name: getDefaultGroupNameFromUsers(users), 
+            propertyId: "general-message-thread" 
+          })
         ).unwrap();
 
-        // B. If a first message exists, send it to the new group.
+        const newGroupThread: Thread = {
+          id: apiResponse.groupId, 
+          avatars: users.map(u => u.avatar), 
+          names: apiResponse.name, 
+          lastMessage: firstMessage.trim() || "Group created",
+          timestamp: apiResponse.createdAt,
+          type: 'general', 
+          messages: [], 
+        };
+
+        
         if (firstMessage.trim() && newGroupThread.id) {
           await dispatch(
             messagingApi.endpoints.sendGroupMessage.initiate({

@@ -73,7 +73,7 @@ export const messagingApi = createApi({
     }),
     getGroupMessages: builder.query<{ messages: any[] }, { groupId: string }>({
       query: ({ groupId }) => ({
-        url: `/group/message/${groupId}`,
+        url: `/group/message/${encodeURIComponent(groupId)}`,
         method: 'GET',
       }),
       providesTags: ['Messages'],
