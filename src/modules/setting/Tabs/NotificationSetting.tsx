@@ -195,7 +195,7 @@ export const NotificationSettings = () => {
 
   if (isLoadingPreferences) {
     return (
-      <div className="bg-card p-4 md:p-8">
+      <div className="bg-card p-4 lg:p-8">
         <div className="flex flex-col gap-6">
           <Skeleton className="h-8 w-1/3" />
           <Skeleton className="h-20 w-full" />
@@ -206,7 +206,7 @@ export const NotificationSettings = () => {
   }
 
   return (
-    <div className="bg-card p-4 md:p-8">
+    <div className="bg-card p-4 lg:p-8">
       <div className="flex flex-col gap-8">
         <header>
           <h1 className="text-card-foreground text-lg font-bold">
@@ -217,7 +217,7 @@ export const NotificationSettings = () => {
           </p>
         </header>
         <div className="rounded-lg border">
-          <div>
+          <div className="hidden lg:block">
             <div className="bg-accent/40 flex items-center justify-between p-4">
               <div>Notification Type </div>
               <div className="ml-24 flex items-center gap-12 text-sm">
@@ -231,7 +231,7 @@ export const NotificationSettings = () => {
               <div></div>
             </div>
           </div>
-          <div className="max-h-[calc(100vh-27.5rem)] overflow-y-auto">
+          <div className="max-h-[calc(100vh-23.9rem)] overflow-y-auto lg:max-h-[calc(100vh-27.5rem)]">
             {notificationUIData.map((categoryUI) => {
               const sectionKey = categoryUI.key as TNotificationSectionKey;
               // For each category, we derive its specific state from the global state.
