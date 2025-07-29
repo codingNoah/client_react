@@ -39,6 +39,7 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
     if (isFetching || !hasMore) return;
 
     const queryArgs = {
+      senderId: user?.id || '',
       recipientId: thread.id, // Or groupId for groups
       groupId: thread.id,
       limit: 20,

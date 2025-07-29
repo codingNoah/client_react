@@ -51,7 +51,7 @@ const MessageList: React.FC<MessageListProps> = ({
         {isError ? (
           <div className="text-destructive mt-20 text-center">Failed to load threads.</div>
         ) : isLoading ? (
-          <div className="text-muted-foreground mt-20 text-center"></div>
+          <div className="text-muted-foreground mt-20 text-center">Loading...</div>
         ) : threads.length === 0 ? (
           <div className="text-muted-foreground mt-20 text-center">No threads found</div>
         ) : (
