@@ -11,7 +11,7 @@ interface ChatMessageListProps {
   isChatWindow: boolean;
 }
 
-const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, onLoadMore, hasMore, isLoading }) => {
+const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, onLoadMore, hasMore }) => {
 
   return (
     <div id="scrollableDiv" className="flex w-full flex-col-reverse gap-2 h-full overflow-y-auto px-2 py-4" style={{ scrollbarWidth: 'none' }}>
