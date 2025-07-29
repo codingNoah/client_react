@@ -37,9 +37,44 @@ import { cn } from "@/lib/utils";
 import { selectCurrentUser } from "@/redux/api/auth/userSlice";
 import { useSelector } from "react-redux";
 import { useEffect } from "react";
+import { useUpdateUserCoreMutation } from "@/redux/api/user/userApi";
+import { appToast } from "@/lib/appToast";
+import { useApiMutation } from "@/hooks/useApiMutation";
 
 export function PublicProfile() {
   const currentUser = useSelector(selectCurrentUser);
+
+  const [updateUserCore] = useUpdateUserCoreMutation();
+
+  const [executeUpdateUserCore] = useApiMutation(updateUserCore, {
+    // 3. Define the condition for a true "business success"
+    checkSuccess: (response) => response.success && !!response.data,
+
+    // 4. This runs ONLY if `checkSuccess` returns true
+    onSuccess: (_) => {
+      appToast.success("Profile updated successfully");
+    },
+
+    // 5. This runs if the API call succeeded (2xx) but `checkSuccess` failed
+    onBusinessError: (response) => {
+      appToast.error("Failed to update profile", {
+        description: response.message || "Please try again later.",
+      });
+    },
+
+    // 6. This runs for API errors (4xx, 5xx)
+    onApiError: (data, _) => {
+      const errorData = data; // Safely cast here
+      appToast.error("Failed to update profile", {
+        description: errorData.message || "Please try again later.",
+      });
+
+      // Check if a key called action in errorData.error exists
+      if (errorData.error?.action) {
+        // Handle the specific action case
+      }
+    },
+  });
 
   const form = useForm<TPublicProfileSchema>({
     resolver: zodResolver(publicProfileSchema),
@@ -84,9 +119,24 @@ export function PublicProfile() {
   }, [currentUser, form]);
 
   const onSubmit = async (data: TPublicProfileSchema) => {
-    await new Promise((resolve) => setTimeout(resolve, 3000));
-    alert("Form submitted with data: " + JSON.stringify(data, null, 2));
+    await executeUpdateUserCore({
+      name: `${data.firstName} ${data.lastName}`,
+      caption: data.caption,
+      location: data.location,
+      email: data.email,
+      phone: data.phoneNumber,
+      social_media: {
+        facebook: data.facebookLink,
+        instagram: data.instagramLink,
+        linkedin: data.linkedinLink,
+        youtube: data.youtubeLink,
+      },
+      hide_number: data.hidePhoneNumber,
+      hide_email: data.hideEmail,
+      company_name: data.companyName,
+    });
   };
+
   return (
     <div className="bg-card rounded-lg p-4">
       <ProfileHeader />
