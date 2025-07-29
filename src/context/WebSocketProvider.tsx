@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useMemo, useEffect } from 'react';
 import useWebSocket, { ReadyState } from 'react-use-websocket';
-import { useAppDispatch } from '@/redux/hook';
+import { useAppDispatch, useAppSelector } from '@/redux/hook';
 import {
   appendMessageToThread,
   updateMessageStatus,
@@ -9,6 +9,7 @@ import {
 } from '@/redux/api/messaging/messagingSlice';
 import type { ChatMessage } from '@/modules/messaging/types/chatMessage';
 import { getOtherIdFromHashPair } from '@/lib/utils';
+import { selectCurrentUser, selectCurrentToken } from '@/redux/api/auth/userSlice';
 // --- Types for Client -> Server actions ---
 type OutgoingAction =
   | { action: 'subscribe_to_presence'; payload: { userIds: string[] } }
@@ -44,10 +45,10 @@ const WebSocketContext = createContext<WSContextType | null>(null);
 
 export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const dispatch = useAppDispatch();
-//   const token = useAppSelector((state) => state.auth.token);
-//  for testing purposes. 
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxNzhlY2QyOS03Yzk0LTRlYzgtYmM1Ny0yMDJmYjgwNTljZGYiLCJpYXQiOjE3NTMzNzY0OTZ9.H1E5A4sOEmC6SLCtSRrfynhqXQGJTrpp4iQ6fGwGXug"
-    const TEST_USER_ID = "178ecd29-7c94-4ec8-bc57-202fb8059cdf";
+  const tokenInfo = useAppSelector(selectCurrentToken);
+  const user = useAppSelector(selectCurrentUser);
+  const token = tokenInfo?.idToken;
+  const userId = user?.id;
 
   const {
     sendJsonMessage,
@@ -62,12 +63,12 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   });
 
   useEffect(() => {
-    if (!lastJsonMessage) return;
+    if (!lastJsonMessage || !userId) return;
     const event = lastJsonMessage as IncomingEvent;
 
     switch (event.type) {
       case 'one_to_one_message_new':
-        dispatch(appendMessageToThread({ threadId: getOtherIdFromHashPair(TEST_USER_ID, event.payload.chatId), message: event.payload }));
+        dispatch(appendMessageToThread({ threadId: getOtherIdFromHashPair(userId, event.payload.chatId), message: event.payload }));
         console.log("one to one message new", event.payload);
         break;
       case 'group_message_new':
@@ -86,7 +87,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       default:
         console.warn(`Unhandled WebSocket event type: ${event.type}`);
     }
-  }, [lastJsonMessage, dispatch]);
+  }, [lastJsonMessage, dispatch, userId]);
 
   const value = useMemo<WSContextType>(
     () => ({

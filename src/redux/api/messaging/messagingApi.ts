@@ -1,9 +1,7 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { ChatSummaryListItem } from "@/modules/messaging/types/chatSummary";
-import type { RawGroupMessage, RawOneToOneMessage } from '@/lib/messageTransformer'; // <-- Import the raw types
-
-const TEST_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6IjE3OGVjZDI5LTdjOTQtNGVjOC1iYzU3LTIwMmZiODA1OWNkZiJ9.wkmRF9QEDuomTlGaGDYzP5orYLav0O7V4rQaobP316E";
-const TEST_USER_ID = "178ecd29-7c94-4ec8-bc57-202fb8059cdf";
+import type { RawGroupMessage, RawOneToOneMessage } from '@/lib/messageTransformer';
+import type { RootState } from "@/redux/store";
 
 interface ChatSummaryResponse {
   result: ChatSummaryListItem[];
@@ -18,36 +16,47 @@ export interface PaginatedMessages {
   };
 }
 
-
 export const messagingApi = createApi({
   reducerPath: 'messagingApi',
   baseQuery: fetchBaseQuery({
     baseUrl: 'https://message-service-dispo.onrender.com',
-    prepareHeaders: (headers) => {
-      headers.set('Authorization', `Bearer ${TEST_JWT}`);
+    prepareHeaders: (headers, {getState}) => {
+      const token = (getState() as RootState).auth.token?.idToken;
+      if (token) {
+        headers.set('Authorization', `Bearer ${token}`);
+      }
       return headers;
     },
   }),
   tagTypes: ['Threads', 'Messages'],
 
   endpoints: (builder) => ({
-    getChatSummaries: builder.query<ChatSummaryResponse, { cursor?: Record<string, any> } | void>({
+    getChatSummaries: builder.query<ChatSummaryResponse, { cursor?: Record<string, any>} | {sender: string} | void>({
       query: (arg) => {
-        const base = `/chat/all-data/${TEST_USER_ID}?limit=15`;
-        if (arg && arg.cursor) {
-          const params = Object.entries(arg.cursor)
-            .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
-            .join('&');
-          return `${base}&${params}`;
+        // Handle sender parameter
+        if (!arg || !('sender' in arg)) {
+          throw new Error('Sender ID is required');
         }
-        return base;
+        
+        let url = `/chat/all-data/${arg.sender}?limit=15`;
+
+        // Handle cursor if present
+        if ('cursor' in arg && arg.cursor) {
+          const params = Object.entries(arg.cursor as Record<string, unknown>)
+            .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
+            .join('&');
+          if (params) {
+            url += `&${params}`;
+          }
+        }
+
+        return url;
       },
       providesTags: ['Threads'],
     }),
 
-    // --- Modify the getOneToOneChats endpoint ---
     getOneToOneChats: builder.query<
-      PaginatedMessages, // Use the new return type
+      PaginatedMessages, 
       {
         senderId: string;
         recipientId: string;
@@ -58,10 +67,8 @@ export const messagingApi = createApi({
     >({
       query: ({ senderId, recipientId, limit = 20, chatId, messageId }) => {
         const params: Record<string, any> = { limit };
-        // Only add pagination params if they exist
         if (chatId) params.chatId = chatId;
         if (messageId) params.messageId = messageId;
-        senderId = TEST_USER_ID;
         return {
           url: `/chat/${senderId}/${recipientId}`,
           params,
@@ -71,6 +78,7 @@ export const messagingApi = createApi({
         { type: "Messages", id: recipientId },
       ],
     }),
+
     getGroupMessages: builder.query<{ messages: any[] }, { groupId: string }>({
       query: ({ groupId }) => ({
         url: `/group/message/${encodeURIComponent(groupId)}`,
@@ -78,14 +86,13 @@ export const messagingApi = createApi({
       }),
       providesTags: ['Messages'],
     }),
-   
 
-    sendOneToOneMessage: builder.mutation<any, { recipient: string; message: string }>({
-      query: ({ recipient, message }) => ({
+    sendOneToOneMessage: builder.mutation<any, { sender: string; recipient: string; message: string }>({
+      query: ({sender, recipient, message }) => ({
         url: '/chat',
         method: 'POST',
         body: {
-          sender: TEST_USER_ID,
+          sender,
           recipient,
           message,
         },
@@ -110,7 +117,6 @@ export const messagingApi = createApi({
       }),
       invalidatesTags: ['Messages'],
     }),
-
   }),
 });
 
@@ -121,6 +127,6 @@ export const {
   useSendOneToOneMessageMutation,
   useCreateGroupMutation,
   useSendGroupMessageMutation,
-  useLazyGetOneToOneChatsQuery, 
+  useLazyGetOneToOneChatsQuery,
 } = messagingApi;
 

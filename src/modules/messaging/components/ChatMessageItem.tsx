@@ -7,6 +7,8 @@ import MessageOptions from '@/modules/messaging/components/MessageOptions';
 import { useIsMobile } from '@/hooks/use-mobile';
 import clsx from 'clsx';
 import { formatTimeForMessageItem } from '@/lib/utils';
+import { useAppSelector } from '@/redux/hook';
+import { selectCurrentUser } from '@/redux/api/auth/userSlice';
 
 
 export interface ChatMessageItemProps {
@@ -18,7 +20,8 @@ export interface ChatMessageItemProps {
 const fallbackAvatar = 'https://randomuser.me/api/portraits/men/32.jpg';
 
 const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWindow, previousSenderId }) => {
-  const isOwn = chatMessage.senderId === "178ecd29-7c94-4ec8-bc57-202fb8059cdf";
+  const user = useAppSelector(selectCurrentUser);
+  const isOwn = chatMessage.senderId === user?.id;
   const alignment = isOwn ? 'justify-end' : 'justify-start';
   const avatarUrl = chatMessage.senderAvatar || fallbackAvatar;
   const showAvatar = chatMessage.senderId !== previousSenderId;

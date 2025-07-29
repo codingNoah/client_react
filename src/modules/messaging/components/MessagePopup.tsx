@@ -35,7 +35,9 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
   const inboxExpanded = useAppSelector(
     (state) => state.messaging.inboxExpanded,
   );
-  // Example counts, replace with real data as needed
+
+  const user = useAppSelector((state) => state.auth.user);
+  console.log("From MessagePopup", user);
   const generalCount = 3;
   const propertyCount = 2;
 
@@ -44,7 +46,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
   const [cursor, setCursor] = useState<Record<string, any> | undefined>(undefined);
   const [hasMore, setHasMore] = useState(true);
 
-  const { data, isLoading} = useGetChatSummariesQuery(cursor ? { cursor } : undefined);
+  const { data, isLoading, isError} = useGetChatSummariesQuery(cursor ? { cursor } : {sender: user?.id || ''});
 
   // Append new threads when data changes
   useEffect(() => {
@@ -103,6 +105,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
             fetchMoreData={fetchMoreData}
             hasMore={hasMore}
             isLoading={isLoading}
+            isError={isError}
           />
         </>
       ),
@@ -132,6 +135,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
             fetchMoreData={() => {}}
             hasMore={false}
             isLoading={false}
+            isError={false}
           />
         </>
       ),
@@ -170,7 +174,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
     return () => document.removeEventListener("mousedown", handleClick);
   }, [showThreadTypePopover]);
   return (
-    <div className="relative z-10">
+    <div className="absolute z-10">
       {/* Triangle Indicator - absolutely positioned above the popup */}
       <div
         className="pointer-events-none absolute top-0 left-1/2 z-20 -translate-x-1/2"
