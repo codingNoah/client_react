@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import PropertyDetails from '@/modules/messaging/components/NewThreadPropertyDetails';
 import UserSearchBar from '@/modules/messaging/components/NewThreadUserSearchBar';
 import SelectedUsersChips from '@/modules/messaging/components/NewThreadSelectedUsersChips';
@@ -15,6 +15,8 @@ import ChatMessageList from './ChatMessageList';
 import type { Thread } from '@/modules/messaging/types/thread';
 import type { ChatMessage } from '@/modules/messaging/types/chatMessage';
 import { transformMessageToChatMessage } from '@/lib/messageTransformer';
+import type { PaginatedMessages } from '@/redux/api/messaging/messagingApi';
+import { sortMessagesChronologically } from '@/lib/utils';
 
 // Sample data for users
 const sampleUsers = [
@@ -88,22 +90,51 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
 
   const [historyMessages, setHistoryMessages] = useState<ChatMessage[]>([]);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
-  const [triggerGetHistory] = useLazyGetOneToOneChatsQuery();
-  
+  const [historyCursor, setHistoryCursor] = useState<any>(null);
+  const [hasMoreHistory, setHasMoreHistory] = useState(true);
   const [currentThread, setCurrentThread] = useState<Thread | null>(null);
   
+  const [triggerGetHistory, { isFetching: isFetchingHistory }] = useLazyGetOneToOneChatsQuery();
   const [sendOneToOneMessage] = useSendOneToOneMessageMutation();
 
+  
+  const loadMoreHistory = useCallback(async () => {
+    if (isFetchingHistory || !hasMoreHistory || !historyCursor) return;
+
+    const user = selectedUsers[0];
+    if (!user) return;
+    
+    try {
+      const response = await triggerGetHistory({
+        senderId: "178ecd29-7c94-4ec8-bc57-202fb8059cdf", // Replace with dynamic ID
+        recipientId: user.id,
+        limit: 20,
+        ...historyCursor // Pass the pagination keys
+      }).unwrap() as PaginatedMessages;
+
+      const transformed = response.messages.map(transformMessageToChatMessage);
+      // Prepend older messages to the list
+      setHistoryMessages(prev => [...transformed, ...prev]); 
+      
+      const nextCursor = response.lastEvaluatedKey || null;
+      setHistoryCursor(nextCursor);
+      setHasMoreHistory(!!nextCursor);
+    } catch (error) {
+      console.error("Failed to load more history:", error);
+      setHasMoreHistory(false);
+    }
+  }, [isFetchingHistory, hasMoreHistory, historyCursor, selectedUsers, triggerGetHistory]);
+
+
   useEffect(() => {
-    if (search.length > 0) {
+    const checkForHistory = async () => {
+      // Reset state if selection changes
       setHistoryMessages([]);
       setCurrentThread(null);
-    }
-    
-    const checkForHistory = async () => {
+      setHasMoreHistory(true);
+      setHistoryCursor(null);
+
       if (search.length > 0 || selectedUsers.length !== 1) {
-        setHistoryMessages([]);
-        setCurrentThread(null);
         return;
       }
       
@@ -111,26 +142,24 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
       const user = selectedUsers[0];
       try {
         const response = await triggerGetHistory({ 
-            senderId: "178ecd29-7c94-4ec8-bc57-202fb8059cdf", 
+            senderId: "178ecd29-7c94-4ec8-bc57-202fb8059cdf", // Replace with dynamic ID
             recipientId: user.id, 
             limit: 20 
-        }).unwrap();
+        }).unwrap() as PaginatedMessages;
 
         if (response.messages.length > 0) {
           const transformed = response.messages.map(transformMessageToChatMessage);
           setHistoryMessages(transformed);
+          const nextCursor = response.lastEvaluatedKey || null;
+          setHistoryCursor(nextCursor);
+          setHasMoreHistory(!!nextCursor);
           setCurrentThread({
             id: user.id, names: user.name, avatars: [user.avatar], type: 'one-on-one',
             lastMessage: transformed[0]?.message || '', timestamp: Date.now(), messages: []
           });
-        } else {
-          setHistoryMessages([]);
-          setCurrentThread(null);
         }
       } catch (error) {
         console.log("No existing chat history found.");
-        setHistoryMessages([]);
-        setCurrentThread(null);
       } finally {
         setIsLoadingHistory(false);
       }
@@ -228,14 +257,17 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
       {showGroupPreview && <GroupPreview selectedUsers={selectedUsers} />}
 
       {showSingleUserContent && (
-        isLoadingHistory ? (
+        isLoadingHistory && historyMessages.length === 0 ? (
           <div className="text-center p-8">Loading history...</div>
         ) : historyMessages.length > 0 ? (
           
           <div className="flex-1 min-h-0">
             <ChatMessageList
-              chatMessages={historyMessages}
+              chatMessages={sortMessagesChronologically(historyMessages)}
               isChatWindow={!isMobile}
+              hasMore={hasMoreHistory}
+              onLoadMore={loadMoreHistory}
+              isLoading={isFetchingHistory}
             />
           </div>
         ) : (
