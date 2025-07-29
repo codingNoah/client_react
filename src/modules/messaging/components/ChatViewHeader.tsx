@@ -14,7 +14,7 @@ interface ChatViewHeaderProps {
 }
 
 const ChatViewHeader: React.FC<ChatViewHeaderProps> = ({ thread, isMobile, onBack, onMinimize }) => (
-  <div className={clsx("flex items-center rounded-tr-[1rem] rounded-tl-[1rem] justify-between px-4 py-3 border-b border-border bg-card", isMobile && "sticky top-[3.75rem]")}>
+  <div className={clsx("flex items-center rounded-tr-[1rem] rounded-tl-[1rem] justify-between px-4 py-3 border-b border-border bg-card", isMobile && "sticky top-[3.75rem] z-10")}>
     <div className="flex items-center">
       {/* Back button for mobile */}
       {isMobile && (

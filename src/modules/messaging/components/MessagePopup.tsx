@@ -1,5 +1,5 @@
 import { useIsMobile } from "@/hooks/use-mobile";
-import React, { useState, useRef, useEffect } from "react";
+import  { useState, useRef, useEffect } from "react";
 import TabNavigation from "@/components/shared/TabNavigation";
 import MessageList from "./MessageList";
 import ArrowExpand from "@/assets/images/arrow-expand.svg?react";
@@ -7,7 +7,7 @@ import TriangleIndictor from "@/assets/images/triangle_indicator.svg?react";
 import MessageStart from "@/assets/images/edit.svg?react";
 import ReiIcon from "@/assets/images/homedipo_icon.svg?react";
 import SearchIcon from "@/assets/images/search_icon.svg?react";
-import type { Thread } from "./MessageListItem";
+import type { Thread } from "@/modules/messaging/types/thread";
 import { useAppDispatch, useAppSelector } from "@/redux/hook";
 import {
   openChat,
@@ -17,8 +17,11 @@ import {
   setNewThreadType,
   setActiveMobileNewThreadType,
 } from "@/redux/api/messaging/messagingSlice";
-import { sampleThread } from "@/redux/api/messaging/seed";
+
 import StartThreadTypePopover from "./StartThreadTypePopover";
+import { mapChatSummaryToThread } from "@/lib/utils";
+import { useGetChatSummariesQuery } from "@/redux/api/messaging/messagingApi";
+
 
 interface MessagePopupProps {
   onClose?: () => void;
@@ -35,216 +38,33 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
   // Example counts, replace with real data as needed
   const generalCount = 3;
   const propertyCount = 2;
-  // Example threads data (replace with real data)
-  // Use a fixed timestamp for demo purposes (e.g., 9:52pm today)
-  const demoTimestamp = 1718062320000;
 
-  const threads: Thread[] = [
-    {
-      id: 1,
-      avatars: ["https://randomuser.me/api/portraits/men/32.jpg"],
-      names: "Bob Simons",
-      badgeIcon: "",
-      lastMessage: "Hahahahah!",
-      lastMessageStatus: "unread" as const,
-      time: demoTimestamp,
-      unreadCount: 1,
-      messages: [],
-      type: "one-on-one",
-    },
+  // Infinite scroll state
+  const [threads, setThreads] = useState<Thread[]>([]);
+  const [cursor, setCursor] = useState<Record<string, any> | undefined>(undefined);
+  const [hasMore, setHasMore] = useState(true);
 
-    {
-      id: 1,
-      avatars: ["https://randomuser.me/api/portraits/men/32.jpg"],
-      names: "Bob Simons",
-      badgeIcon: "",
-      lastMessage: "Hahahahah!",
-      lastMessageStatus: "unread" as const,
-      time: demoTimestamp,
-      unreadCount: 1,
-      messages: [],
-      type: "one-on-one",
-    },
+  const { data, isLoading} = useGetChatSummariesQuery(cursor ? { cursor } : undefined);
 
-    {
-      id: 1,
-      avatars: ["https://randomuser.me/api/portraits/men/32.jpg"],
-      names: "Bob Simons",
-      badgeIcon: "",
-      lastMessage: "Hahahahah!",
-      lastMessageStatus: "unread" as const,
-      time: demoTimestamp,
-      unreadCount: 1,
-      messages: [],
-      type: "one-on-one",
-    },
+  // Append new threads when data changes
+  useEffect(() => {
+    if (data?.result) {
+      setThreads((prev) => {
+        const ids = new Set(prev.map(t => t.id));
+        const newThreads = data.result.map(mapChatSummaryToThread).filter(t => !ids.has(t.id));
+        return [...prev, ...newThreads];
+      });
+      setHasMore(!!data.lastEvaluatedKey);
+    }
+  }, [data]);
 
-    {
-      id: 1,
-      avatars: ["https://randomuser.me/api/portraits/men/32.jpg"],
-      names: "Bob Simons",
-      badgeIcon: "",
-      lastMessage: "Hahahahah!",
-      lastMessageStatus: "unread" as const,
-      time: demoTimestamp,
-      unreadCount: 1,
-      messages: [],
-      type: "one-on-one",
-    },
+  const fetchMoreData = () => {
+    if (hasMore && !isLoading && data?.lastEvaluatedKey) {
+      setCursor(data.lastEvaluatedKey);
+    }
+  };
 
-    {
-      id: 1,
-      avatars: ["https://randomuser.me/api/portraits/men/32.jpg"],
-      names: "Bob Simons",
-      badgeIcon: "",
-      lastMessage: "Hahahahah!",
-      lastMessageStatus: "unread" as const,
-      time: demoTimestamp,
-      unreadCount: 1,
-      messages: [],
-      type: "one-on-one",
-    },
-
-    {
-      id: 1,
-      avatars: ["https://randomuser.me/api/portraits/men/32.jpg"],
-      names: "Bob Simons",
-      badgeIcon: "",
-      lastMessage: "Hahahahah!",
-      lastMessageStatus: "unread" as const,
-      time: demoTimestamp,
-      unreadCount: 1,
-      messages: [],
-      type: "general",
-    },
-
-    {
-      id: 1,
-      avatars: ["https://randomuser.me/api/portraits/men/32.jpg"],
-      names: "Bob Simons",
-      badgeIcon: "",
-      lastMessage: "Hahahahah!",
-      lastMessageStatus: "unread" as const,
-      time: demoTimestamp,
-      unreadCount: 1,
-      messages: [],
-      type: "one-on-one",
-    },
-
-    {
-      id: 1,
-      avatars: ["https://randomuser.me/api/portraits/men/32.jpg"],
-      names: "Bob Simons",
-      badgeIcon: "",
-      lastMessage: "Hahahahah!",
-      lastMessageStatus: "unread" as const,
-      time: demoTimestamp,
-      unreadCount: 1,
-      messages: [],
-      type: "one-on-one",
-    },
-
-    {
-      id: 1,
-      avatars: ["https://randomuser.me/api/portraits/men/32.jpg"],
-      names: "Bob Simons",
-      badgeIcon: "",
-      lastMessage: "Hahahahah!",
-      lastMessageStatus: "unread" as const,
-      time: demoTimestamp,
-      unreadCount: 1,
-      messages: [],
-      type: "one-on-one",
-    },
-
-    {
-      id: 1,
-      avatars: ["https://randomuser.me/api/portraits/men/32.jpg"],
-      names: "Bob Simons",
-      badgeIcon: "",
-      lastMessage: "Hahahahah!",
-      lastMessageStatus: "unread" as const,
-      time: demoTimestamp,
-      unreadCount: 1,
-      messages: [],
-      type: "one-on-one",
-    },
-
-    {
-      id: 1,
-      avatars: ["https://randomuser.me/api/portraits/men/32.jpg"],
-      names: "Bob Simons",
-      badgeIcon: "",
-      lastMessage: "Hahahahah!",
-      lastMessageStatus: "unread" as const,
-      time: demoTimestamp,
-      unreadCount: 1,
-      messages: [],
-      type: "general",
-    },
-
-    {
-      id: 1,
-      avatars: ["https://randomuser.me/api/portraits/men/32.jpg"],
-      names: "Bob Simons",
-      badgeIcon: "",
-      lastMessage: "Hahahahah!",
-      lastMessageStatus: "unread" as const,
-      time: demoTimestamp,
-      unreadCount: 1,
-      messages: [],
-      type: "one-on-one",
-    },
-
-    // sampleThread should already have a type property if it's a valid Thread
-    sampleThread,
-
-    {
-      id: 2,
-      avatars: ["https://randomuser.me/api/portraits/men/33.jpg"],
-      names: "David Kemp",
-      badgeIcon: "",
-      lastMessage: "I want to buy this property...",
-      lastMessageStatus: "unread" as const,
-      time: demoTimestamp,
-      unreadCount: 1,
-      messages: [],
-      type: "property",
-    },
-    {
-      id: 3,
-      avatars: [
-        "https://randomuser.me/api/portraits/men/34.jpg",
-        "https://randomuser.me/api/portraits/women/44.jpg",
-        "https://randomuser.me/api/portraits/men/35.jpg",
-        "https://randomuser.me/api/portraits/women/45.jpg",
-      ],
-      names: "Bob, Samantha, Maria and 2 others",
-      badgeIcon: "",
-      lastMessage: "I want to buy..",
-      lastMessageStatus: "read" as const,
-      time: demoTimestamp,
-      unreadCount: 2,
-      messages: [],
-      type: "property",
-    },
-    {
-      id: 4,
-      avatars: [
-        "https://randomuser.me/api/portraits/men/34.jpg",
-        "https://randomuser.me/api/portraits/women/44.jpg",
-        "https://randomuser.me/api/portraits/men/35.jpg",
-      ],
-      names: "Bob, Samantha, Maria and 2 others",
-      badgeIcon: "",
-      lastMessage: "I want to buy..",
-      lastMessageStatus: "read" as const,
-      time: demoTimestamp,
-      unreadCount: 2,
-      messages: [],
-      type: "property",
-    },
-  ];
+ 
   const [activeTab, setActiveTab] = useState<"general" | "property">("general");
   const handleThreadClick = (thread: Thread) => {
     if (isMobile) {
@@ -277,15 +97,13 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
               <SearchIcon className="text-muted-foreground ml-[0.5rem] h-[1.25rem] w-[1.25rem] dark:stroke-white" />
             </div>
           </div>
-          <div
-            className="overflow-y-auto pb-4 md:h-[53.3125rem]"
-            style={{
-              scrollbarWidth: "none",
-              height: isMobile ? "calc(100vh - 4.5rem)" : undefined,
-            }}
-          >
-            <MessageList threads={threads} onThreadClick={handleThreadClick} />
-          </div>
+          <MessageList
+            threads={threads}
+            onThreadClick={handleThreadClick}
+            fetchMoreData={fetchMoreData}
+            hasMore={hasMore}
+            isLoading={isLoading}
+          />
         </>
       ),
     },
@@ -308,15 +126,13 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
               <SearchIcon className="text-muted-foreground ml-[0.5rem] h-[1.25rem] w-[1.25rem] dark:stroke-white" />
             </div>
           </div>
-          <div
-            className="overflow-y-auto pb-4 md:h-[53.3125rem]"
-            style={{
-              scrollbarWidth: "none",
-              height: isMobile ? "calc(100vh - 4.5rem)" : undefined,
-            }}
-          >
-            <MessageList threads={threads} onThreadClick={handleThreadClick} />
-          </div>
+          <MessageList
+            threads={threads}
+            onThreadClick={handleThreadClick}
+            fetchMoreData={() => {}}
+            hasMore={false}
+            isLoading={false}
+          />
         </>
       ),
     },

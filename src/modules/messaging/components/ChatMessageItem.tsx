@@ -6,6 +6,8 @@ import ChatMessageStatusIndicator from '@/modules/messaging/components/ChatMessa
 import MessageOptions from '@/modules/messaging/components/MessageOptions';
 import { useIsMobile } from '@/hooks/use-mobile';
 import clsx from 'clsx';
+import { formatTimeForMessageItem } from '@/lib/utils';
+
 
 export interface ChatMessageItemProps {
   chatMessage: ChatMessage;
@@ -16,7 +18,7 @@ export interface ChatMessageItemProps {
 const fallbackAvatar = 'https://randomuser.me/api/portraits/men/32.jpg';
 
 const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWindow, previousSenderId }) => {
-  const isOwn = chatMessage.senderId === 'me';
+  const isOwn = chatMessage.senderId === "178ecd29-7c94-4ec8-bc57-202fb8059cdf";
   const alignment = isOwn ? 'justify-end' : 'justify-start';
   const avatarUrl = chatMessage.senderAvatar || fallbackAvatar;
   const showAvatar = chatMessage.senderId !== previousSenderId;
@@ -71,7 +73,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
     return () => document.removeEventListener('mousedown', handleClick);
   }, [isMobile, showOptionsBtn]);
 
-  if (chatMessage.isDeleted) {
+  if (chatMessage.deletedAt) {
     // ... no changes needed for deleted message
     return (
       <div className={clsx('flex items-end', alignment, 'relative')} ref={itemRef}>
@@ -80,7 +82,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
           <div className={clsx('relative shadow-sm break-words bg-surface-2 dark:bg-custom-hsl-233 rounded-[0.75rem] text-card-foreground', isChatWindow ? 'text-[0.875rem]' : 'text-[1rem]', 'pt-2 pb-5 px-3')}>
             <span className="italic text-xs text-muted-foreground">This message was deleted</span>
             <div className="flex items-center gap-2 absolute bottom-1 right-3 text-xs text-muted-foreground">
-              <span>{chatMessage.time}</span>
+              <span>{formatTimeForMessageItem(chatMessage.timestamp)}</span>
             </div>
           </div>
         </div>
@@ -95,10 +97,10 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
       <div className="flex w-full items-center justify-center my-4">
         <div className="flex items-center gap-2 bg-[#e4e6eb] dark:bg-[#3a3b3c] rounded-full px-4 py-1 shadow-sm">
           <span className="text-xs text-[#65676b] dark:text-[#b0b3b8] font-medium">
-            {chatMessage.content || "System message"}
+            {chatMessage.message || "System message"}
           </span>
           <span className="text-[0.7rem] text-[#8a8d91] dark:text-[#b0b3b8] ml-2">
-            {chatMessage.time}
+            {formatTimeForMessageItem(chatMessage.timestamp)}
           </span>
         </div>
       </div>
@@ -108,7 +110,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
   const TimeStamp = ({ isVisible = true }) => (
     <span className={clsx("inline-flex italic items-center gap-1.5 text-xs whitespace-nowrap ml-2", isOwn ? "text-gray-200" : "text-muted-foreground", !isVisible && "invisible")}>
       <span className='text-[0.6rem]'>{chatMessage.editedAt ? 'Edited' : ''}</span>
-      <span>{chatMessage.time}</span>
+      <span>{formatTimeForMessageItem(chatMessage.timestamp)}</span>
       {isOwn && <ChatMessageStatusIndicator status={chatMessage.status} />}
     </span>
   );
@@ -131,7 +133,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
       {!isOwn && (showAvatar ? <img src={avatarUrl} alt="avatar" className="w-6 h-6 rounded-full mr-2" /> : <div className="w-6 h-6 mr-2" />)}
       
       <div className={clsx('flex flex-col max-w-4/5 min-w-1/3')}>
-        {chatMessage.isReply && chatMessage.replyTo && (<ChatMessageReplyPreview replyTo={chatMessage.replyTo} isMobile={isMobile} isChatWindow={isChatWindow} />)}
+        {chatMessage.repliedTo && (<ChatMessageReplyPreview replyTo={chatMessage.repliedTo} isMobile={isMobile} isChatWindow={isChatWindow} />)}
         <div
           className={clsx(
             'relative shadow-sm break-words',
@@ -158,7 +160,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
           
           <div className="relative">
             <p className="whitespace-pre-wrap">
-              {chatMessage.content}
+              {chatMessage.message}
               <TimeStamp isVisible={false} />
             </p>
             <div className="absolute bottom-0 right-0">

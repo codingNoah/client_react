@@ -1,20 +1,8 @@
 import React from "react";
 import UserProfileCluster from "@/components/shared/UserProfileCluster";
 import Eye from "@/assets/images/eye.svg";
-import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
 import { formatTime } from "@/lib/utils";
-export interface Thread {
-  id?: string | number;
-  avatars: string[];
-  names: string;
-  badgeIcon?: React.ReactNode;
-  lastMessage: string;
-  lastMessageStatus?: "read" | "unread" | "sent";
-  time: string | number | Date;
-  unreadCount?: number;
-  messages: ChatMessage[];
-  type: "property" | "general" | "one-on-one";
-}
+import type { Thread } from "@/modules/messaging/types/thread";
 
 export interface MessageListItemProps extends Thread {
   onClick?: () => void;
@@ -26,7 +14,7 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
   badgeIcon,
   lastMessage,
   lastMessageStatus,
-  time,
+  timestamp,
   unreadCount,
   type,
   onClick,
@@ -35,12 +23,14 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
     <div
       className="hover:bg-accent bg-card text-card-foreground flex cursor-pointer items-center gap-3 px-4 py-3"
       onClick={onClick}
+      aria-label={`${type} - ${names} message summary`}
     >
       {/* Avatars */}
       <UserProfileCluster
         avatars={avatars}
         totalCount={avatars.length}
         size={40}
+        
       />
       {/* Main content */}
       <div className="min-w-0 flex-1">
@@ -68,7 +58,7 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
             />
           )}
           <span className="text-muted-foreground mb-1 text-xs">
-            {formatTime(time)}
+            {formatTime(timestamp)}
           </span>
         </span>
         {unreadCount ? (
