@@ -1066,3 +1066,44 @@ export const expertiseSchema = z.discriminatedUnion(
   },
 );
 export type TExpertiseSchema = z.infer<typeof expertiseSchema>;
+
+const expertiseOptionData = {
+  lead_generator: leadGeneratorFormOptionsData,
+  lender: lenderFormOptionsData,
+  mls_agent: mlsAgentFormOptionsData,
+  underwriting: underwritingFormOptionsData,
+  transaction_coordinator: transactionCoordinatorFormOptionsData,
+  disposition: dispositionsFormOptionsData,
+  acquisition: acquisitionsFormOptionsData,
+};
+
+/**
+ * This function retrieves the label for a given key path within a selected expertise.
+ *
+ * @param selectedExpertise - The selected expertise area (e.g., "disposition").
+ * @param path - A string representing the path to the desired key (e.g., "buyer_type.novation_friendly_buyers").
+ * @returns The label corresponding to the key, or null if not found.
+ */
+export const getExpertiseLabel = (selectedExpertise: string, path: string) => {
+  // Select the appropriate data source based on the selected expertise
+  const expertiseDetails = expertiseOptionData[selectedExpertise];
+  if (!expertiseDetails) {
+    return null;
+  }
+
+  // Split the path into keys
+  const keys = path.split(".");
+  if (keys.length < 2) {
+    return null;
+  }
+
+  // Navigate to the relevant options array
+  const optionsData = expertiseDetails[keys[0]];
+  if (!optionsData || !optionsData.options) {
+    return null;
+  }
+
+  // Find the matching option and return its label
+  const option = optionsData.options.find((opt) => opt.value === keys[1]);
+  return option ? option.label : null;
+};
