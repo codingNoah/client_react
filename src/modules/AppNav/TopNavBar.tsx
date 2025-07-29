@@ -191,10 +191,10 @@ const MessagingSection = () => {
       <>
         <button
           onClick={handleOpen}
-          className="text-success hover:text-success/80 relative p-2 transition-colors"
+          className="text-success hover:text-success/80 relative transition-colors"
         >
           <ChatIcon />
-          <span className="bg-accent text-accent-foreground border-background absolute top-[0.25rem] right-[0.37rem] flex h-4 w-4 items-center justify-center rounded-full border-1 text-xs font-medium shadow-none outline-none">
+          <span className="bg-accent text-accent-foreground border-background absolute top-[-0.25rem] right-[-0.25rem] flex h-5 w-5 items-center justify-center rounded-full border-1 text-xs font-medium shadow-none outline-none">
             1
           </span>
         </button>
