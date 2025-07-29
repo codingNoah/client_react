@@ -75,19 +75,19 @@ export function UserCard({
             <div className="flex-1 space-y-1">
               <h4 className="text-sm font-semibold">{name}</h4>
               <div className="flex items-center pt-2">
-                <MapPin className="text-destructive mr-2 h-4 w-4 opacity-70" />{" "}
+                <MapPin className="text-destructive mr-2 h-4 w-4 opacity-70" />
                 <span className="text-muted-foreground text-xs">
                   {location || "N/A"}
                 </span>
               </div>
               <div className="flex items-center pt-1">
-                <Mail className="mr-2 h-4 w-4 opacity-70" />{" "}
+                <Mail className="mr-2 h-4 w-4 opacity-70" />
                 <span className="text-muted-foreground text-xs">
                   {email || "N/A"}
                 </span>
               </div>
               <div className="flex items-center pt-1">
-                <Phone className="mr-2 h-4 w-4 opacity-70" />{" "}
+                <Phone className="mr-2 h-4 w-4 opacity-70" />
                 <span className="text-muted-foreground text-xs">
                   {phone || "N/A"}
                 </span>
