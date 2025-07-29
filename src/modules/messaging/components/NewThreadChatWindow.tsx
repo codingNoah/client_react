@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import PropertyDetails from '@/modules/messaging/components/NewThreadPropertyDetails';
 import UserSearchBar from '@/modules/messaging/components/NewThreadUserSearchBar';
 import SelectedUsersChips from '@/modules/messaging/components/NewThreadSelectedUsersChips';
@@ -6,10 +6,15 @@ import SuggestedUsersList from '@/modules/messaging/components/NewThreadSuggeste
 import ChatInput from '@/modules/messaging/components/ChatInput';
 import { useAppDispatch, useAppSelector } from '@/redux/hook';
 import Dismiss from '@/assets/images/dismiss.svg'
-import { createThread } from '@/redux/api/messaging/messagingSlice';
+import { createThread, openChat, openMobileChat, closeNewThreadWindow } from '@/redux/api/messaging/messagingSlice';
 import GroupPreview from './GroupPreview';
 import SingleUserPreview from './SingleUserPreview';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useLazyGetOneToOneChatsQuery } from '@/redux/api/messaging/messagingApi';
+import ChatMessageList from './ChatMessageList'; // <-- Import ChatMessageList
+import type { Thread } from '@/modules/messaging/types/thread';
+import type { ChatMessage } from '@/modules/messaging/types/chatMessage';
+import { transformMessageToChatMessage } from '@/lib/messageTransformer';
 
 // Sample data for users
 const sampleUsers = [
@@ -71,8 +76,8 @@ interface NewThreadChatWindowProps {
   index: number;
 }
 
-const windowWidth = 400; // px, adjust if needed
-const spacing = 16; // px, adjust if needed
+const windowWidth = 400; 
+const spacing = 16; 
 
 const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, threadType, index }) => {
   const [search, setSearch] = useState('');
@@ -81,18 +86,73 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
   const minimized = useAppSelector(state => state.messaging.newThreadWindowMinimized);
   const isMobile = useIsMobile();
 
-  const rightPosition = 20 + (index * (windowWidth + spacing)); // Start 20px from right edge
+  // --- State for Dynamic View ---
+  const [historyMessages, setHistoryMessages] = useState<ChatMessage[]>([]);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+  const [triggerGetHistory] = useLazyGetOneToOneChatsQuery();
+  
+  // This is the thread object we'll use if we need to open the full chat
+  const [currentThread, setCurrentThread] = useState<Thread | null>(null);
+
+  useEffect(() => {
+    // --- New Feature: If user starts searching again, hide the history ---
+    if (search.length > 0) {
+      setHistoryMessages([]);
+      setCurrentThread(null);
+    }
+    
+    const checkForHistory = async () => {
+      // Only run this check if the search is empty and we have one user
+      if (search.length > 0 || selectedUsers.length !== 1) {
+        setHistoryMessages([]);
+        setCurrentThread(null);
+        return;
+      }
+      
+      setIsLoadingHistory(true);
+      const user = selectedUsers[0];
+      try {
+        const response = await triggerGetHistory({ 
+            senderId: "178ecd29-7c94-4ec8-bc57-202fb8059cdf", // Replace with dynamic ID
+            recipientId: user.id, 
+            limit: 20 // Fetch a page of messages
+        }).unwrap();
+
+        if (response.messages.length > 0) {
+          // History exists, transform it and set it for display
+          const transformed = response.messages.map(transformMessageToChatMessage);
+          setHistoryMessages(transformed);
+          // Also, store the thread info in case the user sends a message
+          setCurrentThread({
+            id: user.id, names: user.name, avatars: [user.avatar], type: 'one-on-one',
+            lastMessage: transformed[0]?.message || '', timestamp: Date.now(), messages: []
+          });
+        } else {
+          setHistoryMessages([]);
+          setCurrentThread(null);
+        }
+      } catch (error) {
+        console.log("No existing chat history found.");
+        setHistoryMessages([]);
+        setCurrentThread(null);
+      } finally {
+        setIsLoadingHistory(false);
+      }
+    };
+
+    checkForHistory();
+  }, [selectedUsers, search, triggerGetHistory]);
+
+  const rightPosition = 20 + (index * (windowWidth + spacing)); 
 
   if (minimized) return null;
 
-  // Filter users based on search and not already selected
   const filteredUsers = sampleUsers.filter(
     (u) =>
       u.name.toLowerCase().includes(search.toLowerCase()) &&
       !selectedUsers.some((sel) => sel.id === u.id)
   );
 
-  // handleUserSelect for group (no direct logic)
   const handleUserSelect = (user: any) => {
     setSelectedUsers((prev) => [...prev, user]);
     setSearch('');
@@ -103,21 +163,26 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
   };
 
   const handleSendFirstMessage = (message: string) => {
-    dispatch(createThread({
-      type: threadType,
-      users: selectedUsers,
-      property: threadType === 'property' ? sampleProperty : undefined,
-      firstMessage: message,
-      isMobile,
-    }));
-    // No need to call onClose, handled by Redux
+    // If we were showing history, sending a message opens that full chat view
+    if (currentThread) {
+      dispatch(closeNewThreadWindow());
+      if (isMobile) {
+        dispatch(openMobileChat(currentThread));
+      } else {
+        dispatch(openChat({ thread: currentThread }));
+      }
+      return;
+    }
+    
+    // Otherwise, create a new thread
+    dispatch(createThread({ type: threadType, users: selectedUsers, firstMessage: message, isMobile }));
   };
 
-  // UI logic
+  // --- UI Logic ---
   const showSuggestedList = search.length > 0 || selectedUsers.length === 0;
-  const showSingleUserPreview = search.length === 0 && selectedUsers.length === 1;
-  const showGroupPreview = search.length === 0 && selectedUsers.length > 1;
-  const showChatInput = search.length === 0 && selectedUsers.length > 0;
+  const showSingleUserContent = selectedUsers.length === 1 && search.length === 0;
+  const showGroupPreview = selectedUsers.length > 1 && search.length === 0;
+  const showChatInput = selectedUsers.length > 0;
 
   return (
     <div
@@ -148,25 +213,29 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
         <UserSearchBar value={search} onChange={setSearch} />
       </div>
       
-      {/* Suggested Users List */}
-      {showSuggestedList && (
-        <SuggestedUsersList users={filteredUsers} onSelect={handleUserSelect} />
+      {showSuggestedList && <SuggestedUsersList users={filteredUsers} onSelect={handleUserSelect} />}
+      
+      {showGroupPreview && <GroupPreview selectedUsers={selectedUsers} />}
+
+      {showSingleUserContent && (
+        isLoadingHistory ? (
+          <div className="text-center p-8">Loading history...</div>
+        ) : historyMessages.length > 0 ? (
+          // --- New Feature: Show ChatMessageList directly ---
+          <div className="flex-1 min-h-0">
+            <ChatMessageList
+              chatMessages={historyMessages}
+              isChatWindow={!isMobile}
+            />
+          </div>
+        ) : (
+          <SingleUserPreview user={selectedUsers[0]} />
+        )
       )}
-      {/* Single User Preview */}
-      {showSingleUserPreview && (
-        <SingleUserPreview user={selectedUsers[0]} />
-      )}
-      {/* Group Preview */}
-      {showGroupPreview && (
-        <GroupPreview selectedUsers={selectedUsers} />
-      )}
-      {/* Chat input for first message */}
+      
       {showChatInput && (
         <div className="p-2 mt-auto">
-          <ChatInput
-            disabled={selectedUsers.length === 0}
-            onSendMessage={handleSendFirstMessage}
-          />
+          <ChatInput onSendMessage={handleSendFirstMessage} />
         </div>
       )}
     </div>
