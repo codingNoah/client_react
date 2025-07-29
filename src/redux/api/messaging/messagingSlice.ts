@@ -355,7 +355,7 @@ export const {
   prependMessages,
 } = messagingSlice.actions;
 
-// This is the new, more intelligent thunk
+
 export const createThread =
   ({
     type,
@@ -369,14 +369,14 @@ export const createThread =
     isMobile?: boolean;
   }) =>
   async (dispatch: any, getState: any) => {
-    const myId = '178ecd29-7c94-4ec8-bc57-202fb8059cdf'; // Replace with dynamic user ID later
+    const myId = '178ecd29-7c94-4ec8-bc57-202fb8059cdf'; 
 
     if (users.length === 1) {
       const recipient = users[0];
       if (!recipient) return;
 
       try {
-        // A. Send the one-to-one message directly.
+        
         await dispatch(
           messagingApi.endpoints.sendOneToOneMessage.initiate({
             recipient: recipient.id,

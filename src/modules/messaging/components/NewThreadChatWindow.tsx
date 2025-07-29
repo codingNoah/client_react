@@ -6,12 +6,12 @@ import SuggestedUsersList from '@/modules/messaging/components/NewThreadSuggeste
 import ChatInput from '@/modules/messaging/components/ChatInput';
 import { useAppDispatch, useAppSelector } from '@/redux/hook';
 import Dismiss from '@/assets/images/dismiss.svg'
-import { createThread, openChat, openMobileChat, closeNewThreadWindow } from '@/redux/api/messaging/messagingSlice';
+import { createThread, openChat, openMobileChat, closeNewThreadWindow, clearActiveMobileNewThreadType } from '@/redux/api/messaging/messagingSlice';
 import GroupPreview from './GroupPreview';
 import SingleUserPreview from './SingleUserPreview';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { useLazyGetOneToOneChatsQuery } from '@/redux/api/messaging/messagingApi';
-import ChatMessageList from './ChatMessageList'; // <-- Import ChatMessageList
+import { useLazyGetOneToOneChatsQuery, useSendOneToOneMessageMutation } from '@/redux/api/messaging/messagingApi';
+import ChatMessageList from './ChatMessageList'; 
 import type { Thread } from '@/modules/messaging/types/thread';
 import type { ChatMessage } from '@/modules/messaging/types/chatMessage';
 import { transformMessageToChatMessage } from '@/lib/messageTransformer';
@@ -86,23 +86,21 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
   const minimized = useAppSelector(state => state.messaging.newThreadWindowMinimized);
   const isMobile = useIsMobile();
 
-  // --- State for Dynamic View ---
   const [historyMessages, setHistoryMessages] = useState<ChatMessage[]>([]);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [triggerGetHistory] = useLazyGetOneToOneChatsQuery();
   
-  // This is the thread object we'll use if we need to open the full chat
   const [currentThread, setCurrentThread] = useState<Thread | null>(null);
+  
+  const [sendOneToOneMessage] = useSendOneToOneMessageMutation();
 
   useEffect(() => {
-    // --- New Feature: If user starts searching again, hide the history ---
     if (search.length > 0) {
       setHistoryMessages([]);
       setCurrentThread(null);
     }
     
     const checkForHistory = async () => {
-      // Only run this check if the search is empty and we have one user
       if (search.length > 0 || selectedUsers.length !== 1) {
         setHistoryMessages([]);
         setCurrentThread(null);
@@ -113,16 +111,14 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
       const user = selectedUsers[0];
       try {
         const response = await triggerGetHistory({ 
-            senderId: "178ecd29-7c94-4ec8-bc57-202fb8059cdf", // Replace with dynamic ID
+            senderId: "178ecd29-7c94-4ec8-bc57-202fb8059cdf", 
             recipientId: user.id, 
-            limit: 20 // Fetch a page of messages
+            limit: 20 
         }).unwrap();
 
         if (response.messages.length > 0) {
-          // History exists, transform it and set it for display
           const transformed = response.messages.map(transformMessageToChatMessage);
           setHistoryMessages(transformed);
-          // Also, store the thread info in case the user sends a message
           setCurrentThread({
             id: user.id, names: user.name, avatars: [user.avatar], type: 'one-on-one',
             lastMessage: transformed[0]?.message || '', timestamp: Date.now(), messages: []
@@ -162,20 +158,34 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
     setSelectedUsers((prev) => prev.filter((u) => u.id !== userId));
   };
 
-  const handleSendFirstMessage = (message: string) => {
-    // If we were showing history, sending a message opens that full chat view
+  const handleSendFirstMessage = async (message: string) => {
     if (currentThread) {
-      dispatch(closeNewThreadWindow());
-      if (isMobile) {
-        dispatch(openMobileChat(currentThread));
-      } else {
-        dispatch(openChat({ thread: currentThread }));
+      try {
+        await sendOneToOneMessage({
+          recipient: currentThread.id,
+          message: message,
+        }).unwrap();
+
+        
+        dispatch(closeNewThreadWindow());
+        if (isMobile) {
+          dispatch(openMobileChat(currentThread));
+          dispatch(clearActiveMobileNewThreadType());
+        } else {
+          dispatch(openChat({ thread: currentThread }));
+        }
+      } catch (error) {
+        console.error("Failed to send message to existing thread:", error);
       }
-      return;
+      return; 
     }
     
-    // Otherwise, create a new thread
-    dispatch(createThread({ type: threadType, users: selectedUsers, firstMessage: message, isMobile }));
+    dispatch(createThread({ 
+      type: threadType, 
+      users: selectedUsers, 
+      firstMessage: message, 
+      isMobile 
+    }));
   };
 
   // --- UI Logic ---
@@ -221,7 +231,7 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
         isLoadingHistory ? (
           <div className="text-center p-8">Loading history...</div>
         ) : historyMessages.length > 0 ? (
-          // --- New Feature: Show ChatMessageList directly ---
+          
           <div className="flex-1 min-h-0">
             <ChatMessageList
               chatMessages={historyMessages}
