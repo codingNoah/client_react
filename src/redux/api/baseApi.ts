@@ -42,26 +42,31 @@ const baseQueryWithReauth: typeof baseQuery = async (
       try {
         console.info("Refreshing token...");
         // Assuming you have a 'refreshToken' endpoint
-        const refreshResult = await fetch("/auth/refresh-token", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
+        const refreshResult = await fetch(
+          "https://tpssqbt48j.execute-api.us-east-2.amazonaws.com/dev/auth/refresh-token",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              refreshToken: (api.getState() as RootState).auth.token
+                ?.refreshToken,
+            }),
           },
-          body: JSON.stringify({
-            refreshToken: (api.getState() as RootState).auth.token
-              ?.refreshToken,
-          }),
-        });
+        );
         const refreshData: ApiResponse<{
           accessToken: string;
           idToken: string;
         }> = await refreshResult.json();
         if (refreshData.success && refreshData.data) {
           console.info("Token refreshed successfully");
-          updateToken({
-            accessToken: refreshData.data.accessToken,
-            idToken: refreshData.data.idToken,
-          });
+          api.dispatch(
+            updateToken({
+              accessToken: refreshData.data.accessToken,
+              idToken: refreshData.data.idToken,
+            }),
+          );
           console.info("Retrying original request with new token");
           result = await baseQuery(args, api, extraOptions);
         } else {

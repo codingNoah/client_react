@@ -347,7 +347,6 @@ const TopNavBar = () => {
           <REISearch />
         </div>
 
-        {/* User Actions */}
         <div className="flex items-center space-x-4">
           {/* Action Icons */}
           <div className="flex items-center space-x-3">

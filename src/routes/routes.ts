@@ -15,6 +15,7 @@ import AccountSetting from "@/modules/setting/Tabs/AccountSetting";
 import Expertise from "@/modules/setting/Tabs/Expertise";
 import { ProfilePage } from "@/pages/ProfilePage";
 import NetworkingPage from "@/pages/NetworkPage";
+import { NotificationSettings } from "@/modules/setting/Tabs/NotificationSetting";
 
 export const router = createBrowserRouter([
   {
@@ -79,6 +80,10 @@ export const router = createBrowserRouter([
           {
             path: "settings/expertise",
             Component: Expertise,
+          },
+          {
+            path: "settings/notifications",
+            Component: NotificationSettings,
           },
         ],
       },

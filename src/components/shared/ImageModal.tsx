@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Edit, Trash2, Replace, UploadCloud } from "lucide-react";
 import GlobalImageEditor from "./ImageEditor";
+import InlineImageEditor from "./InlineImageEditor";
 
 /**
  * Props for the ImageModal component.
@@ -164,11 +165,11 @@ export function ImageModal({
           </div>
         </DialogContent>
       </Dialog>
-      <GlobalImageEditor
+      {/* <GlobalImageEditor
         imageSrc={currentImage || "/placeholder.svg"}
         onSave={handleSave}
         config={editorConfig}
-      />
+      /> */}
     </>
   );
 }

@@ -2,6 +2,7 @@ import type { TExpertiseSchema } from "@/lib/schema/experticeSchema";
 import { baseApi } from "@/redux/api/baseApi"; // 1. Import the central API
 import type { ApiResponse } from "../type";
 import type { UserCore } from "../auth/userSlice";
+import type { TPreferencesSchema } from "@/modules/setting/libs/type";
 type ExpertiseeApi = {
   userID: string;
   expertise: TExpertiseSchema;
@@ -45,6 +46,34 @@ export const userApi = baseApi.injectEndpoints({
       }),
       providesTags: [{ type: "User", id: "CORE" }],
     }),
+
+    updateUserCore: builder.mutation<ApiResponse<UserCore>, Partial<UserCore>>({
+      query: (body) => ({
+        url: `/users/user-core`,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: [{ type: "User", id: "CORE" }],
+    }),
+
+    getUserPreferences: builder.query<ApiResponse<TPreferencesSchema>, void>({
+      query: () => ({
+        url: `/users/preference`,
+        method: "GET",
+      }),
+      providesTags: [{ type: "User", id: "PREFERENCES" }],
+    }),
+    updateUserPreferences: builder.mutation<
+      ApiResponse<TPreferencesSchema>,
+      Partial<TPreferencesSchema>
+    >({
+      query: (body) => ({
+        url: `/users/preference`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: [{ type: "User", id: "PREFERENCES" }],
+    }),
   }),
 });
 
@@ -53,4 +82,7 @@ export const {
   useUpdateExpertiseMutation,
   useGetExpertiseQuery,
   useGetUserCoreQuery,
+  useUpdateUserCoreMutation,
+  useGetUserPreferencesQuery,
+  useUpdateUserPreferencesMutation,
 } = userApi;

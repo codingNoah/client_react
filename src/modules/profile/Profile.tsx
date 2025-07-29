@@ -20,6 +20,7 @@ import { LucideTableProperties, MessageCircle, User } from "lucide-react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { ExpertiseSection } from "./components/ExpertiseSection";
 
 // --- Reusable Content Sections (No Changes) ---
 
@@ -62,9 +63,7 @@ const DealSection = () => (
 );
 const TopSection = () => (
   <div className="flex flex-col gap-4 lg:flex-row">
-    <Card className="flex min-h-80 flex-1 items-center justify-center">
-      Expertice Info
-    </Card>
+    <ExpertiseSection />
     <Card className="flex min-h-80 flex-1 items-center justify-center">
       Activities
     </Card>
