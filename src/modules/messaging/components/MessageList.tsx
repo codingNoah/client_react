@@ -9,6 +9,7 @@ interface MessageListProps {
   fetchMoreData: () => void;
   hasMore: boolean;
   isLoading: boolean;
+  isError: boolean;
 }
 
 const MessageList: React.FC<MessageListProps> = ({
@@ -17,6 +18,7 @@ const MessageList: React.FC<MessageListProps> = ({
   fetchMoreData,
   hasMore,
   isLoading,
+  isError,
 }) => {
   // Fix for mobile scroll: use min-h-0 on flex parent, and avoid h-full on mobile
   // h-[45rem] for desktop, min-h-0 and flex-1 for mobile
@@ -30,13 +32,25 @@ const MessageList: React.FC<MessageListProps> = ({
       <InfiniteScroll
         dataLength={threads.length}
         next={fetchMoreData}
-        hasMore={hasMore}
-        loader={<div className="text-muted-foreground text-center py-2">Loading...</div>}
-        endMessage={<div className="text-muted-foreground text-center py-2">No more threads</div>}
+        hasMore={hasMore && !isError}
+        loader={
+          threads.length !== 0 ? (
+            <div className="text-muted-foreground text-center py-2">Loading...</div>
+          ) : null
+        }
+        endMessage={
+          isError ? (
+            <div className="text-destructive text-center py-2"></div>
+          ) : (
+            <div className="text-muted-foreground text-center py-2">No more threads</div>
+          )
+        }
         scrollableTarget="scrollable-chat-list"
         scrollThreshold={0.8}
       >
-        {isLoading ? (
+        {isError ? (
+          <div className="text-destructive mt-20 text-center">Failed to load threads.</div>
+        ) : isLoading ? (
           <div className="text-muted-foreground mt-20 text-center"></div>
         ) : threads.length === 0 ? (
           <div className="text-muted-foreground mt-20 text-center">No threads found</div>

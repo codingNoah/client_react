@@ -46,7 +46,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
   const [cursor, setCursor] = useState<Record<string, any> | undefined>(undefined);
   const [hasMore, setHasMore] = useState(true);
 
-  const { data, isLoading} = useGetChatSummariesQuery(cursor ? { cursor } : {sender: user?.id || ''});
+  const { data, isLoading, isError} = useGetChatSummariesQuery(cursor ? { cursor } : {sender: user?.id || ''});
 
   // Append new threads when data changes
   useEffect(() => {
@@ -105,6 +105,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
             fetchMoreData={fetchMoreData}
             hasMore={hasMore}
             isLoading={isLoading}
+            isError={isError}
           />
         </>
       ),
@@ -134,6 +135,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
             fetchMoreData={() => {}}
             hasMore={false}
             isLoading={false}
+            isError={false}
           />
         </>
       ),
