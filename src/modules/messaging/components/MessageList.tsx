@@ -39,7 +39,7 @@ const MessageList: React.FC<MessageListProps> = ({
           ) : null
         }
         endMessage={
-          isError ? (
+          isError || threads.length === 0 ? (
             <div className="text-destructive text-center py-2"></div>
           ) : (
             <div className="text-muted-foreground text-center py-2">No more threads</div>
