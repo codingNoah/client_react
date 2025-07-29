@@ -87,6 +87,7 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
   const dispatch = useAppDispatch();
   const minimized = useAppSelector(state => state.messaging.newThreadWindowMinimized);
   const isMobile = useIsMobile();
+  const user = useAppSelector((state) => state.auth.user);
 
   const [historyMessages, setHistoryMessages] = useState<ChatMessage[]>([]);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
@@ -191,6 +192,7 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
     if (currentThread) {
       try {
         await sendOneToOneMessage({
+          sender: user?.id || '',
           recipient: currentThread.id,
           message: message,
         }).unwrap();

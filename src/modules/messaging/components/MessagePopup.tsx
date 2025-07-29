@@ -35,6 +35,8 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
   const inboxExpanded = useAppSelector(
     (state) => state.messaging.inboxExpanded,
   );
+
+  const user = useAppSelector((state) => state.auth.user);
   // Example counts, replace with real data as needed
   const generalCount = 3;
   const propertyCount = 2;
@@ -44,7 +46,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
   const [cursor, setCursor] = useState<Record<string, any> | undefined>(undefined);
   const [hasMore, setHasMore] = useState(true);
 
-  const { data, isLoading} = useGetChatSummariesQuery(cursor ? { cursor } : undefined);
+  const { data, isLoading} = useGetChatSummariesQuery(cursor ? { cursor } : {sender: user?.id || ''});
 
   // Append new threads when data changes
   useEffect(() => {

@@ -11,7 +11,7 @@ import type { Thread } from "@/modules/messaging/types/thread";
 import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
 import { getOtherIdFromHashPair } from "@/lib/utils";
 import type { PaginatedMessages } from '@/redux/api/messaging/messagingApi';
-import { transformMessageToChatMessage } from '@/lib/messageTransformer'; // <-- Import the transformer
+import { transformMessageToChatMessage } from '@/lib/messageTransformer';
 
 
 interface ChatViewProps {
@@ -24,7 +24,7 @@ interface ChatViewProps {
 
 const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimize, isChatWindow }) => {
   const dispatch = useDispatch();
-  const TEST_USER_ID = "178ecd29-7c94-4ec8-bc57-202fb8059cdf";
+  const user = useSelector((state: RootState) => state.auth.user);
 
 
   const [cursor, setCursor] = useState<{ chatId: string; messageId: string } | null>(null);
@@ -99,7 +99,7 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
   const handleSendMessage = async (text: string) => {
     const newMessage: ChatMessage = {
       chatId: thread.id,
-      senderId: TEST_USER_ID,
+      senderId: user?.id || '',
       messageId: nanoid(),
       recipientId: thread.id,
       message: text,
@@ -108,8 +108,8 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
     };
     dispatch(appendMessageToThread({ threadId: thread.id, message: newMessage }));
     if (thread.type === "one-on-one") {
-      await sendOneToOneMessageMutation({ recipient: getOtherIdFromHashPair(TEST_USER_ID, thread.id), message: text });
-      console.log("sent one to one message", getOtherIdFromHashPair(TEST_USER_ID, thread.id));
+      await sendOneToOneMessageMutation({ sender: user?.id || '', recipient: getOtherIdFromHashPair(user?.id || '', thread.id), message: text });
+      console.log("sent one to one message", getOtherIdFromHashPair(user?.id || '', thread.id));
     } else {
       await sendGroupMessageMutation({ groupId: thread.id, content: text });
       console.log("sent group message", thread.id);
