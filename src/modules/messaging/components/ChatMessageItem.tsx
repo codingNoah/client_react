@@ -28,15 +28,12 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
   const isMobile = useIsMobile();
   const itemRef = useRef<HTMLDivElement>(null);
   const optionsBtnRef = useRef<HTMLDivElement>(null);
-
-  // State for mobile UI interaction
   const [showOptionsBtn, setShowOptionsBtn] = useState(false);
-
-  // ===== STATE HAS BEEN LIFTED UP HERE =====
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
   const [optionsDirection, setOptionsDirection] = useState<'left' | 'right'>('right');
+  const [showEllipsis, setShowEllipsis] = useState(false);
+  const hideTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // This handler now both sets the direction AND toggles the menu's visibility
   const handleOptionsToggle = () => {
     if (optionsBtnRef.current) {
       const btnRect = optionsBtnRef.current.getBoundingClientRect();
@@ -46,15 +43,36 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
       const spaceRight = containerRect.right - btnRect.right;
       setOptionsDirection(spaceLeft > spaceRight ? 'left' : 'right');
     }
-    // Toggle the state managed by this parent component
+  
     setIsOptionsOpen(prev => !prev);
   };
 
-  // Close options menu on outside click (for both mobile and desktop)
+  // Clear any existing timeout
+  const clearHideTimeout = () => {
+    if (hideTimeoutRef.current) {
+      clearTimeout(hideTimeoutRef.current);
+      hideTimeoutRef.current = null;
+    }
+  };
+
+  // Show ellipsis immediately
+  const showEllipsisButton = () => {
+    clearHideTimeout();
+    setShowEllipsis(true);
+  };
+
+  // Hide ellipsis with delay
+  const hideEllipsisButton = () => {
+    clearHideTimeout();
+    hideTimeoutRef.current = setTimeout(() => {
+      setShowEllipsis(false);
+    }, 300); // 300ms delay
+  };
+
+  // Click outside detection for options
   useEffect(() => {
     if (!isOptionsOpen) return;
     function handleClick(e: MouseEvent) {
-      // Check if the click is outside the message item entirely
       if (itemRef.current && !itemRef.current.contains(e.target as Node)) {
         setIsOptionsOpen(false);
       }
@@ -63,8 +81,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
     return () => document.removeEventListener('mousedown', handleClick);
   }, [isOptionsOpen]);
 
-
-  // Mobile-specific logic to hide the options button on outside tap
+  // Click outside detection for mobile options button
   useEffect(() => {
     if (!isMobile || !showOptionsBtn) return;
     function handleClick(e: MouseEvent) {
@@ -76,8 +93,12 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
     return () => document.removeEventListener('mousedown', handleClick);
   }, [isMobile, showOptionsBtn]);
 
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => clearHideTimeout();
+  }, []);
+
   if (chatMessage.deletedAt) {
-    // ... no changes needed for deleted message
     return (
       <div className={clsx('flex items-end', alignment, 'relative')} ref={itemRef}>
         {!isOwn && (showAvatar ? <img src={avatarUrl} alt="avatar" className="w-6 h-6 rounded-full mr-2" /> : <div className="w-6 h-6 mr-2" />)}
@@ -95,7 +116,6 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
   }
 
   if (chatMessage.isSystem) {
-    // ... no changes needed for system message
     return (
       <div className="flex w-full items-center justify-center my-4">
         <div className="flex items-center gap-2 bg-[#e4e6eb] dark:bg-[#3a3b3c] rounded-full px-4 py-1 shadow-sm">
@@ -121,21 +141,28 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
   return (
     <div
       className={clsx('flex max-w items-end', alignment, 'relative', !isMobile && 'group')}
-      ref={itemRef}
-      onMouseLeave={() => {
-        if (!isMobile) {
-          setIsOptionsOpen(false); // This resets the state on hover-out for desktop
-        }
-      }}
-      onClick={() => {
-        if (isMobile) {
-          setShowOptionsBtn(true);
-        }
-      }}
     >
       {!isOwn && (showAvatar ? <img src={avatarUrl} alt="avatar" className="w-6 h-6 rounded-full mr-2" /> : <div className="w-6 h-6 mr-2" />)}
       
-      <div className={clsx('flex flex-col max-w-4/5 min-w-1/3')}>
+      <div 
+        ref={itemRef}
+        onMouseEnter={() => {
+          if (!isMobile) {
+            showEllipsisButton();
+          }
+        }}
+        onMouseLeave={() => {
+          if (!isMobile) {
+            hideEllipsisButton();
+          }
+        }} 
+        onClick={() => {
+          if (isMobile) {
+            setShowOptionsBtn(true);
+          }
+        }}
+        className={clsx('flex flex-col max-w-4/5 min-w-1/3')}
+      >
         {chatMessage.repliedTo && (<ChatMessageReplyPreview replyTo={chatMessage.repliedTo} isMobile={isMobile} isChatWindow={isChatWindow} />)}
         <div
           className={clsx(
@@ -149,8 +176,20 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
           )}
         >
           
-          <div ref={optionsBtnRef} className={clsx('absolute top-1/2 -translate-y-1/2 z-10', isOwn ? 'left-0 -translate-x-full' : 'right-0 translate-x-full', isMobile ? (showOptionsBtn ? 'flex' : 'hidden') : 'hidden group-hover:flex')}>
-            {/* Pass the state and handlers down to the child component */}
+          <div 
+            ref={optionsBtnRef} 
+            className={clsx('absolute top-1/2 -translate-y-1/2 z-10', isOwn ? 'left-0 -translate-x-full' : 'right-0 translate-x-full', isMobile ? (showOptionsBtn ? 'flex' : 'hidden') : (showEllipsis ? 'flex' : 'hidden'))}
+            onMouseEnter={() => {
+              if (!isMobile) {
+                clearHideTimeout(); // Cancel the hide timeout when hovering over ellipsis
+              }
+            }}
+            onMouseLeave={() => {
+              if (!isMobile) {
+                hideEllipsisButton(); // Start hide timeout when leaving ellipsis
+              }
+            }}
+          >
             <MessageOptions
               direction={optionsDirection}
               isOpen={isOptionsOpen}
