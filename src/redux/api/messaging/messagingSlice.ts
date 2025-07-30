@@ -265,20 +265,38 @@ const messagingSlice = createSlice({
     stopTyping(state, action: PayloadAction<{ chatId: string }>) {
       delete state.typing[action.payload.chatId];
     },
-    updateMessageStatus(state, action: PayloadAction<{ messageId: string; status: 'delivered' | 'read' | 'sent' }>) {
-      const { messageId, status } = action.payload;
-      console.log("updateMessageStatus", messageId, status);
+    updateMessageStatus(state, action: PayloadAction<{ 
+      messageId: string; 
+      status: 'delivered' | 'read' | 'sent' | 'failed';
+      newMessageId?: string;
+    }>) {
+      const { messageId, status, newMessageId } = action.payload;
+      console.log("updateMessageStatus", messageId, status, newMessageId);
+      
       for (const chat of state.openChats) {
         const message = chat.thread.messages.find(m => m.messageId === messageId);
-        if (message && message.status !== 'read') { // Don't downgrade from read to delivered
-          message.status = status;
+        if (message) {
+          if (newMessageId) {
+            // Update the messageId to the real one from server
+            message.messageId = newMessageId;
+          }
+          if (message.status !== 'read') { // Don't downgrade from read to delivered
+            message.status = status;
+          }
           break;
         }
       }
+      
       if (state.activeMobileChat) {
          const message = state.activeMobileChat.messages.find(m => m.messageId === messageId);
-         if (message && message.status !== 'read') {
-            message.status = status;
+         if (message) {
+           if (newMessageId) {
+             // Update the messageId to the real one from server
+             message.messageId = newMessageId;
+           }
+           if (message.status !== 'read') {
+              message.status = status;
+           }
          }
       }
     },
