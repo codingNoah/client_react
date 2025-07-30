@@ -362,14 +362,16 @@ export const createThread =
     users,
     firstMessage,
     isMobile,
+    currentUserId,
   }: {
     type: "property" | "general" | "one-on-one";
     users: Array<{ id: string; name: string; avatar: string }>;
     firstMessage: string;
     isMobile?: boolean;
+    currentUserId?: string;
   }) =>
   async (dispatch: any, getState: any) => {
-    const myId = '178ecd29-7c94-4ec8-bc57-202fb8059cdf'; 
+
 
     if (users.length === 1) {
       const recipient = users[0];
@@ -379,6 +381,7 @@ export const createThread =
         
         await dispatch(
           messagingApi.endpoints.sendOneToOneMessage.initiate({
+            sender: currentUserId || '',
             recipient: recipient.id,
             message: firstMessage,
           })
@@ -410,7 +413,7 @@ export const createThread =
     } else {
 
       const userIds = users.map((u) => u.id);
-      const allUserIds = [...new Set([...userIds, myId])]; 
+      const allUserIds = [...new Set([...userIds, currentUserId || ''])]; 
 
       try {
         

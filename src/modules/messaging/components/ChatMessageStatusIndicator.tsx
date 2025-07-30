@@ -1,11 +1,10 @@
 import React from 'react';
 import type { ChatMessageStatus } from '../types/chatMessage';
-import Delivered from '@/assets/images/delivered.svg';
-import Read from '@/assets/images/message_eye.svg';
-import Sent from '@/assets/images/tick.svg';
-import Pending from '@/assets/images/pending.svg';
-import Failed from '@/assets/images/failure.svg';
-import DoubleTick from '@/assets/images/double_tick.svg';
+import Read from '@/assets/images/eye.svg?react';
+import Sent from '@/assets/images/tick.svg?react';
+import Pending from '@/assets/images/pending_clock.svg?react';
+import Failed from '@/assets/images/failure.svg?react';
+import Delivered from '@/assets/images/double_tick.svg?react';
 
 
 interface ChatMessageStatusIndicatorProps {
@@ -14,27 +13,23 @@ interface ChatMessageStatusIndicatorProps {
 
 const ChatMessageStatusIndicator: React.FC<ChatMessageStatusIndicatorProps> = ({ status }) => {
   if (!status) return null;
-  let label = '';
+  const statusStyle = 'inline w-4 h-4 align-text-bottom text-muted-foreground';
   switch (status) {
     case 'pending':
-      label = DoubleTick;
-      break;
+      return <Pending className={statusStyle} />;
     case 'sent':
-      label = Sent;
+      return <Sent className={statusStyle} />;
       break;
     case 'delivered':
-      label = Delivered;
-      break;
+      return <Delivered className={statusStyle} />;
     case 'read':
-      label = Read;
+      return <Read className={statusStyle} />;
       break;
     case 'failed':
-      label = Failed;
-      break;
+      return <Failed className={statusStyle} />;
     default:
-      label = '';
+      return null;
   }
-  return <span><img src={label} alt={status} className="inline w-4 h-4 align-text-bottom" /></span>;
 };
 
 export default ChatMessageStatusIndicator; 
