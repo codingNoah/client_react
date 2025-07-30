@@ -19,6 +19,8 @@ export interface ChatMessageItemProps {
 
 const fallbackAvatar = 'https://randomuser.me/api/portraits/men/32.jpg';
 
+const HOVER_TIMEOUT = 250; // ms
+
 const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWindow, previousSenderId }) => {
   const user = useAppSelector(selectCurrentUser);
   const isOwn = chatMessage.senderId === user?.id;
@@ -29,15 +31,15 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
   const itemRef = useRef<HTMLDivElement>(null);
   const optionsBtnRef = useRef<HTMLDivElement>(null);
 
-  // State for mobile button visibility and options menu
+  
   const [showOptionsBtn, setShowOptionsBtn] = useState(false);
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
   const [optionsDirection, setOptionsDirection] = useState<'left' | 'right'>('right');
+  const [isHovered, setIsHovered] = useState(false);
+  const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // REFACTOR: Removed `showEllipsis` state and `hideTimeoutRef` as they are no longer needed.
 
   const handleOptionsToggle = () => {
-    // Only calculate direction when we are about to OPEN the menu
     if (!isOptionsOpen && optionsBtnRef.current) {
       const btnRect = optionsBtnRef.current.getBoundingClientRect();
       const chatWindow = document.querySelector('.chat-window');
@@ -49,8 +51,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
     setIsOptionsOpen(prev => !prev);
   };
 
-  // This effect now only handles clicks outside the message item to close the menu.
-  // It's much simpler.
+  
   useEffect(() => {
     if (!isOptionsOpen) return;
     function handleClick(e: MouseEvent) {
@@ -62,7 +63,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
     return () => document.removeEventListener('mousedown', handleClick);
   }, [isOptionsOpen]);
   
-  // Mobile-specific logic remains unchanged.
+  
   useEffect(() => {
     if (!isMobile || !showOptionsBtn) return;
     function handleClick(e: MouseEvent) {
@@ -73,6 +74,28 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
     document.addEventListener('mousedown', handleClick);
     return () => document.removeEventListener('mousedown', handleClick);
   }, [isMobile, showOptionsBtn]);
+
+  // Robust hover handlers
+  const handleMouseEnter = () => {
+    if (!isMobile) {
+      if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+      setIsHovered(true);
+    }
+  };
+  const handleMouseLeave = () => {
+    if (!isMobile) {
+      if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+      hoverTimeoutRef.current = setTimeout(() => {
+        setIsHovered(false);
+        setIsOptionsOpen(false);
+      }, HOVER_TIMEOUT);
+    }
+  };
+  useEffect(() => {
+    return () => {
+      if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+    };
+  }, []);
 
 
   if (chatMessage.deletedAt) {
@@ -116,21 +139,14 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
   );
 
   return (
-    // IMPROVEMENT: Added `group` class here. This is the parent for the hover effect.
-    // The onMouseLeave now cleanly closes the options menu when leaving the entire message area.
+    
     <div
       ref={itemRef}
       className={clsx('flex items-end', alignment, 'relative', !isMobile && 'group')}
-      onMouseLeave={() => {
-        if (!isMobile) {
-          setIsOptionsOpen(false);
-        }
-      }}
     >
       {!isOwn && (showAvatar ? <img src={avatarUrl} alt="avatar" className="w-6 h-6 rounded-full mr-2" /> : <div className="w-6 h-6 mr-2" />)}
       
-      {/* IMPROVEMENT: Removed onMouseEnter/onMouseLeave from this inner div. 
-          The parent `itemRef` div now handles all hover-related logic. */}
+      
       <div 
         onClick={() => {
           if (isMobile) {
@@ -138,6 +154,8 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
           }
         }}
         className={clsx('flex flex-col max-w-4/5 min-w-1/3')}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
       >
         {chatMessage.repliedTo && (<ChatMessageReplyPreview replyTo={chatMessage.repliedTo} isMobile={isMobile} isChatWindow={isChatWindow} />)}
         <div
@@ -151,18 +169,16 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
             isOwn ? 'bg-primary text-primary-foreground' : 'bg-custom-hsl-233 text-card-foreground'
           )}
         >
-          {/* IMPROVEMENT: The logic for showing the button is now much simpler.
-              - On Desktop (`!isMobile`): It's hidden by default and shown via `group-hover:flex`.
-              - On Mobile (`isMobile`): It's shown based on the `showOptionsBtn` state.
-          */}
+          
           <div 
             ref={optionsBtnRef} 
             className={clsx(
               'absolute top-1/2 -translate-y-1/2 z-10', 
               isOwn ? 'left-0 -translate-x-full' : 'right-0 translate-x-full', 
-              isMobile ? (showOptionsBtn ? 'flex' : 'hidden') : 'hidden group-hover:flex'
+              isMobile ? (showOptionsBtn ? 'flex' : 'hidden') : (isHovered ? 'flex' : 'hidden')
             )}
-            // IMPROVEMENT: No longer need onMouseEnter/onMouseLeave here. The parent `group` handles it.
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
           >
             <MessageOptions
               direction={optionsDirection}
