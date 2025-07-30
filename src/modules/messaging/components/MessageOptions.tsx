@@ -77,7 +77,7 @@ const MessageOptions: React.FC<MessageOptionsProps> = ({
   const vertical = openUp ? 'bottom-full mb-2' : 'top-full mt-2';
 
   return (
-    <div className="relative select-none flex items-center">
+    <div className="absolute select-none flex items-center">
       <button
         ref={btnRef}
         className="p-1 rounded-full hover:bg-accent focus:bg-accent transition-colors"
