@@ -52,7 +52,7 @@ export function mapChatSummaryToThread(item: ChatSummaryListItem): Thread {
   if ('partner' in item) {
     return {
       id: item.partner,
-      avatars: [`https://app.homedispo.com${item.userDetails.img}`],
+      avatars: [item.userDetails.img],
       names: item.userDetails.name,
       badgeIcon: undefined,
       lastMessage: item.lastMessage,
@@ -65,7 +65,7 @@ export function mapChatSummaryToThread(item: ChatSummaryListItem): Thread {
   } else {
     return {
       id: item.groupId,
-      avatars: item.groupDetails.members.map(m => `https://app.homedispo.com${m.img}`),
+      avatars: item.groupDetails.members.map(m => m.img),
       names: item.groupDetails.groupName,
       badgeIcon: undefined,
       lastMessage: item.lastMessage,
@@ -128,4 +128,12 @@ export function getDefaultGroupNameFromUsers(
     groupName += "...";
   }
   return groupName || "New Group";
+}
+
+export function stripPrefixWithHash(identifier: string, prefix: string): string {
+  const fullPrefix = `${prefix}#`;
+  if (identifier.startsWith(fullPrefix)) {
+    return identifier.slice(fullPrefix.length);
+  }
+  return identifier;
 }

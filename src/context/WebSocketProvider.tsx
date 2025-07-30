@@ -8,8 +8,9 @@ import {
   stopTyping,
 } from '@/redux/api/messaging/messagingSlice';
 import type { ChatMessage } from '@/modules/messaging/types/chatMessage';
-import { getOtherIdFromHashPair } from '@/lib/utils';
+import { getOtherIdFromHashPair, stripPrefixWithHash } from '@/lib/utils';
 import { selectCurrentUser, selectCurrentToken } from '@/redux/api/auth/userSlice';
+
 // --- Types for Client -> Server actions ---
 type OutgoingAction =
   | { action: 'subscribe_to_presence'; payload: { userIds: string[] } }
@@ -32,7 +33,7 @@ type IncomingEvent =
   | { type: 'typing'; payload: { chatId: string; senderId: string; chatType: string } }
   | { type: 'stop_typing'; payload: { chatId: string; senderId: string; chatType: string } }
   | { type: 'message_status_update'; payload: { messageId: string; status: 'delivered' | 'read' } }
-  // Add other incoming event types here as needed
+   
   | { type: string; payload: any };
 
 
@@ -70,6 +71,12 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       case 'one_to_one_message_new':
         dispatch(appendMessageToThread({ threadId: getOtherIdFromHashPair(userId, event.payload.chatId), message: event.payload }));
         console.log("one to one message new", event.payload);
+        
+        // Send delivery acknowledgment
+        sendJsonMessage({
+          action: 'message_delivered_ack',
+          payload: { messageId: event.payload.messageId }
+        });
         break;
       case 'group_message_new':
         dispatch(appendMessageToThread({ threadId: event.payload.groupId, message: event.payload.message }));
@@ -82,12 +89,13 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         dispatch(stopTyping(event.payload));
         break;
       case 'message_status_update':
-        dispatch(updateMessageStatus(event.payload));
+        dispatch(updateMessageStatus({ messageId: stripPrefixWithHash(event.payload.messageId, 'MESSAGE'), status: event.payload.status }));
+        console.log("message status update", event.payload);
         break;
       default:
         console.warn(`Unhandled WebSocket event type: ${event.type}`);
     }
-  }, [lastJsonMessage, dispatch, userId]);
+  }, [lastJsonMessage, dispatch, userId, sendJsonMessage]);
 
   const value = useMemo<WSContextType>(
     () => ({

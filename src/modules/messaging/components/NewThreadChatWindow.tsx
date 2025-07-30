@@ -5,6 +5,7 @@ import SelectedUsersChips from '@/modules/messaging/components/NewThreadSelected
 import SuggestedUsersList from '@/modules/messaging/components/NewThreadSuggestedUsersList';
 import ChatInput from '@/modules/messaging/components/ChatInput';
 import { useAppDispatch, useAppSelector } from '@/redux/hook';
+import { selectCurrentUser } from '@/redux/api/auth/userSlice';
 import Dismiss from '@/assets/images/dismiss.svg'
 import { createThread, openChat, openMobileChat, closeNewThreadWindow, clearActiveMobileNewThreadType } from '@/redux/api/messaging/messagingSlice';
 import GroupPreview from './GroupPreview';
@@ -20,6 +21,14 @@ import { sortMessagesChronologically } from '@/lib/utils';
 
 // Sample data for users
 const sampleUsers = [
+  {
+    id: '81dbe530-f0a1-70c9-edd2-f534d97e868f',
+    name: 'Elias Parker',
+    avatar: 'https://randomuser.me/api/portraits/men/0.jpg',
+    location: 'New York, NY',
+    role: 'N/A',
+    badge: '',
+  },
   {
     id: '1',
     name: 'Alex Johnson',
@@ -87,7 +96,8 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
   const dispatch = useAppDispatch();
   const minimized = useAppSelector(state => state.messaging.newThreadWindowMinimized);
   const isMobile = useIsMobile();
-  const user = useAppSelector((state) => state.auth.user);
+  const currentUser = useAppSelector(selectCurrentUser);
+  console.log(currentUser);
 
   const [historyMessages, setHistoryMessages] = useState<ChatMessage[]>([]);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
@@ -107,7 +117,7 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
     
     try {
       const response = await triggerGetHistory({
-        senderId: "178ecd29-7c94-4ec8-bc57-202fb8059cdf", // Replace with dynamic ID
+        senderId: user.id,
         recipientId: user.id,
         limit: 20,
         ...historyCursor // Pass the pagination keys
@@ -143,7 +153,7 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
       const user = selectedUsers[0];
       try {
         const response = await triggerGetHistory({ 
-            senderId: "178ecd29-7c94-4ec8-bc57-202fb8059cdf", // Replace with dynamic ID
+            senderId: currentUser?.id || '',
             recipientId: user.id, 
             limit: 20 
         }).unwrap() as PaginatedMessages;
@@ -192,7 +202,7 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
     if (currentThread) {
       try {
         await sendOneToOneMessage({
-          sender: user?.id || '',
+          sender: currentUser?.id || '',
           recipient: currentThread.id,
           message: message,
         }).unwrap();
@@ -215,7 +225,8 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
       type: threadType, 
       users: selectedUsers, 
       firstMessage: message, 
-      isMobile 
+      isMobile,
+      currentUserId: currentUser?.id || ''
     }));
   };
 

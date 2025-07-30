@@ -5,7 +5,7 @@ import ChatInput from "@/modules/messaging/components/ChatInput";
 import { nanoid } from '@reduxjs/toolkit';
 import ChatMessageList from "@/modules/messaging/components/ChatMessageList";
 import { useLazyGetOneToOneChatsQuery, useSendOneToOneMessageMutation, useLazyGetGroupMessagesQuery, useSendGroupMessageMutation } from "@/redux/api/messaging/messagingApi";
-import { appendMessageToThread, setMessagesForThread, clearMessagesForThread, prependMessages } from "@/redux/api/messaging/messagingSlice";
+import { appendMessageToThread, setMessagesForThread, clearMessagesForThread, prependMessages, updateMessageStatus } from "@/redux/api/messaging/messagingSlice";
 import type { RootState } from "@/redux/store";
 import type { Thread } from "@/modules/messaging/types/thread";
 import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
@@ -98,22 +98,62 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
  
 
   const handleSendMessage = async (text: string) => {
+    const tempMessageId = nanoid();
     const newMessage: ChatMessage = {
       chatId: thread.id,
       senderId: user?.id || '',
-      messageId: nanoid(),
+      messageId: tempMessageId,
       recipientId: thread.id,
       message: text,
       timestamp: new Date().getTime(),
       status: "pending",
     };
     dispatch(appendMessageToThread({ threadId: thread.id, message: newMessage }));
+    
     if (thread.type === "one-on-one") {
-      await sendOneToOneMessageMutation({ sender: user?.id || '', recipient: getOtherIdFromHashPair(user?.id || '', thread.id), message: text });
-      console.log("sent one to one message", getOtherIdFromHashPair(user?.id || '', thread.id));
+      try {
+        const response = await sendOneToOneMessageMutation({ 
+          sender: user?.id || '', 
+          recipient: getOtherIdFromHashPair(user?.id || '', thread.id), 
+          message: text 
+        }).unwrap();
+        
+        // Update the message with the real messageId from server response
+        if (response && response.messageId) {
+          dispatch(updateMessageStatus({ 
+            messageId: tempMessageId, 
+            status: "sent",
+            newMessageId: response.messageId // Pass the real messageId
+          }));
+        } else {
+          dispatch(updateMessageStatus({ messageId: tempMessageId, status: "sent" }));
+        }
+        
+        console.log("sent one to one message", getOtherIdFromHashPair(user?.id || '', thread.id));
+      } catch (error) {
+        console.error("Failed to send message:", error);
+        dispatch(updateMessageStatus({ messageId: tempMessageId, status: "failed" }));
+      }
     } else {
-      await sendGroupMessageMutation({ groupId: thread.id, content: text });
-      console.log("sent group message", thread.id);
+      try {
+        const response = await sendGroupMessageMutation({ groupId: thread.id, content: text }).unwrap();
+        
+        // Update the message with the real messageId from server response
+        if (response && response.messageId) {
+          dispatch(updateMessageStatus({ 
+            messageId: tempMessageId, 
+            status: "sent",
+            newMessageId: response.messageId // Pass the real messageId
+          }));
+        } else {
+          dispatch(updateMessageStatus({ messageId: tempMessageId, status: "sent" }));
+        }
+        
+        console.log("sent group message", thread.id);
+      } catch (error) {
+        console.error("Failed to send group message:", error);
+        dispatch(updateMessageStatus({ messageId: tempMessageId, status: "failed" }));
+      }
     }
   };
   

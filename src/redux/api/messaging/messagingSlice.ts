@@ -265,20 +265,38 @@ const messagingSlice = createSlice({
     stopTyping(state, action: PayloadAction<{ chatId: string }>) {
       delete state.typing[action.payload.chatId];
     },
-    updateMessageStatus(state, action: PayloadAction<{ messageId: string; status: 'delivered' | 'read' }>) {
-      const { messageId, status } = action.payload;
-      // Find the chat and the message to update
+    updateMessageStatus(state, action: PayloadAction<{ 
+      messageId: string; 
+      status: 'delivered' | 'read' | 'sent' | 'failed';
+      newMessageId?: string;
+    }>) {
+      const { messageId, status, newMessageId } = action.payload;
+      console.log("updateMessageStatus", messageId, status, newMessageId);
+      
       for (const chat of state.openChats) {
         const message = chat.thread.messages.find(m => m.messageId === messageId);
-        if (message && message.status !== 'read') { // Don't downgrade from read to delivered
-          message.status = status;
+        if (message) {
+          if (newMessageId) {
+            // Update the messageId to the real one from server
+            message.messageId = newMessageId;
+          }
+          if (message.status !== 'read') { // Don't downgrade from read to delivered
+            message.status = status;
+          }
           break;
         }
       }
+      
       if (state.activeMobileChat) {
          const message = state.activeMobileChat.messages.find(m => m.messageId === messageId);
-         if (message && message.status !== 'read') {
-            message.status = status;
+         if (message) {
+           if (newMessageId) {
+             // Update the messageId to the real one from server
+             message.messageId = newMessageId;
+           }
+           if (message.status !== 'read') {
+              message.status = status;
+           }
          }
       }
     },
@@ -362,14 +380,16 @@ export const createThread =
     users,
     firstMessage,
     isMobile,
+    currentUserId,
   }: {
     type: "property" | "general" | "one-on-one";
     users: Array<{ id: string; name: string; avatar: string }>;
     firstMessage: string;
     isMobile?: boolean;
+    currentUserId?: string;
   }) =>
   async (dispatch: any, getState: any) => {
-    const myId = '178ecd29-7c94-4ec8-bc57-202fb8059cdf'; 
+
 
     if (users.length === 1) {
       const recipient = users[0];
@@ -379,6 +399,7 @@ export const createThread =
         
         await dispatch(
           messagingApi.endpoints.sendOneToOneMessage.initiate({
+            sender: currentUserId || '',
             recipient: recipient.id,
             message: firstMessage,
           })
@@ -410,7 +431,7 @@ export const createThread =
     } else {
 
       const userIds = users.map((u) => u.id);
-      const allUserIds = [...new Set([...userIds, myId])]; 
+      const allUserIds = [...new Set([...userIds, currentUserId || ''])]; 
 
       try {
         
