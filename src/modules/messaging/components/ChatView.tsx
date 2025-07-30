@@ -5,7 +5,7 @@ import ChatInput from "@/modules/messaging/components/ChatInput";
 import { nanoid } from '@reduxjs/toolkit';
 import ChatMessageList from "@/modules/messaging/components/ChatMessageList";
 import { useLazyGetOneToOneChatsQuery, useSendOneToOneMessageMutation, useLazyGetGroupMessagesQuery, useSendGroupMessageMutation } from "@/redux/api/messaging/messagingApi";
-import { appendMessageToThread, setMessagesForThread, clearMessagesForThread, prependMessages } from "@/redux/api/messaging/messagingSlice";
+import { appendMessageToThread, setMessagesForThread, clearMessagesForThread, prependMessages, updateMessageStatus } from "@/redux/api/messaging/messagingSlice";
 import type { RootState } from "@/redux/store";
 import type { Thread } from "@/modules/messaging/types/thread";
 import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
@@ -110,6 +110,7 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
     dispatch(appendMessageToThread({ threadId: thread.id, message: newMessage }));
     if (thread.type === "one-on-one") {
       await sendOneToOneMessageMutation({ sender: user?.id || '', recipient: getOtherIdFromHashPair(user?.id || '', thread.id), message: text });
+      dispatch(updateMessageStatus({ messageId: newMessage.messageId, status: "sent" }));
       console.log("sent one to one message", getOtherIdFromHashPair(user?.id || '', thread.id));
     } else {
       await sendGroupMessageMutation({ groupId: thread.id, content: text });

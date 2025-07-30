@@ -265,9 +265,9 @@ const messagingSlice = createSlice({
     stopTyping(state, action: PayloadAction<{ chatId: string }>) {
       delete state.typing[action.payload.chatId];
     },
-    updateMessageStatus(state, action: PayloadAction<{ messageId: string; status: 'delivered' | 'read' }>) {
+    updateMessageStatus(state, action: PayloadAction<{ messageId: string; status: 'delivered' | 'read' | 'sent' }>) {
       const { messageId, status } = action.payload;
-      // Find the chat and the message to update
+      console.log("updateMessageStatus", messageId, status);
       for (const chat of state.openChats) {
         const message = chat.thread.messages.find(m => m.messageId === messageId);
         if (message && message.status !== 'read') { // Don't downgrade from read to delivered

@@ -9,7 +9,7 @@ import clsx from 'clsx';
 import { formatTimeForMessageItem } from '@/lib/utils';
 import { useAppSelector } from '@/redux/hook';
 import { selectCurrentUser } from '@/redux/api/auth/userSlice';
-
+import { useSocket } from '@/context/WebSocketProvider';
 
 export interface ChatMessageItemProps {
   chatMessage: ChatMessage;
@@ -23,6 +23,7 @@ const HOVER_TIMEOUT = 250; // ms
 
 const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWindow, previousSenderId }) => {
   const user = useAppSelector(selectCurrentUser);
+  const { send } = useSocket();
   const isOwn = chatMessage.senderId === user?.id;
   const alignment = isOwn ? 'justify-end' : 'justify-start';
   const avatarUrl = chatMessage.senderAvatar || fallbackAvatar;
@@ -30,14 +31,105 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
   const isMobile = useIsMobile();
   const itemRef = useRef<HTMLDivElement>(null);
   const optionsBtnRef = useRef<HTMLDivElement>(null);
+  const messageRef = useRef<HTMLDivElement>(null);
 
-  
   const [showOptionsBtn, setShowOptionsBtn] = useState(false);
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
   const [optionsDirection, setOptionsDirection] = useState<'left' | 'right'>('right');
   const [isHovered, setIsHovered] = useState(false);
+  const [hasBeenSeen, setHasBeenSeen] = useState(false);
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  // Message read acknowledgment logic - Intersection Observer with fallback
+  useEffect(() => {
+    // Only acknowledge messages from others (not your own messages)
+    // Also check if message is already marked as read
+    if (isOwn || hasBeenSeen || chatMessage.status === 'read') return;
+
+    let observer: IntersectionObserver | null = null;
+    let scrollHandler: (() => void) | null = null;
+    let useScrollFallback = false;
+
+    // Check if Intersection Observer is supported
+    const isIntersectionObserverSupported = 'IntersectionObserver' in window;
+
+    // Intersection Observer (primary method)
+    const setupIntersectionObserver = () => {
+      if (!isIntersectionObserverSupported) {
+        useScrollFallback = true;
+        return;
+      }
+
+      try {
+        observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting && !hasBeenSeen && chatMessage.status !== 'read') {
+                send({
+                  action: 'messages_read',
+                  payload: { messageIds: [chatMessage.messageId] }
+                });
+                setHasBeenSeen(true);
+              }
+            });
+          },
+          {
+            threshold: 0.5,
+            rootMargin: '0px 0px -50px 0px'
+          }
+        );
+
+        if (messageRef.current) {
+          observer.observe(messageRef.current);
+        }
+      } catch (error) {
+        console.warn('Intersection Observer failed, falling back to scroll listener');
+        useScrollFallback = true;
+      }
+    };
+
+    // Scroll listener (fallback method - only if Intersection Observer not available)
+    const setupScrollListener = () => {
+      if (!useScrollFallback) return;
+
+      scrollHandler = () => {
+        if (messageRef.current && !hasBeenSeen && chatMessage.status !== 'read') {
+          const rect = messageRef.current.getBoundingClientRect();
+          const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
+          
+          if (isVisible) {
+            send({
+              action: 'messages_read',
+              payload: { messageIds: [chatMessage.messageId] }
+            });
+            setHasBeenSeen(true);
+          }
+        }
+      };
+
+      // Check on mount
+      scrollHandler();
+      window.addEventListener('scroll', scrollHandler, { passive: true });
+    };
+
+    // Setup primary method first
+    setupIntersectionObserver();
+    
+    // Only setup scroll listener if Intersection Observer failed or not supported
+    if (useScrollFallback) {
+      setupScrollListener();
+    }
+
+    // Cleanup function
+    return () => {
+      if (observer) {
+        observer.disconnect();
+      }
+      if (scrollHandler) {
+        window.removeEventListener('scroll', scrollHandler);
+      }
+    };
+  }, [isOwn, hasBeenSeen, chatMessage.status, chatMessage.messageId, send]);
 
   const handleOptionsToggle = () => {
     if (!isOptionsOpen && optionsBtnRef.current) {
@@ -51,7 +143,6 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
     setIsOptionsOpen(prev => !prev);
   };
 
-  
   useEffect(() => {
     if (!isOptionsOpen) return;
     function handleClick(e: MouseEvent) {
@@ -62,7 +153,6 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
     document.addEventListener('mousedown', handleClick);
     return () => document.removeEventListener('mousedown', handleClick);
   }, [isOptionsOpen]);
-  
   
   useEffect(() => {
     if (!isMobile || !showOptionsBtn) return;
@@ -96,7 +186,6 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
       if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
     };
   }, []);
-
 
   if (chatMessage.deletedAt) {
     return (
@@ -139,15 +228,14 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
   );
 
   return (
-    
     <div
       ref={itemRef}
       className={clsx('flex items-end', alignment, 'relative', !isMobile && 'group')}
     >
       {!isOwn && (showAvatar ? <img src={avatarUrl} alt="avatar" className="w-6 h-6 rounded-full mr-2" /> : <div className="w-6 h-6 mr-2" />)}
       
-      
       <div 
+        ref={messageRef}
         onClick={() => {
           if (isMobile) {
             setShowOptionsBtn(true);

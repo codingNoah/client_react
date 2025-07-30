@@ -129,3 +129,11 @@ export function getDefaultGroupNameFromUsers(
   }
   return groupName || "New Group";
 }
+
+export function stripPrefixWithHash(identifier: string, prefix: string): string {
+  const fullPrefix = `${prefix}#`;
+  if (identifier.startsWith(fullPrefix)) {
+    return identifier.slice(fullPrefix.length);
+  }
+  return identifier;
+}
