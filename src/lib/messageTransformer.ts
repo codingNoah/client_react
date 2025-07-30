@@ -1,4 +1,5 @@
 import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
+import type { ChatMessageStatus } from "@/modules/messaging/types/chatMessage";
 
 
 export interface RawGroupMessage {
@@ -20,6 +21,7 @@ export interface RawGroupMessage {
   deletedByUsers?: string[];
   editedAt?: number;
   parentMessageId?: string;
+  status: ChatMessageStatus;
 }
 
 export interface RawOneToOneMessage {
@@ -38,6 +40,7 @@ export interface RawOneToOneMessage {
   senderId: string;
   deletedForUsers: string[];
   isDeletedForEveryone: boolean;
+  status: ChatMessageStatus;
 }
 
 
@@ -74,6 +77,7 @@ export const transformMessageToChatMessage = (
       repliedTo: rawMessage.parentMessageId,
 
       attachments: rawMessage.attachments,
+      status: rawMessage.status,
     };
   } else {
     
@@ -90,7 +94,8 @@ export const transformMessageToChatMessage = (
       isEdited: rawMessage.isEdited,
       isDeletedForEveryone: rawMessage.isDeletedForEveryone,
       deletedForUsers: rawMessage.deletedForUsers,
-      attachments: rawMessage.attachments,
+      attachments: rawMessage.attachments,  
+      status: rawMessage.status,
     };
   }
 }; 
