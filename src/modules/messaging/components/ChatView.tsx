@@ -123,16 +123,17 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
           dispatch(updateMessageStatus({ 
             messageId: tempMessageId, 
             status: "sent",
-            newMessageId: response.messageId // Pass the real messageId
+            newMessageId: response.messageId, // Pass the real messageId
+            threadId: thread.id
           }));
         } else {
-          dispatch(updateMessageStatus({ messageId: tempMessageId, status: "sent" }));
+          dispatch(updateMessageStatus({ messageId: tempMessageId, status: "sent", threadId: thread.id }));
         }
         
         console.log("sent one to one message", getOtherIdFromHashPair(user?.id || '', thread.id));
       } catch (error) {
         console.error("Failed to send message:", error);
-        dispatch(updateMessageStatus({ messageId: tempMessageId, status: "failed" }));
+        dispatch(updateMessageStatus({ messageId: tempMessageId, status: "failed", threadId: thread.id }));
       }
     } else {
       try {
@@ -143,16 +144,17 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
           dispatch(updateMessageStatus({ 
             messageId: tempMessageId, 
             status: "sent",
-            newMessageId: response.messageId // Pass the real messageId
+            newMessageId: response.messageId, // Pass the real messageId
+            threadId: thread.id
           }));
         } else {
-          dispatch(updateMessageStatus({ messageId: tempMessageId, status: "sent" }));
+          dispatch(updateMessageStatus({ messageId: tempMessageId, status: "sent", threadId: thread.id }));
         }
         
         console.log("sent group message", thread.id);
       } catch (error) {
         console.error("Failed to send group message:", error);
-        dispatch(updateMessageStatus({ messageId: tempMessageId, status: "failed" }));
+        dispatch(updateMessageStatus({ messageId: tempMessageId, status: "failed", threadId: thread.id }));
       }
     }
   };

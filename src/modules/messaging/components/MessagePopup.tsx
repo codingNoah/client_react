@@ -20,7 +20,7 @@ import {
 
 import StartThreadTypePopover from "./StartThreadTypePopover";
 import { mapChatSummaryToThread } from "@/lib/utils";
-import { useGetChatSummariesQuery } from "@/redux/api/messaging/messagingApi";
+import { useChatSummaries } from "@/hooks/useMessaging";
 
 
 interface MessagePopupProps {
@@ -41,28 +41,21 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
   const generalCount = 3;
   const propertyCount = 2;
 
-  // Infinite scroll state
-  const [threads, setThreads] = useState<Thread[]>([]);
-  const [cursor, setCursor] = useState<Record<string, any> | undefined>(undefined);
-  const [hasMore, setHasMore] = useState(true);
+  // Use the new chat summaries hook
+  const {
+    chatSummaries,
+    isLoading,
+    isError,
+    hasMore,
+    loadMoreChatSummaries,
+  } = useChatSummaries();
 
-  const { data, isLoading, isError} = useGetChatSummariesQuery(cursor ? { cursor } : {sender: user?.id || ''});
-
-  // Append new threads when data changes
-  useEffect(() => {
-    if (data?.result) {
-      setThreads((prev) => {
-        const ids = new Set(prev.map(t => t.id));
-        const newThreads = data.result.map(mapChatSummaryToThread).filter(t => !ids.has(t.id));
-        return [...prev, ...newThreads];
-      });
-      setHasMore(!!data.lastEvaluatedKey);
-    }
-  }, [data]);
+  // Convert chat summaries to threads
+  const threads = chatSummaries.map(mapChatSummaryToThread);
 
   const fetchMoreData = () => {
-    if (hasMore && !isLoading && data?.lastEvaluatedKey) {
-      setCursor(data.lastEvaluatedKey);
+    if (hasMore && !isLoading) {
+      loadMoreChatSummaries();
     }
   };
 

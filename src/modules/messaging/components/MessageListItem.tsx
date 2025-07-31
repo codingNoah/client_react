@@ -3,6 +3,8 @@ import UserProfileCluster from "@/components/shared/UserProfileCluster";
 import Eye from "@/assets/images/eye.svg";
 import { formatTime } from "@/lib/utils";
 import type { Thread } from "@/modules/messaging/types/thread";
+import ChatMessageStatusIndicator from "@/modules/messaging/components/ChatMessageStatusIndicator";
+import type { ChatMessageStatus } from "../types/chatMessage";
 
 export interface MessageListItemProps extends Thread {
   onClick?: () => void;
@@ -41,22 +43,13 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
           {badgeIcon && <span className="ml-1">{badgeIcon}</span>}
         </div>
         <div className="text-muted-foreground flex items-center gap-1 truncate text-sm">
-          {lastMessageStatus === "read" && <span>✓</span>}
-          {lastMessageStatus === "sent" && <span>✓</span>}
-          {lastMessageStatus === "unread"}
           <span className="truncate">{lastMessage}</span>
         </div>
       </div>
       {/* Time & Unread */}
       <div className="flex min-w-[60px] flex-col items-end">
         <span className="flex items-center gap-1">
-          {lastMessageStatus === "unread" && (
-            <img
-              src={Eye}
-              alt="Unread"
-              className="mb-1 inline h-4 w-4 align-text-bottom"
-            />
-          )}
+        <ChatMessageStatusIndicator status={lastMessageStatus as ChatMessageStatus} />
           <span className="text-muted-foreground mb-1 text-xs">
             {formatTime(timestamp)}
           </span>
