@@ -163,7 +163,7 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
   }, [thread?.id]);
 
   return (
-    <div className="bg-card flex h-full w-full flex-col rounded-tl-[1rem] rounded-tr-[1rem]">
+    <div className={`bg-card flex w-full flex-col ${isMobile ? 'h-full' : 'h-full'} ${isMobile ? 'rounded-tl-[1rem] rounded-tr-[1rem]' : ''}`}>
       <ChatViewHeader
         thread={thread}
         isMobile={isMobile}

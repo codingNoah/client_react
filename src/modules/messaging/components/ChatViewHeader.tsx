@@ -1,5 +1,5 @@
 import HorizontalAvatarStack from '@/components/shared/HorizontalAvatarStack';
-import type { Thread } from '@/modules/messaging/components/MessageListItem';
+import type { Thread } from '@/modules/messaging/types/thread';
 import { shortenString } from '@/lib/utils';
 import MoreIcon from '@/assets/images/more.svg';
 import DismissIcon from '@/assets/images/dismiss.svg';
@@ -14,7 +14,7 @@ interface ChatViewHeaderProps {
 }
 
 const ChatViewHeader: React.FC<ChatViewHeaderProps> = ({ thread, isMobile, onBack, onMinimize }) => (
-  <div className={clsx("flex items-center rounded-tr-[1rem] rounded-tl-[1rem] justify-between px-4 py-3 border-b border-border bg-card", isMobile && "sticky top-[3.75rem] z-10")}>
+  <div className={clsx("flex items-center rounded-tr-[1rem] rounded-tl-[1rem] justify-between px-4 py-3 border-b border-border bg-card", isMobile && "sticky top-0 z-10")}>
     <div className="flex items-center">
       {/* Back button for mobile */}
       {isMobile && (

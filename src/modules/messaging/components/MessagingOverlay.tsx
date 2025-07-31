@@ -53,8 +53,8 @@ const MessagingOverlay: React.FC = () => {
   // Mobile: render modal ChatView if active
   if (isMobile && activeMobileChat) {
     return (
-      <div className="fixed inset-0 top-[3.75rem] z-[20] flex items-end">
-        <div className="bg-card h-[calc(100vh-3.75rem)] w-full rounded-t-xl shadow-lg">
+      <div className="fixed inset-0 z-[20] flex flex-col bg-background">
+        <div className="bg-card flex-1 w-full rounded-t-xl shadow-lg overflow-hidden">
           <ChatView
             isChatWindow={false}
             thread={activeMobileChat}
