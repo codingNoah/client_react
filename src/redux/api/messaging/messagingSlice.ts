@@ -26,14 +26,8 @@ interface MessagingState {
   newThreadType: "property" | "general" | null;
   minimizedMobileChats: Thread[];
   typing: Record<string, { senderId: string, chatType: string } | undefined>;
-  // New chat summaries state
-  chatSummaries: {
-    items: ChatSummaryListItem[];
-    isLoading: boolean;
-    isError: boolean;
-    hasMore: boolean;
-    lastCursor?: Record<string, any>;
-  };
+  // Message visibility tracking
+  seenMessages: string[]; // messageIds that have been seen locally
 }
 
 const initialState: MessagingState = {
@@ -48,13 +42,8 @@ const initialState: MessagingState = {
   newThreadType: null,
   minimizedMobileChats: [],
   typing: {},
-  // New chat summaries state
-  chatSummaries: {
-    items: [],
-    isLoading: false,
-    isError: false,
-    hasMore: false,
-  },
+  // Message visibility tracking
+  seenMessages: [],
 };
 
 const messagingSlice = createSlice({
@@ -152,8 +141,6 @@ const messagingSlice = createSlice({
 
       // Track if chat is open (desktop or mobile)
       const chat = state.openChats.find((c) => c.thread.id === threadId);
-      const isMobileActive = state.activeMobileChat && state.activeMobileChat.id === threadId;
-      const isChatOpen = !!chat || !!isMobileActive;
 
       // Update openChats (desktop)
       if (chat) {
@@ -174,30 +161,7 @@ const messagingSlice = createSlice({
       } else if (state.activeMobileChat) {
         state.activeMobileChat.messages = sortMessagesChronologically(state.activeMobileChat.messages);
       }
-
-      // Update chat summaries with the new message
-      const summaryIndex = state.chatSummaries.items.findIndex(item => 
-        ('partner' in item ? item.partner : item.groupId) === String(threadId)
-      );
-
-      if (summaryIndex !== -1) {
-        const summary = state.chatSummaries.items[summaryIndex];
-        summary.lastMessage = message.message;
-        summary.lastMessageTimestamp = message.timestamp;
-
-        // If chat is not open, increment unreadCount
-        if (!isChatOpen) {
-          if (typeof summary.unreadCount === "number") {
-            summary.unreadCount += 1;
-          } else {
-            summary.unreadCount = 1;
-          }
-        }
-
-        // Move updated summary to the top (most recent)
-        const updatedSummary = state.chatSummaries.items.splice(summaryIndex, 1)[0];
-        state.chatSummaries.items.unshift(updatedSummary);
-      }
+      
     },
     // Mobile-specific
     openMobileChat(state, action: PayloadAction<Thread>) {
@@ -334,10 +298,9 @@ const messagingSlice = createSlice({
       }
 
       // Only update the specified thread
-      let found = false;
       const chat = state.openChats.find(c => String(c.thread.id) === String(threadId));
       if (chat) {
-        found = updateStatusInMessages(chat.thread.messages);
+        updateStatusInMessages(chat.thread.messages);
       }
 
       // Try to update in activeMobileChat if it matches threadId
@@ -355,18 +318,7 @@ const messagingSlice = createSlice({
       const { threadId } = action.payload;
 
       console.log("updateMessageStatusToReceiver dispatching", "threadId", threadId);
-
-      let summary = state.chatSummaries.items.find(item => {
-        if ('groupId' in item && item.groupId) {
-          return String(item.groupId) === String(threadId);
-        } else if ('partner' in item && item.partner) {
-          return String(item.partner) === String(threadId);
-        }
-        return false;
-      });
-      if (summary && typeof summary.unreadCount === 'number' && summary.unreadCount > 0) {
-        summary.unreadCount = Math.max(0, summary.unreadCount - 1);
-      }
+      // Note: Chat summaries are managed by RTK Query, not this slice
     },
 
     prependMessages(state, action: PayloadAction<{ threadId: string | number; messages: ChatMessage[] }>) {
@@ -404,73 +356,21 @@ const messagingSlice = createSlice({
       }
     },
 
-    // Chat summaries reducers
-    setChatSummariesLoading(state, action: PayloadAction<boolean>) {
-      state.chatSummaries.isLoading = action.payload;
-    },
-
-    setChatSummariesError(state, action: PayloadAction<boolean>) {
-      state.chatSummaries.isError = action.payload;
-    },
-
-    setChatSummaries(state, action: PayloadAction<{
-      items: ChatSummaryListItem[];
-      hasMore: boolean;
-      lastCursor?: Record<string, any>;
-    }>) {
-      const { items, hasMore, lastCursor } = action.payload;
-      state.chatSummaries.items = items;
-      state.chatSummaries.hasMore = hasMore;
-      state.chatSummaries.lastCursor = lastCursor;
-    },
-
-    appendChatSummaries(state, action: PayloadAction<{
-      items: ChatSummaryListItem[];
-      hasMore: boolean;
-      lastCursor?: Record<string, any>;
-    }>) {
-      const { items, hasMore, lastCursor } = action.payload;
-      // Filter out duplicates based on unique identifiers
-      const existingIds = new Set(state.chatSummaries.items.map(item => 
-        'partner' in item ? item.partner : item.groupId
-      ));
-      const uniqueNewItems = items.filter(item => 
-        !existingIds.has('partner' in item ? item.partner : item.groupId)
-      );
-      state.chatSummaries.items = [...state.chatSummaries.items, ...uniqueNewItems];
-      state.chatSummaries.hasMore = hasMore;
-      state.chatSummaries.lastCursor = lastCursor;
-    },
-
-    updateChatSummary(state, action: PayloadAction<{
-      threadId: string;
-      lastMessage: string;
-      lastMessageTimestamp: number;
-      unreadCount?: number;
-    }>) {
-      const { threadId, lastMessage, lastMessageTimestamp, unreadCount } = action.payload;
+    // Message seen tracking
+    markMessageAsSeen(state, action: PayloadAction<{ messageId: string; threadId: string | number }>) {
+      const { messageId } = action.payload;
       
-      const summaryIndex = state.chatSummaries.items.findIndex(item => 
-        ('partner' in item ? item.partner : item.groupId) === threadId
-      );
-
-      if (summaryIndex !== -1) {
-        const summary = state.chatSummaries.items[summaryIndex];
-        summary.lastMessage = lastMessage;
-        summary.lastMessageTimestamp = lastMessageTimestamp;
-        if (unreadCount !== undefined) {
-          summary.unreadCount = unreadCount;
-        }
-        // Move updated summary to the top (most recent)
-        const updatedSummary = state.chatSummaries.items.splice(summaryIndex, 1)[0];
-        state.chatSummaries.items.unshift(updatedSummary);
+      // Add to seen messages (only if not already there)
+      if (!state.seenMessages.includes(messageId)) {
+        state.seenMessages.push(messageId);
       }
+      
+      // Note: Chat summaries are managed by RTK Query, not this slice
     },
 
-    clearChatSummaries(state) {
-      state.chatSummaries.items = [];
-      state.chatSummaries.hasMore = false;
-      state.chatSummaries.lastCursor = undefined;
+    // Clear seen messages (for cleanup)
+    clearSeenMessages(state) {
+      state.seenMessages = [];
     },
   },
 });
@@ -510,19 +410,14 @@ export const {
   updateMessageStatus,
   updateMessageStatusToReceiver,
   prependMessages,
-  // Chat summaries actions
-  setChatSummariesLoading,
-  setChatSummariesError,
-  setChatSummaries,
-  appendChatSummaries,
-  updateChatSummary,
-  clearChatSummaries,
+  // Message seen tracking actions
+  markMessageAsSeen,
+  clearSeenMessages,
 } = messagingSlice.actions;
 
 
 export const createThread =
   ({
-    type,
     users,
     firstMessage,
     isMobile,
@@ -534,7 +429,7 @@ export const createThread =
     isMobile?: boolean;
     currentUserId?: string;
   }) =>
-  async (dispatch: any, getState: any) => {
+  async (dispatch: any) => {
 
 
     if (users.length === 1) {
@@ -622,6 +517,66 @@ export const createThread =
         console.error("Failed to create group:", error);
       }
     }
-  };
+  }
+
+// Thunk action to open chat and reset unread count
+// export const openChatAndResetUnread = (thread: Thread, expanded?: boolean) => 
+//   async (dispatch: any, getState: any) => {
+//     // Open the chat in UI state
+//     dispatch(openChat({ thread, expanded }));
+    
+//     // Reset unread count in RTK Query cache
+//     const state = getState();
+//     const userId = state.auth.user?.id;
+    
+//     if (userId) {
+//       dispatch(
+//         messagingApi.util.updateQueryData(
+//           'getChatSummaries',
+//           { sender: userId },
+//           (draft) => {
+//             const summaryIndex = draft.result?.findIndex(item => 
+//               ('partner' in item ? item.partner : item.groupId) === String(thread.id)
+//             );
+            
+//             if (summaryIndex !== undefined && summaryIndex !== -1 && draft.result) {
+//               const summary = draft.result[summaryIndex];
+//               summary.unreadCount = 0;
+//             }
+//           }
+//         )
+//       );
+//     }
+//   };
+
+// // Thunk action to open mobile chat and reset unread count  
+// export const openMobileChatAndResetUnread = (thread: Thread) =>
+//   async (dispatch: any, getState: any) => {
+//     // Open the chat in UI state
+//     dispatch(openMobileChat(thread));
+    
+//     // Reset unread count in RTK Query cache
+//     const state = getState();
+//     const userId = state.auth.user?.id;
+    
+//     if (userId) {
+//       dispatch(
+//         messagingApi.util.updateQueryData(
+//           'getChatSummaries',
+//           { sender: userId },
+//           (draft) => {
+//             const summaryIndex = draft.result?.findIndex(item => 
+//               ('partner' in item ? item.partner : item.groupId) === String(thread.id)
+//             );
+            
+//             if (summaryIndex !== undefined && summaryIndex !== -1 && draft.result) {
+//               const summary = draft.result[summaryIndex];
+//               summary.unreadCount = 0;
+//             }
+//           }
+//         )
+//       );
+//     }
+//   };
 
 export default messagingSlice.reducer;

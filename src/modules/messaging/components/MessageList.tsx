@@ -58,7 +58,7 @@ const MessageList: React.FC<MessageListProps> = ({
           <div className="divide-border divide-y">
             {threads.map((thread, idx) => (
               <MessageListItem
-                key={thread.id ?? idx}
+                key={thread.id ? `thread-${thread.id}` : `thread-idx-${idx}`}
                 {...thread}
                 onClick={onThreadClick ? () => onThreadClick(thread) : undefined}
               />

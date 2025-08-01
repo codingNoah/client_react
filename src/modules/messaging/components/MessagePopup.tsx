@@ -10,12 +10,12 @@ import SearchIcon from "@/assets/images/search_icon.svg?react";
 import type { Thread } from "@/modules/messaging/types/thread";
 import { useAppDispatch, useAppSelector } from "@/redux/hook";
 import {
-  openChat,
-  openMobileChat,
   closeInbox,
   openNewThreadWindow,
   setNewThreadType,
   setActiveMobileNewThreadType,
+  openMobileChat,
+  openChat,
 } from "@/redux/api/messaging/messagingSlice";
 
 import StartThreadTypePopover from "./StartThreadTypePopover";
@@ -36,8 +36,6 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
     (state) => state.messaging.inboxExpanded,
   );
 
-  const user = useAppSelector((state) => state.auth.user);
-  console.log("From MessagePopup", user);
   const generalCount = 3;
   const propertyCount = 2;
 
@@ -45,6 +43,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
   const {
     chatSummaries,
     isLoading,
+    isLoadingMore,
     isError,
     hasMore,
     loadMoreChatSummaries,
@@ -54,7 +53,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
   const threads = chatSummaries.map(mapChatSummaryToThread);
 
   const fetchMoreData = () => {
-    if (hasMore && !isLoading) {
+    if (hasMore && !isLoading && !isLoadingMore) {
       loadMoreChatSummaries();
     }
   };
@@ -97,7 +96,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
             onThreadClick={handleThreadClick}
             fetchMoreData={fetchMoreData}
             hasMore={hasMore}
-            isLoading={isLoading}
+            isLoading={isLoading || isLoadingMore}
             isError={isError}
           />
         </>

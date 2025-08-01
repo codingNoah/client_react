@@ -9,9 +9,10 @@ interface ChatMessageListProps {
   hasMore?: boolean;
   isLoading?: boolean;
   isChatWindow: boolean;
+  threadId: string | number;
 }
 
-const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, onLoadMore, hasMore }) => {
+const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, onLoadMore, hasMore, threadId }) => {
 
   return (
     <div id="scrollableDiv" className="flex w-full flex-col-reverse gap-2 h-full overflow-y-auto px-2 py-4" style={{ scrollbarWidth: 'none' }}>
@@ -36,6 +37,7 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatW
               chatMessage={msg}
               isChatWindow={isChatWindow}
               previousSenderId={idx > 0 ? chatMessages[idx - 1].senderId : undefined}
+              threadId={threadId}
             />
           ))}
         </div>

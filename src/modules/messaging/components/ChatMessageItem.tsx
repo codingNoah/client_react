@@ -7,24 +7,30 @@ import MessageOptions from '@/modules/messaging/components/MessageOptions';
 import { useIsMobile } from '@/hooks/use-mobile';
 import clsx from 'clsx';
 import { formatTimeForMessageItem } from '@/lib/utils';
-import { useAppSelector } from '@/redux/hook';
+import { useAppSelector, useAppDispatch } from '@/redux/hook';
 import { selectCurrentUser } from '@/redux/api/auth/userSlice';
+import { markMessageAsSeen } from '@/redux/api/messaging/messagingSlice';
+import { messagingApi } from '@/redux/api/messaging/messagingApi';
 import { useSocket } from '@/context/WebSocketProvider';
 
 export interface ChatMessageItemProps {
   chatMessage: ChatMessage;
   isChatWindow: boolean;
   previousSenderId?: string;
+  threadId: string | number;
 }
 
 const fallbackAvatar = 'https://randomuser.me/api/portraits/men/32.jpg';
 
 const HOVER_TIMEOUT = 250; // ms
 
-const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWindow, previousSenderId }) => {
+const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWindow, previousSenderId, threadId }) => {
+  const dispatch = useAppDispatch();
   const user = useAppSelector(selectCurrentUser);
+  const seenMessages = useAppSelector(state => state.messaging.seenMessages);
   const { send } = useSocket();
   const isOwn = chatMessage.senderId === user?.id;
+  const hasBeenSeen = seenMessages.includes(chatMessage.messageId);
   const alignment = isOwn ? 'justify-end' : 'justify-start';
   const avatarUrl = chatMessage.senderAvatar || fallbackAvatar;
   const showAvatar = chatMessage.senderId !== previousSenderId;
@@ -37,23 +43,19 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
   const [optionsDirection, setOptionsDirection] = useState<'left' | 'right'>('right');
   const [isHovered, setIsHovered] = useState(false);
-  const [hasBeenSeen, setHasBeenSeen] = useState(false);
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Message read acknowledgment logic - Intersection Observer with fallback
   useEffect(() => {
     // Only acknowledge messages from others (not your own messages)
-    // Also check if message is already marked as read
     if (isOwn || hasBeenSeen || chatMessage.status === 'read') return;
 
     let observer: IntersectionObserver | null = null;
     let scrollHandler: (() => void) | null = null;
     let useScrollFallback = false;
 
-    // Check if Intersection Observer is supported
     const isIntersectionObserverSupported = 'IntersectionObserver' in window;
 
-    // Intersection Observer (primary method)
     const setupIntersectionObserver = () => {
       if (!isIntersectionObserverSupported) {
         useScrollFallback = true;
@@ -65,11 +67,34 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
           (entries) => {
             entries.forEach((entry) => {
               if (entry.isIntersecting && !hasBeenSeen && chatMessage.status !== 'read') {
+                // Mark as seen in Redux
+                dispatch(markMessageAsSeen({ messageId: chatMessage.messageId, threadId }));
+                
+                // Update RTK Query cache to decrement unread count
+                dispatch(
+                  messagingApi.util.updateQueryData(
+                    'getChatSummaries',
+                    { sender: user?.id || '' },
+                    (draft) => {
+                      const summaryIndex = draft.result?.findIndex(item => 
+                        ('partner' in item ? item.partner : item.groupId) === String(threadId)
+                      );
+                      
+                      if (summaryIndex !== undefined && summaryIndex !== -1 && draft.result) {
+                        const summary = draft.result[summaryIndex];
+                        if (summary.unreadCount && summary.unreadCount > 0) {
+                          summary.unreadCount -= 1;
+                        }
+                      }
+                    }
+                  )
+                );
+                
+                // Send WebSocket acknowledgment
                 send({
                   action: 'messages_read',
                   payload: { messageIds: [chatMessage.messageId] }
                 });
-                setHasBeenSeen(true);
               }
             });
           },
@@ -88,7 +113,6 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
       }
     };
 
-    // Scroll listener (fallback method - only if Intersection Observer not available)
     const setupScrollListener = () => {
       if (!useScrollFallback) return;
 
@@ -98,29 +122,48 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
           const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
           
           if (isVisible) {
+            // Mark as seen in Redux
+            dispatch(markMessageAsSeen({ messageId: chatMessage.messageId, threadId }));
+            
+            // Update RTK Query cache to decrement unread count
+            dispatch(
+              messagingApi.util.updateQueryData(
+                'getChatSummaries',
+                { sender: user?.id || '' },
+                (draft) => {
+                  const summaryIndex = draft.result?.findIndex(item => 
+                    ('partner' in item ? item.partner : item.groupId) === String(threadId)
+                  );
+                  
+                  if (summaryIndex !== undefined && summaryIndex !== -1 && draft.result) {
+                    const summary = draft.result[summaryIndex];
+                    if (summary.unreadCount && summary.unreadCount > 0) {
+                      summary.unreadCount -= 1;
+                    }
+                  }
+                }
+              )
+            );
+            
+            // Send WebSocket acknowledgment
             send({
               action: 'messages_read',
               payload: { messageIds: [chatMessage.messageId] }
             });
-            setHasBeenSeen(true);
           }
         }
       };
 
-      // Check on mount
       scrollHandler();
       window.addEventListener('scroll', scrollHandler, { passive: true });
     };
 
-    // Setup primary method first
     setupIntersectionObserver();
     
-    // Only setup scroll listener if Intersection Observer failed or not supported
     if (useScrollFallback) {
       setupScrollListener();
     }
 
-    // Cleanup function
     return () => {
       if (observer) {
         observer.disconnect();
@@ -129,7 +172,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
         window.removeEventListener('scroll', scrollHandler);
       }
     };
-  }, [isOwn, hasBeenSeen, chatMessage.status, chatMessage.messageId, send]);
+  }, [isOwn, hasBeenSeen, chatMessage.status, chatMessage.messageId, send, dispatch]);
 
   const handleOptionsToggle = () => {
     if (!isOptionsOpen && optionsBtnRef.current) {

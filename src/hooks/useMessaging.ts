@@ -1,78 +1,110 @@
-import { useAppDispatch, useAppSelector } from "@/redux/hook";
-import { useGetChatSummariesQuery } from "@/redux/api/messaging/messagingApi";
-import {
-  setChatSummariesLoading,
-  setChatSummariesError,
-  setChatSummaries,
-  appendChatSummaries,
-  updateChatSummary,
-  clearChatSummaries,
-} from "@/redux/api/messaging/messagingSlice";
-import { useCallback, useEffect } from "react";
+import { useAppSelector, useAppDispatch } from "@/redux/hook";
+import { useGetChatSummariesQuery, messagingApi } from "@/redux/api/messaging/messagingApi";
+import { useCallback, useState, useEffect, useMemo, useRef } from "react";
+import type { ChatSummaryListItem } from "@/modules/messaging/types/chatSummary";
 
 export const useChatSummaries = () => {
   const dispatch = useAppDispatch();
-  const chatSummaries = useAppSelector((state) => state.messaging.chatSummaries);
   const user = useAppSelector((state) => state.auth.user);
+  const [additionalPages, setAdditionalPages] = useState<ChatSummaryListItem[]>([]);
+  const [currentCursor, setCurrentCursor] = useState<Record<string, any> | undefined>();
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  
+  // Use ref to track the last cursor to avoid infinite loops
+  const lastCursorRef = useRef<Record<string, any> | undefined>(undefined);
 
-  const { data, isLoading, isError, refetch } = useGetChatSummariesQuery(
+  // Initial query (first page) - this will use RTK Query cache
+  const { data: initialData, isLoading: initialLoading, isError, refetch } = useGetChatSummariesQuery(
     { sender: user?.id || '' },
     {
       skip: !user?.id,
     }
   );
 
-  // Sync RTK Query data with Redux state
+  // Combine initial data with additional pages
+  const allChatSummaries = useMemo(() => {
+    const initialResults = initialData?.result || [];
+    return [...initialResults, ...additionalPages];
+  }, [initialData?.result, additionalPages]);
+
+  // Update cursor when initial data changes (but avoid infinite loops)
   useEffect(() => {
-    if (data?.result) {
-      dispatch(setChatSummaries({
-        items: data.result,
-        hasMore: !!data.lastEvaluatedKey,
-        lastCursor: data.lastEvaluatedKey,
-      }));
+    const newCursor = initialData?.lastEvaluatedKey;
+    if (JSON.stringify(newCursor) !== JSON.stringify(lastCursorRef.current)) {
+      lastCursorRef.current = newCursor;
+      setCurrentCursor(newCursor);
     }
-  }, [data, dispatch]);
+  }, [initialData?.lastEvaluatedKey]);
 
-  // Update loading and error states
+  // When user changes, reset everything
   useEffect(() => {
-    dispatch(setChatSummariesLoading(isLoading));
-    dispatch(setChatSummariesError(isError));
-  }, [isLoading, isError, dispatch]);
+    setAdditionalPages([]);
+    setCurrentCursor(undefined);
+    setIsLoadingMore(false);
+    lastCursorRef.current = undefined;
+    loadingRef.current = false;
+  }, [user?.id]);
 
-  // Load more chat summaries (for pagination)
-  const loadMoreChatSummaries = useCallback(() => {
-    if (!user?.id || !chatSummaries.hasMore || chatSummaries.isLoading) return;
+  // Use ref to prevent double-loading
+  const loadingRef = useRef(false);
 
-    // Use the last cursor to fetch more data
-    const cursor = chatSummaries.lastCursor;
-    // This would need to be implemented in the API query
-    // For now, we'll just refetch
+  // Load more chat summaries (pagination)
+  const loadMoreChatSummaries = useCallback(async () => {
+    if (!currentCursor || !user?.id || initialLoading || isLoadingMore || loadingRef.current) return;
+
+    loadingRef.current = true;
+    setIsLoadingMore(true);
+    
+    try {
+      // Trigger a new query with cursor for next page
+      const result = await dispatch(
+        messagingApi.endpoints.getChatSummaries.initiate({
+          sender: user.id,
+          cursor: currentCursor,
+        })
+      ).unwrap();
+
+      if (result?.result) {
+        // Append new results to additional pages (avoiding duplicates)
+        setAdditionalPages(prev => {
+          const existingIds = new Set([
+            ...(initialData?.result || []).map(item => 'partner' in item ? item.partner : item.groupId),
+            ...prev.map(item => 'partner' in item ? item.partner : item.groupId)
+          ]);
+          const newItems = result.result.filter(item => 
+            !existingIds.has('partner' in item ? item.partner : item.groupId)
+          );
+          return [...prev, ...newItems];
+        });
+        
+        // Update cursor for next pagination
+        setCurrentCursor(result.lastEvaluatedKey);
+      }
+    } catch (error) {
+      console.error('Failed to load more chat summaries:', error);
+    } finally {
+      setIsLoadingMore(false);
+      loadingRef.current = false;
+    }
+  }, [currentCursor, user?.id, initialLoading, isLoadingMore, dispatch, initialData?.result]);
+
+  // Reset pagination when user changes or refetch is called
+  const handleRefetch = useCallback(() => {
+    setAdditionalPages([]);
+    setCurrentCursor(undefined);
+    setIsLoadingMore(false);
+    loadingRef.current = false;
+    lastCursorRef.current = undefined;
     refetch();
-  }, [dispatch, user?.id, chatSummaries.hasMore, chatSummaries.isLoading, chatSummaries.lastCursor, refetch]);
-
-  // Update a specific chat summary (e.g., when a new message arrives)
-  const updateSummary = useCallback((threadId: string, lastMessage: string, lastMessageTimestamp: number, unreadCount?: number) => {
-    dispatch(updateChatSummary({
-      threadId,
-      lastMessage,
-      lastMessageTimestamp,
-      unreadCount,
-    }));
-  }, [dispatch]);
-
-  // Clear all chat summaries
-  const clearSummaries = useCallback(() => {
-    dispatch(clearChatSummaries());
-  }, [dispatch]);
+  }, [refetch]);
 
   return {
-    chatSummaries: chatSummaries.items,
-    isLoading: chatSummaries.isLoading || isLoading,
-    isError: chatSummaries.isError || isError,
-    hasMore: chatSummaries.hasMore,
+    chatSummaries: allChatSummaries,
+    isLoading: initialLoading,
+    isLoadingMore,
+    isError,
+    hasMore: !!currentCursor,
     loadMoreChatSummaries,
-    updateSummary,
-    clearSummaries,
-    refetch,
+    refetch: handleRefetch,
   };
 };

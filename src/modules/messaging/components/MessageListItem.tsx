@@ -1,6 +1,5 @@
 import React from "react";
 import UserProfileCluster from "@/components/shared/UserProfileCluster";
-import Eye from "@/assets/images/eye.svg";
 import { formatTime } from "@/lib/utils";
 import type { Thread } from "@/modules/messaging/types/thread";
 import ChatMessageStatusIndicator from "@/modules/messaging/components/ChatMessageStatusIndicator";
