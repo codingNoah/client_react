@@ -30,6 +30,7 @@ import {
   minimizeMobileChat,
 } from "@/redux/api/messaging/messagingSlice";
 import type { RootState } from "@/redux/store";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 // You should replace <a> with your router's <Link> component (e.g., from Next.js)
 
@@ -40,7 +41,7 @@ export function Sidebar() {
     isMobileSidebarOpen,
     setIsMobileSidebarOpen,
   } = useSidebar();
-  const isMobile: boolean = useIsMobile();
+  const isMobile: boolean = useMediaQuery("(max-width: 1024px)");
 
   const handleNavigate = () => {
     if (isMobile) {
@@ -121,8 +122,6 @@ export function Sidebar() {
             isMobile && "hidden",
           )}
         >
-          <Separator />
-
           <Button
             onClick={toggleSidebar}
             variant="outline"
@@ -195,7 +194,7 @@ function NavItem({
   const isActivePath = useMatch(link.url);
 
   const dispatch = useDispatch();
-  const isMobile = useIsMobile();
+  const isMobile = useMediaQuery("(max-width: 1024px)");
   const { inboxOpen } = useSelector((state: RootState) => state.messaging);
   const { activeMobileChat } = useSelector(
     (state: RootState) => state.messaging,
@@ -230,7 +229,7 @@ function NavItem({
               asChild
             >
               <Link to={link.url} onClick={handleClick}>
-                <Icon className="h-5 w-5" />
+                <Icon className="size-5" />
               </Link>
             </Button>
           </TooltipTrigger>
@@ -260,11 +259,7 @@ function NavItem({
           )}
           asChild
         >
-          <div
-            className={cn(
-              "flex h-12 items-center justify-between rounded-lg pr-2 pl-4",
-            )}
-          >
+          <div className="flex h-12 items-center justify-between rounded-lg px-3 pr-3 pl-3">
             <Link
               to={link.url}
               className={cn(
@@ -273,7 +268,7 @@ function NavItem({
               )}
               onClick={handleClick}
             >
-              <Icon className="h-5 w-5" />
+              <Icon className="size-5" />
               <span className="flex-1 text-left">{link.title}</span>
             </Link>
             <CollapsibleTrigger asChild>
@@ -313,8 +308,8 @@ function NavItem({
       )}
       asChild
     >
-      <Link to={link.url} onClick={handleClick}>
-        {!link.isCustomLogo && <Icon className="h-5 w-5" />}
+      <Link to={link.url} onClick={handleClick} className="px-2 pl-3">
+        {!link.isCustomLogo && <Icon className="size-5" />}
         {link.isCustomLogo && link.logo ? (
           <link.logo />
         ) : (

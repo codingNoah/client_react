@@ -1,17 +1,16 @@
 /* eslint-disable react-refresh/only-export-components */
-import {
-  Home,
-  HomeIcon,
-  LayoutDashboard,
-  LogOut,
-  Network,
-  RssIcon,
-  SearchCode,
-  Settings,
-  User,
-} from "lucide-react";
+import { HomeIcon, SearchCode } from "lucide-react";
 import HomeDispo from "@/assets/images/homedipo_logo_text.svg";
 import REiDirectory from "@/assets/images/rei_directory_logo_text.svg";
+import Dashboard from "@/assets/images/sidebar_dashboard.svg?react";
+import Feed from "@/assets/images/sidebar_feed.svg?react";
+import Profile from "@/assets/images/sidebar_profile.svg?react";
+import Network from "@/assets/images/sidebar_network.svg?react";
+import Properties from "@/assets/images/sidebar_properties.svg?react";
+import SettingsIcon from "@/assets/images/sidebar_setting.svg?react";
+import Logout from "@/assets/images/sidebar_logout.svg?react";
+import CRM from "@/assets/images/sidebar_crm.svg?react";
+
 const ReiDirectoryLogo = () => (
   <>
     <img src={REiDirectory} />
@@ -42,7 +41,7 @@ export const primaryNavLinks: NavLink[] = [
     title: "Dashboard",
     url: "/",
     isActive: true,
-    icon: LayoutDashboard,
+    icon: Dashboard,
   },
   {
     title: "REI Directory",
@@ -53,12 +52,12 @@ export const primaryNavLinks: NavLink[] = [
   },
   {
     title: "Feed",
-    icon: RssIcon,
+    icon: Feed,
     url: "/feed",
   },
   {
     title: "Profile",
-    icon: User,
+    icon: Profile,
     url: "/profile",
     items: [
       { title: "Feed", url: "/profile/feed" },
@@ -70,8 +69,8 @@ export const primaryNavLinks: NavLink[] = [
     icon: Network,
     url: "/network",
     items: [
-      { title: "My Connections", url: "/network/connections" },
-      { title: "Explore", url: "/network/explore" },
+      { title: "Buyers", url: "/" },
+      { title: "Team", url: "/" },
     ],
   },
   {
@@ -83,23 +82,28 @@ export const primaryNavLinks: NavLink[] = [
   },
   {
     title: "Properties",
-    icon: Home,
+    icon: Properties,
     url: "/properties",
     items: [
       { title: "Add Property", url: "/properties/add" },
+      { title: "Draft Properties", url: "/properties/draft" },
       { title: "Posted Properties", url: "/properties/posted" },
       { title: "Folders", url: "/properties/folders" },
-      { title: "Link CRM", url: "/properties/crm" },
     ],
+  },
+  {
+    title: "Link CRM",
+    url: "/link-crm",
+    icon: CRM,
   },
   {
     title: "Settings",
     url: "/settings",
-    icon: Settings,
+    icon: SettingsIcon,
   },
   {
     title: "Log Out",
     url: "/logout",
-    icon: LogOut,
+    icon: Logout,
   },
 ];

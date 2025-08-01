@@ -22,7 +22,6 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useSidebar } from "@/context/SidebarContext";
 import { useTheme } from "@/components/theme-provider";
-import { Link } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import { openInbox, closeInbox } from "@/redux/api/messaging/messagingSlice";
 import { useRef } from "react";
@@ -35,7 +34,9 @@ import {
   DialogContent,
   DialogClose,
 } from "@/components/ui/dialog";
-import { selectCurrentUser } from "@/redux/api/auth/userSlice";
+import { logOut, selectCurrentUser } from "@/redux/api/auth/userSlice";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useAppDispatch } from "@/redux/hook";
 
 // Custom SVG Icons (you can replace these with your own SVGs)
 const ChatIcon = () => (
@@ -169,7 +170,7 @@ const AppsIcon = () => (
 );
 
 const MessagingSection = () => {
-  const isMobile = useIsMobile();
+  const isMobile = useMediaQuery("(max-width: 1024px)");
   const dispatch = useDispatch();
   const inboxOpen = useSelector(
     (state: RootState) => state.messaging.inboxOpen,
@@ -222,6 +223,12 @@ const MessagingSection = () => {
 };
 
 const MobileTopNavBar = () => {
+  const dispatch = useAppDispatch();
+
+  const handleLogout = () => {
+    dispatch(logOut());
+  };
+
   const { toggleMobileSidebar } = useSidebar();
   const { setTheme } = useTheme();
   const currentUser = useSelector(selectCurrentUser);
@@ -316,11 +323,11 @@ const MobileTopNavBar = () => {
                 </DropdownMenuSub>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="gap-2">
-                <Link to="login" className="flex w-full items-center gap-2">
+              <DropdownMenuItem className="gap-2" onClick={handleLogout}>
+                <div className="flex w-full items-center gap-2">
                   <LogOutIcon />
                   Log out
-                </Link>
+                </div>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -330,7 +337,7 @@ const MobileTopNavBar = () => {
   );
 };
 const TopNavBar = () => {
-  const isMobile: boolean = useIsMobile();
+  const isMobile: boolean = useMediaQuery("(max-width: 1024px)");
 
   if (isMobile) {
     return <MobileTopNavBar />;
