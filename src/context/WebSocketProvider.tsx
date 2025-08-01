@@ -168,7 +168,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       default:
         console.warn(`Unhandled WebSocket event type: ${event.type}`);
     }
-  }, [lastJsonMessage, dispatch, userId, sendJsonMessage, messagingState]);
+  }, [lastJsonMessage, dispatch, userId, sendJsonMessage]);
 
   const value = useMemo<WSContextType>(
     () => ({
