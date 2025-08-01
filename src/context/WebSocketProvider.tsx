@@ -71,7 +71,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     switch (event.type) {
       case 'one_to_one_message_new':
-        dispatch(appendMessageToThread({ threadId: getOtherIdFromHashPair(userId, event.payload.chatId), message: event.payload }));
+        const oneToOneThreadId = getOtherIdFromHashPair(userId, event.payload.chatId);
+        dispatch(appendMessageToThread({ threadId: oneToOneThreadId, message: event.payload }));
+        
         console.log("one to one message new", event.payload);
         
         // Send delivery acknowledgment
@@ -82,6 +84,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         break;
       case 'group_message_new':
         dispatch(appendMessageToThread({ threadId: event.payload.groupId, message: event.payload.message }));
+        
         console.log("group message new", event.payload);
         break;
       case 'typing':

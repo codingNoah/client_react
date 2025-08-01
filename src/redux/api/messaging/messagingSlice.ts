@@ -34,6 +34,8 @@ interface MessagingState {
     hasMore: boolean;
     lastCursor?: Record<string, any>;
   };
+  // Message visibility tracking
+  seenMessages: string[]; // messageIds that have been seen locally
 }
 
 const initialState: MessagingState = {
@@ -55,6 +57,8 @@ const initialState: MessagingState = {
     isError: false,
     hasMore: false,
   },
+  // Message visibility tracking
+  seenMessages: [],
 };
 
 const messagingSlice = createSlice({
@@ -185,8 +189,9 @@ const messagingSlice = createSlice({
         summary.lastMessage = message.message;
         summary.lastMessageTimestamp = message.timestamp;
 
-        // If chat is not open, increment unreadCount
-        if (!isChatOpen) {
+        // Simple approach: increment unread count unless message is immediately seen
+        // We'll rely on the intersection observer to decrement if user actually sees it
+        if (!isChatOpen || !state.seenMessages.includes(message.messageId)) {
           if (typeof summary.unreadCount === "number") {
             summary.unreadCount += 1;
           } else {
@@ -334,10 +339,9 @@ const messagingSlice = createSlice({
       }
 
       // Only update the specified thread
-      let found = false;
       const chat = state.openChats.find(c => String(c.thread.id) === String(threadId));
       if (chat) {
-        found = updateStatusInMessages(chat.thread.messages);
+        updateStatusInMessages(chat.thread.messages);
       }
 
       // Try to update in activeMobileChat if it matches threadId
@@ -472,6 +476,33 @@ const messagingSlice = createSlice({
       state.chatSummaries.hasMore = false;
       state.chatSummaries.lastCursor = undefined;
     },
+
+    // Message seen tracking
+    markMessageAsSeen(state, action: PayloadAction<{ messageId: string; threadId: string | number }>) {
+      const { messageId, threadId } = action.payload;
+      
+      // Add to seen messages (only if not already there)
+      if (!state.seenMessages.includes(messageId)) {
+        state.seenMessages.push(messageId);
+      }
+      
+      // Decrement unread count since message was actually seen
+      const summaryIndex = state.chatSummaries.items.findIndex(item => 
+        ('partner' in item ? item.partner : item.groupId) === String(threadId)
+      );
+
+      if (summaryIndex !== -1) {
+        const summary = state.chatSummaries.items[summaryIndex];
+        if (typeof summary.unreadCount === "number" && summary.unreadCount > 0) {
+          summary.unreadCount -= 1;
+        }
+      }
+    },
+
+    // Clear seen messages (for cleanup)
+    clearSeenMessages(state) {
+      state.seenMessages = [];
+    },
   },
 });
 
@@ -517,12 +548,14 @@ export const {
   appendChatSummaries,
   updateChatSummary,
   clearChatSummaries,
+  // Message seen tracking actions
+  markMessageAsSeen,
+  clearSeenMessages,
 } = messagingSlice.actions;
 
 
 export const createThread =
   ({
-    type,
     users,
     firstMessage,
     isMobile,
@@ -534,7 +567,7 @@ export const createThread =
     isMobile?: boolean;
     currentUserId?: string;
   }) =>
-  async (dispatch: any, getState: any) => {
+  async (dispatch: any) => {
 
 
     if (users.length === 1) {
@@ -623,5 +656,7 @@ export const createThread =
       }
     }
   };
+
+// Simple approach - no timeouts needed
 
 export default messagingSlice.reducer;
