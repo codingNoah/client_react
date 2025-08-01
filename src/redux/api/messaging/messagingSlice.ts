@@ -141,8 +141,6 @@ const messagingSlice = createSlice({
 
       // Track if chat is open (desktop or mobile)
       const chat = state.openChats.find((c) => c.thread.id === threadId);
-      const isMobileActive = state.activeMobileChat && state.activeMobileChat.id === threadId;
-      const isChatOpen = !!chat || !!isMobileActive;
 
       // Update openChats (desktop)
       if (chat) {
@@ -163,8 +161,7 @@ const messagingSlice = createSlice({
       } else if (state.activeMobileChat) {
         state.activeMobileChat.messages = sortMessagesChronologically(state.activeMobileChat.messages);
       }
-
-      // Note: Chat summaries are managed by RTK Query, not this slice
+      
     },
     // Mobile-specific
     openMobileChat(state, action: PayloadAction<Thread>) {
@@ -523,63 +520,63 @@ export const createThread =
   }
 
 // Thunk action to open chat and reset unread count
-export const openChatAndResetUnread = (thread: Thread, expanded?: boolean) => 
-  async (dispatch: any, getState: any) => {
-    // Open the chat in UI state
-    dispatch(openChat({ thread, expanded }));
+// export const openChatAndResetUnread = (thread: Thread, expanded?: boolean) => 
+//   async (dispatch: any, getState: any) => {
+//     // Open the chat in UI state
+//     dispatch(openChat({ thread, expanded }));
     
-    // Reset unread count in RTK Query cache
-    const state = getState();
-    const userId = state.auth.user?.id;
+//     // Reset unread count in RTK Query cache
+//     const state = getState();
+//     const userId = state.auth.user?.id;
     
-    if (userId) {
-      dispatch(
-        messagingApi.util.updateQueryData(
-          'getChatSummaries',
-          { sender: userId },
-          (draft) => {
-            const summaryIndex = draft.result?.findIndex(item => 
-              ('partner' in item ? item.partner : item.groupId) === String(thread.id)
-            );
+//     if (userId) {
+//       dispatch(
+//         messagingApi.util.updateQueryData(
+//           'getChatSummaries',
+//           { sender: userId },
+//           (draft) => {
+//             const summaryIndex = draft.result?.findIndex(item => 
+//               ('partner' in item ? item.partner : item.groupId) === String(thread.id)
+//             );
             
-            if (summaryIndex !== undefined && summaryIndex !== -1 && draft.result) {
-              const summary = draft.result[summaryIndex];
-              summary.unreadCount = 0;
-            }
-          }
-        )
-      );
-    }
-  };
+//             if (summaryIndex !== undefined && summaryIndex !== -1 && draft.result) {
+//               const summary = draft.result[summaryIndex];
+//               summary.unreadCount = 0;
+//             }
+//           }
+//         )
+//       );
+//     }
+//   };
 
-// Thunk action to open mobile chat and reset unread count  
-export const openMobileChatAndResetUnread = (thread: Thread) =>
-  async (dispatch: any, getState: any) => {
-    // Open the chat in UI state
-    dispatch(openMobileChat(thread));
+// // Thunk action to open mobile chat and reset unread count  
+// export const openMobileChatAndResetUnread = (thread: Thread) =>
+//   async (dispatch: any, getState: any) => {
+//     // Open the chat in UI state
+//     dispatch(openMobileChat(thread));
     
-    // Reset unread count in RTK Query cache
-    const state = getState();
-    const userId = state.auth.user?.id;
+//     // Reset unread count in RTK Query cache
+//     const state = getState();
+//     const userId = state.auth.user?.id;
     
-    if (userId) {
-      dispatch(
-        messagingApi.util.updateQueryData(
-          'getChatSummaries',
-          { sender: userId },
-          (draft) => {
-            const summaryIndex = draft.result?.findIndex(item => 
-              ('partner' in item ? item.partner : item.groupId) === String(thread.id)
-            );
+//     if (userId) {
+//       dispatch(
+//         messagingApi.util.updateQueryData(
+//           'getChatSummaries',
+//           { sender: userId },
+//           (draft) => {
+//             const summaryIndex = draft.result?.findIndex(item => 
+//               ('partner' in item ? item.partner : item.groupId) === String(thread.id)
+//             );
             
-            if (summaryIndex !== undefined && summaryIndex !== -1 && draft.result) {
-              const summary = draft.result[summaryIndex];
-              summary.unreadCount = 0;
-            }
-          }
-        )
-      );
-    }
-  };
+//             if (summaryIndex !== undefined && summaryIndex !== -1 && draft.result) {
+//               const summary = draft.result[summaryIndex];
+//               summary.unreadCount = 0;
+//             }
+//           }
+//         )
+//       );
+//     }
+//   };
 
 export default messagingSlice.reducer;

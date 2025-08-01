@@ -14,8 +14,8 @@ import {
   openNewThreadWindow,
   setNewThreadType,
   setActiveMobileNewThreadType,
-  openChatAndResetUnread,
-  openMobileChatAndResetUnread,
+  openMobileChat,
+  openChat,
 } from "@/redux/api/messaging/messagingSlice";
 
 import StartThreadTypePopover from "./StartThreadTypePopover";
@@ -62,9 +62,9 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
   const [activeTab, setActiveTab] = useState<"general" | "property">("general");
   const handleThreadClick = (thread: Thread) => {
     if (isMobile) {
-      dispatch(openMobileChatAndResetUnread(thread));
+      dispatch(openMobileChat(thread));
     } else {
-      dispatch(openChatAndResetUnread(thread, inboxExpanded));
+      dispatch(openChat({ thread, expanded: inboxExpanded }));
     }
   };
   const handleClose = () => {
