@@ -16,19 +16,19 @@ import { ProfileHeader } from "@/modules/setting/components/ProfilePictureHeader
 import SettingSection from "@/modules/setting/components/SettingSection";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  BriefcaseBusiness,
-  CaptionsIcon,
-  FacebookIcon,
-  GlobeIcon,
-  InstagramIcon,
-  LinkedinIcon,
-  Mail,
-  MapPin,
-  Phone,
-  UserIcon,
-  YoutubeIcon,
-} from "lucide-react";
+import { MapPin } from "lucide-react";
+import UserIcon from "@/assets/images/setting_person.svg?react";
+import Phone from "@/assets/images/setting_phone.svg?react";
+import Mail from "@/assets/images/setting_email.svg?react";
+
+import BriefcaseBusiness from "@/assets/images/campany.svg?react";
+import CaptionsIcon from "@/assets/images/setting_bio.svg?react";
+import GlobeIcon from "@/assets/images/web.svg?react";
+import InstagramIcon from "@/assets/images/instagram.svg?react";
+import LinkedinIcon from "@/assets/images/linkedin.svg?react";
+import YoutubeIcon from "@/assets/images/youtube.svg?react";
+import FacebookIcon from "@/assets/images/facebook.svg?react";
+
 import { Textarea } from "@/components/ui/textarea";
 import { LoadingButton } from "@/components/shared/LoadingButton";
 import { Button } from "@/components/ui/button";
@@ -170,7 +170,7 @@ export function PublicProfile() {
                                 placeholder="Enter your first name"
                                 {...field}
                                 showLeftSeparator
-                                leftElement={<UserIcon />}
+                                leftElement={<UserIcon className="size-5" />}
                               />
                             </FormControl>
                             <FormMessage />
@@ -196,7 +196,7 @@ export function PublicProfile() {
                               >
                                 {/* 1. Left Element (Your Icon) */}
                                 <div className="text-muted-foreground flex h-full shrink-0 items-center pr-2 pl-3">
-                                  <Phone size={18} />
+                                  <Phone className="size-5" />
                                 </div>
 
                                 {/* 2. Left Separator (Vertical Line) */}
@@ -257,7 +257,9 @@ export function PublicProfile() {
                                 placeholder="Enter your location"
                                 {...field}
                                 showLeftSeparator
-                                leftElement={<MapPin />}
+                                leftElement={
+                                  <MapPin className="text-red-500" />
+                                }
                               />
                             </FormControl>
                             <FormMessage />
@@ -277,7 +279,7 @@ export function PublicProfile() {
                                 placeholder="Enter your last name"
                                 {...field}
                                 showLeftSeparator
-                                leftElement={<UserIcon />}
+                                leftElement={<UserIcon className="size-5" />}
                               />
                             </FormControl>
                             <FormMessage />
@@ -295,7 +297,7 @@ export function PublicProfile() {
                                 placeholder="Enter your email"
                                 {...field}
                                 showLeftSeparator
-                                leftElement={<Mail />}
+                                leftElement={<Mail className="size-5" />}
                               />
                             </FormControl>
                             <FormMessage />
@@ -328,15 +330,15 @@ export function PublicProfile() {
                           <FormItem>
                             <FormLabel>About Me</FormLabel>
                             <FormControl>
-                              <div className="relative">
-                                <div className="text-muted-foreground pointer-events-none absolute start-0 top-2 flex items-center justify-center ps-3 peer-disabled:opacity-50">
-                                  <CaptionsIcon />
+                              <div className="border-input bg-popover relative">
+                                <div className="text-muted-foreground pointer-events-none absolute start-0 top-2 -left-1 flex items-center justify-center border-r ps-3 pr-2 peer-disabled:opacity-50">
+                                  <CaptionsIcon className="size-5" />
                                   <span className="sr-only">About</span>
                                 </div>
                                 <Textarea
                                   {...field}
                                   placeholder="Enter your about me"
-                                  className="peer ps-9"
+                                  className="peer ps-12"
                                 />
                               </div>
                             </FormControl>
@@ -367,7 +369,9 @@ export function PublicProfile() {
                                 placeholder="Enter your Facebook link"
                                 {...field}
                                 showLeftSeparator
-                                leftElement={<FacebookIcon />}
+                                leftElement={
+                                  <FacebookIcon className="size-5" />
+                                }
                               />
                             </FormControl>
                             <FormMessage />
@@ -384,7 +388,7 @@ export function PublicProfile() {
                                 placeholder="Enter your YouTube link"
                                 {...field}
                                 showLeftSeparator
-                                leftElement={<YoutubeIcon />}
+                                leftElement={<YoutubeIcon className="size-5" />}
                               />
                             </FormControl>
                             <FormMessage />
@@ -403,7 +407,9 @@ export function PublicProfile() {
                                 placeholder="Enter your Instagram link"
                                 {...field}
                                 showLeftSeparator
-                                leftElement={<InstagramIcon />}
+                                leftElement={
+                                  <InstagramIcon className="size-5" />
+                                }
                               />
                             </FormControl>
                             <FormMessage />
@@ -420,7 +426,9 @@ export function PublicProfile() {
                                 placeholder="Enter your LinkedIn link"
                                 {...field}
                                 showLeftSeparator
-                                leftElement={<LinkedinIcon />}
+                                leftElement={
+                                  <LinkedinIcon className="size-5" />
+                                }
                               />
                             </FormControl>
                             <FormMessage />
@@ -449,7 +457,9 @@ export function PublicProfile() {
                                 placeholder="Enter your company name"
                                 {...field}
                                 showLeftSeparator
-                                leftElement={<BriefcaseBusiness />}
+                                leftElement={
+                                  <BriefcaseBusiness className="size-5" />
+                                }
                               />
                             </FormControl>
                             <FormMessage />
@@ -468,7 +478,7 @@ export function PublicProfile() {
                                 placeholder="Enter your company website"
                                 {...field}
                                 showLeftSeparator
-                                leftElement={<GlobeIcon />}
+                                leftElement={<GlobeIcon className="size-5" />}
                               />
                             </FormControl>
                             <FormMessage />

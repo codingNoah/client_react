@@ -1,5 +1,3 @@
-// src/app/profile/page.tsx (or wherever your component lives)
-
 "use client";
 
 import { Card } from "@/components/ui/card";
@@ -21,26 +19,69 @@ import { useMediaQuery } from "@/hooks/useMediaQuery";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { ExpertiseSection } from "./components/ExpertiseSection";
+import {
+  useGetExpertiseQuery,
+  useGetMyConnectionsQuery,
+  type Connection,
+} from "@/redux/api/user/userApi";
+import type { TExpertiseSchema } from "@/lib/schema/experticeSchema";
+import { useAppSelector } from "@/redux/hook";
+import { selectCurrentUser, type UserCore } from "@/redux/api/auth/userSlice";
 
 // --- Reusable Content Sections (No Changes) ---
 
-const ProfileSection = () => (
-  <div className="flex flex-col gap-4">
-    <UserInfoCard
-      avatarUrl="https://i.pravatar.cc/150?img=11"
-      bannerUrl="https://images.unsplash.com/photo-1554147090-e1221a04a025?q=80&w=2070&auto=format&fit=crop"
-      location="Denver, CO"
-      name="John Bale"
-      stats={[
-        { label: "Connections", value: "238" },
-        { label: "Saved Properties", value: "12" },
-        { label: "Views", value: "5" },
-      ]}
-    />
-    <ProfileAboutCard />
-    <ConnectionsCard />
-  </div>
-);
+const ProfileSection = () => {
+  const currentUser = useAppSelector(selectCurrentUser);
+  const { data: connections, isLoading: isLoadingConnections } =
+    useGetMyConnectionsQuery();
+  const users: UserCore[] = [];
+  if (connections?.data) {
+    connections.data.forEach((connection: Connection) => {
+      users.push(connection.followee);
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <UserInfoCard
+        avatarUrl="https://i.pravatar.cc/150?img=11"
+        bannerUrl="https://images.unsplash.com/photo-1554147090-e1221a04a025?q=80&w=2070&auto=format&fit=crop"
+        location={currentUser?.location}
+        name={currentUser?.name}
+        stats={[
+          { label: "Connections", value: "238" },
+          { label: "Saved Properties", value: "12" },
+          { label: "Views", value: "5" },
+        ]}
+      />
+      <ProfileAboutCard
+        about={currentUser?.caption}
+        email={currentUser?.email}
+        isOwner={true}
+        location={currentUser?.location}
+        phone={currentUser?.phone}
+        socialLinks={{
+          facebook: currentUser?.social_media?.facebook,
+          instagram: currentUser?.social_media?.instagram,
+          youtube: currentUser?.social_media?.youtube,
+          linkedin: currentUser?.social_media?.linkedin,
+        }}
+      />
+
+      {isLoadingConnections ? (
+        <div className="flex h-full items-center justify-center">
+          Loading connections...
+        </div>
+      ) : connections?.error || !connections?.data ? (
+        <div className="flex h-full items-center justify-center">
+          Error loading connections
+        </div>
+      ) : (
+        <ConnectionsCard connections={users} />
+      )}
+    </div>
+  );
+};
 
 const PostSection = () => (
   <Card className="flex min-h-[250vh] items-center justify-center p-4">
@@ -61,19 +102,35 @@ const DealSection = () => (
     </Card>
   </div>
 );
-const TopSection = () => (
+const TopSection = ({
+  expertise,
+  isFetchingExpertise,
+}: {
+  expertise?: TExpertiseSchema;
+  isFetchingExpertise: boolean;
+}) => (
   <div className="flex flex-col gap-4 lg:flex-row">
-    <ExpertiseSection />
-    <Card className="flex min-h-80 flex-1 items-center justify-center">
+    <ExpertiseSection
+      expertise={expertise}
+      isOwner={true}
+      isLoading={isFetchingExpertise}
+    />
+    <Card className="flex min-h-80 flex-5/12 items-center justify-center">
       Activities
     </Card>
-    <Card className="flex min-h-80 flex-1 items-center justify-center">
+    <Card className="flex min-h-80 flex-5/12 items-center justify-center">
       Recent Activity
     </Card>
   </div>
 );
 
-const DesktopLayout = () => (
+const DesktopLayout = ({
+  expertise,
+  isFetchingExpertise,
+}: {
+  expertise?: TExpertiseSchema;
+  isFetchingExpertise: boolean;
+}) => (
   <div className="flex w-full gap-4">
     {/* Left Sidebar */}
     <div className="left-side scrollbar-hide sticky top-0 h-[calc(100vh-7rem)] w-full max-w-sm self-start overflow-y-auto">
@@ -82,7 +139,10 @@ const DesktopLayout = () => (
     {/* Main Content */}
     <div className="main-content flex w-full flex-col gap-4">
       <div className="top-section">
-        <TopSection />
+        <TopSection
+          expertise={expertise}
+          isFetchingExpertise={isFetchingExpertise}
+        />
       </div>
       <div className="bottom-section flex items-start gap-4">
         <div className="post-section w-7/12">
@@ -99,7 +159,13 @@ const DesktopLayout = () => (
 // --- UPDATED Mobile-Only Layout Component ---
 // This now uses the declarative `motion-tabs` structure.
 
-const MobileLayout = () => {
+const MobileLayout = ({
+  expertise,
+  isFetchingExpertise,
+}: {
+  expertise?: TExpertiseSchema;
+  isFetchingExpertise: boolean;
+}) => {
   // Define the tabs in a clean, declarative array, just like the example.
 
   const MobileView = ({
@@ -128,7 +194,10 @@ const MobileLayout = () => {
       content: (
         <MobileView className="flex flex-col gap-4">
           <ProfileSection />
-          <TopSection />
+          <TopSection
+            expertise={expertise}
+            isFetchingExpertise={isFetchingExpertise}
+          />
         </MobileView>
       ),
     },
@@ -208,6 +277,19 @@ const MobileLayout = () => {
 
 // --- Main Profile Component (No Changes) ---
 export default function Profile() {
+  const { data: expertiseData, isFetching: isFetchingExpertise } =
+    useGetExpertiseQuery();
+
   const isDesktop = useMediaQuery("(min-width: 1024px)");
-  return isDesktop ? <DesktopLayout /> : <MobileLayout />;
+  return isDesktop ? (
+    <DesktopLayout
+      expertise={expertiseData?.data?.expertise}
+      isFetchingExpertise={isFetchingExpertise}
+    />
+  ) : (
+    <MobileLayout
+      expertise={expertiseData?.data?.expertise}
+      isFetchingExpertise={isFetchingExpertise}
+    />
+  );
 }
