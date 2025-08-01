@@ -655,8 +655,6 @@ export const createThread =
         console.error("Failed to create group:", error);
       }
     }
-  };
-
-// Simple approach - no timeouts needed
+  }
 
 export default messagingSlice.reducer;
