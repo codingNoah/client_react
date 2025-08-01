@@ -1,15 +1,17 @@
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
-import type { Thread } from "@/modules/messaging/components/MessageListItem";
+import type { Thread } from "@/modules/messaging/types/thread";
 import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
-import { nanoid } from "@reduxjs/toolkit";
+import type { ChatSummaryListItem } from "@/modules/messaging/types/chatSummary";
+import { getDefaultGroupNameFromUsers, sortMessagesChronologically } from "@/lib/utils";
+import { messagingApi } from "./messagingApi"; // <-- Make sure this is imported
+
 
 export interface ChatWindowState {
   thread: Thread;
   minimized?: boolean;
   expanded?: boolean;
   type: "property" | "general" | "one-on-one";
-  // Optionally: position, zIndex, etc.
 }
 
 interface MessagingState {
@@ -23,6 +25,15 @@ interface MessagingState {
   newThreadWindowMinimized: boolean;
   newThreadType: "property" | "general" | null;
   minimizedMobileChats: Thread[];
+  typing: Record<string, { senderId: string, chatType: string } | undefined>;
+  // New chat summaries state
+  chatSummaries: {
+    items: ChatSummaryListItem[];
+    isLoading: boolean;
+    isError: boolean;
+    hasMore: boolean;
+    lastCursor?: Record<string, any>;
+  };
 }
 
 const initialState: MessagingState = {
@@ -36,6 +47,14 @@ const initialState: MessagingState = {
   newThreadWindowMinimized: false,
   newThreadType: null,
   minimizedMobileChats: [],
+  typing: {},
+  // New chat summaries state
+  chatSummaries: {
+    items: [],
+    isLoading: false,
+    isError: false,
+    hasMore: false,
+  },
 };
 
 const messagingSlice = createSlice({
@@ -62,6 +81,7 @@ const messagingSlice = createSlice({
       action: PayloadAction<{ thread: Thread; expanded?: boolean }>,
     ) {
       const { thread, expanded } = action.payload;
+      console.log("openChat dispatching", thread);
       if (!state.openChats.some((c) => c.thread.id === thread.id)) {
         state.openChats.push({
           thread,
@@ -76,6 +96,8 @@ const messagingSlice = createSlice({
       ) {
         state.openWindows.push({ type: "chat", id: String(thread.id) });
       }
+
+      console.log("openChats finally", state.openChats);
     },
     closeChat(state, action: PayloadAction<string | number>) {
       state.openChats = state.openChats.filter(
@@ -86,7 +108,6 @@ const messagingSlice = createSlice({
       );
     },
     focusChat(state, action: PayloadAction<string | number>) {
-      // Move chat to end (top/front)
       const idx = state.openChats.findIndex(
         (c) => c.thread.id === action.payload,
       );
@@ -120,7 +141,6 @@ const messagingSlice = createSlice({
       const chat = state.openChats.find((c) => c.thread.id === action.payload);
       if (chat) chat.minimized = false;
     },
-    // Append a message to a thread by threadId
     appendMessageToThread(
       state,
       action: PayloadAction<{
@@ -129,17 +149,54 @@ const messagingSlice = createSlice({
       }>,
     ) {
       const { threadId, message } = action.payload;
-      // Update openChats (desktop)
+
+      // Track if chat is open (desktop or mobile)
       const chat = state.openChats.find((c) => c.thread.id === threadId);
+      const isMobileActive = state.activeMobileChat && state.activeMobileChat.id === threadId;
+      const isChatOpen = !!chat || !!isMobileActive;
+
+      // Update openChats (desktop)
       if (chat) {
         if (!chat.thread.messages) chat.thread.messages = [];
-        chat.thread.messages.unshift(message); // Add to start for reverse order
+        chat.thread.messages.unshift(message);
       }
       // Update activeMobileChat (mobile)
       if (state.activeMobileChat && state.activeMobileChat.id === threadId) {
         if (!state.activeMobileChat.messages)
           state.activeMobileChat.messages = [];
         state.activeMobileChat.messages.unshift(message);
+      }
+
+      // Always re-sort the entire list after any modification
+      const openChat = state.openChats.find(c => String(c.thread.id) === String(threadId));
+      if (openChat) {
+        openChat.thread.messages = sortMessagesChronologically(openChat.thread.messages);
+      } else if (state.activeMobileChat) {
+        state.activeMobileChat.messages = sortMessagesChronologically(state.activeMobileChat.messages);
+      }
+
+      // Update chat summaries with the new message
+      const summaryIndex = state.chatSummaries.items.findIndex(item => 
+        ('partner' in item ? item.partner : item.groupId) === String(threadId)
+      );
+
+      if (summaryIndex !== -1) {
+        const summary = state.chatSummaries.items[summaryIndex];
+        summary.lastMessage = message.message;
+        summary.lastMessageTimestamp = message.timestamp;
+
+        // If chat is not open, increment unreadCount
+        if (!isChatOpen) {
+          if (typeof summary.unreadCount === "number") {
+            summary.unreadCount += 1;
+          } else {
+            summary.unreadCount = 1;
+          }
+        }
+
+        // Move updated summary to the top (most recent)
+        const updatedSummary = state.chatSummaries.items.splice(summaryIndex, 1)[0];
+        state.chatSummaries.items.unshift(updatedSummary);
       }
     },
     // Mobile-specific
@@ -218,6 +275,203 @@ const messagingSlice = createSlice({
     dismissMobileChat(state, action: PayloadAction<string | number>) {
       state.minimizedMobileChats = state.minimizedMobileChats.filter(t => t.id !== action.payload);
     },
+
+    // --- Add these new reducers ---
+    setMessagesForThread(state, action: PayloadAction<{ threadId: string | number; messages: ChatMessage[] }>) {
+      const { threadId, messages } = action.payload;
+
+      // Handle desktop chats
+      const openChat = state.openChats.find(c => c.thread.id === threadId);
+      if (openChat) {
+        openChat.thread.messages = sortMessagesChronologically(messages); // Sort on set
+      }
+
+      // Handle active mobile chat
+      if (state.activeMobileChat && state.activeMobileChat.id === threadId) {
+        state.activeMobileChat.messages = sortMessagesChronologically(messages); // Sort on set
+      }
+    },
+
+    clearMessagesForThread(state, action: PayloadAction<{ threadId: string | number }>) {
+        const { threadId } = action.payload;
+        const chat = state.openChats.find(c => c.thread.id === threadId);
+        if (chat) {
+            chat.thread.messages = [];
+        }
+        if (state.activeMobileChat?.id === threadId) {
+            state.activeMobileChat.messages = [];
+        }
+    },
+    userTyping(state, action: PayloadAction<{ chatId: string; senderId: string; chatType: string }>) {
+      const { chatId, senderId, chatType } = action.payload;
+      state.typing[chatId] = { senderId, chatType };
+    },
+    stopTyping(state, action: PayloadAction<{ chatId: string }>) {
+      delete state.typing[action.payload.chatId];
+    },
+    updateMessageStatus(state, action: PayloadAction<{ 
+      messageId: string; 
+      status: 'delivered' | 'read' | 'sent' | 'failed';
+      newMessageId?: string;
+      threadId: string; 
+    }>) {
+      const { messageId, status, newMessageId, threadId } = action.payload;
+      console.log("updateMessageStatus dispatching", "messageId", messageId, "status", status, "newMessageId", newMessageId, "threadId", threadId);
+
+      function updateStatusInMessages(messages: ChatMessage[] | undefined) {
+        if (!messages) return false;
+        const msg = messages.find(m => m.messageId === messageId);
+        if (msg) {
+          if (newMessageId) {
+            msg.messageId = newMessageId;
+          }
+          if (msg.status !== 'read') {
+            msg.status = status;
+          }
+          return true;
+        }
+        return false;
+      }
+
+      // Only update the specified thread
+      let found = false;
+      const chat = state.openChats.find(c => String(c.thread.id) === String(threadId));
+      if (chat) {
+        found = updateStatusInMessages(chat.thread.messages);
+      }
+
+      // Try to update in activeMobileChat if it matches threadId
+      if (state.activeMobileChat && String(state.activeMobileChat.id) === String(threadId)) {
+        updateStatusInMessages(state.activeMobileChat.messages);
+      }
+    },
+
+    updateMessageStatusToReceiver(state, action: PayloadAction<{ 
+      messageId: string; 
+      status: 'delivered' | 'read' | 'sent' | 'failed';
+      newMessageId?: string;
+      threadId: string; 
+    }>) {
+      const { threadId } = action.payload;
+
+      console.log("updateMessageStatusToReceiver dispatching", "threadId", threadId);
+
+      let summary = state.chatSummaries.items.find(item => {
+        if ('groupId' in item && item.groupId) {
+          return String(item.groupId) === String(threadId);
+        } else if ('partner' in item && item.partner) {
+          return String(item.partner) === String(threadId);
+        }
+        return false;
+      });
+      if (summary && typeof summary.unreadCount === 'number' && summary.unreadCount > 0) {
+        summary.unreadCount = Math.max(0, summary.unreadCount - 1);
+      }
+    },
+
+    prependMessages(state, action: PayloadAction<{ threadId: string | number; messages: ChatMessage[] }>) {
+      const { threadId, messages } = action.payload;
+      let messageList: ChatMessage[] | undefined;
+
+      const openChat = state.openChats.find(
+        (c) => String(c.thread.id) === String(threadId)
+      );
+
+      if (openChat) {
+        if (!openChat.thread.messages) openChat.thread.messages = [];
+        messageList = openChat.thread.messages;
+      } else if (
+        state.activeMobileChat &&
+        String(state.activeMobileChat.id) === String(threadId)
+      ) {
+        if (!state.activeMobileChat.messages) state.activeMobileChat.messages = [];
+        messageList = state.activeMobileChat.messages;
+      }
+
+      if (messageList) {
+        const existingIds = new Set(messageList.map(m => m.messageId));
+        const uniqueNewMessages = messages.filter(m => !existingIds.has(m.messageId));
+        
+        const combined = [...messageList, ...uniqueNewMessages]; // Combine old and new
+
+        // Sort the entire combined list
+        const chat = state.openChats.find(c => String(c.thread.id) === String(threadId));
+        if (chat) {
+          chat.thread.messages = sortMessagesChronologically(combined);
+        } else if (state.activeMobileChat) {
+          state.activeMobileChat.messages = sortMessagesChronologically(combined);
+        }
+      }
+    },
+
+    // Chat summaries reducers
+    setChatSummariesLoading(state, action: PayloadAction<boolean>) {
+      state.chatSummaries.isLoading = action.payload;
+    },
+
+    setChatSummariesError(state, action: PayloadAction<boolean>) {
+      state.chatSummaries.isError = action.payload;
+    },
+
+    setChatSummaries(state, action: PayloadAction<{
+      items: ChatSummaryListItem[];
+      hasMore: boolean;
+      lastCursor?: Record<string, any>;
+    }>) {
+      const { items, hasMore, lastCursor } = action.payload;
+      state.chatSummaries.items = items;
+      state.chatSummaries.hasMore = hasMore;
+      state.chatSummaries.lastCursor = lastCursor;
+    },
+
+    appendChatSummaries(state, action: PayloadAction<{
+      items: ChatSummaryListItem[];
+      hasMore: boolean;
+      lastCursor?: Record<string, any>;
+    }>) {
+      const { items, hasMore, lastCursor } = action.payload;
+      // Filter out duplicates based on unique identifiers
+      const existingIds = new Set(state.chatSummaries.items.map(item => 
+        'partner' in item ? item.partner : item.groupId
+      ));
+      const uniqueNewItems = items.filter(item => 
+        !existingIds.has('partner' in item ? item.partner : item.groupId)
+      );
+      state.chatSummaries.items = [...state.chatSummaries.items, ...uniqueNewItems];
+      state.chatSummaries.hasMore = hasMore;
+      state.chatSummaries.lastCursor = lastCursor;
+    },
+
+    updateChatSummary(state, action: PayloadAction<{
+      threadId: string;
+      lastMessage: string;
+      lastMessageTimestamp: number;
+      unreadCount?: number;
+    }>) {
+      const { threadId, lastMessage, lastMessageTimestamp, unreadCount } = action.payload;
+      
+      const summaryIndex = state.chatSummaries.items.findIndex(item => 
+        ('partner' in item ? item.partner : item.groupId) === threadId
+      );
+
+      if (summaryIndex !== -1) {
+        const summary = state.chatSummaries.items[summaryIndex];
+        summary.lastMessage = lastMessage;
+        summary.lastMessageTimestamp = lastMessageTimestamp;
+        if (unreadCount !== undefined) {
+          summary.unreadCount = unreadCount;
+        }
+        // Move updated summary to the top (most recent)
+        const updatedSummary = state.chatSummaries.items.splice(summaryIndex, 1)[0];
+        state.chatSummaries.items.unshift(updatedSummary);
+      }
+    },
+
+    clearChatSummaries(state) {
+      state.chatSummaries.items = [];
+      state.chatSummaries.hasMore = false;
+      state.chatSummaries.lastCursor = undefined;
+    },
   },
 });
 
@@ -249,67 +503,125 @@ export const {
   minimizeMobileChat,
   restoreMobileChat,
   dismissMobileChat,
+  setMessagesForThread,
+  clearMessagesForThread,
+  userTyping,
+  stopTyping,
+  updateMessageStatus,
+  updateMessageStatusToReceiver,
+  prependMessages,
+  // Chat summaries actions
+  setChatSummariesLoading,
+  setChatSummariesError,
+  setChatSummaries,
+  appendChatSummaries,
+  updateChatSummary,
+  clearChatSummaries,
 } = messagingSlice.actions;
 
-// Thunk to create a new thread and open it as a chat window
+
 export const createThread =
   ({
     type,
     users,
-    property,
     firstMessage,
     isMobile,
+    currentUserId,
   }: {
-    type: "property" | "general";
+    type: "property" | "general" | "one-on-one";
     users: Array<{ id: string; name: string; avatar: string }>;
-    property?: any;
     firstMessage: string;
     isMobile?: boolean;
+    currentUserId?: string;
   }) =>
-  (dispatch: any) => {
-    // Generate a unique thread id
-    const threadId = nanoid();
-    // Compose thread name from users
-    const names = users.map((u) => u.name).join(", ");
-    // Compose avatars from users
-    const avatars = users.map((u) => u.avatar);
-    // Create thread object
-    const thread = {
-      id: threadId,
-      avatars,
-      names,
-      badgeIcon: "",
-      lastMessage: firstMessage,
-      lastMessageStatus: "sent" as const,
-      time: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-      unreadCount: 0,
-      messages: [
-        {
-          id: nanoid(),
-          senderId: "me",
-          content: firstMessage,
-          time: new Date().toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-          status: "sent" as const,
-        },
-      ],
-      type,
-      property,
-      users,
-    };
-    if (isMobile) {
-      dispatch(messagingSlice.actions.openMobileChat(thread));
-      dispatch(messagingSlice.actions.clearActiveMobileNewThreadType());
+  async (dispatch: any, getState: any) => {
+
+
+    if (users.length === 1) {
+      const recipient = users[0];
+      if (!recipient) return;
+
+      try {
+        
+        await dispatch(
+          messagingApi.endpoints.sendOneToOneMessage.initiate({
+            sender: currentUserId || '',
+            recipient: recipient.id,
+            message: firstMessage,
+          })
+        ).unwrap();
+
+        const tempThreadForUi: Thread = {
+          id: recipient.id, 
+          avatars: [recipient.avatar],
+          names: recipient.name,
+          lastMessage: firstMessage,
+          timestamp: new Date().getTime(),
+          type: 'one-on-one',
+          messages: [],
+        };
+
+       
+        dispatch(closeNewThreadWindow());
+        if (isMobile) {
+          dispatch(openMobileChat(tempThreadForUi));
+          dispatch(clearActiveMobileNewThreadType());
+        } else {
+          dispatch(openChat({ thread: tempThreadForUi, expanded: true }));
+        }
+
+      } catch (error) {
+        console.error("Failed to send one-to-one message:", error);
+      }
+
     } else {
-      dispatch(messagingSlice.actions.openChat({ thread, expanded: true }));
+
+      const userIds = users.map((u) => u.id);
+      const allUserIds = [...new Set([...userIds, currentUserId || ''])]; 
+
+      try {
+        
+        const apiResponse = await dispatch(
+          messagingApi.endpoints.createGroup.initiate({ 
+            initialMembers: allUserIds, 
+            name: getDefaultGroupNameFromUsers(users), 
+            propertyId: "general-message-thread" 
+          })
+        ).unwrap();
+
+        const newGroupThread: Thread = {
+          id: apiResponse.groupId, 
+          avatars: users.map(u => u.avatar), 
+          names: apiResponse.name, 
+          lastMessage: firstMessage.trim() || "Group created",
+          timestamp: apiResponse.createdAt,
+          type: 'general', 
+          messages: [], 
+        };
+
+        
+        if (firstMessage.trim() && newGroupThread.id) {
+          await dispatch(
+            messagingApi.endpoints.sendGroupMessage.initiate({
+              groupId: newGroupThread.id,
+              content: firstMessage,
+            })
+          );
+        }
+        
+        
+        dispatch(closeNewThreadWindow());
+        if (isMobile) {
+          dispatch(openMobileChat(newGroupThread));
+          dispatch(clearActiveMobileNewThreadType());
+        } else {
+          dispatch(openChat({ thread: newGroupThread, expanded: true }));
+        }
+        
+      } catch (error) {
+        console.error("Failed to create group:", error);
+      }
     }
-    dispatch(messagingSlice.actions.closeNewThreadWindow());
-    dispatch(messagingSlice.actions.resetNewThreadType());
   };
 
 export default messagingSlice.reducer;

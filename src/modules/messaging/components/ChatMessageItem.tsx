@@ -6,6 +6,10 @@ import ChatMessageStatusIndicator from '@/modules/messaging/components/ChatMessa
 import MessageOptions from '@/modules/messaging/components/MessageOptions';
 import { useIsMobile } from '@/hooks/use-mobile';
 import clsx from 'clsx';
+import { formatTimeForMessageItem } from '@/lib/utils';
+import { useAppSelector } from '@/redux/hook';
+import { selectCurrentUser } from '@/redux/api/auth/userSlice';
+import { useSocket } from '@/context/WebSocketProvider';
 
 export interface ChatMessageItemProps {
   chatMessage: ChatMessage;
@@ -15,25 +19,120 @@ export interface ChatMessageItemProps {
 
 const fallbackAvatar = 'https://randomuser.me/api/portraits/men/32.jpg';
 
+const HOVER_TIMEOUT = 250; // ms
+
 const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWindow, previousSenderId }) => {
-  const isOwn = chatMessage.senderId === 'me';
+  const user = useAppSelector(selectCurrentUser);
+  const { send } = useSocket();
+  const isOwn = chatMessage.senderId === user?.id;
   const alignment = isOwn ? 'justify-end' : 'justify-start';
   const avatarUrl = chatMessage.senderAvatar || fallbackAvatar;
   const showAvatar = chatMessage.senderId !== previousSenderId;
   const isMobile = useIsMobile();
   const itemRef = useRef<HTMLDivElement>(null);
   const optionsBtnRef = useRef<HTMLDivElement>(null);
+  const messageRef = useRef<HTMLDivElement>(null);
 
-  // State for mobile UI interaction
   const [showOptionsBtn, setShowOptionsBtn] = useState(false);
-
-  // ===== STATE HAS BEEN LIFTED UP HERE =====
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
   const [optionsDirection, setOptionsDirection] = useState<'left' | 'right'>('right');
+  const [isHovered, setIsHovered] = useState(false);
+  const [hasBeenSeen, setHasBeenSeen] = useState(false);
+  const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // This handler now both sets the direction AND toggles the menu's visibility
+  // Message read acknowledgment logic - Intersection Observer with fallback
+  useEffect(() => {
+    // Only acknowledge messages from others (not your own messages)
+    // Also check if message is already marked as read
+    if (isOwn || hasBeenSeen || chatMessage.status === 'read') return;
+
+    let observer: IntersectionObserver | null = null;
+    let scrollHandler: (() => void) | null = null;
+    let useScrollFallback = false;
+
+    // Check if Intersection Observer is supported
+    const isIntersectionObserverSupported = 'IntersectionObserver' in window;
+
+    // Intersection Observer (primary method)
+    const setupIntersectionObserver = () => {
+      if (!isIntersectionObserverSupported) {
+        useScrollFallback = true;
+        return;
+      }
+
+      try {
+        observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting && !hasBeenSeen && chatMessage.status !== 'read') {
+                send({
+                  action: 'messages_read',
+                  payload: { messageIds: [chatMessage.messageId] }
+                });
+                setHasBeenSeen(true);
+              }
+            });
+          },
+          {
+            threshold: 0.5,
+            rootMargin: '0px 0px -50px 0px'
+          }
+        );
+
+        if (messageRef.current) {
+          observer.observe(messageRef.current);
+        }
+      } catch (error) {
+        console.warn('Intersection Observer failed, falling back to scroll listener');
+        useScrollFallback = true;
+      }
+    };
+
+    // Scroll listener (fallback method - only if Intersection Observer not available)
+    const setupScrollListener = () => {
+      if (!useScrollFallback) return;
+
+      scrollHandler = () => {
+        if (messageRef.current && !hasBeenSeen && chatMessage.status !== 'read') {
+          const rect = messageRef.current.getBoundingClientRect();
+          const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
+          
+          if (isVisible) {
+            send({
+              action: 'messages_read',
+              payload: { messageIds: [chatMessage.messageId] }
+            });
+            setHasBeenSeen(true);
+          }
+        }
+      };
+
+      // Check on mount
+      scrollHandler();
+      window.addEventListener('scroll', scrollHandler, { passive: true });
+    };
+
+    // Setup primary method first
+    setupIntersectionObserver();
+    
+    // Only setup scroll listener if Intersection Observer failed or not supported
+    if (useScrollFallback) {
+      setupScrollListener();
+    }
+
+    // Cleanup function
+    return () => {
+      if (observer) {
+        observer.disconnect();
+      }
+      if (scrollHandler) {
+        window.removeEventListener('scroll', scrollHandler);
+      }
+    };
+  }, [isOwn, hasBeenSeen, chatMessage.status, chatMessage.messageId, send]);
+
   const handleOptionsToggle = () => {
-    if (optionsBtnRef.current) {
+    if (!isOptionsOpen && optionsBtnRef.current) {
       const btnRect = optionsBtnRef.current.getBoundingClientRect();
       const chatWindow = document.querySelector('.chat-window');
       const containerRect = chatWindow instanceof HTMLElement ? chatWindow.getBoundingClientRect() : document.body.getBoundingClientRect();
@@ -41,15 +140,12 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
       const spaceRight = containerRect.right - btnRect.right;
       setOptionsDirection(spaceLeft > spaceRight ? 'left' : 'right');
     }
-    // Toggle the state managed by this parent component
     setIsOptionsOpen(prev => !prev);
   };
 
-  // Close options menu on outside click (for both mobile and desktop)
   useEffect(() => {
     if (!isOptionsOpen) return;
     function handleClick(e: MouseEvent) {
-      // Check if the click is outside the message item entirely
       if (itemRef.current && !itemRef.current.contains(e.target as Node)) {
         setIsOptionsOpen(false);
       }
@@ -57,9 +153,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
     document.addEventListener('mousedown', handleClick);
     return () => document.removeEventListener('mousedown', handleClick);
   }, [isOptionsOpen]);
-
-
-  // Mobile-specific logic to hide the options button on outside tap
+  
   useEffect(() => {
     if (!isMobile || !showOptionsBtn) return;
     function handleClick(e: MouseEvent) {
@@ -71,8 +165,29 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
     return () => document.removeEventListener('mousedown', handleClick);
   }, [isMobile, showOptionsBtn]);
 
-  if (chatMessage.isDeleted) {
-    // ... no changes needed for deleted message
+  // Robust hover handlers
+  const handleMouseEnter = () => {
+    if (!isMobile) {
+      if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+      setIsHovered(true);
+    }
+  };
+  const handleMouseLeave = () => {
+    if (!isMobile) {
+      if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+      hoverTimeoutRef.current = setTimeout(() => {
+        setIsHovered(false);
+        setIsOptionsOpen(false);
+      }, HOVER_TIMEOUT);
+    }
+  };
+  useEffect(() => {
+    return () => {
+      if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+    };
+  }, []);
+
+  if (chatMessage.deletedAt) {
     return (
       <div className={clsx('flex items-end', alignment, 'relative')} ref={itemRef}>
         {!isOwn && (showAvatar ? <img src={avatarUrl} alt="avatar" className="w-6 h-6 rounded-full mr-2" /> : <div className="w-6 h-6 mr-2" />)}
@@ -80,7 +195,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
           <div className={clsx('relative shadow-sm break-words bg-surface-2 dark:bg-custom-hsl-233 rounded-[0.75rem] text-card-foreground', isChatWindow ? 'text-[0.875rem]' : 'text-[1rem]', 'pt-2 pb-5 px-3')}>
             <span className="italic text-xs text-muted-foreground">This message was deleted</span>
             <div className="flex items-center gap-2 absolute bottom-1 right-3 text-xs text-muted-foreground">
-              <span>{chatMessage.time}</span>
+              <span>{formatTimeForMessageItem(chatMessage.timestamp)}</span>
             </div>
           </div>
         </div>
@@ -90,15 +205,14 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
   }
 
   if (chatMessage.isSystem) {
-    // ... no changes needed for system message
     return (
       <div className="flex w-full items-center justify-center my-4">
         <div className="flex items-center gap-2 bg-[#e4e6eb] dark:bg-[#3a3b3c] rounded-full px-4 py-1 shadow-sm">
           <span className="text-xs text-[#65676b] dark:text-[#b0b3b8] font-medium">
-            {chatMessage.content || "System message"}
+            {chatMessage.message || "System message"}
           </span>
           <span className="text-[0.7rem] text-[#8a8d91] dark:text-[#b0b3b8] ml-2">
-            {chatMessage.time}
+            {formatTimeForMessageItem(chatMessage.timestamp)}
           </span>
         </div>
       </div>
@@ -108,30 +222,30 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
   const TimeStamp = ({ isVisible = true }) => (
     <span className={clsx("inline-flex italic items-center gap-1.5 text-xs whitespace-nowrap ml-2", isOwn ? "text-gray-200" : "text-muted-foreground", !isVisible && "invisible")}>
       <span className='text-[0.6rem]'>{chatMessage.editedAt ? 'Edited' : ''}</span>
-      <span>{chatMessage.time}</span>
+      <span>{formatTimeForMessageItem(chatMessage.timestamp)}</span>
       {isOwn && <ChatMessageStatusIndicator status={chatMessage.status} />}
     </span>
   );
 
   return (
     <div
-      className={clsx('flex max-w items-end', alignment, 'relative', !isMobile && 'group')}
       ref={itemRef}
-      onMouseLeave={() => {
-        if (!isMobile) {
-          setIsOptionsOpen(false); // This resets the state on hover-out for desktop
-        }
-      }}
-      onClick={() => {
-        if (isMobile) {
-          setShowOptionsBtn(true);
-        }
-      }}
+      className={clsx('flex items-end', alignment, 'relative', !isMobile && 'group')}
     >
       {!isOwn && (showAvatar ? <img src={avatarUrl} alt="avatar" className="w-6 h-6 rounded-full mr-2" /> : <div className="w-6 h-6 mr-2" />)}
       
-      <div className={clsx('flex flex-col max-w-4/5 min-w-1/3')}>
-        {chatMessage.isReply && chatMessage.replyTo && (<ChatMessageReplyPreview replyTo={chatMessage.replyTo} isMobile={isMobile} isChatWindow={isChatWindow} />)}
+      <div 
+        ref={messageRef}
+        onClick={() => {
+          if (isMobile) {
+            setShowOptionsBtn(true);
+          }
+        }}
+        className={clsx('flex flex-col max-w-4/5 min-w-1/3')}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      >
+        {chatMessage.repliedTo && (<ChatMessageReplyPreview replyTo={chatMessage.repliedTo} isMobile={isMobile} isChatWindow={isChatWindow} />)}
         <div
           className={clsx(
             'relative shadow-sm break-words',
@@ -144,8 +258,16 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
           )}
         >
           
-          <div ref={optionsBtnRef} className={clsx('absolute top-1/2 -translate-y-1/2 z-10', isOwn ? 'left-0 -translate-x-full' : 'right-0 translate-x-full', isMobile ? (showOptionsBtn ? 'flex' : 'hidden') : 'hidden group-hover:flex')}>
-            {/* Pass the state and handlers down to the child component */}
+          <div 
+            ref={optionsBtnRef} 
+            className={clsx(
+              'absolute top-1/2 -translate-y-1/2 z-10', 
+              isOwn ? 'left-0 -translate-x-full' : 'right-0 translate-x-full', 
+              isMobile ? (showOptionsBtn ? 'flex' : 'hidden') : (isHovered ? 'flex' : 'hidden')
+            )}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+          >
             <MessageOptions
               direction={optionsDirection}
               isOpen={isOptionsOpen}
@@ -158,7 +280,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
           
           <div className="relative">
             <p className="whitespace-pre-wrap">
-              {chatMessage.content}
+              {chatMessage.message}
               <TimeStamp isVisible={false} />
             </p>
             <div className="absolute bottom-0 right-0">

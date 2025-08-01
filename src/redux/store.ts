@@ -2,6 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { authApi } from "./api/auth/authApi";
 import authReducer from "./api/auth/userSlice";
 import messagingReducer from "./api/messaging/messagingSlice";
+import { messagingApi } from "./api/messaging/messagingApi";
 import { baseApi } from "./api/baseApi";
 import { resetApiOnLogoutMiddleware } from "./middleware/resetApiOnLogout"; // Adjust path as needed
 
@@ -11,11 +12,13 @@ export const store = configureStore({
     [baseApi.reducerPath]: baseApi.reducer,
     auth: authReducer,
     messaging: messagingReducer,
+    [messagingApi.reducerPath]: messagingApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat([
       authApi.middleware,
       baseApi.middleware,
+      messagingApi.middleware,
       resetApiOnLogoutMiddleware,
     ]),
 });

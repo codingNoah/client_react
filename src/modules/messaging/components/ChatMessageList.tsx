@@ -1,38 +1,45 @@
 import React from 'react';
+import InfiniteScroll from 'react-infinite-scroll-component';
 import type { ChatMessage } from '../types/chatMessage';
 import ChatMessageItem from '@/modules/messaging/components/ChatMessageItem';
 
 interface ChatMessageListProps {
   chatMessages: ChatMessage[];
-  onLoadMore?: () => void; // For pagination/infinite scroll
+  onLoadMore?: () => void;
   hasMore?: boolean;
   isLoading?: boolean;
   isChatWindow: boolean;
 }
 
-const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, onLoadMore, hasMore, isLoading }) => {
-  // Placeholder for infinite scroll logic
-  // I can use a library or custom logic here
+const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, onLoadMore, hasMore }) => {
 
   return (
-    <div className="flex w-full flex-col-reverse gap-2 overflow-y-auto h-full px-2 py-4" style={{ scrollbarWidth: 'none' }}>
-      {isLoading && <div className="text-center text-muted-foreground py-2">Loading...</div>}
-      {hasMore && (
-        <button
-          className="mx-auto mb-2 px-4 py-1 rounded bg-accent text-accent-foreground text-xs"
-          onClick={onLoadMore}
-        >
-          Load more
-        </button>
-      )}
-      {chatMessages.map((msg, idx) => (
-        <ChatMessageItem
-          key={msg.id}
-          chatMessage={msg}
-          isChatWindow={isChatWindow}
-          previousSenderId={idx < chatMessages.length - 1 ? chatMessages[idx + 1].senderId : undefined}
-        />
-      ))}
+    <div id="scrollableDiv" className="flex w-full flex-col-reverse gap-2 h-full overflow-y-auto px-2 py-4" style={{ scrollbarWidth: 'none' }}>
+      <InfiniteScroll
+        dataLength={chatMessages.length} 
+        next={onLoadMore!}
+        style={{ display: 'flex', flexDirection: 'column-reverse' }}
+        inverse={true}
+        hasMore={hasMore!}
+        loader={<div className="text-center text-muted-foreground py-2">Loading...</div>}
+        scrollableTarget="scrollableDiv"
+        endMessage={
+          <p className="text-center text-xs text-muted-foreground py-4">
+            <b>You've reached the beginning of the conversation.</b>
+          </p>
+        }
+      >
+        <div className='flex flex-col gap-2'>
+          {chatMessages.map((msg, idx) => (
+            <ChatMessageItem
+              key={msg.messageId}
+              chatMessage={msg}
+              isChatWindow={isChatWindow}
+              previousSenderId={idx > 0 ? chatMessages[idx - 1].senderId : undefined}
+            />
+          ))}
+        </div>
+      </InfiniteScroll>
     </div>
   );
 };

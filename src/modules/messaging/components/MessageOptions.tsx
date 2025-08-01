@@ -13,7 +13,6 @@ interface MessageOptionsProps {
   onEdit?: () => void;
   onDelete?: () => void;
   direction?: 'left' | 'right';
-  // New props to control the component from the parent
   isOpen: boolean;
   onToggle: () => void;
   onClose: () => void;
@@ -40,17 +39,16 @@ const MessageOptions: React.FC<MessageOptionsProps> = ({
   onToggle,
   onClose,
 }) => {
-  // The component no longer has its own `open` state.
+  
   const btnRef = useRef<HTMLButtonElement>(null);
   const [openUp, setOpenUp] = useState(false);
 
-  // Close menu on outside click - this is now handled by the parent
-  // to ensure consistency, but we keep a local one for clicks within the message item but outside the menu itself.
+  
   useEffect(() => {
     if (!isOpen) return;
     function handleClick(e: MouseEvent) {
       if (btnRef.current && !btnRef.current.contains(e.target as Node)) {
-        onClose(); // Tell parent to close
+        onClose(); 
       }
     }
     document.addEventListener('mousedown', handleClick);
@@ -58,7 +56,7 @@ const MessageOptions: React.FC<MessageOptionsProps> = ({
   }, [isOpen, onClose]);
 
 
-  // On open, decide if menu should open up or down.
+  
   useEffect(() => {
     if (!isOpen || !btnRef.current) return;
     const btnRect = btnRef.current.getBoundingClientRect();
@@ -85,12 +83,12 @@ const MessageOptions: React.FC<MessageOptionsProps> = ({
         className="p-1 rounded-full hover:bg-accent focus:bg-accent transition-colors"
         aria-label="Message options"
         tabIndex={0}
-        onClick={onToggle} // Use the onToggle function from props
+        onClick={onToggle} 
       >
         <EllipsisVertical className="w-5 h-5 text-muted-foreground" />
       </button>
 
-      {/* The menu is now rendered based on the isOpen prop from the parent */}
+      
       {isOpen && (
         <div
           className={`absolute z-50 min-w-[160px] bg-popover border border-border rounded-lg shadow-lg py-2 flex flex-col animate-fade-in ${horizontal} ${vertical}`}
@@ -104,7 +102,7 @@ const MessageOptions: React.FC<MessageOptionsProps> = ({
                 (opt.destructive ? 'text-red-600' : 'text-foreground')
               }
               onClick={() => {
-                onClose(); // Use the onClose function from props before performing the action
+                onClose(); 
                 actionMap[opt.key]?.();
               }}
             >

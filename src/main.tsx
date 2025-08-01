@@ -6,6 +6,7 @@ import { router } from "@/routes/routes.ts";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SidebarProvider as AppSidebarProvider } from "@/context/SidebarContext";
+import { WebSocketProvider } from "@/context/WebSocketProvider";
 import { SidebarProvider as UISidebarProvider } from "@/components/ui/sidebar";
 
 import { Provider } from "react-redux";
@@ -17,8 +18,10 @@ createRoot(document.getElementById("root")!).render(
       <ThemeProvider defaultTheme="light" storageKey="vite-ui-theme">
         <UISidebarProvider>
           <AppSidebarProvider>
-            <Toaster richColors />
-            <RouterProvider router={router} />
+            <WebSocketProvider>
+              <Toaster richColors />
+              <RouterProvider router={router} />
+            </WebSocketProvider>
           </AppSidebarProvider>
         </UISidebarProvider>
       </ThemeProvider>

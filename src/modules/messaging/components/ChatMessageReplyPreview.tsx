@@ -1,10 +1,10 @@
 import React from 'react';
-import type { ChatMessage } from '../types/chatMessage';
 import { shortenString } from '@/lib/utils';
 import { CornerUpLeft } from "lucide-react"
 
+
 interface ChatMessageReplyPreviewProps {
-  replyTo: ChatMessage;
+  replyTo: string;
   isMobile: boolean;
   isChatWindow: boolean;
 }
@@ -15,6 +15,8 @@ const ChatMessageReplyPreview: React.FC<ChatMessageReplyPreviewProps> = ({
   isChatWindow,
 }) => {
   if (!replyTo) return null;
+
+  // const replyToMessage = useGetMessageById(replyTo);
 
   // Font size and padding for compactness
   const contentFontSize = isMobile || isChatWindow ? "text-sm" : "text-base";
@@ -33,14 +35,14 @@ const ChatMessageReplyPreview: React.FC<ChatMessageReplyPreviewProps> = ({
       >
         <span className="text-xs text-muted-foreground pl-2 pb-0.5">
           <span className="inline-block align-middle mr-1" aria-hidden="true"><CornerUpLeft/></span>
-          You replied to <b>{ replyTo.senderId}</b>
+          You replied to <b>{ replyTo}</b>
         </span>
       </div>
       <div
         className={`mt-1 ml-2 mb-[-1rem] rounded-2xl bg-[#f4f6fa] dark:bg-[#23263a] ${contentFontSize} text-muted-foreground break-words ${containerPadding}`}
       >
-        {replyTo.content
-          ? shortenString(replyTo.content, 80, "…")
+        {replyTo
+          ? shortenString(replyTo, 80, "…")
           : <span className="italic text-muted-foreground">No message</span>}
       </div>
     </div>

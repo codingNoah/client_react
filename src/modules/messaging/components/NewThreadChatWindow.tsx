@@ -1,18 +1,34 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import PropertyDetails from '@/modules/messaging/components/NewThreadPropertyDetails';
 import UserSearchBar from '@/modules/messaging/components/NewThreadUserSearchBar';
 import SelectedUsersChips from '@/modules/messaging/components/NewThreadSelectedUsersChips';
 import SuggestedUsersList from '@/modules/messaging/components/NewThreadSuggestedUsersList';
 import ChatInput from '@/modules/messaging/components/ChatInput';
 import { useAppDispatch, useAppSelector } from '@/redux/hook';
+import { selectCurrentUser } from '@/redux/api/auth/userSlice';
 import Dismiss from '@/assets/images/dismiss.svg'
-import { createThread } from '@/redux/api/messaging/messagingSlice';
+import { createThread, openChat, openMobileChat, closeNewThreadWindow, clearActiveMobileNewThreadType } from '@/redux/api/messaging/messagingSlice';
 import GroupPreview from './GroupPreview';
 import SingleUserPreview from './SingleUserPreview';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useLazyGetOneToOneChatsQuery, useSendOneToOneMessageMutation } from '@/redux/api/messaging/messagingApi';
+import ChatMessageList from './ChatMessageList'; 
+import type { Thread } from '@/modules/messaging/types/thread';
+import type { ChatMessage } from '@/modules/messaging/types/chatMessage';
+import { transformMessageToChatMessage } from '@/lib/messageTransformer';
+import type { PaginatedMessages } from '@/redux/api/messaging/messagingApi';
+import { sortMessagesChronologically } from '@/lib/utils';
 
 // Sample data for users
 const sampleUsers = [
+  {
+    id: '81dbe530-f0a1-70c9-edd2-f534d97e868f',
+    name: 'Elias Parker',
+    avatar: 'https://randomuser.me/api/portraits/men/0.jpg',
+    location: 'New York, NY',
+    role: 'N/A',
+    badge: '',
+  },
   {
     id: '1',
     name: 'Alex Johnson',
@@ -71,8 +87,8 @@ interface NewThreadChatWindowProps {
   index: number;
 }
 
-const windowWidth = 400; // px, adjust if needed
-const spacing = 16; // px, adjust if needed
+const windowWidth = 400; 
+const spacing = 16; 
 
 const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, threadType, index }) => {
   const [search, setSearch] = useState('');
@@ -80,19 +96,99 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
   const dispatch = useAppDispatch();
   const minimized = useAppSelector(state => state.messaging.newThreadWindowMinimized);
   const isMobile = useIsMobile();
+  const currentUser = useAppSelector(selectCurrentUser);
+  console.log(currentUser);
 
-  const rightPosition = 20 + (index * (windowWidth + spacing)); // Start 20px from right edge
+  const [historyMessages, setHistoryMessages] = useState<ChatMessage[]>([]);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+  const [historyCursor, setHistoryCursor] = useState<any>(null);
+  const [hasMoreHistory, setHasMoreHistory] = useState(true);
+  const [currentThread, setCurrentThread] = useState<Thread | null>(null);
+  
+  const [triggerGetHistory, { isFetching: isFetchingHistory }] = useLazyGetOneToOneChatsQuery();
+  const [sendOneToOneMessage] = useSendOneToOneMessageMutation();
+
+  
+  const loadMoreHistory = useCallback(async () => {
+    if (isFetchingHistory || !hasMoreHistory || !historyCursor) return;
+
+    const user = selectedUsers[0];
+    if (!user) return;
+    
+    try {
+      const response = await triggerGetHistory({
+        senderId: user.id,
+        recipientId: user.id,
+        limit: 20,
+        ...historyCursor // Pass the pagination keys
+      }).unwrap() as PaginatedMessages;
+
+      const transformed = response.messages.map(transformMessageToChatMessage);
+      // Prepend older messages to the list
+      setHistoryMessages(prev => [...transformed, ...prev]); 
+      
+      const nextCursor = response.lastEvaluatedKey || null;
+      setHistoryCursor(nextCursor);
+      setHasMoreHistory(!!nextCursor);
+    } catch (error) {
+      console.error("Failed to load more history:", error);
+      setHasMoreHistory(false);
+    }
+  }, [isFetchingHistory, hasMoreHistory, historyCursor, selectedUsers, triggerGetHistory]);
+
+
+  useEffect(() => {
+    const checkForHistory = async () => {
+      // Reset state if selection changes
+      setHistoryMessages([]);
+      setCurrentThread(null);
+      setHasMoreHistory(true);
+      setHistoryCursor(null);
+
+      if (search.length > 0 || selectedUsers.length !== 1) {
+        return;
+      }
+      
+      setIsLoadingHistory(true);
+      const user = selectedUsers[0];
+      try {
+        const response = await triggerGetHistory({ 
+            senderId: currentUser?.id || '',
+            recipientId: user.id, 
+            limit: 20 
+        }).unwrap() as PaginatedMessages;
+
+        if (response.messages.length > 0) {
+          const transformed = response.messages.map(transformMessageToChatMessage);
+          setHistoryMessages(transformed);
+          const nextCursor = response.lastEvaluatedKey || null;
+          setHistoryCursor(nextCursor);
+          setHasMoreHistory(!!nextCursor);
+          setCurrentThread({
+            id: user.id, names: user.name, avatars: [user.avatar], type: 'one-on-one',
+            lastMessage: transformed[0]?.message || '', timestamp: Date.now(), messages: []
+          });
+        }
+      } catch (error) {
+        console.log("No existing chat history found.");
+      } finally {
+        setIsLoadingHistory(false);
+      }
+    };
+
+    checkForHistory();
+  }, [selectedUsers, search, triggerGetHistory]);
+
+  const rightPosition = 20 + (index * (windowWidth + spacing)); 
 
   if (minimized) return null;
 
-  // Filter users based on search and not already selected
   const filteredUsers = sampleUsers.filter(
     (u) =>
       u.name.toLowerCase().includes(search.toLowerCase()) &&
       !selectedUsers.some((sel) => sel.id === u.id)
   );
 
-  // handleUserSelect for group (no direct logic)
   const handleUserSelect = (user: any) => {
     setSelectedUsers((prev) => [...prev, user]);
     setSearch('');
@@ -102,22 +198,43 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
     setSelectedUsers((prev) => prev.filter((u) => u.id !== userId));
   };
 
-  const handleSendFirstMessage = (message: string) => {
-    dispatch(createThread({
-      type: threadType,
-      users: selectedUsers,
-      property: threadType === 'property' ? sampleProperty : undefined,
-      firstMessage: message,
+  const handleSendFirstMessage = async (message: string) => {
+    if (currentThread) {
+      try {
+        await sendOneToOneMessage({
+          sender: currentUser?.id || '',
+          recipient: currentThread.id,
+          message: message,
+        }).unwrap();
+
+        
+        dispatch(closeNewThreadWindow());
+        if (isMobile) {
+          dispatch(openMobileChat(currentThread));
+          dispatch(clearActiveMobileNewThreadType());
+        } else {
+          dispatch(openChat({ thread: currentThread }));
+        }
+      } catch (error) {
+        console.error("Failed to send message to existing thread:", error);
+      }
+      return; 
+    }
+    
+    dispatch(createThread({ 
+      type: threadType, 
+      users: selectedUsers, 
+      firstMessage: message, 
       isMobile,
+      currentUserId: currentUser?.id || ''
     }));
-    // No need to call onClose, handled by Redux
   };
 
-  // UI logic
+  // --- UI Logic ---
   const showSuggestedList = search.length > 0 || selectedUsers.length === 0;
-  const showSingleUserPreview = search.length === 0 && selectedUsers.length === 1;
-  const showGroupPreview = search.length === 0 && selectedUsers.length > 1;
-  const showChatInput = search.length === 0 && selectedUsers.length > 0;
+  const showSingleUserContent = selectedUsers.length === 1 && search.length === 0;
+  const showGroupPreview = selectedUsers.length > 1 && search.length === 0;
+  const showChatInput = selectedUsers.length > 0;
 
   return (
     <div
@@ -148,25 +265,32 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
         <UserSearchBar value={search} onChange={setSearch} />
       </div>
       
-      {/* Suggested Users List */}
-      {showSuggestedList && (
-        <SuggestedUsersList users={filteredUsers} onSelect={handleUserSelect} />
+      {showSuggestedList && <SuggestedUsersList users={filteredUsers} onSelect={handleUserSelect} />}
+      
+      {showGroupPreview && <GroupPreview selectedUsers={selectedUsers} />}
+
+      {showSingleUserContent && (
+        isLoadingHistory && historyMessages.length === 0 ? (
+          <div className="text-center p-8">Loading history...</div>
+        ) : historyMessages.length > 0 ? (
+          
+          <div className="flex-1 min-h-0">
+            <ChatMessageList
+              chatMessages={sortMessagesChronologically(historyMessages)}
+              isChatWindow={!isMobile}
+              hasMore={hasMoreHistory}
+              onLoadMore={loadMoreHistory}
+              isLoading={isFetchingHistory}
+            />
+          </div>
+        ) : (
+          <SingleUserPreview user={selectedUsers[0]} />
+        )
       )}
-      {/* Single User Preview */}
-      {showSingleUserPreview && (
-        <SingleUserPreview user={selectedUsers[0]} />
-      )}
-      {/* Group Preview */}
-      {showGroupPreview && (
-        <GroupPreview selectedUsers={selectedUsers} />
-      )}
-      {/* Chat input for first message */}
+      
       {showChatInput && (
         <div className="p-2 mt-auto">
-          <ChatInput
-            disabled={selectedUsers.length === 0}
-            onSendMessage={handleSendFirstMessage}
-          />
+          <ChatInput onSendMessage={handleSendFirstMessage} />
         </div>
       )}
     </div>

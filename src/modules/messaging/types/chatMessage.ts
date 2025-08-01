@@ -10,19 +10,27 @@ export interface ChatMessageAttachment {
 }
 
 export interface ChatMessage {
-  id: string;
-  senderId: string;
+  chatId: string;
+  messageId: string;
   senderAvatar?: string;
-  content: string;
-  time: string;
-  isSystem?: boolean;
-  isReply?: boolean;
-  replyTo?: ChatMessage;
-  isDeleted?: boolean;
-  editedAt?: string;
-  deletedBy?: string;
-  attachments?: ChatMessageAttachment[];
-  status?: ChatMessageStatus;
-  isPinned?: boolean;
+  timestamp: number;
+  senderId: string;
+  recipientId: string;
+  message: string;
+  repliedTo?: string;
+  isRead?: number;
+  deletedAt?: number;
+  deletedForUsers?: string[];
+  isDeletedForEveryone?: boolean;
+  isEdited?: boolean;
+  editedAt?: number;
   isStarred?: boolean;
-} 
+  starredAt?: number;
+  isPinned?: boolean;
+  pinnedAt?: number;
+  attachments?: ChatMessageAttachment[];
+  isSystem?: boolean;
+  status?: ChatMessageStatus;
+}
+
+
