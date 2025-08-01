@@ -12,6 +12,7 @@ import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
 import { getOtherIdFromHashPair } from "@/lib/utils";
 import type { PaginatedMessages } from '@/redux/api/messaging/messagingApi';
 import { transformMessageToChatMessage } from '@/lib/messageTransformer';
+import { messagingApi } from '@/redux/api/messaging/messagingApi';
 
 
 interface ChatViewProps {
@@ -129,6 +130,31 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
         } else {
           dispatch(updateMessageStatus({ messageId: tempMessageId, status: "sent", threadId: thread.id }));
         }
+
+        // Update RTK Query cache with new last message
+        if (user?.id) {
+          (dispatch as any)(
+            messagingApi.util.updateQueryData(
+              'getChatSummaries',
+              { sender: user.id },
+              (draft) => {
+                const summaryIndex = draft.result?.findIndex(item => 
+                  ('partner' in item ? item.partner : item.groupId) === String(getOtherIdFromHashPair(user.id, thread.id))
+                );
+                
+                if (summaryIndex !== undefined && summaryIndex !== -1 && draft.result) {
+                  const summary = draft.result[summaryIndex];
+                  summary.lastMessage = text;
+                  summary.lastMessageTimestamp = newMessage.timestamp;
+                  
+                  // Move to top (most recent)
+                  const updatedSummary = draft.result.splice(summaryIndex, 1)[0];
+                  draft.result.unshift(updatedSummary);
+                }
+              }
+            )
+          );
+        }
         
         console.log("sent one to one message", getOtherIdFromHashPair(user?.id || '', thread.id));
       } catch (error) {
@@ -149,6 +175,31 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
           }));
         } else {
           dispatch(updateMessageStatus({ messageId: tempMessageId, status: "sent", threadId: thread.id }));
+        }
+
+        // Update RTK Query cache with new last message
+        if (user?.id) {
+          (dispatch as any)(
+            messagingApi.util.updateQueryData(
+              'getChatSummaries',
+              { sender: user.id },
+              (draft) => {
+                const summaryIndex = draft.result?.findIndex(item => 
+                  ('partner' in item ? item.partner : item.groupId) === String(thread.id)
+                );
+                
+                if (summaryIndex !== undefined && summaryIndex !== -1 && draft.result) {
+                  const summary = draft.result[summaryIndex];
+                  summary.lastMessage = text;
+                  summary.lastMessageTimestamp = newMessage.timestamp;
+                  
+                  // Move to top (most recent)
+                  const updatedSummary = draft.result.splice(summaryIndex, 1)[0];
+                  draft.result.unshift(updatedSummary);
+                }
+              }
+            )
+          );
         }
         
         console.log("sent group message", thread.id);

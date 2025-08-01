@@ -91,15 +91,8 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                 summary.lastMessage = event.payload.message;
                 summary.lastMessageTimestamp = event.payload.timestamp;
                 
-                // Check if chat is open to determine if we should increment unread count
-                const isChatOpen = messagingState.openChats.some(c => c.thread.id === oneToOneThreadId) ||
-                                 messagingState.activeMobileChat?.id === oneToOneThreadId;
-                
-                if (!isChatOpen) {
-                  summary.unreadCount = (summary.unreadCount || 0) + 1;
-                }
-                
-                // Move to top (most recent)
+                summary.unreadCount = (summary.unreadCount || 0) + 1;
+
                 const updatedSummary = draft.result.splice(summaryIndex, 1)[0];
                 draft.result.unshift(updatedSummary);
               }
@@ -133,13 +126,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                 summary.lastMessage = event.payload.message.message;
                 summary.lastMessageTimestamp = event.payload.message.timestamp;
                 
-                // Check if chat is open to determine if we should increment unread count
-                const isChatOpen = messagingState.openChats.some(c => c.thread.id === event.payload.groupId) ||
-                                 messagingState.activeMobileChat?.id === event.payload.groupId;
                 
-                if (!isChatOpen) {
-                  summary.unreadCount = (summary.unreadCount || 0) + 1;
-                }
+                summary.unreadCount = (summary.unreadCount || 0) + 1;
+                
                 
                 // Move to top (most recent)
                 const updatedSummary = draft.result.splice(summaryIndex, 1)[0];
