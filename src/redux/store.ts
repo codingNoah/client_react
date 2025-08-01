@@ -3,6 +3,7 @@ import { authApi } from "./api/auth/authApi";
 import authReducer from "./api/auth/userSlice";
 import messagingReducer from "./api/messaging/messagingSlice";
 import { baseApi } from "./api/baseApi";
+import { resetApiOnLogoutMiddleware } from "./middleware/resetApiOnLogout"; // Adjust path as needed
 
 export const store = configureStore({
   reducer: {
@@ -12,7 +13,11 @@ export const store = configureStore({
     messaging: messagingReducer,
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat([authApi.middleware, baseApi.middleware]),
+    getDefaultMiddleware().concat([
+      authApi.middleware,
+      baseApi.middleware,
+      resetApiOnLogoutMiddleware,
+    ]),
 });
 
 export type RootState = ReturnType<typeof store.getState>;
