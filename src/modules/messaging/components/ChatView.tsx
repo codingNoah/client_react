@@ -179,6 +179,7 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
           isLoading={isFetching}
           hasMore={hasMore}
           onLoadMore={() => loadMessages(cursor)}
+          threadId={thread.id}
         />
       </div>
       <div className="px-3 py-2">
