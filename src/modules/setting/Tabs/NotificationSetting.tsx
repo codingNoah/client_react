@@ -9,6 +9,8 @@ import {
   notificationUIData,
   emailFrequencyOptions,
   smsFrequencyOptions,
+  profileEmailFrequencyOptions,
+  profileSmsFrequencyOptions,
 } from "@/modules/setting/libs/data";
 import type {
   TNotificationsSettings,
@@ -245,8 +247,16 @@ export const NotificationSettings = () => {
                   categoryTitle={categoryUI.category_title}
                   categoryDescription={categoryUI.category_description}
                   subcategories={categoryUI.subcategories}
-                  emailFrequencyOptions={emailFrequencyOptions}
-                  smsFrequencyOptions={smsFrequencyOptions}
+                  emailFrequencyOptions={
+                    sectionKey === "profile"
+                      ? profileEmailFrequencyOptions
+                      : emailFrequencyOptions
+                  }
+                  smsFrequencyOptions={
+                    sectionKey === "profile"
+                      ? profileSmsFrequencyOptions
+                      : smsFrequencyOptions
+                  }
                   initialState={categoryState}
                   onStateChange={(newState) =>
                     handleCategoryStateChange(sectionKey, newState)

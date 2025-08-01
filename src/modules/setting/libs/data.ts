@@ -99,6 +99,12 @@ export const emailFrequencyOptions = [
   { value: "daily", label: "Daily" },
   { value: "weekly", label: "Weekly" },
 ];
+export const profileEmailFrequencyOptions = [
+  { value: "off", label: "Off" },
+  { value: "instant", label: "Instant" },
+  { value: "daily", label: "Daily" },
+  { value: "weekly", label: "Weekly" },
+];
 
 export const smsFrequencyOptions = [
   { value: "off", label: "Off" },
@@ -110,6 +116,12 @@ export const smsFrequencyOptions = [
   { value: "2_hours", label: "2 Hours" },
   { value: "4_hours", label: "4 Hours" },
   { value: "8_hours", label: "8 Hours" },
+  { value: "daily", label: "Daily" },
+  { value: "weekly", label: "Weekly" },
+];
+export const profileSmsFrequencyOptions = [
+  { value: "off", label: "Off" },
+  { value: "instant", label: "Instant" },
   { value: "daily", label: "Daily" },
   { value: "weekly", label: "Weekly" },
 ];
