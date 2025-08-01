@@ -31,17 +31,12 @@ export const messagingApi = createApi({
   tagTypes: ['Threads', 'Messages'],
 
   endpoints: (builder) => ({
-    getChatSummaries: builder.query<ChatSummaryResponse, { cursor?: Record<string, any>} | {sender: string} | void>({
+    getChatSummaries: builder.query<ChatSummaryResponse, { sender: string; cursor?: Record<string, any> }>({
       query: (arg) => {
-        // Handle sender parameter
-        if (!arg || !('sender' in arg)) {
-          throw new Error('Sender ID is required');
-        }
-        
         let url = `/chat/all-data/${arg.sender}?limit=15`;
 
-        // Handle cursor if present
-        if ('cursor' in arg && arg.cursor) {
+        // Handle cursor if present for pagination
+        if (arg.cursor) {
           const params = Object.entries(arg.cursor as Record<string, unknown>)
             .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
             .join('&');
@@ -53,6 +48,8 @@ export const messagingApi = createApi({
         return url;
       },
       providesTags: ['Threads'],
+      // Keep previous data while loading next page
+      keepUnusedDataFor: 60, // Keep for 60 seconds
     }),
 
     getOneToOneChats: builder.query<

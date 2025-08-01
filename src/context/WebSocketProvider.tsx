@@ -8,6 +8,7 @@ import {
   userTyping,
   stopTyping,
 } from '@/redux/api/messaging/messagingSlice';
+import { messagingApi } from '@/redux/api/messaging/messagingApi';
 import type { ChatMessage } from '@/modules/messaging/types/chatMessage';
 import { getOtherIdFromHashPair, stripPrefixWithHash } from '@/lib/utils';
 import { selectCurrentUser, selectCurrentToken } from '@/redux/api/auth/userSlice';
@@ -50,6 +51,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const dispatch = useAppDispatch();
   const tokenInfo = useAppSelector(selectCurrentToken);
   const user = useAppSelector(selectCurrentUser);
+  const messagingState = useAppSelector(state => state.messaging);
   const token = tokenInfo?.idToken;
   const userId = user?.id;
 
@@ -74,6 +76,37 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         const oneToOneThreadId = getOtherIdFromHashPair(userId, event.payload.chatId);
         dispatch(appendMessageToThread({ threadId: oneToOneThreadId, message: event.payload }));
         
+        // Update RTK Query cache directly (optimistic update)
+        dispatch(
+          messagingApi.util.updateQueryData(
+            'getChatSummaries',
+            { sender: userId },
+            (draft) => {
+              const summaryIndex = draft.result?.findIndex(item => 
+                ('partner' in item ? item.partner : item.groupId) === String(oneToOneThreadId)
+              );
+              
+              if (summaryIndex !== undefined && summaryIndex !== -1 && draft.result) {
+                const summary = draft.result[summaryIndex];
+                summary.lastMessage = event.payload.message;
+                summary.lastMessageTimestamp = event.payload.timestamp;
+                
+                // Check if chat is open to determine if we should increment unread count
+                const isChatOpen = messagingState.openChats.some(c => c.thread.id === oneToOneThreadId) ||
+                                 messagingState.activeMobileChat?.id === oneToOneThreadId;
+                
+                if (!isChatOpen) {
+                  summary.unreadCount = (summary.unreadCount || 0) + 1;
+                }
+                
+                // Move to top (most recent)
+                const updatedSummary = draft.result.splice(summaryIndex, 1)[0];
+                draft.result.unshift(updatedSummary);
+              }
+            }
+          )
+        );
+        
         console.log("one to one message new", event.payload);
         
         // Send delivery acknowledgment
@@ -84,6 +117,37 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         break;
       case 'group_message_new':
         dispatch(appendMessageToThread({ threadId: event.payload.groupId, message: event.payload.message }));
+        
+        // Update RTK Query cache directly (optimistic update)
+        dispatch(
+          messagingApi.util.updateQueryData(
+            'getChatSummaries',
+            { sender: userId },
+            (draft) => {
+              const summaryIndex = draft.result?.findIndex(item => 
+                ('partner' in item ? item.partner : item.groupId) === String(event.payload.groupId)
+              );
+              
+              if (summaryIndex !== undefined && summaryIndex !== -1 && draft.result) {
+                const summary = draft.result[summaryIndex];
+                summary.lastMessage = event.payload.message.message;
+                summary.lastMessageTimestamp = event.payload.message.timestamp;
+                
+                // Check if chat is open to determine if we should increment unread count
+                const isChatOpen = messagingState.openChats.some(c => c.thread.id === event.payload.groupId) ||
+                                 messagingState.activeMobileChat?.id === event.payload.groupId;
+                
+                if (!isChatOpen) {
+                  summary.unreadCount = (summary.unreadCount || 0) + 1;
+                }
+                
+                // Move to top (most recent)
+                const updatedSummary = draft.result.splice(summaryIndex, 1)[0];
+                draft.result.unshift(updatedSummary);
+              }
+            }
+          )
+        );
         
         console.log("group message new", event.payload);
         break;
@@ -104,7 +168,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       default:
         console.warn(`Unhandled WebSocket event type: ${event.type}`);
     }
-  }, [lastJsonMessage, dispatch, userId, sendJsonMessage]);
+  }, [lastJsonMessage, dispatch, userId, sendJsonMessage, messagingState]);
 
   const value = useMemo<WSContextType>(
     () => ({

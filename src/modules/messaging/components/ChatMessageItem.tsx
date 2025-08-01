@@ -10,6 +10,7 @@ import { formatTimeForMessageItem } from '@/lib/utils';
 import { useAppSelector, useAppDispatch } from '@/redux/hook';
 import { selectCurrentUser } from '@/redux/api/auth/userSlice';
 import { markMessageAsSeen } from '@/redux/api/messaging/messagingSlice';
+import { messagingApi } from '@/redux/api/messaging/messagingApi';
 import { useSocket } from '@/context/WebSocketProvider';
 
 export interface ChatMessageItemProps {
@@ -66,8 +67,28 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
           (entries) => {
             entries.forEach((entry) => {
               if (entry.isIntersecting && !hasBeenSeen && chatMessage.status !== 'read') {
-                // Mark as seen in Redux (this will also decrement unread count)
+                // Mark as seen in Redux
                 dispatch(markMessageAsSeen({ messageId: chatMessage.messageId, threadId }));
+                
+                // Update RTK Query cache to decrement unread count
+                dispatch(
+                  messagingApi.util.updateQueryData(
+                    'getChatSummaries',
+                    { sender: user?.id || '' },
+                    (draft) => {
+                      const summaryIndex = draft.result?.findIndex(item => 
+                        ('partner' in item ? item.partner : item.groupId) === String(threadId)
+                      );
+                      
+                      if (summaryIndex !== undefined && summaryIndex !== -1 && draft.result) {
+                        const summary = draft.result[summaryIndex];
+                        if (summary.unreadCount && summary.unreadCount > 0) {
+                          summary.unreadCount -= 1;
+                        }
+                      }
+                    }
+                  )
+                );
                 
                 // Send WebSocket acknowledgment
                 send({
@@ -101,8 +122,28 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
           const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
           
           if (isVisible) {
-            // Mark as seen in Redux (this will also decrement unread count)
+            // Mark as seen in Redux
             dispatch(markMessageAsSeen({ messageId: chatMessage.messageId, threadId }));
+            
+            // Update RTK Query cache to decrement unread count
+            dispatch(
+              messagingApi.util.updateQueryData(
+                'getChatSummaries',
+                { sender: user?.id || '' },
+                (draft) => {
+                  const summaryIndex = draft.result?.findIndex(item => 
+                    ('partner' in item ? item.partner : item.groupId) === String(threadId)
+                  );
+                  
+                  if (summaryIndex !== undefined && summaryIndex !== -1 && draft.result) {
+                    const summary = draft.result[summaryIndex];
+                    if (summary.unreadCount && summary.unreadCount > 0) {
+                      summary.unreadCount -= 1;
+                    }
+                  }
+                }
+              )
+            );
             
             // Send WebSocket acknowledgment
             send({
