@@ -96,7 +96,7 @@ export const useTypingIndicator = (chatId: string, chatType: 'one_to_one' | 'gro
       clearTimeout(state.timeout);
     }
 
-    // Set new timeout to automatically stop typing after 2 seconds
+    // Set new timeout to automatically stop typing after 1 seconds
     console.log('⏰ Setting new timeout, current state:', state);
     state.timeout = setTimeout(() => {
       const { stateKey: currentStateKey, stableChatId: currentChatId, senderId: currentSenderId, chatType: currentChatType } = timeoutRef.current;
@@ -119,7 +119,7 @@ export const useTypingIndicator = (chatId: string, chatType: 'one_to_one' | 'gro
         console.log('⚠️ State.typing was false or state not found, not sending stop_typing');
       }
       console.log('after stop_typing', { chatId: currentChatId, senderId: currentSenderId, chatType: currentChatType });
-    }, 500); // 500 milliseconds like in the test client
+    }, 2000); // 2 seconds
 
     console.log('🏁 startTyping complete, final state:', state);
 
@@ -188,22 +188,6 @@ export const useTypingIndicator = (chatId: string, chatType: 'one_to_one' | 'gro
     handleInputBlur,
     handleEnterPress,
     cleanup,
-    // Debug function to test timeout manually
-    testTimeout: () => {
-      console.log('🧪 Manual timeout test triggered');
-      const { stateKey: currentStateKey, stableChatId: currentChatId, senderId: currentSenderId, chatType: currentChatType } = timeoutRef.current;
-      const currentState = typingStates.get(currentStateKey);
-      console.log('🧪 Current state in test:', currentState);
-      if (currentState && currentState.typing) {
-        console.log('🧪 Sending stop_typing from manual test');
-        send({
-          action: 'stop_typing',
-          payload: { chatId: currentChatId, senderId: currentSenderId, chatType: currentChatType }
-        });
-        currentState.typing = false;
-        currentState.timeout = null;
-      }
-    }
   };
 };
 
