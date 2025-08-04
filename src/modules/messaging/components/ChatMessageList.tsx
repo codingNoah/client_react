@@ -2,6 +2,7 @@ import React from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import type { ChatMessage } from '../types/chatMessage';
 import ChatMessageItem from '@/modules/messaging/components/ChatMessageItem';
+import TypingMessageIndicator from '@/modules/messaging/components/TypingMessageIndicator';
 
 interface ChatMessageListProps {
   chatMessages: ChatMessage[];
@@ -13,7 +14,7 @@ interface ChatMessageListProps {
 }
 
 const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, onLoadMore, hasMore, threadId }) => {
-
+  console.log('threadId', threadId);
   return (
     <div id="scrollableDiv" className="flex w-full flex-col-reverse gap-2 h-full overflow-y-auto px-2 py-4" style={{ scrollbarWidth: 'none' }}>
       <InfiniteScroll
@@ -31,6 +32,9 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatW
         }
       >
         <div className='flex flex-col gap-2'>
+         
+         
+          
           {chatMessages.map((msg, idx) => (
             <ChatMessageItem
               key={msg.messageId}
@@ -40,6 +44,9 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatW
               threadId={threadId}
             />
           ))}
+
+        {/* Typing indicator (shows at the bottom) */}
+        <TypingMessageIndicator chatId={String(threadId)} />
         </div>
       </InfiniteScroll>
     </div>

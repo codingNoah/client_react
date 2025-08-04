@@ -51,7 +51,6 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const dispatch = useAppDispatch();
   const tokenInfo = useAppSelector(selectCurrentToken);
   const user = useAppSelector(selectCurrentUser);
-  const messagingState = useAppSelector(state => state.messaging);
   const token = tokenInfo?.idToken;
   const userId = user?.id;
 
@@ -141,10 +140,25 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         console.log("group message new", event.payload);
         break;
       case 'typing':
+        event.payload = {
+          chatId: event.payload.senderId ,
+          senderId: event.payload.senderId,
+          chatType: event.payload.chatType,
+        }
         dispatch(userTyping(event.payload));
+      
+        console.log("typing", event.payload);
         break;
       case 'stop_typing':
+        event.payload = {
+          chatId: event.payload.senderId ,
+          senderId: event.payload.senderId,
+          chatType: event.payload.chatType,
+        }
+        
         dispatch(stopTyping(event.payload));
+        console.log("stop typing", event.payload);
+        
         break;
       case 'message_status_update':
         dispatch(updateMessageStatus({ messageId: stripPrefixWithHash(event.payload.messageId, 'MESSAGE'), status: event.payload.status, threadId: event.payload.isGroup ? event.payload.chatId : getOtherIdFromHashPair(stripPrefixWithHash(userId, 'USER'), event.payload.chatId) }));

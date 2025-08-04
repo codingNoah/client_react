@@ -85,7 +85,7 @@ export function mapChatSummaryToThread(item: ChatSummaryListItem): Thread {
       names: item.userDetails.name,
       badgeIcon: undefined,
       lastMessage: item.lastMessage,
-      lastMessageStatus: undefined,
+      lastMessageStatus: item.lastMessageStatus,
       timestamp: item.lastMessageTimestamp,
       unreadCount: item.unreadCount,
       messages: [],
@@ -175,4 +175,9 @@ export function stripPrefixWithHash(
     return identifier.slice(fullPrefix.length);
   }
   return identifier;
+}
+
+export function concatIdsWithHash(id1: string, id2: string): string {
+  const [first, second] = [id1, id2].sort();
+  return `${first}#${second}`;
 }

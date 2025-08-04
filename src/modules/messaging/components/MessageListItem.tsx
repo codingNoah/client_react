@@ -3,7 +3,7 @@ import UserProfileCluster from "@/components/shared/UserProfileCluster";
 import { formatTime } from "@/lib/utils";
 import type { Thread } from "@/modules/messaging/types/thread";
 import ChatMessageStatusIndicator from "@/modules/messaging/components/ChatMessageStatusIndicator";
-import type { ChatMessageStatus } from "../types/chatMessage";
+import type { ChatMessageStatus } from "@/modules/messaging/types/chatMessage";
 
 export interface MessageListItemProps extends Thread {
   onClick?: () => void;
@@ -48,7 +48,7 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
       {/* Time & Unread */}
       <div className="flex min-w-[60px] flex-col items-end">
         <span className="flex items-center gap-1">
-        <ChatMessageStatusIndicator status={lastMessageStatus as ChatMessageStatus} />
+          <ChatMessageStatusIndicator className="text-muted-foreground" status={lastMessageStatus as ChatMessageStatus} />
           <span className="text-muted-foreground mb-1 text-xs">
             {formatTime(timestamp)}
           </span>

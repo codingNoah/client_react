@@ -234,7 +234,12 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
         />
       </div>
       <div className="px-3 py-2">
-        <ChatInput ref={chatInputRef} onSendMessage={handleSendMessage} />
+        <ChatInput 
+          ref={chatInputRef} 
+          onSendMessage={handleSendMessage} 
+          chatId={String(thread.id)}
+          chatType={thread.type === 'one-on-one' ? 'one_to_one' : 'group'}
+        />
       </div>
     </div>
   );
