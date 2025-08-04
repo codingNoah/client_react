@@ -44,7 +44,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
   isChatWindow, 
   previousSenderId, 
   threadId,
-  threadType = 'one-on-one'
+  threadType = 'one-on-one',
 }) => {
   const dispatch = useAppDispatch();
   const user = useAppSelector(selectCurrentUser);
@@ -247,7 +247,9 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
   };
 
   const handleEdit = () => {
+    console.log("edit message", chatMessage.messageId, "is own is", isOwn);
     if (!isOwn) return;
+    
     
     dispatch(setEditingMessage({
       messageId: chatMessage.messageId,
@@ -288,16 +290,16 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
 
 
 
-  useEffect(() => {
-    if (!isOptionsOpen) return;
-    function handleClick(e: MouseEvent) {
-      if (itemRef.current && !itemRef.current.contains(e.target as Node)) {
-        setIsOptionsOpen(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
-  }, [isOptionsOpen]);
+  // useEffect(() => {
+  //   if (!isOptionsOpen) return;
+  //   function handleClick(e: MouseEvent) {
+  //     if (itemRef.current && !itemRef.current.contains(e.target as Node)) {
+  //       setIsOptionsOpen(false);
+  //     }
+  //   }
+  //   document.addEventListener('mousedown', handleClick);
+  //   return () => document.removeEventListener('mousedown', handleClick);
+  // }, [isOptionsOpen]);
   
   useEffect(() => {
     if (!isMobile || !showOptionsBtn) return;
@@ -429,8 +431,8 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
               onToggle={handleOptionsToggle}
               onClose={() => setIsOptionsOpen(false)}
               onReply={handleReply}
-              onEdit={isOwn ? handleEdit : undefined}
-              onDelete={isOwn ? handleDelete : undefined}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
             />
           </div>
           
