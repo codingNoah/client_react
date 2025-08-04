@@ -56,7 +56,7 @@ export function mapChatSummaryToThread(item: ChatSummaryListItem): Thread {
       names: item.userDetails.name,
       badgeIcon: undefined,
       lastMessage: item.lastMessage,
-      lastMessageStatus: undefined,
+      lastMessageStatus: item.lastMessageStatus,
       timestamp: item.lastMessageTimestamp,
       unreadCount: item.unreadCount,
       messages: [],

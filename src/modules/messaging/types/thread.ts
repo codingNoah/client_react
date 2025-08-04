@@ -1,4 +1,4 @@
-import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
+import type { ChatMessage, ChatMessageStatus } from "@/modules/messaging/types/chatMessage";
 
 export interface PropertyThread {
   compositeUserPropertyId: string;
@@ -15,7 +15,7 @@ export interface Thread {
   names: string;
   badgeIcon?: React.ReactNode;
   lastMessage: string;
-  lastMessageStatus?: "read" | "unread" | "sent";
+  lastMessageStatus?: ChatMessageStatus;
   timestamp: string | number | Date;
   unreadCount?: number;
   messages: ChatMessage[];
