@@ -8,6 +8,19 @@ type ExpertiseeApi = {
   expertise: TExpertiseSchema;
 };
 
+export type Connection = {
+  follower: UserCore;
+  followee: UserCore;
+  follower_id: string;
+  followee_id: string;
+  request_made_by: string;
+  status: string;
+  message: any;
+  created_at: number;
+  accepted_at: number;
+  updated_at: any;
+  direction: string;
+};
 // 2. Enhance the baseApi by injecting new endpoints
 export const userApi = baseApi.injectEndpoints({
   // 3. Define the endpoints for this slice
@@ -38,6 +51,18 @@ export const userApi = baseApi.injectEndpoints({
         method: "GET",
       }),
       providesTags: [{ type: "User", id: "EXPERTISE" }],
+    }),
+    getExpertiseById: builder.query<
+      ApiResponse<ExpertiseeApi>,
+      { userId: string }
+    >({
+      query: ({ userId }) => ({
+        url: `/users/other-user/expertise/${userId}`,
+        method: "GET",
+      }),
+      providesTags: (_, __, { userId }) => [
+        { type: "User", id: `EXPERTISE-${userId}` },
+      ],
     }),
     getUserCore: builder.query<ApiResponse<UserCore>, void>({
       query: () => ({
@@ -74,6 +99,29 @@ export const userApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: [{ type: "User", id: "PREFERENCES" }],
     }),
+
+    getMyConnections: builder.query<ApiResponse<Connection[]>, void>({
+      query: () => ({
+        url: "/connections/my-connections",
+        method: "GET",
+      }),
+      providesTags: [{ type: "User", id: "CONNECTIONS" }],
+    }),
+    getUserCoreById: builder.query<
+      ApiResponse<{
+        user: UserCore;
+        connection: Connection | null;
+      }>,
+      { userId: string }
+    >({
+      query: ({ userId }) => ({
+        url: `/users/user-core/${userId}`,
+        method: "GET",
+      }),
+      providesTags: (_, __, { userId }) => [
+        { type: "User", id: `CORE-${userId}` },
+      ],
+    }),
   }),
 });
 
@@ -81,8 +129,11 @@ export const userApi = baseApi.injectEndpoints({
 export const {
   useUpdateExpertiseMutation,
   useGetExpertiseQuery,
+  useGetExpertiseByIdQuery,
   useGetUserCoreQuery,
   useUpdateUserCoreMutation,
   useGetUserPreferencesQuery,
   useUpdateUserPreferencesMutation,
+  useGetMyConnectionsQuery,
+  useGetUserCoreByIdQuery,
 } = userApi;

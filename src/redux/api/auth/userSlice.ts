@@ -90,6 +90,7 @@ export const authSlice = createSlice({
       localStorage.setItem("token", JSON.stringify(action.payload.token));
     },
     logOut: (state) => {
+      console.log("calling logout");
       state.user = null;
       state.token = null;
       localStorage.removeItem("token");

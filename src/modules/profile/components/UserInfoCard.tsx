@@ -2,7 +2,7 @@ import { UserCard } from "@/components/shared/UserCard";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Mail } from "lucide-react";
+import { Mail, UserPlus2 } from "lucide-react";
 
 type Stat = {
   value: number | string;
@@ -12,10 +12,11 @@ type Stat = {
 type UserInfoCardProps = {
   bannerUrl: string;
   avatarUrl: string;
-  name: string;
-  location: string;
+  name?: string;
+  location?: string;
   stats: Stat[];
-  isPrimaryCtaMessage?: boolean; // To switch between Message and More button styles
+  isOwner?: boolean; // To switch between Message and More button styles
+  connectionStatus?: string;
   showSpecialIcon?: boolean; // To show the icon next to the name
 };
 
@@ -25,8 +26,33 @@ export default function UserInfoCard({
   name,
   location,
   stats,
-  isPrimaryCtaMessage = true,
+  isOwner = true,
+  connectionStatus,
 }: UserInfoCardProps) {
+  const MoreButton = () => (
+    <Button variant="outline" className="flex-shrink-0">
+      More
+    </Button>
+  );
+
+  const connectionStatusButton = ({ status }: { status?: string }) => {
+    if (status?.includes("accepted")) {
+      return <Button variant="outline">Message</Button>;
+    }
+    if (status?.includes("pending")) {
+      return (
+        <Button variant="outline" disabled>
+          Pending
+        </Button>
+      );
+    }
+    return (
+      <Button variant="outline">
+        <UserPlus2 className="mr-2" />
+        Connect
+      </Button>
+    );
+  };
   return (
     <Card className="rounded-lg border-none p-4 shadow-none">
       <div className="relative">
@@ -38,9 +64,9 @@ export default function UserInfoCard({
       </div>
       <CardContent className="p-0">
         <UserCard
-          name={name}
+          name={name || "N/A"}
           connection="1st"
-          location={location}
+          location={location || "N/A"}
           profilePicture={avatarUrl}
         />
 
@@ -53,21 +79,16 @@ export default function UserInfoCard({
           ))}
         </div>
 
-        <div className="mt-6 flex gap-3">
-          {isPrimaryCtaMessage ? (
+        <div className="mt-6 flex justify-center gap-3">
+          {isOwner ? (
             <>
-              <Button className="flex-1" variant="outline">
-                <Mail className="mr-2 h-4 w-4" />
-                Message
-              </Button>
-              <Button variant="outline" className="flex-shrink-0">
-                More
-              </Button>
+              <MoreButton />
             </>
           ) : (
-            <Button variant="outline" className="w-full">
-              More
-            </Button>
+            <>
+              {connectionStatusButton({ status: connectionStatus })}
+              <MoreButton />
+            </>
           )}
         </div>
       </CardContent>

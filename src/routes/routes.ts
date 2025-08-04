@@ -16,6 +16,7 @@ import Expertise from "@/modules/setting/Tabs/Expertise";
 import { ProfilePage } from "@/pages/ProfilePage";
 import NetworkingPage from "@/pages/NetworkPage";
 import { NotificationSettings } from "@/modules/setting/Tabs/NotificationSetting";
+import { UserProfilePage } from "@/pages/UserProfilePage";
 
 export const router = createBrowserRouter([
   {
@@ -90,6 +91,10 @@ export const router = createBrowserRouter([
       {
         path: "profile",
         Component: ProfilePage,
+      },
+      {
+        path: "user/:id",
+        Component: UserProfilePage,
       },
     ],
   },

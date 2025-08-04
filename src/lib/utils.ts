@@ -8,17 +8,21 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function shortenString(str: string, limit: number, suffix = '...'): string {
+export function shortenString(
+  str: string,
+  limit: number,
+  suffix = "...",
+): string {
   if (str.length <= limit) return str;
   return str.slice(0, limit) + suffix;
 }
-
 
 export function formatFileSize(size?: number) {
   if (!size) return "";
   if (size < 1024) return `${size} B`;
   if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
-  if (size < 1024 * 1024 * 1024) return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+  if (size < 1024 * 1024 * 1024)
+    return `${(size / (1024 * 1024)).toFixed(1)} MB`;
   return `${(size / (1024 * 1024 * 1024)).toFixed(1)} GB`;
 }
 
@@ -32,24 +36,49 @@ export function formatTime(time: string | number | Date) {
     date.getDate() === now.getDate();
 
   if (isToday) {
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    // Show hour:minute in user's local time
+    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   }
 
   const msPerDay = 24 * 60 * 60 * 1000;
   const localDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const localMsgDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const diffDays = Math.round((localDate.getTime() - localMsgDate.getTime()) / msPerDay);
+  const localMsgDate = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+  );
+  const diffDays = Math.round(
+    (localDate.getTime() - localMsgDate.getTime()) / msPerDay,
+  );
 
   if (diffDays < 7 && diffDays > 0) {
-    return date.toLocaleDateString(undefined, { weekday: 'short' });
+    // Show weekday short (e.g., "Mon")
+    return date.toLocaleDateString(undefined, { weekday: "short" });
   }
 
   return `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}`;
 }
 
+/**
+ * Formats a phone number into the standard "(xxx) xxx-xxxx" format.
+ *
+ * This function converts the input into a string, removes all non-digit characters,
+ * and verifies that exactly 10 digits remain. It then formats the digits as
+ * a US phone number.
+ *
+ * @param num - A number or string that represents a phone number.
+ * @returns The formatted phone number string in the format "(xxx) xxx-xxxx".
+ * @throws {Error} If the input does not yield exactly 10 digits after stripping non-digit characters.
+ */
+export function toPhoneFormat(num: number | string): string {
+  const digits = num.toString().replace(/\D/g, ""); // Remove non-digit characters
+  if (digits.length !== 10) throw new Error("Input must be a 10-digit number");
+
+  return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+}
 
 export function mapChatSummaryToThread(item: ChatSummaryListItem): Thread {
-  if ('partner' in item) {
+  if ("partner" in item) {
     return {
       id: item.partner,
       avatars: [item.userDetails.img],
@@ -60,12 +89,12 @@ export function mapChatSummaryToThread(item: ChatSummaryListItem): Thread {
       timestamp: item.lastMessageTimestamp,
       unreadCount: item.unreadCount,
       messages: [],
-      type: 'one-on-one',
+      type: "one-on-one",
     };
   } else {
     return {
       id: item.groupId,
-      avatars: item.groupDetails.members.map(m => m.img),
+      avatars: item.groupDetails.members.map((m) => m.img),
       names: item.groupDetails.groupName,
       badgeIcon: undefined,
       lastMessage: item.lastMessage,
@@ -73,14 +102,19 @@ export function mapChatSummaryToThread(item: ChatSummaryListItem): Thread {
       timestamp: item.lastMessageTimestamp,
       unreadCount: item.unreadCount,
       messages: [],
-      type: 'general',
+      type: "general",
     };
   }
 }
 
-export function formatTimeForMessageItem(serverTimestamp: number | string | Date): string {
+export function formatTimeForMessageItem(
+  serverTimestamp: number | string | Date,
+): string {
   let date: Date;
-  if (typeof serverTimestamp === "string" || typeof serverTimestamp === "number") {
+  if (
+    typeof serverTimestamp === "string" ||
+    typeof serverTimestamp === "number"
+  ) {
     date = new Date(serverTimestamp);
   } else {
     date = serverTimestamp;
@@ -93,32 +127,34 @@ export function formatTimeForMessageItem(serverTimestamp: number | string | Date
   });
 }
 
-export function getOtherIdFromHashPair(currentId: string, idPair: string): string  {
+export function getOtherIdFromHashPair(
+  currentId: string,
+  idPair: string,
+): string {
   const [firstId, secondId] = idPair.split("#");
   if (currentId !== firstId) return firstId;
   if (currentId !== secondId) return secondId;
   return "";
 }
 
-export const sortMessagesChronologically = (messages: ChatMessage[]): ChatMessage[] => {
+export const sortMessagesChronologically = (
+  messages: ChatMessage[],
+): ChatMessage[] => {
   return [...messages].sort((a, b) => a.timestamp - b.timestamp);
 };
 
-
 export function getDefaultGroupNameFromUsers(
   users: Array<{ name: string }>,
-  maxLength: number = 32
+  maxLength: number = 32,
 ): string {
   if (!users || users.length === 0) return "New Group";
-  const names = users.map(u => u.name).filter(Boolean);
+  const names = users.map((u) => u.name).filter(Boolean);
   if (names.length === 0) return "New Group";
   let groupName = "";
   let count = 0;
   for (let i = 0; i < names.length; i++) {
     const nextName = names[i];
-    const tentative = groupName
-      ? `${groupName}, ${nextName}`
-      : nextName;
+    const tentative = groupName ? `${groupName}, ${nextName}` : nextName;
 
     if (tentative.length > maxLength) break;
     groupName = tentative;
@@ -130,7 +166,10 @@ export function getDefaultGroupNameFromUsers(
   return groupName || "New Group";
 }
 
-export function stripPrefixWithHash(identifier: string, prefix: string): string {
+export function stripPrefixWithHash(
+  identifier: string,
+  prefix: string,
+): string {
   const fullPrefix = `${prefix}#`;
   if (identifier.startsWith(fullPrefix)) {
     return identifier.slice(fullPrefix.length);

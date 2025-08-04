@@ -3,6 +3,8 @@ import { Link } from "react-router";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import type { Connection } from "@/redux/api/user/userApi";
+import type { UserCore } from "@/redux/api/auth/userSlice";
 
 // --- Types and Mock Data ---
 
@@ -110,23 +112,23 @@ const jvPartners: Person[] = [
 // --- Sub-component for a single profile ---
 
 interface ProfileItemProps {
-  person: Person;
+  person: UserCore;
 }
 
 const ProfileItem: React.FC<ProfileItemProps> = ({ person }) => (
   <Link
-    to={`/profile/${person.id}`}
+    to={`/user/${person.id}`}
     className="group flex flex-col items-center gap-2 text-center"
   >
     <Avatar className="group-hover:border-primary h-16 w-16 border-2 border-transparent object-cover transition-colors">
       <AvatarImage
-        src={person.imageUrl}
+        src="https://i.pravatar.cc/150?img=13"
         alt={person.name}
         className="object-cover object-center"
       />
       <AvatarFallback>{person.name.charAt(0)}</AvatarFallback>
     </Avatar>
-    <p className="text-muted-foreground group-hover:text-foreground w-full truncate text-sm transition-colors">
+    <p className="text-muted-foreground group-hover:text-foreground w-full truncate text-sm capitalize transition-colors">
       {person.name}
     </p>
   </Link>
@@ -156,7 +158,7 @@ const SeeAllItem: React.FC<SeeAllItemProps> = ({ count, href }) => (
 // --- Sub-component for the grid layout ---
 
 interface ConnectionGridProps {
-  people: Person[];
+  people: UserCore[];
   limit?: number; // Max items to show before "See all"
   seeAllLink: string;
 }
@@ -181,14 +183,22 @@ const ConnectionGrid: React.FC<ConnectionGridProps> = ({
 
 // --- Main Connections Card Component ---
 
-export function ConnectionsCard() {
+export function ConnectionsCard({
+  connections,
+  isOwner = true,
+}: {
+  connections: UserCore[];
+  isOwner?: boolean;
+}) {
   return (
     <Card className="bg-card text-card-foreground w-full rounded-2xl border-none shadow-none">
       <CardHeader className="px-4">
         <Tabs defaultValue="connections" className="w-full">
           <TabsList className="flex h-auto w-full justify-start rounded-none border-b bg-transparent p-0 text-center text-sm">
             {/* The custom styling here matches the image's look and feel */}
-            <TabsTrigger value="connections">Connections</TabsTrigger>
+            <TabsTrigger value="connections">
+              {isOwner ? "Connections" : "Mutual Connections"}
+            </TabsTrigger>
             <TabsTrigger value="team">Team</TabsTrigger>
             <TabsTrigger value="jv-partners">JV Partners</TabsTrigger>
           </TabsList>
@@ -200,12 +210,8 @@ export function ConnectionsCard() {
                 seeAllLink="/connections"
               />
             </TabsContent>
-            <TabsContent value="team">
-              <ConnectionGrid people={team} seeAllLink="/team" />
-            </TabsContent>
-            <TabsContent value="jv-partners">
-              <ConnectionGrid people={jvPartners} seeAllLink="/partners" />
-            </TabsContent>
+            <TabsContent value="team"></TabsContent>
+            <TabsContent value="jv-partners"></TabsContent>
           </CardContent>
         </Tabs>
       </CardHeader>
