@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect, forwardRef } from "react"
 import { Paperclip, Smile, Send } from "lucide-react"
+import { useTypingIndicator } from "@/hooks/useTypingIndicator"
 
 interface ChatInputProps {
   onSendMessage?: (message: string) => void
@@ -9,6 +10,8 @@ interface ChatInputProps {
   onEmojiClick?: () => void
   placeholder?: string
   disabled?: boolean
+  chatId?: string
+  chatType?: 'one_to_one' | 'group'
 }
 
 const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
@@ -18,15 +21,26 @@ const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
     onEmojiClick,
     placeholder = "",
     disabled = false,
+    chatId,
+    chatType = 'one_to_one',
   }, ref) => {
     const [message, setMessage] = useState("")
     const [isExpanded, setIsExpanded] = useState(false)
     const textareaRef = useRef<HTMLTextAreaElement>(null)
 
+    // Typing indicator hook
+    const typing = useTypingIndicator(chatId || '', chatType);
+    console.log('typing', "chatId", chatId, "chatType" , chatType);
+
     const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       const value = e.target.value
       setMessage(value)
       setIsExpanded(value.length > 0)
+
+      // Trigger typing indicator if user is typing and chatId is available
+      if (value.length > 0 && chatId) {
+        typing.handleInputChange();
+      }
 
       // Auto-resize textarea
       if (textareaRef.current) {
@@ -37,6 +51,9 @@ const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
 
     const handleSendMessage = () => {
       if (message.trim() && onSendMessage && !disabled) {
+        // Stop typing when sending message
+        typing.handleEnterPress();
+        
         onSendMessage(message.trim())
         setMessage("")
         setIsExpanded(false)
@@ -72,6 +89,13 @@ const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
         textareaRef.current.style.height = "auto"
       }
     }, [message])
+
+    // Cleanup typing state when component unmounts or chatId changes
+    useEffect(() => {
+      return () => {
+        typing.cleanup();
+      };
+    }, [chatId, typing])
 
     // Forward ref to textarea
     useEffect(() => {
@@ -109,6 +133,7 @@ const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
           value={message}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
+          onBlur={typing.handleInputBlur}
           placeholder={placeholder}
           disabled={disabled}
           rows={1}

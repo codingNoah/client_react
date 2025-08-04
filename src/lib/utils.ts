@@ -137,3 +137,8 @@ export function stripPrefixWithHash(identifier: string, prefix: string): string 
   }
   return identifier;
 }
+
+export function concatIdsWithHash(id1: string, id2: string): string {
+  const [first, second] = [id1, id2].sort();
+  return `${first}#${second}`;
+}
