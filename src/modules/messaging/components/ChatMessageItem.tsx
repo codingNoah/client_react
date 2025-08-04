@@ -21,6 +21,9 @@ import {
   useDeleteMessageMutation, 
 } from '@/redux/api/messaging/messagingApi';
 import { appToast } from '@/lib/appToast';
+import DeletionChoiceComponent from './DeletionChoiceComponent';
+import type { DeletionScope } from './DeletionChoiceComponent';
+import ConfirmationModal from './ConfirmationModal';
 
 
 export interface ChatMessageItemProps {
@@ -60,6 +63,9 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
   const [optionsDirection, setOptionsDirection] = useState<'left' | 'right'>('right');
   const [isHovered, setIsHovered] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [selectedDeletionScope, setSelectedDeletionScope] = useState<DeletionScope>('for_me');
 
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -244,32 +250,46 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
     setIsOptionsOpen(false);
   };
 
-  const handleDelete = async () => {
+  const handleDelete = () => {
     if (!isOwn) return;
+    setShowDeleteModal(true);
+    setIsOptionsOpen(false);
+  };
+
+  const handleDeleteConfirm = async (scope: DeletionScope) => {
+    setSelectedDeletionScope(scope);
     
+    // Show confirmation modal for both options
+    setShowConfirmModal(true);
+  };
+
+  const performDelete = async (scope: DeletionScope) => {
     try {
       const chatType = threadType === 'one-on-one' ? 'one_to_one' : 'group';
+      const deleteForEveryone = scope === 'for_everyone';
       
       await deleteMessageMutation({
         messageId: chatMessage.messageId,
         chatType,
-        deleteForEveryone: true
+        deleteForEveryone
       }).unwrap();
 
       // Optimistic update
       dispatch(deleteMessage({
         messageId: chatMessage.messageId,
         threadId,
-        deleteForEveryone: true
+        deleteForEveryone
       }));
 
-      appToast.success('Message deleted successfully');
+      appToast.success(deleteForEveryone ? 'Message deleted for everyone' : 'Message deleted for you');
     } catch (error) {
       appToast.error('Failed to delete message');
       console.error('Delete message error:', error);
     }
-    
-    setIsOptionsOpen(false);
+  };
+
+  const handleFinalConfirm = async () => {
+    await performDelete(selectedDeletionScope);
   };
 
 
@@ -434,6 +454,30 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
       </div>
       
       {isOwn && (showAvatar ? <img src={avatarUrl} alt="avatar" className="w-6 h-6 rounded-full ml-2" /> : <div className="w-6 h-6 ml-2" />)}
+      
+      <DeletionChoiceComponent
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleDeleteConfirm}
+        title="Delete Message"
+        cancelText="Cancel"
+        confirmText="Delete"
+      />
+      
+      <ConfirmationModal
+        isOpen={showConfirmModal}
+        onClose={() => setShowConfirmModal(false)}
+        onConfirm={handleFinalConfirm}
+        title={selectedDeletionScope === 'for_me' ? "Delete Message for you" : "Delete Message for everyone"}
+        description={
+          selectedDeletionScope === 'for_me' 
+            ? "This message will be deleted for you. Other chat members will still be able to see it."
+            : "This message will be deleted for everyone in the chat. Others may have seen or forwarded it. Deleted messages can still be included in reports."
+        }
+        cancelText="Cancel"
+        confirmText="Delete"
+        variant="destructive"
+      />
     </div>
   );
 };
