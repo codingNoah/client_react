@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { useSocket } from '@/context/WebSocketProvider';
 import { useAppSelector } from '@/redux/hook';
 import { selectCurrentUser } from '@/redux/api/auth/userSlice';
@@ -15,91 +15,149 @@ const typingStates = new Map<string, TypingState>();
 export const useTypingIndicator = (chatId: string, chatType: 'one_to_one' | 'group') => {
   const { send } = useSocket();
   const user = useAppSelector(selectCurrentUser);
-  if(chatType == "one_to_one") {
-    chatId = concatIdsWithHash(user?.id || '', chatId)
-  }
   const senderId = user?.id;
 
-  const stateKey = `${chatId}-${senderId}`;
+  // Create stable chatId that doesn't change on every render
+  const stableChatId = useMemo(() => {
+    if(chatType === "one_to_one") {
+      return concatIdsWithHash(user?.id || '', chatId);
+    }
+    return chatId;
+  }, [chatId, chatType, user?.id]);
+
+  const stateKey = useMemo(() => {
+    const key = `${stableChatId}-${senderId}`;
+    console.log('🔑 Generated stateKey:', key, { stableChatId, senderId });
+    return key;
+  }, [stableChatId, senderId]);
+
+  // Use ref to store stable values for timeout callback
+  const timeoutRef = useRef<{
+    stateKey: string;
+    stableChatId: string;
+    senderId: string;
+    chatType: string;
+  }>({ 
+    stateKey: stateKey || '', 
+    stableChatId: stableChatId || '', 
+    senderId: senderId || '', 
+    chatType 
+  });
+
+  // Update ref when values change
+  timeoutRef.current = { 
+    stateKey: stateKey || '', 
+    stableChatId: stableChatId || '', 
+    senderId: senderId || '', 
+    chatType 
+  };
   
   // Get or create typing state for this chat/user combination
   const getTypingState = useCallback((): TypingState => {
+    console.log('🔍 getTypingState called with stateKey:', stateKey);
+    console.log('🔍 Current typingStates keys:', Array.from(typingStates.keys()));
+    
     if (!typingStates.has(stateKey)) {
+      console.log('🆕 Creating new typing state for key:', stateKey);
       typingStates.set(stateKey, { typing: false, timeout: null });
+    } else {
+      console.log('📋 Found existing typing state for key:', stateKey);
     }
-    return typingStates.get(stateKey)!;
+    
+    const state = typingStates.get(stateKey)!;
+    console.log('🔍 Returning typing state:', state);
+    return state;
   }, [stateKey]);
 
   const startTyping = useCallback(() => {
-    if (!senderId || !chatId) return;
+    if (!senderId || !stableChatId) return;
 
     const state = getTypingState();
+    console.log('🔍 startTyping - initial state:', state);
 
     // Only send start_typing if not already typing
     if (!state.typing) {
+      console.log('📤 Sending start_typing event');
       send({
         action: 'start_typing',
-        payload: { chatId, senderId, chatType }
+        payload: { chatId: stableChatId, senderId, chatType }
       });
       state.typing = true;
+      console.log('✅ Set state.typing = true');
+    } else {
+      console.log('⏭️ Already typing, skipping start_typing event');
     }
 
-    console.log('start_typing', { chatId, senderId, chatType });
+    console.log('start_typing', { chatId: stableChatId, senderId, chatType });
 
     // Clear existing timeout
     if (state.timeout) {
+      console.log('🔄 Clearing existing timeout');
       clearTimeout(state.timeout);
     }
 
     // Set new timeout to automatically stop typing after 2 seconds
-    console.log('start of setTimeout', state);
+    console.log('⏰ Setting new timeout, current state:', state);
     state.timeout = setTimeout(() => {
-      if (state.typing) {
-        console.log('start of inside timeout', { chatId, senderId, chatType });
+      const { stateKey: currentStateKey, stableChatId: currentChatId, senderId: currentSenderId, chatType: currentChatType } = timeoutRef.current;
+      console.log('⏰ Timeout fired! Checking state for key:', currentStateKey);
+      
+      // Get the current state directly from the map to avoid closure issues
+      const currentState = typingStates.get(currentStateKey);
+      console.log('⏰ Current state from map:', currentState);
+      
+      if (currentState && currentState.typing) {
+        console.log('📤 Sending stop_typing from timeout');
         send({
           action: 'stop_typing',
-          payload: { chatId, senderId, chatType }
+          payload: { chatId: currentChatId, senderId: currentSenderId, chatType: currentChatType }
         });
-        state.typing = false;
-        state.timeout = null;
+        currentState.typing = false;
+        currentState.timeout = null;
+        console.log('✅ Reset state after timeout');
+      } else {
+        console.log('⚠️ State.typing was false or state not found, not sending stop_typing');
       }
-      console.log('after stop_typing', { chatId, senderId, chatType });
+      console.log('after stop_typing', { chatId: currentChatId, senderId: currentSenderId, chatType: currentChatType });
     }, 500); // 500 milliseconds like in the test client
 
-    
+    console.log('🏁 startTyping complete, final state:', state);
 
-  }, [senderId, chatId, chatType, send, getTypingState]);
+  }, [senderId, stableChatId, chatType, send, getTypingState]);
 
   const stopTyping = useCallback(() => {
     
-    if (!senderId || !chatId) return;
+    if (!senderId || !stableChatId) return;
 
-    console.log('start of functionstopTyping', { chatId, senderId, chatType });
+    console.log('🛑 stopTyping called', { chatId: stableChatId, senderId, chatType });
 
     const state = getTypingState();
-
-    console.log('after getTypingState', state);    
+    console.log('🔍 stopTyping - current state:', state);    
 
     // Clear timeout
     if (state.timeout) {
+      console.log('🔄 Clearing timeout in stopTyping');
       clearTimeout(state.timeout);
       state.timeout = null;
     }
 
-    console.log('after clearTimeout', state);
+    console.log('🔍 stopTyping - after clearing timeout, state:', state);
 
     // Send stop_typing if currently typing
     if (state.typing) {
+      console.log('📤 Sending stop_typing event');
       send({
         action: 'stop_typing',
-        payload: { chatId, senderId, chatType }
+        payload: { chatId: stableChatId, senderId, chatType }
       });
-      console.log('after send stop_typing', { chatId, senderId, chatType });
       state.typing = false;
+      console.log('✅ Set state.typing = false');
+    } else {
+      console.log('⚠️ State.typing was false, not sending stop_typing event');
     }
 
-    console.log('after if', { chatId, senderId, chatType });
-  }, [senderId, chatId, chatType, send, getTypingState]);
+    console.log('🏁 stopTyping complete, final state:', state);
+  }, [senderId, stableChatId, chatType, send, getTypingState]);
 
   const handleInputChange = useCallback(() => {
     startTyping();
@@ -119,7 +177,7 @@ export const useTypingIndicator = (chatId: string, chatType: 'one_to_one' | 'gro
     if (state?.timeout) {
       clearTimeout(state.timeout);
       state.timeout = null;
-    //   state.typing = false;
+      state.typing = false;
     }
   }, [stateKey]);
 
@@ -129,7 +187,23 @@ export const useTypingIndicator = (chatId: string, chatType: 'one_to_one' | 'gro
     handleInputChange,
     handleInputBlur,
     handleEnterPress,
-    cleanup
+    cleanup,
+    // Debug function to test timeout manually
+    testTimeout: () => {
+      console.log('🧪 Manual timeout test triggered');
+      const { stateKey: currentStateKey, stableChatId: currentChatId, senderId: currentSenderId, chatType: currentChatType } = timeoutRef.current;
+      const currentState = typingStates.get(currentStateKey);
+      console.log('🧪 Current state in test:', currentState);
+      if (currentState && currentState.typing) {
+        console.log('🧪 Sending stop_typing from manual test');
+        send({
+          action: 'stop_typing',
+          payload: { chatId: currentChatId, senderId: currentSenderId, chatType: currentChatType }
+        });
+        currentState.typing = false;
+        currentState.timeout = null;
+      }
+    }
   };
 };
 

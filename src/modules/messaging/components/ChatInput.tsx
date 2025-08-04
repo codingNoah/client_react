@@ -95,7 +95,7 @@ const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
       return () => {
         typing.cleanup();
       };
-    }, [chatId, typing])
+    }, [chatId])
 
     // Forward ref to textarea
     useEffect(() => {
