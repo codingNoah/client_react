@@ -7,6 +7,8 @@ import {
   updateMessageStatusToReceiver,
   userTyping,
   stopTyping,
+  deleteMessage,
+  editMessage
 } from '@/redux/api/messaging/messagingSlice';
 import { messagingApi } from '@/redux/api/messaging/messagingApi';
 import type { ChatMessage } from '@/modules/messaging/types/chatMessage';
@@ -36,7 +38,10 @@ type IncomingEvent =
   | { type: 'stop_typing'; payload: { chatId: string; senderId: string; chatType: string } }
   | { type: 'message_status_update'; payload: { messageId: string; status: 'delivered' | 'read' } }
   | { type: 'message_status_update_to_receiver'; payload: { messageId: string; status: 'delivered' | 'read' } }
-   
+  | { type: 'message_deleted'; payload: { messageId: string; chatId: string; isGroup: boolean; deleteForEveryone: boolean } }
+  | { type: 'message_edited'; payload: { messageId: string; newContent: string; chatId: string; isGroup: boolean } }
+  | { type: 'message_replied'; payload: { messageId: string; parentMessageId: string; chatId: string; isGroup: boolean } }
+  
   | { type: string; payload: any };
 
 
@@ -167,6 +172,29 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       case 'message_status_update_to_receiver':
         dispatch(updateMessageStatusToReceiver({ messageId: stripPrefixWithHash(event.payload.messageId, 'MESSAGE'), status: event.payload.status, threadId: event.payload.isGroup ? event.payload.chatId : getOtherIdFromHashPair(stripPrefixWithHash(userId, 'USER'), event.payload.chatId) }));
         console.log("message status update to receiver", event.payload);
+        break;
+      case 'message_deleted':
+        const deleteThreadId = event.payload.isGroup ? event.payload.chatId : getOtherIdFromHashPair(stripPrefixWithHash(userId, 'USER'), event.payload.chatId);
+        dispatch(deleteMessage({ 
+          messageId: stripPrefixWithHash(event.payload.messageId, 'MESSAGE'), 
+          threadId: deleteThreadId,
+          deleteForEveryone: event.payload.deleteForEveryone 
+        }));
+        console.log("message deleted", event.payload);
+        break;
+      case 'message_edited':
+        const editThreadId = event.payload.isGroup ? event.payload.chatId : getOtherIdFromHashPair(stripPrefixWithHash(userId, 'USER'), event.payload.chatId);
+        dispatch(editMessage({ 
+          messageId: stripPrefixWithHash(event.payload.messageId, 'MESSAGE'), 
+          newContent: event.payload.newContent,
+          threadId: editThreadId
+        }));
+        console.log("message edited", event.payload);
+        break;
+      case 'message_replied':
+        // For replies, we need to update the message with the repliedTo field
+        // This will be handled by the appendMessageToThread when the new message arrives
+        console.log("message replied", event.payload);
         break;
       default:
         console.warn(`Unhandled WebSocket event type: ${event.type}`);

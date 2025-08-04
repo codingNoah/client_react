@@ -114,6 +114,123 @@ export const messagingApi = createApi({
       }),
       invalidatesTags: ['Messages'],
     }),
+
+    // Message Operations
+    deleteMessage: builder.mutation<any, { 
+      messageId: string; 
+      chatType: 'one_to_one' | 'group';
+      deleteForEveryone?: boolean;
+    }>({
+      query: ({ messageId, chatType, deleteForEveryone = false }) => ({
+        url: chatType === 'one_to_one' ? '/chat/message/delete' : '/group/message/delete',
+        method: 'DELETE',
+        body: {
+          messageId,
+          deleteForEveryone,
+        },
+      }),
+      // Optimistic update
+      async onQueryStarted(_, { queryFulfilled }) {
+        try {
+          await queryFulfilled;
+        } catch (error) {
+          // Revert optimistic update on error
+          console.error('Delete message failed:', error);
+        }
+      },
+      invalidatesTags: ['Messages'],
+    }),
+
+    editMessage: builder.mutation<any, { 
+      messageId: string; 
+      newContent: string;
+      chatType: 'one_to_one' | 'group';
+    }>({
+      query: ({ messageId, newContent, chatType }) => ({
+        url: chatType === 'one_to_one' ? '/chat/message/edit' : '/group/message/edit',
+        method: 'PUT',
+        body: {
+          messageId,
+          content: newContent,
+        },
+      }),
+      // Optimistic update
+      async onQueryStarted(_, { queryFulfilled }) {
+        try {
+          await queryFulfilled;
+        } catch (error) {
+          // Revert optimistic update on error
+          console.error('Edit message failed:', error);
+        }
+      },
+      invalidatesTags: ['Messages'],
+    }),
+
+    replyToMessage: builder.mutation<any, { 
+      parentMessageId: string; 
+      content: string;
+      chatType: 'one_to_one' | 'group';
+      senderId: string;
+      recipientId?: string;
+      groupId?: string;
+    }>({
+      query: ({ parentMessageId, content, chatType, senderId, recipientId, groupId }) => ({
+        url: chatType === 'one_to_one' ? '/chat/reply' : '/group/message/reply',
+        method: 'POST',
+        body: {
+          parentMessageId,
+          content,
+          senderId,
+          ...(chatType === 'one_to_one' ? { recipientId } : { groupId }),
+        },
+      }),
+      // Optimistic update
+      async onQueryStarted({ parentMessageId, content, chatType, senderId, recipientId, groupId }, { dispatch, queryFulfilled }) {
+        try {
+          const result = await queryFulfilled;
+          // Update chat summaries with new reply
+          if (result.data?.messageId) {
+            dispatch(
+              messagingApi.util.updateQueryData(
+                'getChatSummaries',
+                { sender: senderId },
+                (draft) => {
+                  if (draft.result) {
+                    const summaryIndex = draft.result.findIndex(item => 
+                      chatType === 'one_to_one' 
+                        ? ('partner' in item ? item.partner === recipientId : false)
+                        : ('groupId' in item ? item.groupId === groupId : false)
+                    );
+                    
+                    if (summaryIndex !== -1) {
+                      const summary = draft.result[summaryIndex];
+                      summary.lastMessage = content;
+                      summary.lastMessageTimestamp = Date.now();
+                      
+                      // Move to top (most recent)
+                      const updatedSummary = draft.result.splice(summaryIndex, 1)[0];
+                      draft.result.unshift(updatedSummary);
+                    }
+                  }
+                }
+              )
+            );
+          }
+        } catch (error) {
+          console.error('Reply to message failed:', error);
+        }
+      },
+      invalidatesTags: ['Messages'],
+    }),
+
+    // Get message by ID for reply previews
+    getMessageById: builder.query<any, { messageId: string; chatType: 'one_to_one' | 'group' }>({
+      query: ({ messageId, chatType }) => ({
+        url: chatType === 'one_to_one' ? `/chat/message/${messageId}` : `/group/message/${messageId}`,
+        method: 'GET',
+      }),
+      providesTags: (result, error, { messageId }) => [{ type: 'Messages', id: messageId }],
+    }),
   }),
 });
 
@@ -125,5 +242,9 @@ export const {
   useCreateGroupMutation,
   useSendGroupMessageMutation,
   useLazyGetOneToOneChatsQuery,
+  useDeleteMessageMutation,
+  useEditMessageMutation,
+  useReplyToMessageMutation,
+  useGetMessageByIdQuery,
 } = messagingApi;
 

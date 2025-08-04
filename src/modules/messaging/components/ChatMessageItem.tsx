@@ -9,25 +9,49 @@ import clsx from 'clsx';
 import { formatTimeForMessageItem } from '@/lib/utils';
 import { useAppSelector, useAppDispatch } from '@/redux/hook';
 import { selectCurrentUser } from '@/redux/api/auth/userSlice';
-import { markMessageAsSeen } from '@/redux/api/messaging/messagingSlice';
+import { 
+  markMessageAsSeen, 
+  setReplyToMessage, 
+  setEditingMessage, 
+  clearEditingMessage,
+  deleteMessage,
+  editMessage
+} from '@/redux/api/messaging/messagingSlice';
 import { messagingApi } from '@/redux/api/messaging/messagingApi';
 import { useSocket } from '@/context/WebSocketProvider';
+import { 
+  useDeleteMessageMutation, 
+  useEditMessageMutation, 
+  useReplyToMessageMutation 
+} from '@/redux/api/messaging/messagingApi';
+import { appToast } from '@/lib/appToast';
+import type { RootState } from '@/redux/store';
 
 export interface ChatMessageItemProps {
   chatMessage: ChatMessage;
   isChatWindow: boolean;
   previousSenderId?: string;
   threadId: string | number;
+  threadType?: 'one-on-one' | 'general' | 'property';
 }
 
 const fallbackAvatar = 'https://randomuser.me/api/portraits/men/32.jpg';
 
 const HOVER_TIMEOUT = 250; // ms
 
-const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWindow, previousSenderId, threadId }) => {
+const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ 
+  chatMessage, 
+  isChatWindow, 
+  previousSenderId, 
+  threadId,
+  threadType = 'one-on-one'
+}) => {
   const dispatch = useAppDispatch();
   const user = useAppSelector(selectCurrentUser);
   const seenMessages = useAppSelector(state => state.messaging.seenMessages);
+  const editingMessage = useAppSelector(state => 
+    state.messaging.editingMessage[String(threadId)]
+  );
   const { send } = useSocket();
   const isOwn = chatMessage.senderId === user?.id;
   const hasBeenSeen = seenMessages.includes(chatMessage.messageId);
@@ -43,7 +67,22 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
   const [optionsDirection, setOptionsDirection] = useState<'left' | 'right'>('right');
   const [isHovered, setIsHovered] = useState(false);
+
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // API mutations
+  const [deleteMessageMutation] = useDeleteMessageMutation();
+  const [editMessageMutation] = useEditMessageMutation();
+  const [replyToMessageMutation] = useReplyToMessageMutation();
+
+  // Check if message is being edited
+  const isEditing = editingMessage?.messageId === chatMessage.messageId;
+
+  // Check if this message is being replied to
+  const isBeingRepliedTo = useAppSelector((state: RootState) => {
+    const replyState = state.messaging.replyToMessage[String(threadId)];
+    return replyState?.messageId === chatMessage.messageId;
+  });
 
   // Message read acknowledgment logic - Intersection Observer with fallback
   useEffect(() => {
@@ -174,6 +213,8 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
     };
   }, [isOwn, hasBeenSeen, chatMessage.status, chatMessage.messageId, send, dispatch]);
 
+
+
   const handleOptionsToggle = () => {
     if (!isOptionsOpen && optionsBtnRef.current) {
       const btnRect = optionsBtnRef.current.getBoundingClientRect();
@@ -185,6 +226,67 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
     }
     setIsOptionsOpen(prev => !prev);
   };
+
+  // Message operation handlers
+  const handleReply = () => {
+    if (!user?.id) return;
+    
+    dispatch(setReplyToMessage({
+      messageId: chatMessage.messageId,
+      content: chatMessage.message,
+      senderId: chatMessage.senderId,
+      threadId
+    }));
+    
+    setIsOptionsOpen(false);
+    // Focus the input after a short delay
+    setTimeout(() => {
+      const input = document.querySelector('textarea[placeholder*="Reply"]') as HTMLTextAreaElement;
+      if (input) input.focus();
+    }, 100);
+  };
+
+  const handleEdit = () => {
+    if (!isOwn) return;
+    
+    dispatch(setEditingMessage({
+      messageId: chatMessage.messageId,
+      originalContent: chatMessage.message,
+      threadId
+    }));
+    
+    setIsOptionsOpen(false);
+  };
+
+  const handleDelete = async () => {
+    if (!isOwn) return;
+    
+    try {
+      const chatType = threadType === 'one-on-one' ? 'one_to_one' : 'group';
+      
+      await deleteMessageMutation({
+        messageId: chatMessage.messageId,
+        chatType,
+        deleteForEveryone: true
+      }).unwrap();
+
+      // Optimistic update
+      dispatch(deleteMessage({
+        messageId: chatMessage.messageId,
+        threadId,
+        deleteForEveryone: true
+      }));
+
+      appToast.success('Message deleted successfully');
+    } catch (error) {
+      appToast.error('Failed to delete message');
+      console.error('Delete message error:', error);
+    }
+    
+    setIsOptionsOpen(false);
+  };
+
+
 
   useEffect(() => {
     if (!isOptionsOpen) return;
@@ -288,16 +390,26 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >
-        {chatMessage.repliedTo && (<ChatMessageReplyPreview replyTo={chatMessage.repliedTo} isMobile={isMobile} isChatWindow={isChatWindow} />)}
+        {chatMessage.repliedTo && (
+          <ChatMessageReplyPreview 
+            replyTo={chatMessage.repliedTo} 
+            isMobile={isMobile} 
+            isChatWindow={isChatWindow}
+            chatType={threadType === 'one-on-one' ? 'one_to_one' : 'group'}
+          />
+        )}
+        
         <div
           className={clsx(
-            'relative shadow-sm break-words',
+            'relative shadow-sm break-words transition-opacity duration-200',
             chatMessage.attachments && chatMessage.attachments.length > 0
               ? 'p-2 rounded-[0.75rem]'
               : isMobile || isChatWindow
                 ? 'text-[0.875rem] rounded-[1.5rem] px-3 pt-2 pb-1'
                 : 'text-[1rem] rounded-[2.625rem] px-3 pt-2 pb-1',
-            isOwn ? 'bg-primary text-primary-foreground' : 'bg-custom-hsl-233 text-card-foreground'
+            isOwn ? 'bg-primary text-primary-foreground' : 'bg-custom-hsl-233 text-card-foreground',
+            // Visual feedback for reply and edit states
+            (isBeingRepliedTo || isEditing) && 'opacity-60'
           )}
         >
           
@@ -316,16 +428,33 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
               isOpen={isOptionsOpen}
               onToggle={handleOptionsToggle}
               onClose={() => setIsOptionsOpen(false)}
+              onReply={handleReply}
+              onEdit={isOwn ? handleEdit : undefined}
+              onDelete={isOwn ? handleDelete : undefined}
             />
           </div>
           
           <ChatMessageAttachmentGrid attachments={chatMessage.attachments || []} />
           
-          <div className="relative">
-            <p className="whitespace-pre-wrap">
-              {chatMessage.message}
-              <TimeStamp isVisible={false} />
-            </p>
+          {/* Visual indicators for reply and edit states */}
+          {(isBeingRepliedTo || isEditing) && (
+            <div className="absolute -top-2 -right-2 z-20">
+              <div className={clsx(
+                'px-2 py-1 rounded-full text-xs font-medium shadow-sm',
+                isBeingRepliedTo 
+                  ? 'bg-blue-500 text-white' 
+                  : 'bg-green-500 text-white'
+              )}>
+                {isBeingRepliedTo ? 'Replying' : 'Editing'}
+              </div>
+            </div>
+          )}
+          
+                     <div className="relative">
+             <p className="whitespace-pre-wrap">
+               {chatMessage.message}
+               <TimeStamp isVisible={false} />
+             </p>
             <div className="absolute bottom-0 right-0">
               <TimeStamp isVisible={true} />
             </div>
