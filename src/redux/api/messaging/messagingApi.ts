@@ -145,19 +145,48 @@ export const messagingApi = createApi({
       messageId: string; 
       newContent: string;
       chatType: 'one_to_one' | 'group';
+      chatId: string;
     }>({
-      query: ({ messageId, newContent, chatType }) => ({
-        url: chatType === 'one_to_one' ? '/chat/message/edit' : '/group/message/edit',
+      query: ({ messageId, newContent, chatType, chatId }) => ({
+        url: chatType === 'one_to_one' ? `/chat/edit/${encodeURIComponent(messageId)}/${encodeURIComponent(chatId)}` : `/group/message/edit/${encodeURIComponent(chatId)}/${encodeURIComponent(messageId)}`,
         method: 'PUT',
         body: {
-          messageId,
-          content: newContent,
+          newMessage: newContent
         },
       }),
       // Optimistic update
-      async onQueryStarted(_, { queryFulfilled }) {
+      async onQueryStarted({ messageId, newContent, chatType, chatId }, { dispatch, queryFulfilled, getState }) {
         try {
-          await queryFulfilled;
+          const result = await queryFulfilled;
+
+          // Update chat summaries with new edited message
+          const userId = (getState() as RootState).auth.user?.id;
+          if (userId) {
+            dispatch(
+              messagingApi.util.updateQueryData(
+                'getChatSummaries',
+                { sender: userId },
+                (draft) => {
+                  if (draft.result) {
+                    const summaryIndex = draft.result.findIndex(item =>
+                      chatType === 'one_to_one'
+                        ? ('partner' in item ? item.partner === (chatId.includes('#') ? chatId.replace(`${userId}#`, '').replace(`#${userId}`, '') : chatId) : false)
+                        : ('groupId' in item ? item.groupId === chatId : false)
+                    );
+                    if (summaryIndex !== -1) {
+                      const summary = draft.result[summaryIndex];
+                      summary.lastMessage = newContent;
+                      summary.lastMessageTimestamp = Date.now();
+
+                      // Move to top (most recent)
+                      const updatedSummary = draft.result.splice(summaryIndex, 1)[0];
+                      draft.result.unshift(updatedSummary);
+                    }
+                  }
+                }
+              )
+            );
+          }
         } catch (error) {
           // Revert optimistic update on error
           console.error('Edit message failed:', error);
@@ -175,13 +204,12 @@ export const messagingApi = createApi({
       groupId?: string;
     }>({
       query: ({ parentMessageId, content, chatType, senderId, recipientId, groupId }) => ({
-        url: chatType === 'one_to_one' ? '/chat/reply' : '/group/message/reply',
+        url: chatType === 'one_to_one' ? `/chat/reply/${encodeURIComponent(parentMessageId)}` : `/group/message/reply/`,
         method: 'POST',
         body: {
-          parentMessageId,
-          content,
-          senderId,
-          ...(chatType === 'one_to_one' ? { recipientId } : { groupId }),
+          sender: senderId,
+          recipient: recipientId,
+          message: content,
         },
       }),
       // Optimistic update
@@ -224,9 +252,9 @@ export const messagingApi = createApi({
     }),
 
     // Get message by ID for reply previews
-    getMessageById: builder.query<any, { messageId: string; chatType: 'one_to_one' | 'group' }>({
-      query: ({ messageId, chatType }) => ({
-        url: chatType === 'one_to_one' ? `/chat/message/${messageId}` : `/group/message/${messageId}`,
+    getMessageById: builder.query<any, { chatId: string; messageId: string; chatType: 'one_to_one' | 'group' }>({
+      query: ({ chatId, messageId, chatType }) => ({
+        url: chatType === 'one_to_one' ? `/chat/message/${encodeURIComponent(chatId)}/${encodeURIComponent(messageId)}` : `/group/message/${encodeURIComponent(chatId)}/${encodeURIComponent(messageId)}`,
         method: 'GET',
       }),
       providesTags: (result, error, { messageId }) => [{ type: 'Messages', id: messageId }],

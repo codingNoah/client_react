@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, CornerUpLeft} from 'lucide-react';
+import { X} from 'lucide-react';
 import { useAppSelector } from '@/redux/hook';
 import type { RootState } from '@/redux/store';
 import { clearReplyToMessage, clearEditingMessage } from '@/redux/api/messaging/messagingSlice';
@@ -48,7 +48,7 @@ const MessageActionPanel: React.FC<MessageActionPanelProps> = ({ threadId }) => 
           )}
         </div>
         <div className="mt-1">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm break-words break-all text-muted-foreground">
             {replyToMessage ? replyToMessage.content : editingMessage?.originalContent}
           </p>
         </div>

@@ -6,32 +6,28 @@ import ChatMessageStatusIndicator from '@/modules/messaging/components/ChatMessa
 import MessageOptions from '@/modules/messaging/components/MessageOptions';
 import { useIsMobile } from '@/hooks/use-mobile';
 import clsx from 'clsx';
-import { formatTimeForMessageItem } from '@/lib/utils';
+import { formatTimeForMessageItem, concatIdsWithHash } from '@/lib/utils';
 import { useAppSelector, useAppDispatch } from '@/redux/hook';
 import { selectCurrentUser } from '@/redux/api/auth/userSlice';
 import { 
   markMessageAsSeen, 
   setReplyToMessage, 
   setEditingMessage, 
-  clearEditingMessage,
-  deleteMessage,
-  editMessage
+  deleteMessage
 } from '@/redux/api/messaging/messagingSlice';
 import { messagingApi } from '@/redux/api/messaging/messagingApi';
 import { useSocket } from '@/context/WebSocketProvider';
 import { 
   useDeleteMessageMutation, 
-  useEditMessageMutation, 
-  useReplyToMessageMutation 
 } from '@/redux/api/messaging/messagingApi';
 import { appToast } from '@/lib/appToast';
-import type { RootState } from '@/redux/store';
+
 
 export interface ChatMessageItemProps {
   chatMessage: ChatMessage;
   isChatWindow: boolean;
   previousSenderId?: string;
-  threadId: string | number;
+  threadId: string;
   threadType?: 'one-on-one' | 'general' | 'property';
 }
 
@@ -49,9 +45,6 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
   const dispatch = useAppDispatch();
   const user = useAppSelector(selectCurrentUser);
   const seenMessages = useAppSelector(state => state.messaging.seenMessages);
-  const editingMessage = useAppSelector(state => 
-    state.messaging.editingMessage[String(threadId)]
-  );
   const { send } = useSocket();
   const isOwn = chatMessage.senderId === user?.id;
   const hasBeenSeen = seenMessages.includes(chatMessage.messageId);
@@ -72,17 +65,8 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
 
   // API mutations
   const [deleteMessageMutation] = useDeleteMessageMutation();
-  const [editMessageMutation] = useEditMessageMutation();
-  const [replyToMessageMutation] = useReplyToMessageMutation();
 
-  // Check if message is being edited
-  const isEditing = editingMessage?.messageId === chatMessage.messageId;
 
-  // Check if this message is being replied to
-  const isBeingRepliedTo = useAppSelector((state: RootState) => {
-    const replyState = state.messaging.replyToMessage[String(threadId)];
-    return replyState?.messageId === chatMessage.messageId;
-  });
 
   // Message read acknowledgment logic - Intersection Observer with fallback
   useEffect(() => {
@@ -398,6 +382,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
             isMobile={isMobile} 
             isChatWindow={isChatWindow}
             chatType={threadType === 'one-on-one' ? 'one_to_one' : 'group'}
+            chatId={threadType === 'one-on-one' ? concatIdsWithHash(user?.id || '', threadId) : threadId}
           />
         )}
         
@@ -409,9 +394,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
               : isMobile || isChatWindow
                 ? 'text-[0.875rem] rounded-[1.5rem] px-3 pt-2 pb-1'
                 : 'text-[1rem] rounded-[2.625rem] px-3 pt-2 pb-1',
-            isOwn ? 'bg-primary text-primary-foreground' : 'bg-custom-hsl-233 text-card-foreground',
-            // Visual feedback for reply and edit states
-            (isBeingRepliedTo || isEditing) && 'opacity-60'
+            isOwn ? 'bg-primary text-primary-foreground' : 'bg-custom-hsl-233 text-card-foreground'
           )}
         >
           
@@ -437,20 +420,6 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
           </div>
           
           <ChatMessageAttachmentGrid attachments={chatMessage.attachments || []} />
-          
-          {/* Visual indicators for reply and edit states */}
-          {(isBeingRepliedTo || isEditing) && (
-            <div className="absolute -top-2 -right-2 z-20">
-              <div className={clsx(
-                'px-2 py-1 rounded-full text-xs font-medium shadow-sm',
-                isBeingRepliedTo 
-                  ? 'bg-blue-500 text-white' 
-                  : 'bg-green-500 text-white'
-              )}>
-                {isBeingRepliedTo ? 'Replying' : 'Editing'}
-              </div>
-            </div>
-          )}
           
                      <div className="relative">
              <p className="whitespace-pre-wrap">

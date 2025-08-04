@@ -10,7 +10,7 @@ import { appendMessageToThread, setMessagesForThread, clearMessagesForThread, pr
 import type { RootState } from "@/redux/store";
 import type { Thread } from "@/modules/messaging/types/thread";
 import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
-import { getOtherIdFromHashPair } from "@/lib/utils";
+import { concatIdsWithHash, getOtherIdFromHashPair } from "@/lib/utils";
 import type { PaginatedMessages } from '@/redux/api/messaging/messagingApi';
 import { transformMessageToChatMessage } from '@/lib/messageTransformer';
 import { messagingApi } from '@/redux/api/messaging/messagingApi';
@@ -111,25 +111,13 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
  
 
   const handleSendMessage = async (text: string) => {
-    const tempMessageId = nanoid();
-    const newMessage: ChatMessage = {
-      chatId: thread.id,
-      senderId: user?.id || '',
-      messageId: tempMessageId,
-      recipientId: thread.id,
-      message: text,
-      timestamp: new Date().getTime(),
-      status: "pending",
-      repliedTo: replyToMessage?.messageId, // Add repliedTo field if this is a reply
-    };
-    dispatch(appendMessageToThread({ threadId: thread.id, message: newMessage }));
-    
-    // Handle edit message
+    // Handle edit message first (don't create new message)
     if (editingMessage) {
       try {
         const chatType = thread.type === 'one-on-one' ? 'one_to_one' : 'group';
         
         await editMessageMutation({
+          chatId: chatType === 'one_to_one' ? concatIdsWithHash(user?.id || '', thread.id) : thread.id,
           messageId: editingMessage.messageId,
           newContent: text,
           chatType
@@ -150,9 +138,22 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
       }
       return; // Exit early for edit messages
     }
-    
+
     // Handle reply message
     if (replyToMessage) {
+      const tempMessageId = nanoid();
+      const newMessage: ChatMessage = {
+        chatId: thread.id,
+        senderId: user?.id || '',
+        messageId: tempMessageId,
+        recipientId: thread.id,
+        message: text,
+        timestamp: new Date().getTime(),
+        status: "pending",
+        repliedTo: replyToMessage?.messageId, // Add repliedTo field if this is a reply
+      };
+      dispatch(appendMessageToThread({ threadId: thread.id, message: newMessage }));
+      
       try {
         const chatType = thread.type === 'one-on-one' ? 'one_to_one' : 'group';
         const response = await replyToMessageMutation({
@@ -183,6 +184,19 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
       }
       return; // Exit early for reply messages
     }
+
+    // Handle normal message
+    const tempMessageId = nanoid();
+    const newMessage: ChatMessage = {
+      chatId: thread.id,
+      senderId: user?.id || '',
+      messageId: tempMessageId,
+      recipientId: thread.id,
+      message: text,
+      timestamp: new Date().getTime(),
+      status: "pending",
+    };
+    dispatch(appendMessageToThread({ threadId: thread.id, message: newMessage }));
     
     if (thread.type === "one-on-one") {
       try {
@@ -305,6 +319,8 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
           onLoadMore={() => loadMessages(cursor)}
           threadId={thread.id}
           threadType={thread.type}
+          isEditing={!!editingMessage}
+          isReplying={!!replyToMessage}
         />
       </div>
       <div className="px-3 py-2">

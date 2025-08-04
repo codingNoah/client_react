@@ -1,5 +1,5 @@
 import React from 'react';
-import { shortenString } from '@/lib/utils';
+import { concatIdsWithHash, shortenString } from '@/lib/utils';
 import { CornerUpLeft } from "lucide-react"
 import { useGetMessageByIdQuery } from '@/redux/api/messaging/messagingApi';
 
@@ -8,6 +8,7 @@ interface ChatMessageReplyPreviewProps {
   isMobile: boolean;
   isChatWindow: boolean;
   chatType?: 'one_to_one' | 'group';
+  chatId: string;
   onReplyClick?: () => void;
 }
 
@@ -16,12 +17,14 @@ const ChatMessageReplyPreview: React.FC<ChatMessageReplyPreviewProps> = ({
   isMobile,
   isChatWindow,
   chatType = 'one_to_one',
+  chatId,
   onReplyClick,
 }) => {
   if (!replyTo) return null;
 
   // Fetch the actual message being replied to
   const { data: replyMessage, isLoading } = useGetMessageByIdQuery({
+    chatId: chatId,
     messageId: replyTo,
     chatType
   });
