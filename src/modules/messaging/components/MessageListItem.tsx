@@ -50,9 +50,6 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
         <span className="flex items-center gap-1">
           <ChatMessageStatusIndicator className="text-muted-foreground mb-1" status={lastMessageStatus as ChatMessageStatus} />
           <span className="text-muted-foreground mb-1 text-xs">
-            {lastMessageStatus}
-          </span>
-          <span className="text-muted-foreground mb-1 text-xs">
             {formatTime(timestamp)}
           </span>
         </span>
