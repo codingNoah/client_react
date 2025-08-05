@@ -28,6 +28,9 @@ interface MessagingState {
   typing: Record<string, { senderId: string, chatType: string } | undefined>;
   // Message visibility tracking
   seenMessages: string[]; // messageIds that have been seen locally
+  // Message operations state
+  replyToMessage: Record<string, { messageId: string; content: string; senderId: string } | null>; // threadId -> reply info
+  editingMessage: Record<string, { messageId: string; originalContent: string } | null>; // threadId -> editing info
 }
 
 const initialState: MessagingState = {
@@ -44,6 +47,9 @@ const initialState: MessagingState = {
   typing: {},
   // Message visibility tracking
   seenMessages: [],
+  // Message operations state
+  replyToMessage: {},
+  editingMessage: {},
 };
 
 const messagingSlice = createSlice({
@@ -240,19 +246,17 @@ const messagingSlice = createSlice({
       state.minimizedMobileChats = state.minimizedMobileChats.filter(t => t.id !== action.payload);
     },
 
-    // --- Add these new reducers ---
+   
     setMessagesForThread(state, action: PayloadAction<{ threadId: string | number; messages: ChatMessage[] }>) {
       const { threadId, messages } = action.payload;
 
-      // Handle desktop chats
       const openChat = state.openChats.find(c => c.thread.id === threadId);
       if (openChat) {
-        openChat.thread.messages = sortMessagesChronologically(messages); // Sort on set
+        openChat.thread.messages = sortMessagesChronologically(messages); 
       }
-
-      // Handle active mobile chat
+ 
       if (state.activeMobileChat && state.activeMobileChat.id === threadId) {
-        state.activeMobileChat.messages = sortMessagesChronologically(messages); // Sort on set
+        state.activeMobileChat.messages = sortMessagesChronologically(messages); 
       }
     },
 
@@ -372,6 +376,82 @@ const messagingSlice = createSlice({
     clearSeenMessages(state) {
       state.seenMessages = [];
     },
+
+    // Message Operations
+    deleteMessage(state, action: PayloadAction<{ messageId: string; threadId: string | number; deleteForEveryone?: boolean }>) {
+      const { messageId, threadId, deleteForEveryone = false } = action.payload;
+      
+      function deleteMessageInThread(messages: ChatMessage[] | undefined) {
+        if (!messages) return;
+        const messageIndex = messages.findIndex(m => m.messageId === messageId);
+        if (messageIndex !== -1) {
+          if (deleteForEveryone) {
+            // Remove message completely
+            messages.splice(messageIndex, 1);
+          } else {
+            // Soft delete - mark as deleted
+            messages[messageIndex].deletedAt = Date.now();
+            messages[messageIndex].isDeletedForEveryone = true;
+          }
+        }
+      }
+
+      // Update in openChats
+      const chat = state.openChats.find(c => String(c.thread.id) === String(threadId));
+      if (chat) {
+        deleteMessageInThread(chat.thread.messages);
+      }
+
+      // Update in activeMobileChat
+      if (state.activeMobileChat && String(state.activeMobileChat.id) === String(threadId)) {
+        deleteMessageInThread(state.activeMobileChat.messages);
+      }
+    },
+
+    editMessage(state, action: PayloadAction<{ messageId: string; newContent: string; threadId: string | number }>) {
+      const { messageId, newContent, threadId } = action.payload;
+      
+      function editMessageInThread(messages: ChatMessage[] | undefined) {
+        if (!messages) return;
+        const message = messages.find(m => m.messageId === messageId);
+        if (message) {
+          message.message = newContent;
+          message.isEdited = true;
+          message.editedAt = Date.now();
+        }
+      }
+
+      // Update in openChats
+      const chat = state.openChats.find(c => String(c.thread.id) === String(threadId));
+      if (chat) {
+        editMessageInThread(chat.thread.messages);
+      }
+
+      // Update in activeMobileChat
+      if (state.activeMobileChat && String(state.activeMobileChat.id) === String(threadId)) {
+        editMessageInThread(state.activeMobileChat.messages);
+      }
+    },
+
+    setReplyToMessage(state, action: PayloadAction<{ messageId: string; content: string; senderId: string; threadId: string | number }>) {
+      const { messageId, content, senderId, threadId } = action.payload;
+      state.replyToMessage[String(threadId)] = { messageId, content, senderId };
+    },
+
+    clearReplyToMessage(state, action: PayloadAction<{ threadId: string | number }>) {
+      const { threadId } = action.payload;
+      delete state.replyToMessage[String(threadId)];
+    },
+
+    setEditingMessage(state, action: PayloadAction<{ messageId: string; originalContent: string; threadId: string | number }>) {
+      const { messageId, originalContent, threadId } = action.payload;
+      state.editingMessage[String(threadId)] = { messageId, originalContent };
+    },
+
+    clearEditingMessage(state, action: PayloadAction<{ threadId: string | number }>) {
+      const { threadId } = action.payload;
+      delete state.editingMessage[String(threadId)];
+    },
   },
 });
 
@@ -413,6 +493,12 @@ export const {
   // Message seen tracking actions
   markMessageAsSeen,
   clearSeenMessages,
+  deleteMessage,
+  editMessage,
+  setReplyToMessage,
+  clearReplyToMessage,
+  setEditingMessage,
+  clearEditingMessage,
 } = messagingSlice.actions;
 
 

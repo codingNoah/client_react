@@ -48,7 +48,7 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
       {/* Time & Unread */}
       <div className="flex min-w-[60px] flex-col items-end">
         <span className="flex items-center gap-1">
-          <ChatMessageStatusIndicator className="text-muted-foreground" status={lastMessageStatus as ChatMessageStatus} />
+          <ChatMessageStatusIndicator className="text-muted-foreground mb-1" status={lastMessageStatus as ChatMessageStatus} />
           <span className="text-muted-foreground mb-1 text-xs">
             {formatTime(timestamp)}
           </span>

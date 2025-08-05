@@ -11,12 +11,19 @@ interface ChatMessageListProps {
   isLoading?: boolean;
   isChatWindow: boolean;
   threadId: string | number;
+  threadType?: 'one-on-one' | 'general' | 'property';
+  isEditing?: boolean;
+  isReplying?: boolean;
 }
 
-const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, onLoadMore, hasMore, threadId }) => {
+const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, onLoadMore, hasMore, threadId, threadType = 'one-on-one', isEditing = false, isReplying = false }) => {
   console.log('threadId', threadId);
   return (
-    <div id="scrollableDiv" className="flex w-full flex-col-reverse gap-2 h-full overflow-y-auto px-2 py-4" style={{ scrollbarWidth: 'none' }}>
+    <div 
+      id="scrollableDiv" 
+      className={`flex w-full flex-col-reverse gap-2 h-full overflow-y-auto px-2 py-4 transition-opacity duration-200 ${(isEditing || isReplying) ? 'opacity-60 pointer-events-none' : ''}`} 
+      style={{ scrollbarWidth: 'none' }}
+    >
       <InfiniteScroll
         dataLength={chatMessages.length} 
         next={onLoadMore!}
@@ -42,6 +49,7 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatW
               isChatWindow={isChatWindow}
               previousSenderId={idx > 0 ? chatMessages[idx - 1].senderId : undefined}
               threadId={threadId}
+              threadType={threadType}
             />
           ))}
 
