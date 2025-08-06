@@ -38,8 +38,8 @@ const sampleUsers = [
     badge: '',
   },
   {
-    id: '2',
-    name: 'Taylor Lee',
+    id: '91db6560-0081-706a-ebf0-1c448819ed59',
+    name: 'Abzeko Parker',
     avatar: 'https://randomuser.me/api/portraits/men/2.jpg',
     location: 'Scottsdale, AZ',
     role: 'Acquisitions',

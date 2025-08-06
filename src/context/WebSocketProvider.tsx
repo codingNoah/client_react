@@ -42,9 +42,6 @@ type IncomingEvent =
   | { type: 'stop_typing'; payload: { chatId: string; senderId: string; chatType: string } }
   | { type: 'message_status_update'; payload: { messageId: string; status: 'delivered' | 'read' } }
   | { type: 'message_status_update_to_receiver'; payload: { messageId: string; status: 'delivered' | 'read' } }
-  | { type: 'message_deleted'; payload: { messageId: string; chatId: string; isGroup: boolean; deleteForEveryone: boolean } }
-  | { type: 'message_edited'; payload: { messageId: string; newContent: string; chatId: string; isGroup: boolean } }
-  | { type: 'message_replied'; payload: { messageId: string; parentMessageId: string; chatId: string; isGroup: boolean } }
   
   | { type: string; payload: any };
 
@@ -98,6 +95,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                 const summary = draft.result[summaryIndex];
                 summary.lastMessage = event.payload.message;
                 summary.lastMessageTimestamp = event.payload.timestamp;
+                summary.lastMessageId = event.payload.messageId;
                 
                 summary.unreadCount = (summary.unreadCount || 0) + 1;
 
@@ -133,6 +131,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                 const summary = draft.result[summaryIndex];
                 summary.lastMessage = event.payload.message.message;
                 summary.lastMessageTimestamp = event.payload.message.timestamp;
+                summary.lastMessageId = event.payload.message.messageId;
                 
                 
                 summary.unreadCount = (summary.unreadCount || 0) + 1;
@@ -171,7 +170,34 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         break;
       case 'message_status_update':
         dispatch(updateMessageStatus({ messageId: stripPrefixWithHash(event.payload.messageId, 'MESSAGE'), status: event.payload.status, threadId: event.payload.isGroup ? event.payload.chatId : getOtherIdFromHashPair(stripPrefixWithHash(userId, 'USER'), event.payload.chatId) }));
-        console.log("message status update", event.payload);
+        if (event.payload && event.payload.messageId) {
+          const summaryThreadId = event.payload.isGroup
+            ? event.payload.chatId
+            : getOtherIdFromHashPair(stripPrefixWithHash(userId, 'USER'), event.payload.chatId);
+
+          (dispatch as any)(
+            messagingApi.util.updateQueryData(
+              'getChatSummaries',
+              { sender: userId },
+              (draft) => {
+                if (draft.result) {
+                  const summaryIndex = draft.result.findIndex(item =>
+                    ('partner' in item
+                      ? item.partner === String(summaryThreadId)
+                      : item.groupId === String(summaryThreadId))
+                  );
+                  if (summaryIndex !== -1) {
+                    const summary = draft.result[summaryIndex];
+                    
+                    if (summary.lastMessageId === stripPrefixWithHash(event.payload.messageId, 'MESSAGE')) {
+                      summary.lastMessageStatus = event.payload.status;
+                    }
+                  }
+                }
+              }
+            )
+          );
+        }
         break;
       case 'message_status_update_to_receiver':
         dispatch(updateMessageStatusToReceiver({ messageId: stripPrefixWithHash(event.payload.messageId, 'MESSAGE'), status: event.payload.status, threadId: event.payload.isGroup ? event.payload.chatId : getOtherIdFromHashPair(stripPrefixWithHash(userId, 'USER'), event.payload.chatId) }));
@@ -185,6 +211,30 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           threadId: oneToOneEditThreadId
         }));
         console.log("one to one message edited", event.payload);
+
+        // If the edited message is the last message in the chat summary, update it there too
+        (dispatch as any)(
+          messagingApi.util.updateQueryData(
+            'getChatSummaries',
+            { sender: userId },
+            (draft) => {
+              if (draft.result) {
+                const summaryIndex = draft.result.findIndex(item =>
+                  ('partner' in item
+                    ? item.partner === String(oneToOneEditThreadId)
+                    : item.groupId === String(oneToOneEditThreadId))
+                );
+                if (summaryIndex !== -1) {
+                  const summary = draft.result[summaryIndex];
+                  if (summary.lastMessageId === event.payload.messageId) {
+                    summary.lastMessage = event.payload.message;
+                    summary.lastMessageTimestamp = Date.now();
+                  }
+                }
+              }
+            }
+          )
+        );
         break;
       case 'group_message_edited':
         dispatch(editMessage({ 
@@ -203,6 +253,29 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             threadId: oneToOneDeleteThreadId,
             deleteForEveryone: true 
           }));
+
+          (dispatch as any)(
+            messagingApi.util.updateQueryData(
+              'getChatSummaries',
+              { sender: userId },
+              (draft) => {
+                if (draft.result) {
+                  const summaryIndex = draft.result.findIndex(item =>
+                    ('partner' in item
+                      ? item.partner === String(oneToOneDeleteThreadId)
+                      : item.groupId === String(oneToOneDeleteThreadId))
+                  );
+                  if (summaryIndex !== -1) {
+                    const summary = draft.result[summaryIndex];
+                    if (summary.lastMessageId === event.payload.messageId) {
+                      summary.lastMessage = "This message was deleted";
+                      summary.lastMessageTimestamp = Date.now();
+                    }
+                  }
+                }
+              }
+            )
+          );
         } 
         console.log("one to one message deleted", event.payload);
         break;
@@ -214,30 +287,6 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           deleteForEveryone: true 
         }));
         console.log("group message deleted", event.payload);
-        break;
-      case 'message_deleted':
-        const deleteThreadId = event.payload.isGroup ? event.payload.chatId : getOtherIdFromHashPair(stripPrefixWithHash(userId, 'USER'), event.payload.chatId);
-        dispatch(deleteMessage({ 
-          senderId: userId,
-          messageId: stripPrefixWithHash(event.payload.messageId, 'MESSAGE'), 
-          threadId: deleteThreadId,
-          deleteForEveryone: event.payload.deleteForEveryone 
-        }));
-        console.log("message deleted", event.payload);
-        break;
-      case 'message_edited':
-        const editThreadId = event.payload.isGroup ? event.payload.chatId : getOtherIdFromHashPair(stripPrefixWithHash(userId, 'USER'), event.payload.chatId);
-        dispatch(editMessage({ 
-          messageId: stripPrefixWithHash(event.payload.messageId, 'MESSAGE'), 
-          newContent: event.payload.newContent,
-          threadId: editThreadId
-        }));
-        console.log("message edited", event.payload);
-        break;
-      case 'message_replied':
-        // For replies, we need to update the message with the repliedTo field
-        // This will be handled by the appendMessageToThread when the new message arrives
-        console.log("message replied", event.payload);
         break;
       default:
         console.warn(`Unhandled WebSocket event type: ${event.type}`);

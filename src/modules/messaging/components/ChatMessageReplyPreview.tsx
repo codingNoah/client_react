@@ -1,5 +1,5 @@
 import React from 'react';
-import { concatIdsWithHash, shortenString } from '@/lib/utils';
+import {  shortenString } from '@/lib/utils';
 import { CornerUpLeft } from "lucide-react"
 import { useGetMessageByIdQuery } from '@/redux/api/messaging/messagingApi';
 
@@ -39,10 +39,9 @@ const ChatMessageReplyPreview: React.FC<ChatMessageReplyPreviewProps> = ({
     }
   };
 
-  // Use a more subtle background and left border, rounded corners
   return (
     <div
-      className={`flex flex-col max-w-[90%] mb-1 cursor-pointer hover:bg-accent/50 transition-colors rounded-lg`}
+      className={`flex flex-col mb-1 cursor-pointer transition-colors rounded-lg`}
       style={{
         marginLeft: isMobile || isChatWindow ? 0 : 16,
       }}
@@ -53,11 +52,11 @@ const ChatMessageReplyPreview: React.FC<ChatMessageReplyPreviewProps> = ({
           <span className="inline-block align-middle mr-1" aria-hidden="true">
             <CornerUpLeft className="w-3 h-3" />
           </span>
-          Replying to {replyMessage?.senderName || 'message'}
+          Replied to {replyMessage?.senderName || 'Name'}
         </span>
       </div>
       <div
-        className={`mt-1 ml-2 mb-[-1rem] rounded-2xl bg-[#f4f6fa] dark:bg-[#23263a] ${contentFontSize} text-muted-foreground break-words ${containerPadding}`}
+        className={`mt-1 mb-[-1rem] rounded-[1.5rem] bg-[#f4f6fa] dark:bg-[#23263a] ${contentFontSize} text-muted-foreground break-words ${containerPadding}`}
       >
         {isLoading ? (
           <span className="italic text-muted-foreground">Loading...</span>
@@ -66,6 +65,7 @@ const ChatMessageReplyPreview: React.FC<ChatMessageReplyPreviewProps> = ({
         ) : (
           <span className="italic text-muted-foreground">Message not found</span>
         )}
+        <span className='w-full block h-[1rem]'></span>
       </div>
     </div>
   );

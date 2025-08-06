@@ -10,7 +10,7 @@ interface ChatMessageListProps {
   hasMore?: boolean;
   isLoading?: boolean;
   isChatWindow: boolean;
-  threadId: string | number;
+  threadId: string;
   threadType?: 'one-on-one' | 'general' | 'property';
   isEditing?: boolean;
   isReplying?: boolean;
@@ -27,7 +27,7 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatW
       <InfiniteScroll
         dataLength={chatMessages.length} 
         next={onLoadMore!}
-        style={{ display: 'flex', flexDirection: 'column-reverse' }}
+        style={{ display: 'flex', flexDirection: 'column-reverse', minHeight: '20rem' }}
         inverse={true}
         hasMore={hasMore!}
         loader={<div className="text-center text-muted-foreground py-2">Loading...</div>}
@@ -39,9 +39,6 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatW
         }
       >
         <div className='flex flex-col gap-2'>
-         
-         
-          
           {chatMessages.map((msg, idx) => (
             <ChatMessageItem
               key={msg.messageId}
@@ -54,7 +51,7 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatW
           ))}
 
         {/* Typing indicator (shows at the bottom) */}
-        <TypingMessageIndicator chatId={String(threadId)} />
+        <TypingMessageIndicator chatId={threadId} />
         </div>
       </InfiniteScroll>
     </div>
