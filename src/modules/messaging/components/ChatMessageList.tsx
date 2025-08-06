@@ -39,9 +39,6 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatW
         }
       >
         <div className='flex flex-col gap-2'>
-         
-         
-          
           {chatMessages.map((msg, idx) => (
             <ChatMessageItem
               key={msg.messageId}
