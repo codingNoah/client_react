@@ -10,7 +10,7 @@ const mutex = new Mutex();
 
 // Define the base query function with token injection
 const baseQuery = fetchBaseQuery({
-  baseUrl: " http://localhost:3000/dev/", // Your API base URL
+  baseUrl: "https://tpssqbt48j.execute-api.us-east-2.amazonaws.com/dev/", // Your API base URL
   prepareHeaders: (headers, { getState }) => {
     // Retrieve the token from the Redux store
     const token = (getState() as RootState).auth.token?.idToken;
