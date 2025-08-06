@@ -52,16 +52,16 @@ const DeletionChoiceComponent: React.FC<DeletionChoiceComponentProps> = ({
 
   const content = (
     <AlertDialog open={isOpen} onOpenChange={handleClose}>
-      <AlertDialogContent className="sm:max-w-md">
+      <AlertDialogContent className="sm:max-w-md bg-card">
         <AlertDialogHeader className="flex flex-row items-center justify-between">
-          <AlertDialogTitle className="text-left font-semibold text-gray-900">
+          <AlertDialogTitle className="text-left font-semibold text-foreground">
             {title}
           </AlertDialogTitle>
           <button
             onClick={handleClose}
             className="rounded-full p-1 hover:bg-gray-100 transition-colors"
           >
-            <X className="h-4 w-4 text-gray-600" />
+            <X className="h-4 w-4 text-foreground" />
           </button>
         </AlertDialogHeader>
 
@@ -80,11 +80,11 @@ const DeletionChoiceComponent: React.FC<DeletionChoiceComponentProps> = ({
               <div className="flex-1">
                 <Label
                   htmlFor="for_me"
-                  className="text-sm font-medium text-gray-900 cursor-pointer"
+                  className="text-sm font-medium text-foreground cursor-pointer"
                 >
                   Delete for me
                 </Label>
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   This message will be deleted for you. Others in the chat will still be able to see it.
                 </p>
               </div>
@@ -99,11 +99,11 @@ const DeletionChoiceComponent: React.FC<DeletionChoiceComponentProps> = ({
               <div className="flex-1">
                 <Label
                   htmlFor="for_everyone"
-                  className="text-sm font-medium text-gray-900 cursor-pointer"
+                  className="text-sm font-medium text-foreground cursor-pointer"
                 >
                   Delete for everyone
                 </Label>
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   This message will be deleted for everyone in the chat. Others may have seen or forwarded it. Deleted messages can still be included in reports.
                 </p>
               </div>
@@ -115,7 +115,7 @@ const DeletionChoiceComponent: React.FC<DeletionChoiceComponentProps> = ({
           <AlertDialogCancel asChild>
             <Button
               variant="outline"
-              className="bg-gray-100 text-gray-700 hover:bg-gray-200"
+              className="bg-gray-100 text-foreground hover:bg-gray-200"
             >
               {cancelText}
             </Button>
@@ -123,7 +123,7 @@ const DeletionChoiceComponent: React.FC<DeletionChoiceComponentProps> = ({
           <AlertDialogAction asChild>
             <Button
               onClick={handleConfirm}
-              className="bg-blue-600 text-white hover:bg-blue-700"
+              className="bg-primary text-white hover:bg-primary/90"
             >
               {confirmText}
             </Button>
@@ -137,16 +137,16 @@ const DeletionChoiceComponent: React.FC<DeletionChoiceComponentProps> = ({
     return (
       <AlertDialog open={isOpen} onOpenChange={handleClose}>
         {trigger}
-        <AlertDialogContent className="sm:max-w-md">
+        <AlertDialogContent className="sm:max-w-md bg-card">
           <AlertDialogHeader className="flex flex-row items-center justify-between">
-            <AlertDialogTitle className="text-left font-semibold text-gray-900">
+            <AlertDialogTitle className="text-left font-semibold text-foreground">
               {title}
             </AlertDialogTitle>
             <button
               onClick={handleClose}
               className="rounded-full p-1 hover:bg-gray-100 transition-colors"
             >
-              <X className="h-4 w-4 text-gray-600" />
+              <X className="h-4 w-4 text-foreground" />
             </button>
           </AlertDialogHeader>
 
@@ -165,11 +165,11 @@ const DeletionChoiceComponent: React.FC<DeletionChoiceComponentProps> = ({
                 <div className="flex-1">
                   <Label
                     htmlFor="for_me"
-                    className="text-sm font-medium text-gray-900 cursor-pointer"
+                    className="text-sm font-medium text-foreground cursor-pointer"
                   >
                     Delete for me
                   </Label>
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     This message will be deleted for you. Others in the chat will still be able to see it.
                   </p>
                 </div>
@@ -184,11 +184,11 @@ const DeletionChoiceComponent: React.FC<DeletionChoiceComponentProps> = ({
                 <div className="flex-1">
                   <Label
                     htmlFor="for_everyone"
-                    className="text-sm font-medium text-gray-900 cursor-pointer"
+                    className="text-sm font-medium text-foreground cursor-pointer"
                   >
                     Delete for everyone
                   </Label>
-                  <p className="text-xs text-gray-500 mt-1">
+                    <p className="text-xs text-muted-foreground mt-1">
                     This message will be deleted for everyone in the chat. Others may have seen or forwarded it. Deleted messages can still be included in reports.
                   </p>
                 </div>
@@ -200,7 +200,7 @@ const DeletionChoiceComponent: React.FC<DeletionChoiceComponentProps> = ({
             <AlertDialogCancel asChild>
               <Button
                 variant="outline"
-                className="bg-gray-100 text-gray-700 hover:bg-gray-200"
+                className="bg-gray-100 text-foreground hover:bg-gray-200"
               >
                 {cancelText}
               </Button>
@@ -208,7 +208,7 @@ const DeletionChoiceComponent: React.FC<DeletionChoiceComponentProps> = ({
             <AlertDialogAction asChild>
               <Button
                 onClick={handleConfirm}
-                className="bg-blue-600 text-white hover:bg-blue-700"
+                className="bg-primary text-white hover:bg-primary/90"
               >
                 {confirmText}
               </Button>

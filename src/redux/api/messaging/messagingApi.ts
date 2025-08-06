@@ -118,15 +118,17 @@ export const messagingApi = createApi({
     // Message Operations
     deleteMessage: builder.mutation<any, { 
       messageId: string; 
+      chatId: string;
+      senderId: string;
       chatType: 'one_to_one' | 'group';
       deleteForEveryone?: boolean;
     }>({
-      query: ({ messageId, chatType, deleteForEveryone = false }) => ({
-        url: chatType === 'one_to_one' ? '/chat/message/delete' : '/group/message/delete',
+      query: ({ chatId, senderId, messageId, chatType, deleteForEveryone = false }) => ({
+        url: chatType === 'one_to_one' ? `/chat/delete/${encodeURIComponent(messageId)}/${encodeURIComponent(chatId)}` : `/group/message/delete/${encodeURIComponent(chatId)}`,
         method: 'DELETE',
         body: {
-          messageId,
           deleteForEveryone,
+          sender: senderId,
         },
       }),
       // Optimistic update
