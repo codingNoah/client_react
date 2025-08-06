@@ -54,6 +54,7 @@ export type ChatSummaryListItem =
       groupId: string;
       lastMessage: string;
       lastMessageTimestamp: number;
+      lastMessageStatus?: ChatMessageStatus;
       unreadCount: number;
       isGroup: true;
       groupDetails: GroupDetails;

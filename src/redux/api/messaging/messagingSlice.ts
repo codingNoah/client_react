@@ -2,7 +2,6 @@ import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 import type { Thread } from "@/modules/messaging/types/thread";
 import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
-import type { ChatSummaryListItem } from "@/modules/messaging/types/chatSummary";
 import { getDefaultGroupNameFromUsers, sortMessagesChronologically } from "@/lib/utils";
 import { messagingApi } from "./messagingApi"; // <-- Make sure this is imported
 
