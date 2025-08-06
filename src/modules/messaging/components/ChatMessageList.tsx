@@ -10,7 +10,7 @@ interface ChatMessageListProps {
   hasMore?: boolean;
   isLoading?: boolean;
   isChatWindow: boolean;
-  threadId: string | number;
+  threadId: string;
   threadType?: 'one-on-one' | 'general' | 'property';
   isEditing?: boolean;
   isReplying?: boolean;
@@ -54,7 +54,7 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatW
           ))}
 
         {/* Typing indicator (shows at the bottom) */}
-        <TypingMessageIndicator chatId={String(threadId)} />
+        <TypingMessageIndicator chatId={threadId} />
         </div>
       </InfiniteScroll>
     </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { concatIdsWithHash, shortenString } from '@/lib/utils';
+import { shortenString } from '@/lib/utils';
 import { CornerUpLeft } from "lucide-react"
 import { useGetMessageByIdQuery } from '@/redux/api/messaging/messagingApi';
 
@@ -52,7 +52,7 @@ const ChatMessageReplyPreview: React.FC<ChatMessageReplyPreviewProps> = ({
           <span className="inline-block align-middle mr-1" aria-hidden="true">
             <CornerUpLeft className="w-3 h-3" />
           </span>
-          Replying to {replyMessage?.senderName || 'message'}
+          Replied to {replyMessage?.senderName || 'Name'}
         </span>
       </div>
       <div
