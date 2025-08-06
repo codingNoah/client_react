@@ -186,7 +186,7 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
     }
 
     // Handle normal message
-    const tempMessageId = nanoid();
+    let tempMessageId = nanoid();
     const newMessage: ChatMessage = {
       chatId: thread.id,
       senderId: user?.id || '',
@@ -208,6 +208,7 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
         
         // Update the message with the real messageId from server response
         if (response && response.messageId) {
+          
           dispatch(updateMessageStatus({ 
             messageId: tempMessageId, 
             status: "sent",
@@ -217,6 +218,8 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
         } else {
           dispatch(updateMessageStatus({ messageId: tempMessageId, status: "sent", threadId: thread.id }));
         }
+
+        tempMessageId = response.messageId;
 
         // Update RTK Query cache with new last message
         if (user?.id) {
@@ -233,6 +236,8 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
                   const summary = draft.result[summaryIndex];
                   summary.lastMessage = text;
                   summary.lastMessageTimestamp = newMessage.timestamp;
+                  summary.lastMessageId = tempMessageId;
+                  summary.lastMessageStatus = "sent";
                   
                   // Move to top (most recent)
                   const updatedSummary = draft.result.splice(summaryIndex, 1)[0];

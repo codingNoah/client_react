@@ -159,9 +159,7 @@ export const messagingApi = createApi({
       // Optimistic update
       async onQueryStarted({ messageId, newContent, chatType, chatId }, { dispatch, queryFulfilled, getState }) {
         try {
-          const result = await queryFulfilled;
 
-          // Update chat summaries with new edited message
           const userId = (getState() as RootState).auth.user?.id;
           if (userId) {
             dispatch(
@@ -177,12 +175,11 @@ export const messagingApi = createApi({
                     );
                     if (summaryIndex !== -1) {
                       const summary = draft.result[summaryIndex];
-                      summary.lastMessage = newContent;
-                      summary.lastMessageTimestamp = Date.now();
+                      if(summary.lastMessageId === messageId) {
+                        summary.lastMessage = newContent;
+                        summary.lastMessageTimestamp = Date.now();
+                      }
 
-                      // Move to top (most recent)
-                      const updatedSummary = draft.result.splice(summaryIndex, 1)[0];
-                      draft.result.unshift(updatedSummary);
                     }
                   }
                 }

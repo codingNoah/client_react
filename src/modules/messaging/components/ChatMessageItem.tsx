@@ -282,6 +282,37 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
         deleteForEveryone
       }));
 
+
+      // Update RTK Query cache to update last message 
+      dispatch(
+        messagingApi.util.updateQueryData(
+          'getChatSummaries',
+          { sender: user?.id || '' },
+          (draft) => {
+            // Find the summary for this thread (one-on-one or group)
+            const summaryIndex = draft.result?.findIndex(item => {
+              // For one-on-one, item.partner is the other user id; for group, item.groupId is the thread id
+              if ('groupId' in item && item.groupId === String(threadId)) return true;
+              if ('partner' in item && threadType === 'one-on-one') {
+                return String(threadId).includes(item.partner);
+              }
+              return false;
+            });
+
+            if (summaryIndex !== undefined && summaryIndex !== -1 && draft.result) {
+              const summary = draft.result[summaryIndex];
+              // If the deleted message was the last message, clear it
+              if (summary.lastMessageId === chatMessage.messageId) {
+                summary.lastMessage = deleteForEveryone
+                  ? 'This message was deleted'
+                  : (isOwn ? 'You deleted this message' : 'This message was deleted');
+                summary.lastMessageTimestamp = Date.now();
+              }
+            }
+          }
+        )
+      );
+
       appToast.success(deleteForEveryone ? 'Message deleted for everyone' : 'Message deleted for you');
     } catch (error) {
       appToast.error('Failed to delete message');
@@ -293,18 +324,6 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
     await performDelete(selectedDeletionScope);
   };
 
-
-
-  // useEffect(() => {
-  //   if (!isOptionsOpen) return;
-  //   function handleClick(e: MouseEvent) {
-  //     if (itemRef.current && !itemRef.current.contains(e.target as Node)) {
-  //       setIsOptionsOpen(false);
-  //     }
-  //   }
-  //   document.addEventListener('mousedown', handleClick);
-  //   return () => document.removeEventListener('mousedown', handleClick);
-  // }, [isOptionsOpen]);
   
   useEffect(() => {
     if (!isMobile || !showOptionsBtn) return;
