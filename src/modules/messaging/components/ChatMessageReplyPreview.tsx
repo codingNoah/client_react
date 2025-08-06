@@ -39,10 +39,9 @@ const ChatMessageReplyPreview: React.FC<ChatMessageReplyPreviewProps> = ({
     }
   };
 
-  // Use a more subtle background and left border, rounded corners
   return (
     <div
-      className={`flex flex-col max-w-[90%] mb-1 cursor-pointer hover:bg-accent/50 transition-colors rounded-lg`}
+      className={`flex flex-col max-w-[90%] mb-1 cursor-pointer transition-colors rounded-lg`}
       style={{
         marginLeft: isMobile || isChatWindow ? 0 : 16,
       }}
