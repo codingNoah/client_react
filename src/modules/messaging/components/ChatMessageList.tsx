@@ -27,7 +27,7 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatW
       <InfiniteScroll
         dataLength={chatMessages.length} 
         next={onLoadMore!}
-        style={{ display: 'flex', flexDirection: 'column-reverse' }}
+        style={{ display: 'flex', flexDirection: 'column-reverse', minHeight: '20rem' }}
         inverse={true}
         hasMore={hasMore!}
         loader={<div className="text-center text-muted-foreground py-2">Loading...</div>}
