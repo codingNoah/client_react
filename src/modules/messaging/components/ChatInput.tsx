@@ -118,11 +118,11 @@ const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
       }
     }
 
-    const handleClearReply = () => {
-      if (threadId) {
-        dispatch(clearReplyToMessage({ threadId }));
-      }
-    }
+    // const handleClearReply = () => {
+    //   if (threadId) {
+    //     dispatch(clearReplyToMessage({ threadId }));
+    //   }
+    // }
 
     useEffect(() => {
       if (textareaRef.current && !message) {
