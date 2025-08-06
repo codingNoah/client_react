@@ -20,9 +20,9 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   index = 0,
 }) => {
   // Calculate horizontal position based on index - start from right edge
-  const windowWidth = 400; // Width of each window
-  const spacing = 5; // Space between windows
-  const rightPosition = 20 + index * (windowWidth + spacing); // Start 20px from right edge
+  const windowWidth = 400; 
+  const spacing = 5; 
+  const rightPosition = 20 + index * (windowWidth + spacing); 
 
   return (
     <div
