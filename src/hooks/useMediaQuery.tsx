@@ -2,6 +2,26 @@
 
 import { useState, useEffect } from "react";
 
+/**
+ * A custom React hook that tracks the state of a CSS media query.
+ *
+ * This hook allows components to respond to changes in the browser's viewport.
+ * It safely handles server-side rendering by defaulting to `false` and only
+ * evaluating the media query on the client-side. The hook listens for changes
+ * and updates the component's state accordingly.
+ *
+ * @param query The CSS media query string to watch (e.g., '(min-width: 768px)').
+ * @returns A boolean value: `true` if the media query matches, `false` otherwise.
+ *
+ * @example
+ * ```tsx
+ * import { useMediaQuery } from './hooks/useMediaQuery';
+ *
+ * const ResponsiveComponent = () => {
+ *   const isMobile = useMediaQuery('(max-width: 767px)');
+ * };
+ * ```
+ */
 export const useMediaQuery = (query: string): boolean => {
   const [matches, setMatches] = useState(false);
 
