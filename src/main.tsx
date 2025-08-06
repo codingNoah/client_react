@@ -11,6 +11,7 @@ import { SidebarProvider as UISidebarProvider } from "@/components/ui/sidebar";
 
 import { Provider } from "react-redux";
 import { store } from "@/redux/store";
+import { PropertyViewProvider } from "@/modules/properties-view/context/PropertyViewContext";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -18,10 +19,12 @@ createRoot(document.getElementById("root")!).render(
       <ThemeProvider defaultTheme="light" storageKey="vite-ui-theme">
         <UISidebarProvider>
           <AppSidebarProvider>
-            <WebSocketProvider>
-              <Toaster richColors />
-              <RouterProvider router={router} />
-            </WebSocketProvider>
+            <PropertyViewProvider>
+              <WebSocketProvider>
+                <Toaster richColors />
+                <RouterProvider router={router} />
+              </WebSocketProvider>
+            </PropertyViewProvider>
           </AppSidebarProvider>
         </UISidebarProvider>
       </ThemeProvider>

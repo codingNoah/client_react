@@ -17,6 +17,9 @@ import { ProfilePage } from "@/pages/ProfilePage";
 import NetworkingPage from "@/pages/NetworkPage";
 import { NotificationSettings } from "@/modules/setting/Tabs/NotificationSetting";
 import { UserProfilePage } from "@/pages/UserProfilePage";
+import { PropertyViewLayout } from "@/modules/properties-view/PropertyViewLayout";
+import PropertyBase from "@/modules/properties-view/Pages/PropertyBase";
+import DraftProperties from "@/modules/properties-view/Pages/DraftProperties";
 
 export const router = createBrowserRouter([
   {
@@ -85,6 +88,20 @@ export const router = createBrowserRouter([
           {
             path: "settings/notifications",
             Component: NotificationSettings,
+          },
+        ],
+      },
+      {
+        Component: PropertyViewLayout,
+        path: "/properties",
+        children: [
+          {
+            index: true,
+            Component: PropertyBase,
+          },
+          {
+            path: "drafts",
+            Component: DraftProperties,
           },
         ],
       },

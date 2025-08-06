@@ -86,7 +86,7 @@ export const primaryNavLinks: NavLink[] = [
     url: "/properties",
     items: [
       { title: "Add Property", url: "/properties/add" },
-      { title: "Draft Properties", url: "/properties/draft" },
+      { title: "Draft Properties", url: "/properties/drafts" },
       { title: "Posted Properties", url: "/properties/posted" },
       { title: "Folders", url: "/properties/folders" },
     ],
