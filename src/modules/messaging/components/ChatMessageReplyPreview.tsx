@@ -1,5 +1,5 @@
 import React from 'react';
-import { shortenString } from '@/lib/utils';
+import {  shortenString } from '@/lib/utils';
 import { CornerUpLeft } from "lucide-react"
 import { useGetMessageByIdQuery } from '@/redux/api/messaging/messagingApi';
 
@@ -65,7 +65,7 @@ const ChatMessageReplyPreview: React.FC<ChatMessageReplyPreviewProps> = ({
         ) : (
           <span className="italic text-muted-foreground">Message not found</span>
         )}
-        <span className='w-full block h-[1rem] bg-custom-hsl-233'></span>
+        <span className='w-full block h-[1rem]'></span>
       </div>
     </div>
   );

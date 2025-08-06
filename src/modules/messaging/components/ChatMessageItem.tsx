@@ -58,7 +58,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
   const itemRef = useRef<HTMLDivElement>(null);
   const optionsBtnRef = useRef<HTMLDivElement>(null);
   const messageRef = useRef<HTMLDivElement>(null);
-
+  const deletedMessageRef = useRef<HTMLDivElement>(null);
   const [showOptionsBtn, setShowOptionsBtn] = useState(false);
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
   const [optionsDirection, setOptionsDirection] = useState<'left' | 'right'>('right');
@@ -71,8 +71,6 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
 
   // API mutations
   const [deleteMessageMutation] = useDeleteMessageMutation();
-
-
 
   // Message read acknowledgment logic - Intersection Observer with fallback
   useEffect(() => {
@@ -133,8 +131,12 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
           }
         );
 
+        // Always observe both refs, but only one will be present in the DOM at a time
         if (messageRef.current) {
           observer.observe(messageRef.current);
+        }
+        if (deletedMessageRef.current) {
+          observer.observe(deletedMessageRef.current);
         }
       } catch (error) {
         console.warn('Intersection Observer failed, falling back to scroll listener');
@@ -146,8 +148,10 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
       if (!useScrollFallback) return;
 
       scrollHandler = () => {
-        if (messageRef.current && !hasBeenSeen && chatMessage.status !== 'read') {
-          const rect = messageRef.current.getBoundingClientRect();
+        // Try both refs, only one will be present
+        let refToCheck = messageRef.current || deletedMessageRef.current;
+        if (refToCheck && !hasBeenSeen && chatMessage.status !== 'read') {
+          const rect = refToCheck.getBoundingClientRect();
           const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
           
           if (isVisible) {
@@ -202,8 +206,6 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
       }
     };
   }, [isOwn, hasBeenSeen, chatMessage.status, chatMessage.messageId, send, dispatch]);
-
-
 
   const handleOptionsToggle = () => {
     if (!isOptionsOpen && optionsBtnRef.current) {
@@ -358,11 +360,16 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
     };
   }, []);
 
+  // Use the same ref logic for deleted messages as for normal messages
   if (chatMessage.isDeletedForEveryone || chatMessage.deletedForUsers?.includes(user?.id || '')) {
     return (
       <div className={clsx('flex items-end', alignment, 'relative')} ref={itemRef}>
         {!isOwn && (showAvatar ? <img src={avatarUrl} alt="avatar" className="w-6 h-6 rounded-full mr-2" /> : <div className="w-6 h-6 mr-2" />)}
-        <div className={clsx('flex flex-col max-w-4/5 min-w-1/3')}>
+        <div
+          className={clsx('flex flex-col max-w-4/5 min-w-1/3')}
+          ref={deletedMessageRef}
+          data-message-id={chatMessage.messageId}
+        >
           <div className={clsx('relative shadow-sm break-words bg-surface-2 dark:bg-custom-hsl-233 rounded-[0.75rem] text-card-foreground', isChatWindow ? 'text-[0.875rem]' : 'text-[1rem]', 'pt-2 pb-5 px-3')}>
             <span className="italic text-xs text-muted-foreground">{chatMessage.message || "This message was deleted"}</span>
             <div className="flex items-center gap-2 absolute bottom-1 right-3 text-xs text-muted-foreground">
@@ -407,6 +414,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
       
       <div 
         ref={messageRef}
+        data-message-id={chatMessage.messageId}
         onClick={() => {
           if (isMobile) {
             setShowOptionsBtn(true);
@@ -461,11 +469,11 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
           
           <ChatMessageAttachmentGrid attachments={chatMessage.attachments || []} />
           
-                     <div className="relative">
-             <p className="whitespace-pre-wrap">
-               {chatMessage.message}
-               <TimeStamp isVisible={false} />
-             </p>
+          <div className="relative">
+            <p className="whitespace-pre-wrap">
+              {chatMessage.message}
+              <TimeStamp isVisible={false} />
+            </p>
             <div className="absolute bottom-0 right-0">
               <TimeStamp isVisible={true} />
             </div>
