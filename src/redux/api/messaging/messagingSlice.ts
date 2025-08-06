@@ -513,15 +513,13 @@ export const createThread =
     isMobile?: boolean;
     currentUserId?: string;
   }) =>
-  async (dispatch: any) => {
-
+  async (dispatch: any, getState: any) => {
 
     if (users.length === 1) {
       const recipient = users[0];
       if (!recipient) return;
 
       try {
-        
         await dispatch(
           messagingApi.endpoints.sendOneToOneMessage.initiate({
             sender: currentUserId || '',
@@ -531,7 +529,7 @@ export const createThread =
         ).unwrap();
 
         const tempThreadForUi: Thread = {
-          id: recipient.id, 
+          id: recipient.id,
           avatars: [recipient.avatar],
           names: recipient.name,
           lastMessage: firstMessage,
@@ -540,7 +538,40 @@ export const createThread =
           messages: [],
         };
 
-       
+        // Add to chat summary cache
+        const state = getState();
+        const userId = currentUserId || state.auth?.user?.id;
+        if (userId) {
+          dispatch(
+            messagingApi.util.updateQueryData(
+              'getChatSummaries',
+              { sender: userId },
+              (draft: any) => {
+                if (!draft.result) draft.result = [];
+                // Only add if not already present
+                const exists = draft.result.some(
+                  (item: any) =>
+                    ('partner' in item ? item.partner : item.groupId) === String(tempThreadForUi.id)
+                );
+                if (!exists) {
+                  draft.result.unshift({
+                    partner: tempThreadForUi.id,
+                    userDetails: {
+                      id: recipient.id,
+                      name: recipient.name,
+                      img: recipient.avatar,
+                    },
+                    lastMessage: tempThreadForUi.lastMessage,
+                    lastMessageTimestamp: tempThreadForUi.timestamp,
+                    unreadCount: 0,
+                    type: 'one-on-one',
+                  });
+                }
+              }
+            )
+          );
+        }
+
         dispatch(closeNewThreadWindow());
         if (isMobile) {
           dispatch(openMobileChat(tempThreadForUi));
@@ -548,37 +579,32 @@ export const createThread =
         } else {
           dispatch(openChat({ thread: tempThreadForUi, expanded: true }));
         }
-
       } catch (error) {
         console.error("Failed to send one-to-one message:", error);
       }
-
     } else {
-
       const userIds = users.map((u) => u.id);
-      const allUserIds = [...new Set([...userIds, currentUserId || ''])]; 
+      const allUserIds = [...new Set([...userIds, currentUserId || ''])];
 
       try {
-        
         const apiResponse = await dispatch(
-          messagingApi.endpoints.createGroup.initiate({ 
-            initialMembers: allUserIds, 
-            name: getDefaultGroupNameFromUsers(users), 
-            propertyId: "general-message-thread" 
+          messagingApi.endpoints.createGroup.initiate({
+            initialMembers: allUserIds,
+            name: getDefaultGroupNameFromUsers(users),
+            propertyId: "general-message-thread"
           })
         ).unwrap();
 
         const newGroupThread: Thread = {
-          id: apiResponse.groupId, 
-          avatars: users.map(u => u.avatar), 
-          names: apiResponse.name, 
+          id: apiResponse.groupId,
+          avatars: users.map(u => u.avatar),
+          names: apiResponse.name,
           lastMessage: firstMessage.trim() || "Group created",
           timestamp: apiResponse.createdAt,
-          type: 'general', 
-          messages: [], 
+          type: 'general',
+          messages: [],
         };
 
-        
         if (firstMessage.trim() && newGroupThread.id) {
           await dispatch(
             messagingApi.endpoints.sendGroupMessage.initiate({
@@ -587,8 +613,38 @@ export const createThread =
             })
           );
         }
-        
-        
+
+        // Add to chat summary cache
+        const state = getState();
+        const userId = currentUserId || state.auth?.user?.id;
+        if (userId) {
+          dispatch(
+            messagingApi.util.updateQueryData(
+              'getChatSummaries',
+              { sender: userId },
+              (draft: any) => {
+                if (!draft.result) draft.result = [];
+                // Only add if not already present
+                const exists = draft.result.some(
+                  (item: any) =>
+                    ('partner' in item ? item.partner : item.groupId) === String(newGroupThread.id)
+                );
+                if (!exists) {
+                  draft.result.unshift({
+                    groupId: newGroupThread.id,
+                    name: newGroupThread.names,
+                    avatars: newGroupThread.avatars,
+                    lastMessage: newGroupThread.lastMessage,
+                    lastMessageTimestamp: newGroupThread.timestamp,
+                    unreadCount: 0,
+                    type: 'general',
+                  });
+                }
+              }
+            )
+          );
+        }
+
         dispatch(closeNewThreadWindow());
         if (isMobile) {
           dispatch(openMobileChat(newGroupThread));
@@ -596,7 +652,6 @@ export const createThread =
         } else {
           dispatch(openChat({ thread: newGroupThread, expanded: true }));
         }
-        
       } catch (error) {
         console.error("Failed to create group:", error);
       }
