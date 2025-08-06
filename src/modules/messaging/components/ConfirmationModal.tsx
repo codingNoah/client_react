@@ -43,21 +43,21 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
 
   const content = (
     <AlertDialog open={isOpen} onOpenChange={onClose}>
-      <AlertDialogContent className="sm:max-w-md">
+      <AlertDialogContent className="sm:max-w-md bg-card">
         <AlertDialogHeader className="flex flex-row items-center justify-between">
-          <AlertDialogTitle className="text-left font-semibold text-gray-900">
+          <AlertDialogTitle className="text-left font-semibold text-foreground">
             {title}
           </AlertDialogTitle>
           <button
             onClick={onClose}
             className="rounded-full p-1 hover:bg-gray-100 transition-colors"
           >
-            <X className="h-4 w-4 text-gray-600" />
+            <X className="h-4 w-4 text-foreground" />
           </button>
         </AlertDialogHeader>
 
         <div className="py-4">
-          <p className="text-sm text-gray-700 leading-relaxed">
+          <p className="text-sm text-muted-foreground leading-relaxed">
             {description}
           </p>
         </div>
@@ -66,7 +66,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
           <AlertDialogCancel asChild>
             <Button
               variant="outline"
-              className="bg-gray-100 text-gray-700 hover:bg-gray-200"
+              className="bg-gray-100 text-foreground hover:bg-gray-200"
             >
               {cancelText}
             </Button>
@@ -92,21 +92,21 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
     return (
       <AlertDialog open={isOpen} onOpenChange={onClose}>
         {trigger}
-        <AlertDialogContent className="sm:max-w-md">
+        <AlertDialogContent className="sm:max-w-md bg-card">
           <AlertDialogHeader className="flex flex-row items-center justify-between">
-            <AlertDialogTitle className="text-left font-semibold text-gray-900">
+            <AlertDialogTitle className="text-left font-semibold text-foreground">
               {title}
             </AlertDialogTitle>
             <button
               onClick={onClose}
               className="rounded-full p-1 hover:bg-gray-100 transition-colors"
             >
-              <X className="h-4 w-4 text-gray-600" />
+              <X className="h-4 w-4 text-foreground" />
             </button>
           </AlertDialogHeader>
 
           <div className="py-4">
-            <p className="text-sm text-gray-700 leading-relaxed">
+            <p className="text-sm text-muted-foreground leading-relaxed">
               {description}
             </p>
           </div>
@@ -115,7 +115,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             <AlertDialogCancel asChild>
               <Button
                 variant="outline"
-                className="bg-gray-100 text-gray-700 hover:bg-gray-200"
+                className="bg-gray-100 text-foreground hover:bg-gray-200"
               >
                 {cancelText}
               </Button>
@@ -126,7 +126,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                 className={
                   variant === 'destructive'
                     ? 'bg-red-600 text-white hover:bg-red-700'
-                    : 'bg-blue-600 text-white hover:bg-blue-700'
+                    : 'bg-primary text-white hover:bg-primary/90'
                 }
               >
                 {confirmText}
