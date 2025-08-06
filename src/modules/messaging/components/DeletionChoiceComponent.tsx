@@ -137,7 +137,7 @@ const DeletionChoiceComponent: React.FC<DeletionChoiceComponentProps> = ({
     return (
       <AlertDialog open={isOpen} onOpenChange={handleClose}>
         {trigger}
-        <AlertDialogContent className="sm:max-w-md">
+        <AlertDialogContent className="sm:max-w-md bg-card">
           <AlertDialogHeader className="flex flex-row items-center justify-between">
             <AlertDialogTitle className="text-left font-semibold text-gray-900">
               {title}

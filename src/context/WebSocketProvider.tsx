@@ -34,6 +34,10 @@ type IncomingEvent =
   | { type: 'presence_update'; payload: { userId: string; status: 'online' | 'offline'; lastSeen?: number } }
   | { type: 'one_to_one_message_new'; payload: ChatMessage & { chatId: string } }
   | { type: 'group_message_new'; payload: { groupId: string; message: ChatMessage } }
+  | { type: 'one_to_one_message_edited'; payload: { chatId: string; senderId: string; message: string; messageId: string } }
+  | { type: 'group_message_edited'; payload: { groupId: string; message: ChatMessage } }
+  | { type: 'one_to_one_message_deleted'; payload: { chatId: string; messageId: string } }
+  | { type: 'group_message_deleted'; payload: { groupId: string; message: ChatMessage } }
   | { type: 'typing'; payload: { chatId: string; senderId: string; chatType: string } }
   | { type: 'stop_typing'; payload: { chatId: string; senderId: string; chatType: string } }
   | { type: 'message_status_update'; payload: { messageId: string; status: 'delivered' | 'read' } }
@@ -172,6 +176,40 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       case 'message_status_update_to_receiver':
         dispatch(updateMessageStatusToReceiver({ messageId: stripPrefixWithHash(event.payload.messageId, 'MESSAGE'), status: event.payload.status, threadId: event.payload.isGroup ? event.payload.chatId : getOtherIdFromHashPair(stripPrefixWithHash(userId, 'USER'), event.payload.chatId) }));
         console.log("message status update to receiver", event.payload);
+        break;
+      case 'one_to_one_message_edited':
+        const oneToOneEditThreadId = getOtherIdFromHashPair(userId, event.payload.chatId);
+        dispatch(editMessage({ 
+          messageId: event.payload.messageId, 
+          newContent: event.payload.message,
+          threadId: oneToOneEditThreadId
+        }));
+        console.log("one to one message edited", event.payload);
+        break;
+      case 'group_message_edited':
+        dispatch(editMessage({ 
+          messageId: event.payload.message.messageId, 
+          newContent: event.payload.message.message,
+          threadId: event.payload.groupId
+        }));
+        console.log("group message edited", event.payload);
+        break;
+      case 'one_to_one_message_deleted':
+        const oneToOneDeleteThreadId = getOtherIdFromHashPair(userId, event.payload.chatId);
+        dispatch(deleteMessage({ 
+          messageId: event.payload.messageId, 
+          threadId: oneToOneDeleteThreadId,
+          deleteForEveryone: true 
+        }));
+        console.log("one to one message deleted", event.payload);
+        break;
+      case 'group_message_deleted':
+        dispatch(deleteMessage({ 
+          messageId: event.payload.message.messageId, 
+          threadId: event.payload.groupId,
+          deleteForEveryone: true 
+        }));
+        console.log("group message deleted", event.payload);
         break;
       case 'message_deleted':
         const deleteThreadId = event.payload.isGroup ? event.payload.chatId : getOtherIdFromHashPair(stripPrefixWithHash(userId, 'USER'), event.payload.chatId);
