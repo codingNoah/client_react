@@ -276,6 +276,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
 
       // Optimistic update
       dispatch(deleteMessage({
+        senderId: user?.id || '',
         messageId: chatMessage.messageId,
         threadId,
         deleteForEveryone

@@ -378,20 +378,19 @@ const messagingSlice = createSlice({
     },
 
     // Message Operations
-    deleteMessage(state, action: PayloadAction<{ messageId: string; threadId: string | number; deleteForEveryone?: boolean }>) {
-      const { messageId, threadId, deleteForEveryone = false } = action.payload;
+    deleteMessage(state, action: PayloadAction<{ messageId: string; threadId: string | number; deleteForEveryone?: boolean; senderId: string }>) {
+      const { messageId, threadId, deleteForEveryone = false, senderId } = action.payload;
       
       function deleteMessageInThread(messages: ChatMessage[] | undefined) {
         if (!messages) return;
         const messageIndex = messages.findIndex(m => m.messageId === messageId);
         if (messageIndex !== -1) {
           if (deleteForEveryone) {
-            // Remove message completely
-            messages.splice(messageIndex, 1);
-          } else {
-            // Soft delete - mark as deleted
-            messages[messageIndex].deletedAt = Date.now();
             messages[messageIndex].isDeletedForEveryone = true;
+            messages[messageIndex].message = "This message was deleted";
+          } else {
+            messages[messageIndex].deletedForUsers = [...(messages[messageIndex].deletedForUsers || []), senderId];
+            messages[messageIndex].message = "You deleted this message";
           }
         }
       }

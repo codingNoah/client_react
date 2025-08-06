@@ -196,15 +196,19 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         break;
       case 'one_to_one_message_deleted':
         const oneToOneDeleteThreadId = getOtherIdFromHashPair(userId, event.payload.chatId);
-        dispatch(deleteMessage({ 
-          messageId: event.payload.messageId, 
-          threadId: oneToOneDeleteThreadId,
-          deleteForEveryone: true 
-        }));
+        if (event.payload.isDeletedForEveryone) {
+          dispatch(deleteMessage({ 
+            senderId: userId,
+            messageId: event.payload.messageId, 
+            threadId: oneToOneDeleteThreadId,
+            deleteForEveryone: true 
+          }));
+        } 
         console.log("one to one message deleted", event.payload);
         break;
       case 'group_message_deleted':
         dispatch(deleteMessage({ 
+          senderId: userId,
           messageId: event.payload.message.messageId, 
           threadId: event.payload.groupId,
           deleteForEveryone: true 
@@ -214,6 +218,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       case 'message_deleted':
         const deleteThreadId = event.payload.isGroup ? event.payload.chatId : getOtherIdFromHashPair(stripPrefixWithHash(userId, 'USER'), event.payload.chatId);
         dispatch(deleteMessage({ 
+          senderId: userId,
           messageId: stripPrefixWithHash(event.payload.messageId, 'MESSAGE'), 
           threadId: deleteThreadId,
           deleteForEveryone: event.payload.deleteForEveryone 
