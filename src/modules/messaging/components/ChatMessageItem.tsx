@@ -258,8 +258,6 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
 
   const handleDeleteConfirm = async (scope: DeletionScope) => {
     setSelectedDeletionScope(scope);
-    
-    // Show confirmation modal for both options
     setShowConfirmModal(true);
   };
 
@@ -270,6 +268,8 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
       
       await deleteMessageMutation({
         messageId: chatMessage.messageId,
+        senderId: user?.id || '',
+        chatId: threadType === 'one-on-one' ? concatIdsWithHash(user?.id || '', threadId) : threadId,
         chatType,
         deleteForEveryone
       }).unwrap();

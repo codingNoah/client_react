@@ -1,5 +1,5 @@
 import React from "react";
-import type { Thread } from "./MessageListItem";
+import type { Thread } from "@/modules/messaging/types/thread"
 import ChatView from "./ChatView";
 
 interface ChatWindowProps {
@@ -30,7 +30,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
         "chat-window bg-card border-border fixed bottom-4 flex h-[30.25rem] w-[21.875rem] cursor-pointer flex-col rounded-tl-[1rem] rounded-tr-[1rem] border shadow-lg transition-all duration-200"
       }
       style={{
-        zIndex: zIndex || 100,
+        zIndex: 10,
         right: `${rightPosition}px`,
         left: "auto",
         bottom: "-2px",
