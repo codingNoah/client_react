@@ -37,9 +37,9 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
     ? useLazyGetOneToOneChatsQuery() 
     : useLazyGetGroupMessagesQuery();
 
-  
-  const loadMessages = useCallback(async (currentCursor: typeof cursor) => {
-    if (isFetching || !hasMore) return;
+  const loadMessages = useCallback(async (currentCursor: typeof cursor, isInitialLoad = false) => {
+      
+    if (isFetching || (!hasMore && !isInitialLoad)) return;
 
     const queryArgs = {
       senderId: user?.id || '',
@@ -71,19 +71,22 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
       console.error('Failed to fetch messages:', err);
       setHasMore(false);
     }
-  }, [thread.id, thread.type, triggerGetMessages, dispatch, isFetching, hasMore]);
+  }, [thread.id, thread.type, triggerGetMessages, dispatch, isFetching, hasMore, user?.id]);
   
  
   useEffect(() => {
-    loadMessages(null);
+      
+    setCursor(null);
+    setHasMore(true);
+    
+    loadMessages(null, true);
     return () => {
-      // Only clear messages if this is not in InboxModal context
-      // InboxModal manages its own message state
-      if (!isChatWindow) {
+
+      if (isChatWindow) {
         dispatch(clearMessagesForThread({ threadId: thread.id }));
       }
     };
-  }, [thread.id, isChatWindow]);
+  }, [thread.id, isChatWindow, dispatch]);
 
   const messages = useSelector((state: RootState) => {
     const openChat = state.messaging.openChats.find(c => c.thread.id === thread.id);
