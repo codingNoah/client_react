@@ -34,6 +34,14 @@ export const InboxModal: React.FC<InboxModalProps> = () => {
   const inboxModalOpen = useAppSelector((state) => state.messaging.inboxModalOpen);
   const selectedModalThread = useAppSelector((state) => state.messaging.selectedModalThread);
 
+  // Local state to manage sheet animation
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+
+  // Sync local state with Redux state
+  useEffect(() => {
+    setIsSheetOpen(inboxModalOpen);
+  }, [inboxModalOpen]);
+
   const generalCount = 4;
   const propertyCount = 3;
 
@@ -72,6 +80,16 @@ export const InboxModal: React.FC<InboxModalProps> = () => {
 
   const handleBackToInbox = () => {
     dispatch(setSelectedModalThread(null));
+  };
+
+  const handleOpenChange = (open: boolean) => {
+    setIsSheetOpen(open);
+    if (!open) {
+      // Close Redux state after animation completes
+      setTimeout(() => {
+        dispatch(closeInboxModal());
+      }, 300);
+    }
   };
 
   // Close popover when clicking outside
@@ -119,7 +137,7 @@ export const InboxModal: React.FC<InboxModalProps> = () => {
   ];
 
   return (
-    <Sheet open={inboxModalOpen} onOpenChange={(open) => !open && handleClose()}>
+    <Sheet open={isSheetOpen} onOpenChange={handleOpenChange}>
       <SheetContent 
         side="right" 
         className="w-[90vw] max-w-6xl p-0 !w-[90vw] !max-w-6xl"
