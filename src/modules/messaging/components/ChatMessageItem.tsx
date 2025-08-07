@@ -467,7 +467,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
           <ChatMessageAttachmentGrid attachments={chatMessage.attachments || []} />
           
           <div className="relative">
-            <p className="whitespace-pre-wrap">
+            <p className="whitespace-pre-wrap leading-4">
               {chatMessage.message}
               <TimeStamp isVisible={false} />
             </p>
