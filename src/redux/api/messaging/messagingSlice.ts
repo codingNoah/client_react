@@ -563,6 +563,7 @@ export const createThread =
                     },
                     lastMessage: tempThreadForUi.lastMessage,
                     lastMessageTimestamp: tempThreadForUi.timestamp,
+                    lastMessageStatus: 'sent',
                     unreadCount: 0,
                     type: 'one-on-one',
                   });

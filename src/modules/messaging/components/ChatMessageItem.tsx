@@ -305,10 +305,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
               const summary = draft.result[summaryIndex];
               // If the deleted message was the last message, clear it
               if (summary.lastMessageId === chatMessage.messageId) {
-                summary.lastMessage = deleteForEveryone
-                  ? 'This message was deleted'
-                  : (isOwn ? 'You deleted this message' : 'This message was deleted');
-                summary.lastMessageTimestamp = Date.now();
+                summary.lastMessage = "You deleted this message";
               }
             }
           }
