@@ -4,7 +4,6 @@ import TabNavigation from "@/components/shared/TabNavigation";
 import MessageList from "./MessageList";
 import ChatView from "./ChatView";
 import MessageStart from "@/assets/images/edit.svg?react";
-import SearchIcon from "@/assets/images/search_icon.svg?react";
 import ReiIcon from "@/assets/images/homedipo_icon.svg?react";
 import type { Thread } from "@/modules/messaging/types/thread";
 import {
@@ -19,9 +18,7 @@ import { useChatSummaries } from "@/hooks/useMessaging";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
+  SheetContent
 } from "@/components/ui/sheet";
 
 interface InboxModalProps {
@@ -125,12 +122,12 @@ export const InboxModal: React.FC<InboxModalProps> = () => {
   const tabs = [
     {
       value: "general",
-      label: `General Messages ${generalCount}`,
+      label: `General Messages`,
       count: generalCount,
     },
     {
       value: "property",
-      label: `Property Threads ${propertyCount}`,
+      label: `Property Threads`,
       count: propertyCount,
     },
   ];
@@ -141,7 +138,7 @@ export const InboxModal: React.FC<InboxModalProps> = () => {
         <Sheet open={isSheetOpen} onOpenChange={handleOpenChange}>
           <SheetContent 
             side="right" 
-            className="p-0 !w-[62vw]  [&>button]:hidden"
+            className="p-0 !max-w-[62vw] [&>button]:hidden"
           >
 
             {/* Content - Split Layout */}
