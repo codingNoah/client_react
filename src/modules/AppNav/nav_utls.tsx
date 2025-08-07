@@ -13,13 +13,13 @@ import CRM from "@/assets/images/sidebar_crm.svg?react";
 
 const ReiDirectoryLogo = () => (
   <>
-    <img src={REiDirectory} />
+    <img src={REiDirectory} alt="REI Directory Logo" className="h-6" />
   </>
 );
 
 const HomeDispoLogo = () => (
   <>
-    <img src={HomeDispo} />
+    <img src={HomeDispo} alt="Home Dispo Logo" className="h-6" />
   </>
 );
 

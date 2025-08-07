@@ -1,10 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { PropertyChartCard } from "../components/chartCards";
-import DefaultPropertyCard, {
-  DefaultPropertyCardMobile,
-} from "../components/DefaultPropertyCard";
+import DefaultPropertyCard from "../components/DefaultPropertyCard";
 import { PropertySectionWrapper } from "../components/WrapperPropertySection";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
 const generateMockData = (
   points: number,
   baseValue: number,
@@ -52,12 +49,6 @@ const cardConfigs = [
   },
 ];
 export default function PropertyBase() {
-  const isDesktop = useMediaQuery("(min-width: 1024px)");
-  const propertyCard = isDesktop ? (
-    <DefaultPropertyCard />
-  ) : (
-    <DefaultPropertyCardMobile />
-  );
   return (
     <div className="flex w-full flex-col gap-4">
       <Card className="p-4 shadow-none">
@@ -77,22 +68,22 @@ export default function PropertyBase() {
         title="Listed Properties"
         viewAllLink="/properties"
       >
-        {propertyCard}
-        {propertyCard}
-        {propertyCard}
-        {propertyCard}
+        <DefaultPropertyCard />
+        <DefaultPropertyCard />
+        <DefaultPropertyCard />
+        <DefaultPropertyCard />
       </PropertySectionWrapper>
-      <div className="flex flex-wrap gap-4">
+      <div className="flex flex-wrap gap-4 lg:flex-nowrap">
         <PropertySectionWrapper title="Saved Properties" viewAllLink="/saved">
-          {propertyCard}
-          {propertyCard}
+          <DefaultPropertyCard />
+          <DefaultPropertyCard />
         </PropertySectionWrapper>
         <PropertySectionWrapper
           title="Draft Properties"
           viewAllLink="/properties/drafts"
         >
-          {propertyCard}
-          {propertyCard}
+          <DefaultPropertyCard />
+          <DefaultPropertyCard />
         </PropertySectionWrapper>
       </div>
     </div>
