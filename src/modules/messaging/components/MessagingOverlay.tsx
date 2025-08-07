@@ -35,12 +35,10 @@ const MessagingOverlay: React.FC = () => {
   const minimizedMobileChats = useAppSelector(state => state.messaging.minimizedMobileChats);
   const inboxModalOpen = useAppSelector(state => state.messaging.inboxModalOpen);
 
-  // Render InboxModal if open (desktop only)
   if (inboxModalOpen) {
     return <InboxModal />;
   }
 
-  // Mobile: render NewThreadChatWindow fullscreen if activeMobileNewThreadType is set
   if (isMobile && activeMobileNewThreadType) {
     return (
       <div className="fixed inset-0 top-[3.75rem] z-[200] flex items-end">
@@ -57,7 +55,6 @@ const MessagingOverlay: React.FC = () => {
     );
   }
 
-  // Mobile: render modal ChatView if active
   if (isMobile && activeMobileChat) {
     return (
       <div className="fixed inset-x-0 top-[3.75rem] z-[20] flex h-[calc(100dvh-3.75rem)] flex-col bg-background">
