@@ -141,7 +141,7 @@ export const InboxModal: React.FC<InboxModalProps> = () => {
         <Sheet open={isSheetOpen} onOpenChange={handleOpenChange}>
           <SheetContent 
             side="right" 
-            className="p-0 !w-[90vw] !max-w-6xl"
+            className="p-0 !w-[62vw]  [&>button]:hidden"
           >
 
             {/* Content - Split Layout */}
