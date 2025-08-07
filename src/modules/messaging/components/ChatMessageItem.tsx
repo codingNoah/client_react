@@ -66,6 +66,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [selectedDeletionScope, setSelectedDeletionScope] = useState<DeletionScope>('for_me');
+  const isExpandedView = !isMobile && !isChatWindow;
 
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -438,7 +439,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
               ? 'p-2 rounded-[0.75rem]'
               : isMobile || isChatWindow
                 ? 'text-[0.875rem] rounded-[1.5rem] px-3 pt-2 pb-1'
-                : 'text-[1rem] rounded-[2.625rem] px-3 pt-2 pb-1',
+                : 'text-[1rem] rounded-[1.5rem] px-3 pt-2 pb-1',
             isOwn ? 'bg-primary text-primary-foreground' : 'bg-custom-hsl-233 text-card-foreground'
           )}
         >
