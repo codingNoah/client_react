@@ -137,115 +137,119 @@ export const InboxModal: React.FC<InboxModalProps> = () => {
   ];
 
   return (
-    <Sheet open={isSheetOpen} onOpenChange={handleOpenChange}>
-      <SheetContent 
-        side="right" 
-        className="w-[90vw] max-w-6xl p-0 !w-[90vw] !max-w-6xl"
-      >
-        {/* Header */}
-        <SheetHeader className="border-border flex items-center justify-between border-b p-4 bg-background">
-          <div className="flex items-center gap-3">
-            <SheetTitle className="text-lg font-semibold">Messages</SheetTitle>
-            <div className="bg-muted text-muted-foreground rounded-full px-2 py-1 text-xs">
-              {filteredThreads.length} conversations
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            {/* Search */}
-            <div className="relative">
-              <SearchIcon className="text-muted-foreground absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Search messages..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="bg-muted/50 border-border text-foreground placeholder-muted-foreground h-9 w-64 rounded-md border pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-              />
-            </div>
-            {/* New Message Button */}
-            <div className="relative">
-              <button
-                ref={starterBtnRef}
-                className="hover:bg-accent rounded transition-colors p-2"
-                aria-label="Start new message"
-                onClick={() => setShowThreadTypePopover((v) => !v)}
-              >
-                <MessageStart className="h-5 w-5 dark:stroke-white" />
-              </button>
-              {showThreadTypePopover && (
-                <div ref={popoverRef} className="absolute right-0 top-full z-50 mt-2">
-                  <StartThreadTypePopover
-                    onSelect={(type) => {
-                      dispatch(setNewThreadType(type));
-                      dispatch(openNewThreadWindow());
-                      setShowThreadTypePopover(false);
-                      dispatch(closeInboxModal());
-                    }}
-                    onClose={() => setShowThreadTypePopover(false)}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-        </SheetHeader>
-
-        {/* Content - Split Layout */}
-        <div className="flex h-full">
-          {/* Left Panel - Chat View or Placeholder (2/3 width) */}
-          <div className="w-2/3 flex flex-col">
-            {selectedModalThread ? (
-              /* Chat View when thread is selected */
-              <ChatView
-                thread={selectedModalThread}
-                onBack={handleBackToInbox}
-                isMobile={false}
-                isChatWindow={false}
-              />
-            ) : (
-              /* Placeholder when no thread is selected */
-              <div className="flex-1 flex items-center justify-center bg-muted/20">
-                <div className="text-center">
-                  <div className="mb-4">
-                    <ReiIcon className="h-16 w-16 mx-auto text-muted-foreground" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-foreground mb-2">
-                    No messages yet!
-                  </h3>
-                  <p className="text-muted-foreground">
-                    Break the silence and start a conversation!
-                  </p>
+    <>
+      {!isMobile && (
+        <Sheet open={isSheetOpen} onOpenChange={handleOpenChange}>
+          <SheetContent 
+            side="right" 
+            className="w-[90vw] max-w-6xl p-0 !w-[90vw] !max-w-6xl"
+          >
+            {/* Header */}
+            <SheetHeader className="border-border flex items-center justify-between border-b p-4 bg-background">
+              <div className="flex items-center gap-3">
+                <SheetTitle className="text-lg font-semibold">Messages</SheetTitle>
+                <div className="bg-muted text-muted-foreground rounded-full px-2 py-1 text-xs">
+                  {filteredThreads.length} conversations
                 </div>
               </div>
-            )}
-          </div>
+              <div className="flex items-center gap-2">
+                {/* Search */}
+                <div className="relative">
+                  <SearchIcon className="text-muted-foreground absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="Search messages..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="bg-muted/50 border-border text-foreground placeholder-muted-foreground h-9 w-64 rounded-md border pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                </div>
+                {/* New Message Button */}
+                <div className="relative">
+                  <button
+                    ref={starterBtnRef}
+                    className="hover:bg-accent rounded transition-colors p-2"
+                    aria-label="Start new message"
+                    onClick={() => setShowThreadTypePopover((v) => !v)}
+                  >
+                    <MessageStart className="h-5 w-5 dark:stroke-white" />
+                  </button>
+                  {showThreadTypePopover && (
+                    <div ref={popoverRef} className="absolute right-0 top-full z-50 mt-2">
+                      <StartThreadTypePopover
+                        onSelect={(type) => {
+                          dispatch(setNewThreadType(type));
+                          dispatch(openNewThreadWindow());
+                          setShowThreadTypePopover(false);
+                          dispatch(closeInboxModal());
+                        }}
+                        onClose={() => setShowThreadTypePopover(false)}
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+            </SheetHeader>
 
-          {/* Right Panel - Inbox (1/3 width) */}
-          <div className="w-1/3 border-l border-border flex flex-col">
-            {/* Tabs */}
-            <div className="border-border border-b px-4">
-              <TabNavigation
-                tabs={tabs}
-                value={activeTab}
-                onChange={(val) => setActiveTab(val as "general" | "property")}
-                className="w-full"
-              />
-            </div>
+            {/* Content - Split Layout */}
+            <div className="flex h-full">
+              {/* Left Panel - Chat View or Placeholder (2/3 width) */}
+              <div className="w-2/3 flex flex-col">
+                {selectedModalThread ? (
+                  /* Chat View when thread is selected */
+                  <ChatView
+                    thread={selectedModalThread}
+                    onBack={handleBackToInbox}
+                    isMobile={false}
+                    isChatWindow={false}
+                  />
+                ) : (
+                  /* Placeholder when no thread is selected */
+                  <div className="flex-1 flex items-center justify-center bg-muted/20">
+                    <div className="text-center">
+                      <div className="mb-4">
+                        <ReiIcon className="h-16 w-16 mx-auto text-muted-foreground" />
+                      </div>
+                      <h3 className="text-lg font-semibold text-foreground mb-2">
+                        No messages yet!
+                      </h3>
+                      <p className="text-muted-foreground">
+                        Break the silence and start a conversation!
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
 
-            {/* Message List */}
-            <div className="flex-1 overflow-hidden">
-              <MessageList
-                threads={activeTab === "general" ? generalThreads : propertyThreads}
-                onThreadClick={handleThreadClick}
-                fetchMoreData={fetchMoreData}
-                hasMore={hasMore}
-                isLoading={isLoading}
-                isError={isError}
-              />
+              {/* Right Panel - Inbox (1/3 width) */}
+              <div className="w-1/3 border-l border-border flex flex-col">
+                {/* Tabs */}
+                <div className="border-border border-b px-4">
+                  <TabNavigation
+                    tabs={tabs}
+                    value={activeTab}
+                    onChange={(val) => setActiveTab(val as "general" | "property")}
+                    className="w-full"
+                  />
+                </div>
+
+                {/* Message List */}
+                <div className="flex-1 overflow-hidden">
+                  <MessageList
+                    threads={activeTab === "general" ? generalThreads : propertyThreads}
+                    onThreadClick={handleThreadClick}
+                    fetchMoreData={fetchMoreData}
+                    hasMore={hasMore}
+                    isLoading={isLoading}
+                    isError={isError}
+                  />
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      </SheetContent>
-    </Sheet>
+          </SheetContent>
+        </Sheet>
+      )}
+    </>
   );
 };
 
