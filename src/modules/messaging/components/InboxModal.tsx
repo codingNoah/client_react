@@ -119,7 +119,6 @@ export const InboxModal: React.FC<InboxModalProps> = () => {
     );
   });
 
-  // Filter threads by type
   const generalThreads = filteredThreads.filter((thread) => thread.type === "general");
   const propertyThreads = filteredThreads.filter((thread) => thread.type === "property");
 
@@ -142,54 +141,8 @@ export const InboxModal: React.FC<InboxModalProps> = () => {
         <Sheet open={isSheetOpen} onOpenChange={handleOpenChange}>
           <SheetContent 
             side="right" 
-            className="w-[90vw] max-w-6xl p-0 !w-[90vw] !max-w-6xl"
+            className="p-0 !w-[90vw] !max-w-6xl"
           >
-            {/* Header */}
-            <SheetHeader className="border-border flex items-center justify-between border-b p-4 bg-background">
-              <div className="flex items-center gap-3">
-                <SheetTitle className="text-lg font-semibold">Messages</SheetTitle>
-                <div className="bg-muted text-muted-foreground rounded-full px-2 py-1 text-xs">
-                  {filteredThreads.length} conversations
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                {/* Search */}
-                <div className="relative">
-                  <SearchIcon className="text-muted-foreground absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    placeholder="Search messages..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="bg-muted/50 border-border text-foreground placeholder-muted-foreground h-9 w-64 rounded-md border pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                  />
-                </div>
-                {/* New Message Button */}
-                <div className="relative">
-                  <button
-                    ref={starterBtnRef}
-                    className="hover:bg-accent rounded transition-colors p-2"
-                    aria-label="Start new message"
-                    onClick={() => setShowThreadTypePopover((v) => !v)}
-                  >
-                    <MessageStart className="h-5 w-5 dark:stroke-white" />
-                  </button>
-                  {showThreadTypePopover && (
-                    <div ref={popoverRef} className="absolute right-0 top-full z-50 mt-2">
-                      <StartThreadTypePopover
-                        onSelect={(type) => {
-                          dispatch(setNewThreadType(type));
-                          dispatch(openNewThreadWindow());
-                          setShowThreadTypePopover(false);
-                          dispatch(closeInboxModal());
-                        }}
-                        onClose={() => setShowThreadTypePopover(false)}
-                      />
-                    </div>
-                  )}
-                </div>
-              </div>
-            </SheetHeader>
 
             {/* Content - Split Layout */}
             <div className="flex h-full">
@@ -230,6 +183,33 @@ export const InboxModal: React.FC<InboxModalProps> = () => {
                     value={activeTab}
                     onChange={(val) => setActiveTab(val as "general" | "property")}
                     className="w-full"
+                    actions={
+                      <>
+                        <div className="relative">
+                          <button
+                            ref={starterBtnRef}
+                            className="hover:bg-accent rounded transition-colors p-2"
+                            aria-label="Start new message"
+                            onClick={() => setShowThreadTypePopover((v) => !v)}
+                          >
+                            <MessageStart className="h-5 w-5 dark:stroke-white" />
+                          </button>
+                          {showThreadTypePopover && (
+                            <div ref={popoverRef} className="absolute right-0 top-full z-50 mt-2">
+                              <StartThreadTypePopover
+                                onSelect={(type) => {
+                                  dispatch(setNewThreadType(type));
+                                  dispatch(openNewThreadWindow());
+                                  setShowThreadTypePopover(false);
+                                  dispatch(closeInboxModal());
+                                }}
+                                onClose={() => setShowThreadTypePopover(false)}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      </>
+                    }
                   />
                 </div>
 
