@@ -325,7 +325,7 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
         onBack={onBack}
         onMinimize={onMinimize}
       />
-      <div id="message-list-scrollable" className="flex-1 min-h-0 overflow-y-auto">
+      <div className="flex-1 min-h-0 overflow-y-auto">
         <ChatMessageList
           isChatWindow={isChatWindow}
           chatMessages={messages}
