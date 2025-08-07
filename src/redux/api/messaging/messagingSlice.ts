@@ -341,6 +341,11 @@ const messagingSlice = createSlice({
       if (state.activeMobileChat && String(state.activeMobileChat.id) === String(threadId)) {
         updateStatusInMessages(state.activeMobileChat.messages);
       }
+
+      // Handle selectedModalThread (InboxModal case)
+      if (state.selectedModalThread && state.selectedModalThread.id === threadId) {
+        updateStatusInMessages(state.selectedModalThread.messages);
+      }
     },
 
     updateMessageStatusToReceiver(state, action: PayloadAction<{ 
@@ -435,6 +440,12 @@ const messagingSlice = createSlice({
       if (state.activeMobileChat && String(state.activeMobileChat.id) === String(threadId)) {
         deleteMessageInThread(state.activeMobileChat.messages);
       }
+
+      // Handle selectedModalThread (InboxModal case)
+      if (state.selectedModalThread && state.selectedModalThread.id === threadId) {
+        deleteMessageInThread(state.selectedModalThread.messages);
+      }
+
     },
 
     editMessage(state, action: PayloadAction<{ messageId: string; newContent: string; threadId: string | number }>) {
@@ -459,6 +470,10 @@ const messagingSlice = createSlice({
       // Update in activeMobileChat
       if (state.activeMobileChat && String(state.activeMobileChat.id) === String(threadId)) {
         editMessageInThread(state.activeMobileChat.messages);
+      }
+
+      if (state.selectedModalThread && state.selectedModalThread.id === threadId) {
+        editMessageInThread(state.selectedModalThread.messages);
       }
     },
 
