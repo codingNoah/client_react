@@ -3,6 +3,7 @@ import { useAppDispatch, useAppSelector } from "@/redux/hook";
 import ChatWindow from "./ChatWindow";
 import ChatView from "./ChatView";
 import MinimizedChatItem from './MinimizedChatItem';
+import InboxModal from "./InboxModal";
 import {
   closeChat,
   minimizeChat,
@@ -32,6 +33,12 @@ const MessagingOverlay: React.FC = () => {
     (state) => state.messaging.newThreadType,
   );
   const minimizedMobileChats = useAppSelector(state => state.messaging.minimizedMobileChats);
+  const inboxModalOpen = useAppSelector(state => state.messaging.inboxModalOpen);
+
+  // Render InboxModal if open (desktop only)
+  if (inboxModalOpen) {
+    return <InboxModal />;
+  }
 
   // Mobile: render NewThreadChatWindow fullscreen if activeMobileNewThreadType is set
   if (isMobile && activeMobileNewThreadType) {

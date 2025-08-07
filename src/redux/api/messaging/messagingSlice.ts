@@ -16,6 +16,8 @@ export interface ChatWindowState {
 interface MessagingState {
   inboxOpen: boolean;
   inboxExpanded: boolean;
+  inboxModalOpen: boolean; // New state for modal mode
+  selectedModalThread: Thread | null; // Track selected thread in modal
   openChats: ChatWindowState[];
   openWindows: Array<{ type: "chat"; id: string } | { type: "new-thread" }>;
   activeMobileChat: Thread | null;
@@ -35,6 +37,8 @@ interface MessagingState {
 const initialState: MessagingState = {
   inboxOpen: false,
   inboxExpanded: false,
+  inboxModalOpen: false,
+  selectedModalThread: null,
   openChats: [],
   openWindows: [],
   activeMobileChat: null,
@@ -69,6 +73,17 @@ const messagingSlice = createSlice({
     },
     toggleInboxExpand(state) {
       state.inboxExpanded = !state.inboxExpanded;
+    },
+    openInboxModal(state) {
+      state.inboxModalOpen = true;
+      state.inboxOpen = false; // Close the popup when opening modal
+    },
+    closeInboxModal(state) {
+      state.inboxModalOpen = false;
+      state.selectedModalThread = null; // Clear selected thread when closing modal
+    },
+    setSelectedModalThread(state, action: PayloadAction<Thread | null>) {
+      state.selectedModalThread = action.payload;
     },
     openChat(
       state,
@@ -459,6 +474,9 @@ export const {
   expandInbox,
   minimizeInbox,
   toggleInboxExpand,
+  openInboxModal,
+  closeInboxModal,
+  setSelectedModalThread,
   openChat,
   closeChat,
   focusChat,
