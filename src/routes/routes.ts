@@ -17,6 +17,7 @@ import { ProfilePage } from "@/pages/ProfilePage";
 import NetworkingPage from "@/pages/NetworkPage";
 import { NotificationSettings } from "@/modules/setting/Tabs/NotificationSetting";
 import { UserProfilePage } from "@/pages/UserProfilePage";
+import ReportsSlidePage from "@/pages/ReportsPage";
 
 export const router = createBrowserRouter([
   {
@@ -61,6 +62,10 @@ export const router = createBrowserRouter([
       {
         path: "/rei-directory",
         Component: ReiDirectoryPage,
+      },
+      {
+        path: "/reports",
+        Component: ReportsSlidePage,
       },
       {
         path: "/network",

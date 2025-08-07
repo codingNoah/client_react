@@ -5,6 +5,7 @@ import messagingReducer from "./api/messaging/messagingSlice";
 import { messagingApi } from "./api/messaging/messagingApi";
 import { baseApi } from "./api/baseApi";
 import { resetApiOnLogoutMiddleware } from "./middleware/resetApiOnLogout"; // Adjust path as needed
+import reportsReducer from "./api/reports/reportsSlice";
 
 export const store = configureStore({
   reducer: {
@@ -13,6 +14,7 @@ export const store = configureStore({
     auth: authReducer,
     messaging: messagingReducer,
     [messagingApi.reducerPath]: messagingApi.reducer,
+    reports: reportsReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat([
