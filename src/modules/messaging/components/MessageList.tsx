@@ -10,6 +10,7 @@ interface MessageListProps {
   hasMore: boolean;
   isLoading: boolean;
   isError: boolean;
+  selectedThreadId?: string | number;
 }
 
 const MessageList: React.FC<MessageListProps> = ({
@@ -19,6 +20,7 @@ const MessageList: React.FC<MessageListProps> = ({
   hasMore,
   isLoading,
   isError,
+  selectedThreadId,
 }) => {
   // Fix for mobile scroll: use min-h-0 on flex parent, and avoid h-full on mobile
   // h-[45rem] for desktop, min-h-0 and flex-1 for mobile
@@ -61,6 +63,7 @@ const MessageList: React.FC<MessageListProps> = ({
                 key={thread.id ? `thread-${thread.id}` : `thread-idx-${idx}`}
                 {...thread}
                 onClick={onThreadClick ? () => onThreadClick(thread) : undefined}
+                selected={selectedThreadId === thread.id}
               />
             ))}
           </div>

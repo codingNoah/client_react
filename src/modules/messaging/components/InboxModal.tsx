@@ -141,6 +141,7 @@ export const InboxModal: React.FC<InboxModalProps> = () => {
             hasMore={hasMore}
             isLoading={isLoading || isLoadingMore}
             isError={isError}
+            selectedThreadId={selectedModalThread?.id}
           />
         </>
       ),
@@ -173,6 +174,7 @@ export const InboxModal: React.FC<InboxModalProps> = () => {
             hasMore={hasMore}
             isLoading={isLoading || isLoadingMore}
             isError={isError}
+            selectedThreadId={selectedModalThread?.id}
           />
         </>
       ),
