@@ -4,7 +4,9 @@ import TabNavigation from "@/components/shared/TabNavigation";
 import MessageList from "./MessageList";
 import ChatView from "./ChatView";
 import MessageStart from "@/assets/images/edit.svg?react";
+import SearchIcon from "@/assets/images/search_icon.svg?react";
 import ReiIcon from "@/assets/images/homedipo_icon.svg?react";
+import ReiLogo from "@/assets/rei_logo.svg?react";
 import type { Thread } from "@/modules/messaging/types/thread";
 import {
   closeInboxModal,
@@ -55,6 +57,7 @@ export const InboxModal: React.FC<InboxModalProps> = () => {
   // Convert chat summaries to threads
   const threads = chatSummaries.map(mapChatSummaryToThread);
 
+  console.log("Here threads from inbox modal", threads);
   const fetchMoreData = () => {
     if (hasMore && !isLoading && !isLoadingMore) {
       loadMoreChatSummaries();
@@ -106,29 +109,73 @@ export const InboxModal: React.FC<InboxModalProps> = () => {
     return () => document.removeEventListener("mousedown", handleClick);
   }, []);
 
-  // Filter threads based on search query
-  const filteredThreads = threads.filter((thread) => {
-    if (!searchQuery) return true;
-    const searchLower = searchQuery.toLowerCase();
-    return (
-      thread.names.toLowerCase().includes(searchLower) ||
-      thread.lastMessage?.toLowerCase().includes(searchLower)
-    );
-  });
-
-  const generalThreads = filteredThreads.filter((thread) => thread.type === "general");
-  const propertyThreads = filteredThreads.filter((thread) => thread.type === "property");
+  const generalThreads = threads
+  const propertyThreads = threads
 
   const tabs = [
     {
       value: "general",
-      label: `General Messages`,
-      count: generalCount,
+      label: "General Messages",
+      badge: generalCount,
+      content: (
+        <>
+          <div className="bg-card px-[1rem] pt-[0.5rem]">
+            <div className="bg-input border-border flex items-center rounded-lg border px-[0.75rem] py-[0.5rem]">
+              <span className="mr-[0.5rem]">
+                <ReiIcon className="h-[1.25rem] w-[1.25rem]" />
+              </span>
+              <input
+                type="text"
+                placeholder="Search Messages..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="placeholder:text-muted-foreground flex-1 border-0 bg-transparent text-sm outline-none"
+              />
+              <SearchIcon className="text-muted-foreground ml-[0.5rem] h-[1.25rem] w-[1.25rem] dark:stroke-white" />
+            </div>
+          </div>
+          <MessageList
+            threads={generalThreads}
+            onThreadClick={handleThreadClick}
+            fetchMoreData={fetchMoreData}
+            hasMore={hasMore}
+            isLoading={isLoading || isLoadingMore}
+            isError={isError}
+          />
+        </>
+      ),
     },
     {
       value: "property",
-      label: `Property Threads`,
-      count: propertyCount,
+      label: "Property Threads",
+      badge: propertyCount,
+      content: (
+        <>
+          <div className="bg-card px-[1rem] pt-[0.5rem]">
+            <div className="bg-input border-border flex items-center rounded-lg border px-[0.75rem] py-[0.5rem]">
+              <span className="mr-[0.5rem]">
+                <ReiIcon className="h-[1.25rem] w-[1.25rem]" />
+              </span>
+              <input
+                type="text"
+                placeholder="Search Property Threads..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="placeholder:text-muted-foreground flex-1 border-0 bg-transparent text-sm outline-none"
+              />
+              <SearchIcon className="text-muted-foreground ml-[0.5rem] h-[1.25rem] w-[1.25rem] dark:stroke-white" />
+            </div>
+          </div>
+          <MessageList
+            threads={propertyThreads}
+            onThreadClick={handleThreadClick}
+            fetchMoreData={fetchMoreData}
+            hasMore={hasMore}
+            isLoading={isLoading || isLoadingMore}
+            isError={isError}
+          />
+        </>
+      ),
     },
   ];
 
@@ -140,7 +187,6 @@ export const InboxModal: React.FC<InboxModalProps> = () => {
             side="right" 
             className="p-0 !max-w-[62vw] [&>button]:hidden"
           >
-
             {/* Content - Split Layout */}
             <div className="flex h-full">
               {/* Left Panel - Chat View or Placeholder (2/3 width) */}
@@ -158,7 +204,7 @@ export const InboxModal: React.FC<InboxModalProps> = () => {
                   <div className="flex-1 flex items-center justify-center bg-muted/20">
                     <div className="text-center">
                       <div className="mb-4">
-                        <ReiIcon className="h-16 w-16 mx-auto text-muted-foreground" />
+                        <ReiLogo className="h-16 w-44 mx-auto text-muted-foreground" />
                       </div>
                       <h3 className="text-lg font-semibold text-foreground mb-2">
                         No messages yet!
@@ -172,55 +218,40 @@ export const InboxModal: React.FC<InboxModalProps> = () => {
               </div>
 
               {/* Right Panel - Inbox (1/3 width) */}
-              <div className="w-1/3 border-l border-border flex flex-col">
-                {/* Tabs */}
-                <div className="border-border border-b px-4">
-                  <TabNavigation
-                    tabs={tabs}
-                    value={activeTab}
-                    onChange={(val) => setActiveTab(val as "general" | "property")}
-                    className="w-full"
-                    actions={
-                      <>
-                        <div className="relative">
-                          <button
-                            ref={starterBtnRef}
-                            className="hover:bg-accent rounded transition-colors p-2"
-                            aria-label="Start new message"
-                            onClick={() => setShowThreadTypePopover((v) => !v)}
-                          >
-                            <MessageStart className="h-5 w-5 dark:stroke-white" />
-                          </button>
-                          {showThreadTypePopover && (
-                            <div ref={popoverRef} className="absolute right-0 top-full z-50 mt-2">
-                              <StartThreadTypePopover
-                                onSelect={(type) => {
-                                  dispatch(setNewThreadType(type));
-                                  dispatch(openNewThreadWindow());
-                                  setShowThreadTypePopover(false);
-                                  dispatch(closeInboxModal());
-                                }}
-                                onClose={() => setShowThreadTypePopover(false)}
-                              />
-                            </div>
-                          )}
-                        </div>
-                      </>
-                    }
-                  />
-                </div>
-
-                {/* Message List */}
-                <div className="flex-1 overflow-hidden">
-                  <MessageList
-                    threads={activeTab === "general" ? generalThreads : propertyThreads}
-                    onThreadClick={handleThreadClick}
-                    fetchMoreData={fetchMoreData}
-                    hasMore={hasMore}
-                    isLoading={isLoading}
-                    isError={isError}
-                  />
-                </div>
+              <div className="w-1/3 border-l bg-card border-border flex flex-col">
+                <TabNavigation
+                  tabs={tabs}
+                  value={activeTab}
+                  onChange={(val) => setActiveTab(val as "general" | "property")}
+                  className="w-full"
+                  actions={
+                    <>
+                      <div className="relative">
+                        <button
+                          ref={starterBtnRef}
+                          className="hover:bg-accent rounded transition-colors p-2"
+                          aria-label="Start new message"
+                          onClick={() => setShowThreadTypePopover((v) => !v)}
+                        >
+                          <MessageStart className="h-5 w-5 dark:stroke-white" />
+                        </button>
+                        {showThreadTypePopover && (
+                          <div ref={popoverRef} className="absolute right-0 top-full z-50 mt-2">
+                            <StartThreadTypePopover
+                              onSelect={(type) => {
+                                dispatch(setNewThreadType(type));
+                                dispatch(openNewThreadWindow());
+                                setShowThreadTypePopover(false);
+                                dispatch(closeInboxModal());
+                              }}
+                              onClose={() => setShowThreadTypePopover(false)}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  }
+                />
               </div>
             </div>
           </SheetContent>
