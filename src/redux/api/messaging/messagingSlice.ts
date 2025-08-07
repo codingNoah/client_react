@@ -173,13 +173,20 @@ const messagingSlice = createSlice({
           state.activeMobileChat.messages = [];
         state.activeMobileChat.messages.unshift(message);
       }
+      // Update selectedModalThread (InboxModal)
+      if (state.selectedModalThread && state.selectedModalThread.id === threadId) {
+        if (!state.selectedModalThread.messages) state.selectedModalThread.messages = [];
+        state.selectedModalThread.messages.unshift(message);
+      }
 
       // Always re-sort the entire list after any modification
       const openChat = state.openChats.find(c => String(c.thread.id) === String(threadId));
       if (openChat) {
         openChat.thread.messages = sortMessagesChronologically(openChat.thread.messages);
-      } else if (state.activeMobileChat) {
+      } else if (state.activeMobileChat && state.activeMobileChat.id === threadId) {
         state.activeMobileChat.messages = sortMessagesChronologically(state.activeMobileChat.messages);
+      } else if (state.selectedModalThread && state.selectedModalThread.id === threadId) {
+        state.selectedModalThread.messages = sortMessagesChronologically(state.selectedModalThread.messages);
       }
       
     },
@@ -272,6 +279,11 @@ const messagingSlice = createSlice({
       if (state.activeMobileChat && state.activeMobileChat.id === threadId) {
         state.activeMobileChat.messages = sortMessagesChronologically(messages); 
       }
+
+      // Handle selectedModalThread (InboxModal case)
+      if (state.selectedModalThread && state.selectedModalThread.id === threadId) {
+        state.selectedModalThread.messages = sortMessagesChronologically(messages);
+      }
     },
 
     clearMessagesForThread(state, action: PayloadAction<{ threadId: string | number }>) {
@@ -282,6 +294,10 @@ const messagingSlice = createSlice({
         }
         if (state.activeMobileChat?.id === threadId) {
             state.activeMobileChat.messages = [];
+        }
+        // Handle selectedModalThread (InboxModal case)
+        if (state.selectedModalThread?.id === threadId) {
+            state.selectedModalThread.messages = [];
         }
     },
     userTyping(state, action: PayloadAction<{ chatId: string; senderId: string; chatType: string }>) {

@@ -77,9 +77,13 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
   useEffect(() => {
     loadMessages(null);
     return () => {
-      dispatch(clearMessagesForThread({ threadId: thread.id }));
+      // Only clear messages if this is not in InboxModal context
+      // InboxModal manages its own message state
+      if (!isChatWindow) {
+        dispatch(clearMessagesForThread({ threadId: thread.id }));
+      }
     };
-  }, [thread.id]); 
+  }, [thread.id, isChatWindow]);
 
   const messages = useSelector((state: RootState) => {
     const openChat = state.messaging.openChats.find(c => c.thread.id === thread.id);
@@ -90,6 +94,12 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
     const mobileChat = state.messaging.activeMobileChat;
     if (mobileChat && mobileChat.id === thread.id) {
       return mobileChat.messages ?? [];
+    }
+
+    // Check for selectedModalThread (InboxModal case)
+    const selectedModalThread = state.messaging.selectedModalThread;
+    if (selectedModalThread && selectedModalThread.id === thread.id) {
+      return selectedModalThread.messages ?? [];
     }
     
     return []; 
