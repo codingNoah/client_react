@@ -14,6 +14,7 @@ interface CanvasEditorProps {
   onElementDelete: (elementId: string) => void;
   zoom: number;
   settings: SlideSettings;
+  containerSize: { width: number; height: number };
   onMouseMove?: (position: { x: number; y: number }) => void;
   onStageSizeChange?: (size: { width: number; height: number }) => void;
   onBaseScaleChange?: (baseScale: number) => void;
@@ -28,6 +29,7 @@ export function CanvasEditor({
   onElementDelete,
   zoom,
   settings,
+  containerSize,
   onMouseMove,
   onStageSizeChange,
   onBaseScaleChange,
@@ -37,80 +39,106 @@ export function CanvasEditor({
   const stageRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
-  const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
   const [baseScale, setBaseScale] = useState(1);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 
-  const slideWidth = 1920;
-  const slideHeight = 1080;
-
-  useEffect(() => {
-    const updateStageSize = () => {
-      const container = containerRef.current;
-      if (container) {
-        const containerRect = container.getBoundingClientRect();
-        
-        setContainerSize({ width: containerRect.width, height: containerRect.height });
-        
-        const stageWidth = containerRect.width;
-        const stageHeight = containerRect.height;
-        
-        const contentWidth = stageWidth * 0.9;
-        const contentHeight = stageHeight * 0.9;
-        
-        const scaleX = contentWidth / slideWidth;
-        const scaleY = contentHeight / slideHeight;
-        const calculatedBaseScale = Math.min(scaleX, scaleY);
-        
-        const newStageSize = {
-          width: stageWidth,
-          height: stageHeight,
-        };
-        
-        setBaseScale(calculatedBaseScale);
-        setStageSize(newStageSize);
-        onStageSizeChange?.(newStageSize);
-        onBaseScaleChange?.(calculatedBaseScale);
-        
-        // Calculate and pass content position
-        const actualContentX = (containerRect.width - slideWidth * calculatedBaseScale * zoom) / 2;
-        const actualContentY = (containerRect.height - slideHeight * calculatedBaseScale * zoom) / 2;
-        const actualContentWidth = slideWidth * calculatedBaseScale * zoom;
-        const actualContentHeight = slideHeight * calculatedBaseScale * zoom;
-        
-        onContentPositionChange?.({
-          x: actualContentX,
-          y: actualContentY,
-          width: actualContentWidth,
-          height: actualContentHeight
-        });
+  // Calculate slide dimensions based on container size
+  // Use 16:9 aspect ratio but scale appropriately for smaller screens
+  const getSlideDimensions = () => {
+    const containerWidth = containerSize.width;
+    const containerHeight = containerSize.height;
+    
+    // Calculate the available space (90% of container)
+    const availableWidth = containerWidth * 0.9;
+    const availableHeight = containerHeight * 0.9;
+    
+    // For very small screens (like 1366x768), use a more aggressive approach
+    if (containerWidth < 1200 || containerHeight < 800) {
+      // Use 95% of available space for very small screens
+      const verySmallWidth = availableWidth * 0.95;
+      const verySmallHeight = availableHeight * 0.95;
+      
+      const aspectRatio = 16 / 9;
+      let slideWidth, slideHeight;
+      
+      if (verySmallWidth / aspectRatio <= verySmallHeight) {
+        slideWidth = verySmallWidth;
+        slideHeight = verySmallWidth / aspectRatio;
+      } else {
+        slideHeight = verySmallHeight;
+        slideWidth = verySmallHeight * aspectRatio;
       }
-    };
-
-    const timer = setTimeout(updateStageSize, 0);
-    window.addEventListener('resize', updateStageSize);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener('resize', updateStageSize);
-    };
-  }, [slideWidth, slideHeight, onStageSizeChange]);
-
-  useEffect(() => {
-    console.log('Container Size:', containerSize);
-    console.log('Stage Size:', stageSize);
-    console.log('Base Scale:', baseScale);
-    console.log('Zoom:', zoom);
-  }, [containerSize, stageSize, baseScale, zoom]);
+      
+      return { width: slideWidth, height: slideHeight };
+    }
+    
+    // For smaller screens, use the available space directly
+    if (containerWidth < 1500 || containerHeight < 1000) {
+      const aspectRatio = 16 / 9;
+      
+      let slideWidth, slideHeight;
+      if (availableWidth / aspectRatio <= availableHeight) {
+        // Width is the limiting factor
+        slideWidth = availableWidth;
+        slideHeight = availableWidth / aspectRatio;
+      } else {
+        // Height is the limiting factor
+        slideHeight = availableHeight;
+        slideWidth = availableHeight * aspectRatio;
+      }
+      
+      return { width: slideWidth, height: slideHeight };
+    }
+    
+    // For larger screens, use standard 1920x1080 but ensure it fits
+    const maxSlideWidth = Math.min(1920, availableWidth);
+    const maxSlideHeight = Math.min(1080, availableHeight);
+    
+    const aspectRatio = 16 / 9;
+    let slideWidth, slideHeight;
+    
+    if (maxSlideWidth / aspectRatio <= maxSlideHeight) {
+      slideWidth = maxSlideWidth;
+      slideHeight = maxSlideWidth / aspectRatio;
+    } else {
+      slideHeight = maxSlideHeight;
+      slideWidth = maxSlideHeight * aspectRatio;
+    }
+    
+    return { width: slideWidth, height: slideHeight };
+  };
+  
+  const { width: slideWidth, height: slideHeight } = getSlideDimensions();
 
   useEffect(() => {
     if (containerSize.width > 0 && containerSize.height > 0) {
-      setStageSize(prev => ({ ...prev }));
+      const stageWidth = containerSize.width;
+      const stageHeight = containerSize.height;
       
-      // Recalculate content position when zoom changes
-      const actualContentX = (containerSize.width - slideWidth * baseScale * zoom) / 2;
-      const actualContentY = (containerSize.height - slideHeight * baseScale * zoom) / 2;
-      const actualContentWidth = slideWidth * baseScale * zoom;
-      const actualContentHeight = slideHeight * baseScale * zoom;
+      // For smaller screens where slide dimensions are already optimized
+      // the baseScale should be 1 since the slide is sized to fit the available space
+      const isVerySmallScreen = containerSize.width < 1200 || containerSize.height < 800;
+      const isSmallScreen = containerSize.width < 1500 || containerSize.height < 1000;
+      const calculatedBaseScale = (isVerySmallScreen || isSmallScreen) ? 1 : Math.min(
+        (stageWidth * 0.9) / slideWidth,
+        (stageHeight * 0.9) / slideHeight
+      );
+      
+      const newStageSize = {
+        width: stageWidth,
+        height: stageHeight,
+      };
+      
+      setBaseScale(calculatedBaseScale);
+      setStageSize(newStageSize);
+      onStageSizeChange?.(newStageSize);
+      onBaseScaleChange?.(calculatedBaseScale);
+      
+      // Calculate actual content position and size
+      const actualContentWidth = slideWidth * calculatedBaseScale * zoom;
+      const actualContentHeight = slideHeight * calculatedBaseScale * zoom;
+      const actualContentX = (containerSize.width - actualContentWidth) / 2;
+      const actualContentY = (containerSize.height - actualContentHeight) / 2;
       
       onContentPositionChange?.({
         x: actualContentX,
@@ -119,7 +147,33 @@ export function CanvasEditor({
         height: actualContentHeight
       });
     }
-  }, [zoom, containerSize, baseScale, slideWidth, slideHeight, onContentPositionChange]);
+  }, [containerSize, slideWidth, slideHeight, zoom, onStageSizeChange, onBaseScaleChange, onContentPositionChange]);
+
+  useEffect(() => {
+    console.log('=== DEBUG INFO ===');
+    console.log('Container Size:', containerSize);
+    console.log('Available Space (90%):', {
+      width: containerSize.width * 0.9,
+      height: containerSize.height * 0.9
+    });
+    console.log('Slide Dimensions:', { width: slideWidth, height: slideHeight });
+    console.log('Is Very Small Screen:', containerSize.width < 1200 || containerSize.height < 800);
+    console.log('Is Small Screen:', containerSize.width < 1500 || containerSize.height < 1000);
+    console.log('Stage Size:', stageSize);
+    console.log('Base Scale:', baseScale);
+    console.log('Zoom:', zoom);
+    console.log('Calculated Content Area:', {
+      width: slideWidth * baseScale * zoom,
+      height: slideHeight * baseScale * zoom
+    });
+    console.log('Content Position:', {
+      x: (containerSize.width - slideWidth * baseScale * zoom) / 2,
+      y: (containerSize.height - slideHeight * baseScale * zoom) / 2
+    });
+    console.log('==================');
+  }, [containerSize, stageSize, baseScale, zoom, slideWidth, slideHeight]);
+
+
 
   const handleStageClick = useCallback((e: any) => {
     if (e.target === e.target.getStage()) {

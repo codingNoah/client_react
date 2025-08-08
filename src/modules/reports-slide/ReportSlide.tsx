@@ -57,13 +57,19 @@ export default function ReportSlide() {
     const updateContainerSize = () => {
       if (containerRef.current) {
         const rect = containerRef.current.getBoundingClientRect();
+        console.log('ReportSlide - Container Rect:', rect);
+        console.log('ReportSlide - Window Size:', { width: window.innerWidth, height: window.innerHeight });
+        console.log('ReportSlide - Sidebar Collapsed:', isCollapsed);
         setContainerSize({ width: rect.width, height: rect.height });
       }
     };
 
-    const timer = setTimeout(updateContainerSize, 100);
-    
+    // Immediate update
     updateContainerSize();
+    
+    // Delayed update to ensure DOM has fully updated after sidebar state change
+    const timer = setTimeout(updateContainerSize, 150);
+    
     window.addEventListener('resize', updateContainerSize);
     return () => {
       clearTimeout(timer);
@@ -119,6 +125,7 @@ export default function ReportSlide() {
               onElementDelete={deleteElement}
               zoom={settings.zoom}
               settings={settings}
+              containerSize={containerSize}
               onMouseMove={setMousePosition}
               onStageSizeChange={setStageSize}
               onBaseScaleChange={setBaseScale}
