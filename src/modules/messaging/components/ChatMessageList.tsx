@@ -28,10 +28,10 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatW
       <InfiniteScroll
         dataLength={chatMessages.length} 
         next={onLoadMore!}
-        style={{ display: 'flex', flexDirection: 'column-reverse', minHeight: '20rem' }}
+        style={{ display: 'flex', flexDirection: 'column-reverse', minHeight: '20rem', overflowY: 'hidden' }}
         inverse={true}
         hasMore={hasMore!}
-        loader={isLoading ? <div className="text-center text-muted-foreground py-2">Loading...</div> : null}
+        loader={<div className="text-center text-muted-foreground py-2">Loading...</div>}
         scrollableTarget={scrollContainerId}
         endMessage={
           <p className="text-center text-xs text-muted-foreground py-4">

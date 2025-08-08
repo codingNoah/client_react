@@ -328,7 +328,7 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
         onBack={onBack}
         onMinimize={onMinimize}
       />
-      <div className="flex-1 min-h-0 overflow-y-auto">
+      <div className="flex-1 min-h-0">
         <ChatMessageList
           isChatWindow={isChatWindow}
           chatMessages={messages}
