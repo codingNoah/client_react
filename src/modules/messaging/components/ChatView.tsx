@@ -370,13 +370,16 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
             <button
               type="button"
               onClick={() => {
+                const anchor = document.getElementById(`latest-anchor-${thread.id}`);
+                if (anchor) {
+                  anchor.scrollIntoView({ behavior: 'smooth', block: 'end' });
+                  return;
+                }
+                // Fallback: manipulate scrollable container
                 const container = document.getElementById(`scrollableDiv-${thread.id}`);
                 if (!container) return;
-                const nearBottom = container.scrollTop <= 4;
-                if (!nearBottom) container.scrollTop = container.scrollHeight;
-                requestAnimationFrame(() => {
-                  if (container.scrollTop > 4) container.scrollTop = 0;
-                });
+                // Inverse + column-reverse: bottom corresponds to scrollTop ~ 0
+                container.scrollTop = 0;
               }}
               className="absolute bottom-4 right-3 rounded-full bg-primary text-primary-foreground shadow-md px-3 py-2 text-xs font-semibold hover:brightness-110 transition"
               aria-label={`Jump to latest. ${unreadCount} unread`}

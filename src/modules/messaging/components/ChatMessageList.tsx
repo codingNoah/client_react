@@ -86,6 +86,8 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatW
 
         {/* Typing indicator (shows at the bottom) */}
         <TypingMessageIndicator chatId={threadId} />
+        {/* Stable anchor for jumping to latest message */}
+        <div id={`latest-anchor-${threadId}`} />
         </div>
       </InfiniteScroll>
 
