@@ -377,6 +377,12 @@ const messagingSlice = createSlice({
       ) {
         if (!state.activeMobileChat.messages) state.activeMobileChat.messages = [];
         messageList = state.activeMobileChat.messages;
+      } else if (
+        state.selectedModalThread &&
+        String(state.selectedModalThread.id) === String(threadId)
+      ) {
+        if (!state.selectedModalThread.messages) state.selectedModalThread.messages = [];
+        messageList = state.selectedModalThread.messages;
       }
 
       if (messageList) {
@@ -385,12 +391,22 @@ const messagingSlice = createSlice({
         
         const combined = [...messageList, ...uniqueNewMessages]; // Combine old and new
 
-        // Sort the entire combined list
+        // Sort the entire combined list and write back to the correct target
+        const sorted = sortMessagesChronologically(combined);
+
         const chat = state.openChats.find(c => String(c.thread.id) === String(threadId));
         if (chat) {
-          chat.thread.messages = sortMessagesChronologically(combined);
-        } else if (state.activeMobileChat) {
-          state.activeMobileChat.messages = sortMessagesChronologically(combined);
+          chat.thread.messages = sorted;
+        } else if (
+          state.activeMobileChat &&
+          String(state.activeMobileChat.id) === String(threadId)
+        ) {
+          state.activeMobileChat.messages = sorted;
+        } else if (
+          state.selectedModalThread &&
+          String(state.selectedModalThread.id) === String(threadId)
+        ) {
+          state.selectedModalThread.messages = sorted;
         }
       }
     },
