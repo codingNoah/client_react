@@ -5,7 +5,7 @@ import ChatInput from "@/modules/messaging/components/ChatInput";
 import MessageActionPanel from "@/modules/messaging/components/MessageActionPanel";
 import { nanoid } from '@reduxjs/toolkit';
 import ChatMessageList from "@/modules/messaging/components/ChatMessageList";
-import { useLazyGetOneToOneChatsQuery, useSendOneToOneMessageMutation, useLazyGetGroupMessagesQuery, useSendGroupMessageMutation, useReplyToMessageMutation, useEditMessageMutation } from "@/redux/api/messaging/messagingApi";
+import { useLazyGetOneToOneChatsQuery, useSendOneToOneMessageMutation, useLazyGetGroupMessagesQuery, useSendGroupMessageMutation, useReplyToMessageMutation, useEditMessageMutation, useGetChatSummariesQuery } from "@/redux/api/messaging/messagingApi";
 import { appendMessageToThread, setMessagesForThread, clearMessagesForThread, prependMessages, updateMessageStatus, editMessage } from "@/redux/api/messaging/messagingSlice";
 import type { RootState } from "@/redux/store";
 import type { Thread } from "@/modules/messaging/types/thread";
@@ -107,6 +107,29 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
     
     return []; 
   });
+
+  // Pull unread count from chat summaries cache
+  const { data: chatSummariesData } = useGetChatSummariesQuery(
+    { sender: user?.id || '' },
+    { skip: !user?.id }
+  );
+
+  const unreadCount = React.useMemo(() => {
+    if (!chatSummariesData?.result) return 0;
+    const otherId = thread.type === 'one-on-one' ? getOtherIdFromHashPair(user?.id || '', thread.id) : undefined;
+    const summary = chatSummariesData.result.find((item: any) =>
+      'groupId' in item ? item.groupId === String(thread.id) : item.partner === String(otherId)
+    ) as any | undefined;
+    return summary?.unreadCount || 0;
+  }, [chatSummariesData?.result, thread.id, thread.type, user?.id]);
+
+  // Determine the first unread inbound message to scroll to
+  const initialScrollToMessageId = React.useMemo(() => {
+    if (!messages || messages.length === 0 || !user?.id) return undefined;
+    // Messages are sorted chronologically ascending
+    const idx = messages.findIndex(m => m.senderId !== user.id && m.status !== 'read');
+    return idx >= 0 ? messages[idx].messageId : undefined;
+  }, [messages, user?.id]);
 
   // Get reply and edit state for this thread
   const replyToMessage = useSelector((state: RootState) => 
@@ -329,17 +352,39 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
         onMinimize={onMinimize}
       />
       <div className="flex-1 min-h-0">
-        <ChatMessageList
-          isChatWindow={isChatWindow}
-          chatMessages={messages}
-          isLoading={isFetching}
-          hasMore={hasMore}
-          onLoadMore={() => loadMessages(cursor)}
-          threadId={thread.id}
-          threadType={thread.type}
-          isEditing={!!editingMessage}
-          isReplying={!!replyToMessage}
-        />
+        <div className="relative h-full">
+          <ChatMessageList
+            isChatWindow={isChatWindow}
+            chatMessages={messages}
+            isLoading={isFetching}
+            hasMore={hasMore}
+            onLoadMore={() => loadMessages(cursor)}
+            threadId={thread.id}
+            threadType={thread.type}
+            isEditing={!!editingMessage}
+            isReplying={!!replyToMessage}
+            initialScrollToMessageId={initialScrollToMessageId}
+          />
+
+          {unreadCount > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                const container = document.getElementById(`scrollableDiv-${thread.id}`);
+                if (!container) return;
+                const nearBottom = container.scrollTop <= 4;
+                if (!nearBottom) container.scrollTop = container.scrollHeight;
+                requestAnimationFrame(() => {
+                  if (container.scrollTop > 4) container.scrollTop = 0;
+                });
+              }}
+              className="absolute bottom-4 right-3 rounded-full bg-primary text-primary-foreground shadow-md px-3 py-2 text-xs font-semibold hover:brightness-110 transition"
+              aria-label={`Jump to latest. ${unreadCount} unread`}
+            >
+              {unreadCount} new
+            </button>
+          )}
+        </div>
       </div>
       <div className="px-3 py-2">
         <MessageActionPanel threadId={thread.id} />
