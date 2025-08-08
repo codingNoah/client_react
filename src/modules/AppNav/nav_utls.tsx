@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { HomeIcon, SearchCode } from "lucide-react";
+import { HomeIcon, SearchCode,ChartNoAxesCombined } from "lucide-react";
 import HomeDispo from "@/assets/images/homedipo_logo_text.svg";
 import REiDirectory from "@/assets/images/rei_directory_logo_text.svg";
 import Dashboard from "@/assets/images/sidebar_dashboard.svg?react";
@@ -13,13 +13,13 @@ import CRM from "@/assets/images/sidebar_crm.svg?react";
 
 const ReiDirectoryLogo = () => (
   <>
-    <img src={REiDirectory} />
+    <img src={REiDirectory} alt="REI Directory Logo" className="h-6" />
   </>
 );
 
 const HomeDispoLogo = () => (
   <>
-    <img src={HomeDispo} />
+    <img src={HomeDispo} alt="Home Dispo Logo" className="h-6" />
   </>
 );
 
@@ -54,6 +54,11 @@ export const primaryNavLinks: NavLink[] = [
     title: "Feed",
     icon: Feed,
     url: "/feed",
+  },
+  {
+    title: "Reports",
+    icon: ChartNoAxesCombined,
+    url: "/reports",
   },
   {
     title: "Profile",
