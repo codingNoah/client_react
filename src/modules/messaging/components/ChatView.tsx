@@ -37,9 +37,9 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
     ? useLazyGetOneToOneChatsQuery() 
     : useLazyGetGroupMessagesQuery();
 
-  
-  const loadMessages = useCallback(async (currentCursor: typeof cursor) => {
-    if (isFetching || !hasMore) return;
+  const loadMessages = useCallback(async (currentCursor: typeof cursor, isInitialLoad = false) => {
+      
+    if (isFetching || (!hasMore && !isInitialLoad)) return;
 
     const queryArgs = {
       senderId: user?.id || '',
@@ -71,15 +71,22 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
       console.error('Failed to fetch messages:', err);
       setHasMore(false);
     }
-  }, [thread.id, thread.type, triggerGetMessages, dispatch, isFetching, hasMore]);
+  }, [thread.id, thread.type, triggerGetMessages, dispatch, isFetching, hasMore, user?.id]);
   
  
   useEffect(() => {
-    loadMessages(null);
+      
+    setCursor(null);
+    setHasMore(true);
+    
+    loadMessages(null, true);
     return () => {
-      dispatch(clearMessagesForThread({ threadId: thread.id }));
+
+      if (isChatWindow) {
+        dispatch(clearMessagesForThread({ threadId: thread.id }));
+      }
     };
-  }, [thread.id]); 
+  }, [thread.id, isChatWindow, dispatch]);
 
   const messages = useSelector((state: RootState) => {
     const openChat = state.messaging.openChats.find(c => c.thread.id === thread.id);
@@ -90,6 +97,12 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
     const mobileChat = state.messaging.activeMobileChat;
     if (mobileChat && mobileChat.id === thread.id) {
       return mobileChat.messages ?? [];
+    }
+
+    // Check for selectedModalThread (InboxModal case)
+    const selectedModalThread = state.messaging.selectedModalThread;
+    if (selectedModalThread && selectedModalThread.id === thread.id) {
+      return selectedModalThread.messages ?? [];
     }
     
     return []; 
@@ -308,14 +321,14 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
   }, [thread?.id]);
 
   return (
-    <div className={`bg-card flex h-full w-full flex-col ${isMobile ? 'rounded-tl-[1rem] rounded-tr-[1rem]' : ''}`}>
+    <div className={` bg-card flex h-full w-full flex-col ${isMobile ? 'rounded-tl-[1rem] rounded-tr-[1rem]' : ''}  ${isChatWindow ? 'rounded-tr-[1rem] rounded-tl-[1rem]' : ''}`}>
       <ChatViewHeader
         thread={thread}
         isMobile={isMobile}
         onBack={onBack}
         onMinimize={onMinimize}
       />
-      <div id="message-list-scrollable" className="flex-1 min-h-0 overflow-y-auto">
+      <div className="flex-1 min-h-0 overflow-y-auto">
         <ChatMessageList
           isChatWindow={isChatWindow}
           chatMessages={messages}

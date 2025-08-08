@@ -96,6 +96,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                 summary.lastMessage = event.payload.message;
                 summary.lastMessageTimestamp = event.payload.timestamp;
                 summary.lastMessageId = event.payload.messageId;
+                summary.lastMessageStatus = undefined;
                 
                 summary.unreadCount = (summary.unreadCount || 0) + 1;
 

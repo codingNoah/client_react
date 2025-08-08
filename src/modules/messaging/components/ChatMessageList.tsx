@@ -18,9 +18,10 @@ interface ChatMessageListProps {
 
 const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, onLoadMore, hasMore, threadId, threadType = 'one-on-one', isEditing = false, isReplying = false }) => {
   console.log('threadId', threadId);
+  const scrollContainerId = `scrollableDiv-${threadId}`;
   return (
     <div 
-      id="scrollableDiv" 
+      id={scrollContainerId}
       className={`flex w-full flex-col-reverse gap-2 h-full overflow-y-auto px-2 py-4 transition-opacity duration-200 ${(isEditing || isReplying) ? 'opacity-60 pointer-events-none' : ''}`} 
       style={{ scrollbarWidth: 'none' }}
     >
@@ -31,7 +32,7 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatW
         inverse={true}
         hasMore={hasMore!}
         loader={<div className="text-center text-muted-foreground py-2">Loading...</div>}
-        scrollableTarget="scrollableDiv"
+        scrollableTarget={scrollContainerId}
         endMessage={
           <p className="text-center text-xs text-muted-foreground py-4">
             <b>You've reached the beginning of the conversation.</b>
