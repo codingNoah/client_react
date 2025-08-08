@@ -11,6 +11,7 @@ import type { Thread } from "@/modules/messaging/types/thread";
 import { useAppDispatch, useAppSelector } from "@/redux/hook";
 import {
   closeInbox,
+  openInboxModal,
   openNewThreadWindow,
   setNewThreadType,
   setActiveMobileNewThreadType,
@@ -69,6 +70,10 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
   };
   const handleClose = () => {
     dispatch(closeInbox());
+  };
+
+  const handleExpand = () => {
+    dispatch(openInboxModal());
   };
   if (!inboxOpen) return null;
   const tabs = [
@@ -227,7 +232,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
               <button
                 className="hover:bg-accent rounded transition-colors"
                 aria-label={isMobile ? "Close" : "Expand"}
-                onClick={handleClose}
+                onClick={isMobile ? handleClose : handleExpand}
               >
                 {isMobile ? (
                   <svg

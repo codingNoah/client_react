@@ -10,21 +10,29 @@ interface ChatMessageListProps {
   hasMore?: boolean;
   isLoading?: boolean;
   isChatWindow: boolean;
-  threadId: string | number;
+  threadId: string;
+  threadType?: 'one-on-one' | 'general' | 'property';
+  isEditing?: boolean;
+  isReplying?: boolean;
 }
 
-const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, onLoadMore, hasMore, threadId }) => {
+const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, onLoadMore, hasMore, threadId, threadType = 'one-on-one', isEditing = false, isReplying = false }) => {
   console.log('threadId', threadId);
+  const scrollContainerId = `scrollableDiv-${threadId}`;
   return (
-    <div id="scrollableDiv" className="flex w-full flex-col-reverse gap-2 h-full overflow-y-auto px-2 py-4" style={{ scrollbarWidth: 'none' }}>
+    <div 
+      id={scrollContainerId}
+      className={`flex w-full flex-col-reverse gap-2 h-full overflow-y-auto px-2 py-4 transition-opacity duration-200 ${(isEditing || isReplying) ? 'opacity-60 pointer-events-none' : ''}`} 
+      style={{ scrollbarWidth: 'none' }}
+    >
       <InfiniteScroll
         dataLength={chatMessages.length} 
         next={onLoadMore!}
-        style={{ display: 'flex', flexDirection: 'column-reverse' }}
+        style={{ display: 'flex', flexDirection: 'column-reverse', minHeight: '20rem' }}
         inverse={true}
         hasMore={hasMore!}
         loader={<div className="text-center text-muted-foreground py-2">Loading...</div>}
-        scrollableTarget="scrollableDiv"
+        scrollableTarget={scrollContainerId}
         endMessage={
           <p className="text-center text-xs text-muted-foreground py-4">
             <b>You've reached the beginning of the conversation.</b>
@@ -32,9 +40,6 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatW
         }
       >
         <div className='flex flex-col gap-2'>
-         
-         
-          
           {chatMessages.map((msg, idx) => (
             <ChatMessageItem
               key={msg.messageId}
@@ -42,11 +47,12 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatW
               isChatWindow={isChatWindow}
               previousSenderId={idx > 0 ? chatMessages[idx - 1].senderId : undefined}
               threadId={threadId}
+              threadType={threadType}
             />
           ))}
 
         {/* Typing indicator (shows at the bottom) */}
-        <TypingMessageIndicator chatId={String(threadId)} />
+        <TypingMessageIndicator chatId={threadId} />
         </div>
       </InfiniteScroll>
     </div>

@@ -10,6 +10,7 @@ interface MessageListProps {
   hasMore: boolean;
   isLoading: boolean;
   isError: boolean;
+  selectedThreadId?: string | number;
 }
 
 const MessageList: React.FC<MessageListProps> = ({
@@ -19,15 +20,14 @@ const MessageList: React.FC<MessageListProps> = ({
   hasMore,
   isLoading,
   isError,
+  selectedThreadId,
 }) => {
-  // Fix for mobile scroll: use min-h-0 on flex parent, and avoid h-full on mobile
-  // h-[45rem] for desktop, min-h-0 and flex-1 for mobile
-  const isMobile = useIsMobile();
+
   return (
     <div
       id="scrollable-chat-list"
-      className="overflow-y-auto pb-4 md:h-[45rem]"
-      style={{ scrollbarWidth: "none", height: isMobile ? "calc(100vh - 10rem)" : "" }}
+      className="flex-1 min-h-0 overflow-y-auto pb-4"
+      style={{ scrollbarWidth: "none" }}
     >
       <InfiniteScroll
         dataLength={threads.length}
@@ -61,6 +61,7 @@ const MessageList: React.FC<MessageListProps> = ({
                 key={thread.id ? `thread-${thread.id}` : `thread-idx-${idx}`}
                 {...thread}
                 onClick={onThreadClick ? () => onThreadClick(thread) : undefined}
+                selected={selectedThreadId === thread.id}
               />
             ))}
           </div>

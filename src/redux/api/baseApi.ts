@@ -17,6 +17,8 @@ const baseQuery = fetchBaseQuery({
     if (token) {
       // Set the WAPR/Authorization header. The 'Bearer' scheme is standard.
       headers.set("authorization", `Bearer ${token}`);
+      //don't include credentials
+      headers.delete("credentials");
     }
     return headers;
   },

@@ -30,16 +30,16 @@ const sampleUsers = [
     badge: '',
   },
   {
-    id: '1',
-    name: 'Alex Johnson',
+    id: '41bb45c0-1001-704d-4824-0b3f226970a4',
+    name: 'Yenoh Smith',
     avatar: 'https://randomuser.me/api/portraits/men/1.jpg',
     location: 'New York, NY',
     role: 'N/A',
     badge: '',
   },
   {
-    id: '2',
-    name: 'Taylor Lee',
+    id: '91db6560-0081-706a-ebf0-1c448819ed59',
+    name: 'Abzeko Parker',
     avatar: 'https://randomuser.me/api/portraits/men/2.jpg',
     location: 'Scottsdale, AZ',
     role: 'Acquisitions',
@@ -281,6 +281,7 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
               hasMore={hasMoreHistory}
               onLoadMore={loadMoreHistory}
               isLoading={isFetchingHistory}
+              threadId={currentThread?.id || ''}
             />
           </div>
         ) : (

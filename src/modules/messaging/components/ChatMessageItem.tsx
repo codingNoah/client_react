@@ -6,25 +6,45 @@ import ChatMessageStatusIndicator from '@/modules/messaging/components/ChatMessa
 import MessageOptions from '@/modules/messaging/components/MessageOptions';
 import { useIsMobile } from '@/hooks/use-mobile';
 import clsx from 'clsx';
-import { formatTimeForMessageItem } from '@/lib/utils';
+import { formatTimeForMessageItem, concatIdsWithHash } from '@/lib/utils';
 import { useAppSelector, useAppDispatch } from '@/redux/hook';
 import { selectCurrentUser } from '@/redux/api/auth/userSlice';
-import { markMessageAsSeen } from '@/redux/api/messaging/messagingSlice';
+import { 
+  markMessageAsSeen, 
+  setReplyToMessage, 
+  setEditingMessage, 
+  deleteMessage
+} from '@/redux/api/messaging/messagingSlice';
 import { messagingApi } from '@/redux/api/messaging/messagingApi';
 import { useSocket } from '@/context/WebSocketProvider';
+import { 
+  useDeleteMessageMutation, 
+} from '@/redux/api/messaging/messagingApi';
+import { appToast } from '@/lib/appToast';
+import DeletionChoiceComponent from './DeletionChoiceComponent';
+import type { DeletionScope } from './DeletionChoiceComponent';
+import ConfirmationModal from './ConfirmationModal';
+
 
 export interface ChatMessageItemProps {
   chatMessage: ChatMessage;
   isChatWindow: boolean;
   previousSenderId?: string;
-  threadId: string | number;
+  threadId: string;
+  threadType?: 'one-on-one' | 'general' | 'property';
 }
 
 const fallbackAvatar = 'https://randomuser.me/api/portraits/men/32.jpg';
 
 const HOVER_TIMEOUT = 250; // ms
 
-const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWindow, previousSenderId, threadId }) => {
+const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ 
+  chatMessage, 
+  isChatWindow, 
+  previousSenderId, 
+  threadId,
+  threadType = 'one-on-one',
+}) => {
   const dispatch = useAppDispatch();
   const user = useAppSelector(selectCurrentUser);
   const seenMessages = useAppSelector(state => state.messaging.seenMessages);
@@ -38,12 +58,20 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
   const itemRef = useRef<HTMLDivElement>(null);
   const optionsBtnRef = useRef<HTMLDivElement>(null);
   const messageRef = useRef<HTMLDivElement>(null);
-
+  const deletedMessageRef = useRef<HTMLDivElement>(null);
   const [showOptionsBtn, setShowOptionsBtn] = useState(false);
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
   const [optionsDirection, setOptionsDirection] = useState<'left' | 'right'>('right');
   const [isHovered, setIsHovered] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [selectedDeletionScope, setSelectedDeletionScope] = useState<DeletionScope>('for_me');
+  const isExpandedView = !isMobile && !isChatWindow;
+
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // API mutations
+  const [deleteMessageMutation] = useDeleteMessageMutation();
 
   // Message read acknowledgment logic - Intersection Observer with fallback
   useEffect(() => {
@@ -104,8 +132,12 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
           }
         );
 
+        // Always observe both refs, but only one will be present in the DOM at a time
         if (messageRef.current) {
           observer.observe(messageRef.current);
+        }
+        if (deletedMessageRef.current) {
+          observer.observe(deletedMessageRef.current);
         }
       } catch (error) {
         console.warn('Intersection Observer failed, falling back to scroll listener');
@@ -117,8 +149,10 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
       if (!useScrollFallback) return;
 
       scrollHandler = () => {
-        if (messageRef.current && !hasBeenSeen && chatMessage.status !== 'read') {
-          const rect = messageRef.current.getBoundingClientRect();
+        // Try both refs, only one will be present
+        let refToCheck = messageRef.current || deletedMessageRef.current;
+        if (refToCheck && !hasBeenSeen && chatMessage.status !== 'read') {
+          const rect = refToCheck.getBoundingClientRect();
           const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
           
           if (isVisible) {
@@ -186,16 +220,110 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
     setIsOptionsOpen(prev => !prev);
   };
 
-  useEffect(() => {
-    if (!isOptionsOpen) return;
-    function handleClick(e: MouseEvent) {
-      if (itemRef.current && !itemRef.current.contains(e.target as Node)) {
-        setIsOptionsOpen(false);
-      }
+  // Message operation handlers
+  const handleReply = () => {
+    if (!user?.id) return;
+    
+    dispatch(setReplyToMessage({
+      messageId: chatMessage.messageId,
+      content: chatMessage.message,
+      senderId: chatMessage.senderId,
+      threadId
+    }));
+    
+    setIsOptionsOpen(false);
+    // Focus the input after a short delay
+    setTimeout(() => {
+      const input = document.querySelector('textarea[placeholder*="Reply"]') as HTMLTextAreaElement;
+      if (input) input.focus();
+    }, 100);
+  };
+
+  const handleEdit = () => {
+    console.log("edit message", chatMessage.messageId, "is own is", isOwn);
+    if (!isOwn) return;
+    
+    
+    dispatch(setEditingMessage({
+      messageId: chatMessage.messageId,
+      originalContent: chatMessage.message,
+      threadId
+    }));
+    
+    setIsOptionsOpen(false);
+  };
+
+  const handleDelete = () => {
+    if (!isOwn) return;
+    setShowDeleteModal(true);
+    setIsOptionsOpen(false);
+  };
+
+  const handleDeleteConfirm = async (scope: DeletionScope) => {
+    setSelectedDeletionScope(scope);
+    setShowConfirmModal(true);
+  };
+
+  const performDelete = async (scope: DeletionScope) => {
+    try {
+      const chatType = threadType === 'one-on-one' ? 'one_to_one' : 'group';
+      const deleteForEveryone = scope === 'for_everyone';
+      
+      await deleteMessageMutation({
+        messageId: chatMessage.messageId,
+        senderId: user?.id || '',
+        chatId: threadType === 'one-on-one' ? concatIdsWithHash(user?.id || '', threadId) : threadId,
+        chatType,
+        deleteForEveryone
+      }).unwrap();
+
+      // Optimistic update
+      dispatch(deleteMessage({
+        senderId: user?.id || '',
+        messageId: chatMessage.messageId,
+        threadId,
+        deleteForEveryone
+      }));
+
+
+      // Update RTK Query cache to update last message 
+      dispatch(
+        messagingApi.util.updateQueryData(
+          'getChatSummaries',
+          { sender: user?.id || '' },
+          (draft) => {
+            // Find the summary for this thread (one-on-one or group)
+            const summaryIndex = draft.result?.findIndex(item => {
+              // For one-on-one, item.partner is the other user id; for group, item.groupId is the thread id
+              if ('groupId' in item && item.groupId === String(threadId)) return true;
+              if ('partner' in item && threadType === 'one-on-one') {
+                return String(threadId).includes(item.partner);
+              }
+              return false;
+            });
+
+            if (summaryIndex !== undefined && summaryIndex !== -1 && draft.result) {
+              const summary = draft.result[summaryIndex];
+              // If the deleted message was the last message, clear it
+              if (summary.lastMessageId === chatMessage.messageId) {
+                summary.lastMessage = "You deleted this message";
+              }
+            }
+          }
+        )
+      );
+
+      appToast.success(deleteForEveryone ? 'Message deleted for everyone' : 'Message deleted for you');
+    } catch (error) {
+      appToast.error('Failed to delete message');
+      console.error('Delete message error:', error);
     }
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
-  }, [isOptionsOpen]);
+  };
+
+  const handleFinalConfirm = async () => {
+    await performDelete(selectedDeletionScope);
+  };
+
   
   useEffect(() => {
     if (!isMobile || !showOptionsBtn) return;
@@ -230,13 +358,18 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
     };
   }, []);
 
-  if (chatMessage.deletedAt) {
+  // Use the same ref logic for deleted messages as for normal messages
+  if (chatMessage.isDeletedForEveryone || chatMessage.deletedForUsers?.includes(user?.id || '')) {
     return (
       <div className={clsx('flex items-end', alignment, 'relative')} ref={itemRef}>
         {!isOwn && (showAvatar ? <img src={avatarUrl} alt="avatar" className="w-6 h-6 rounded-full mr-2" /> : <div className="w-6 h-6 mr-2" />)}
-        <div className={clsx('flex flex-col max-w-4/5 min-w-1/3')}>
+        <div
+          className={clsx('flex flex-col max-w-4/5 min-w-1/3')}
+          ref={deletedMessageRef}
+          data-message-id={chatMessage.messageId}
+        >
           <div className={clsx('relative shadow-sm break-words bg-surface-2 dark:bg-custom-hsl-233 rounded-[0.75rem] text-card-foreground', isChatWindow ? 'text-[0.875rem]' : 'text-[1rem]', 'pt-2 pb-5 px-3')}>
-            <span className="italic text-xs text-muted-foreground">This message was deleted</span>
+            <span className="italic text-xs text-muted-foreground">{chatMessage.message || "This message was deleted"}</span>
             <div className="flex items-center gap-2 absolute bottom-1 right-3 text-xs text-muted-foreground">
               <span>{formatTimeForMessageItem(chatMessage.timestamp)}</span>
             </div>
@@ -279,6 +412,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
       
       <div 
         ref={messageRef}
+        data-message-id={chatMessage.messageId}
         onClick={() => {
           if (isMobile) {
             setShowOptionsBtn(true);
@@ -288,15 +422,24 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >
-        {chatMessage.repliedTo && (<ChatMessageReplyPreview replyTo={chatMessage.repliedTo} isMobile={isMobile} isChatWindow={isChatWindow} />)}
+        {chatMessage.repliedTo && (
+          <ChatMessageReplyPreview 
+            replyTo={chatMessage.repliedTo} 
+            isMobile={isMobile} 
+            isChatWindow={isChatWindow}
+            chatType={threadType === 'one-on-one' ? 'one_to_one' : 'group'}
+            chatId={threadType === 'one-on-one' ? concatIdsWithHash(user?.id || '', threadId) : threadId}
+          />
+        )}
+        
         <div
           className={clsx(
-            'relative shadow-sm break-words',
+            'relative shadow-sm break-words transition-opacity duration-200',
             chatMessage.attachments && chatMessage.attachments.length > 0
               ? 'p-2 rounded-[0.75rem]'
               : isMobile || isChatWindow
                 ? 'text-[0.875rem] rounded-[1.5rem] px-3 pt-2 pb-1'
-                : 'text-[1rem] rounded-[2.625rem] px-3 pt-2 pb-1',
+                : 'text-[1rem] rounded-[1.5rem] px-3 pt-2 pb-1',
             isOwn ? 'bg-primary text-primary-foreground' : 'bg-custom-hsl-233 text-card-foreground'
           )}
         >
@@ -316,13 +459,16 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
               isOpen={isOptionsOpen}
               onToggle={handleOptionsToggle}
               onClose={() => setIsOptionsOpen(false)}
+              onReply={handleReply}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
             />
           </div>
           
           <ChatMessageAttachmentGrid attachments={chatMessage.attachments || []} />
           
           <div className="relative">
-            <p className="whitespace-pre-wrap">
+            <p className="whitespace-pre-wrap leading-4">
               {chatMessage.message}
               <TimeStamp isVisible={false} />
             </p>
@@ -334,6 +480,30 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ chatMessage, isChatWi
       </div>
       
       {isOwn && (showAvatar ? <img src={avatarUrl} alt="avatar" className="w-6 h-6 rounded-full ml-2" /> : <div className="w-6 h-6 ml-2" />)}
+      
+      <DeletionChoiceComponent
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleDeleteConfirm}
+        title="Delete Message"
+        cancelText="Cancel"
+        confirmText="Delete"
+      />
+      
+      <ConfirmationModal
+        isOpen={showConfirmModal}
+        onClose={() => setShowConfirmModal(false)}
+        onConfirm={handleFinalConfirm}
+        title={selectedDeletionScope === 'for_me' ? "Delete Message for you" : "Delete Message for everyone"}
+        description={
+          selectedDeletionScope === 'for_me' 
+            ? "This message will be deleted for you. Other chat members will still be able to see it."
+            : "This message will be deleted for everyone in the chat. Others may have seen or forwarded it. Deleted messages can still be included in reports."
+        }
+        cancelText="Cancel"
+        confirmText="Delete"
+        variant="destructive"
+      />
     </div>
   );
 };

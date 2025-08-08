@@ -20,8 +20,6 @@ import { cn } from "@/lib/utils"; // Your utility for merging Tailwind classes
 
 import { primaryNavLinks, type NavLink } from "./nav_utls";
 import { Link, useMatch } from "react-router";
-import { Separator } from "@/components/ui/separator";
-import { useIsMobile } from "@/hooks/use-mobile";
 import MobileLogo from "@/assets/images/homedipo_icon.svg";
 import { useSidebar } from "@/context/SidebarContext";
 import { useDispatch, useSelector } from "react-redux";
@@ -51,18 +49,18 @@ export function Sidebar() {
 
   const sidebarContent = (
     <>
-      <div className="flex max-h-[80%] flex-col gap-y-4 overflow-y-auto p-4 pt-2 md:pt-4">
+      <div className="scrollbar-hide flex max-h-[80%] flex-col gap-y-4 overflow-y-auto p-2 pt-2 md:pt-2">
         {/* Header */}
 
         {isMobile && (
           <div className="flex items-center justify-between gap-2">
-            <img src={MobileLogo} alt="Logo" className="h-8 w-auto" />
+            <img src={MobileLogo} alt="Logo" className="h-9 w-auto" />
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setIsMobileSidebarOpen(false)}
             >
-              <X className="h-8 w-8" />
+              <X className="h-9 w-8" />
             </Button>
           </div>
         )}
@@ -99,13 +97,13 @@ export function Sidebar() {
             <Flag className="h-4 w-4" />
             Feedback
           </Button>
-          <Card className="bg-primary/10 w-full">
-            <CardContent className="">
-              <h3 className="font-semibold">Basic Plan</h3>
-              <p className="text-sm">
+          <Card className="bg-primary/10 w-full p-2">
+            <CardContent className="p-0">
+              <h3 className="text-sm font-semibold">Basic Plan</h3>
+              <p className="text-muted-foreground text-[11px]">
                 You are on Free Plan. Consider upgrading
               </p>
-              <div className="mt-4 flex items-center justify-between">
+              <div className="mt-4 flex items-center justify-between text-sm">
                 <Button variant="link" className="p-0 font-semibold">
                   Upgrade Plan
                 </Button>
@@ -156,7 +154,7 @@ export function Sidebar() {
         />
         <div
           className={cn(
-            "bg-card flex h-screen w-72 flex-col justify-between transition-transform duration-300 ease-in-out",
+            "bg-card flex h-screen w-56 flex-col justify-between transition-transform duration-300 ease-in-out",
             isMobileSidebarOpen ? "translate-x-0" : "-translate-x-full",
           )}
         >
@@ -170,7 +168,7 @@ export function Sidebar() {
     <div
       className={cn(
         "bg-card flex h-[calc(100vh-7rem)] flex-col justify-between rounded-lg transition-all duration-300 ease-in-out",
-        isCollapsed ? "w-[88px]" : "w-72",
+        isCollapsed ? "w-[88px]" : "w-56",
       )}
     >
       {sidebarContent}
@@ -254,12 +252,12 @@ function NavItem({
         <Button
           variant="ghost"
           className={cn(
-            "hover:bg-accent hover:text-accent-foreground h-12 w-full justify-start gap-x-4 px-4",
+            "hover:bg-accent hover:text-accent-foreground h-9 w-full justify-start gap-x-4 px-4 text-[13px]",
             isActivePath && activeLinkClasses,
           )}
           asChild
         >
-          <div className="flex h-12 items-center justify-between rounded-lg px-3 pr-3 pl-3">
+          <div className="flex h-9 items-center justify-between rounded-lg px-3 pr-3 pl-3">
             <Link
               to={link.url}
               className={cn(
@@ -272,20 +270,21 @@ function NavItem({
               <span className="flex-1 text-left">{link.title}</span>
             </Link>
             <CollapsibleTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8">
-                {/* This will now work correctly! */}
+              <Button variant="ghost" size="icon" className="h-9 w-8">
                 <ChevronDown className="h-4 w-4 transition-transform duration-200 group-data-[state=open]:rotate-180" />
               </Button>
             </CollapsibleTrigger>
           </div>
         </Button>
         <CollapsibleContent>
-          <div className="mt-2 ml-5 flex flex-col gap-y-1 border-l-2 pl-5">
+          <div className="mt-2 ml-5 flex flex-col gap-y-1 border-l-2 pl-2">
             {link.items.map((item) => (
               <Button
                 key={item.title}
                 variant="ghost"
-                className={cn("h-10 justify-start pl-4 text-slate-600")}
+                className={cn(
+                  "h-9 justify-start pl-4 text-[13px] text-slate-600",
+                )}
                 asChild
               >
                 <Link to={item.url} onClick={handleClick}>
@@ -303,7 +302,7 @@ function NavItem({
     <Button
       variant="ghost"
       className={cn(
-        "hover:bg-accent hover:text-accent-foreground h-12 justify-start gap-x-4 px-4",
+        "hover:bg-accent hover:text-accent-foreground h-9 justify-start gap-x-4 px-4",
         isActivePath && activeLinkClasses,
       )}
       asChild

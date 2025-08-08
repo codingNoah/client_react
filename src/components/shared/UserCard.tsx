@@ -10,6 +10,52 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { cn } from "@/lib/utils"; // Assuming you have a utility for classnames
+
+const sizeConfig = {
+  default: {
+    container: "gap-1",
+    image: "mr-4 size-12",
+    textContainer: "gap-1",
+    name: "text-base",
+    meta: "text-sm",
+    icon: "size-5",
+    hover: {
+      avatar: "size-16",
+      name: "text-sm",
+      meta: "text-xs",
+      icon: "h-4 w-4",
+    },
+  },
+  sm: {
+    container: "gap-1",
+    image: "mr-3 size-10",
+    textContainer: "gap-0.5",
+    name: "text-sm",
+    meta: "text-xs",
+    icon: "size-4",
+    hover: {
+      avatar: "size-14",
+      name: "text-sm",
+      meta: "text-xs",
+      icon: "h-4 w-4",
+    },
+  },
+  xs: {
+    container: "gap-0.5",
+    image: "mr-2 size-8",
+    textContainer: "gap-0.5",
+    name: "text-xs",
+    meta: "text-[11px]",
+    icon: "size-3.5",
+    hover: {
+      avatar: "size-12",
+      name: "text-xs",
+      meta: "text-[11px]",
+      icon: "h-3.5 w-3.5",
+    },
+  },
+};
 
 type Props = {
   userId?: string;
@@ -19,6 +65,7 @@ type Props = {
   profilePicture?: string;
   isNetwork?: boolean;
   enableHover?: boolean;
+  size?: keyof typeof sizeConfig;
 };
 
 export function UserCard({
@@ -29,8 +76,10 @@ export function UserCard({
   profilePicture = DefaultProfile,
   isNetwork = false,
   enableHover = false,
+  size = "default",
 }: Props) {
   const [open, setOpen] = useState(false);
+  const styles = sizeConfig[size];
 
   const {
     data: userDetails,
@@ -40,20 +89,29 @@ export function UserCard({
   } = { data: null, isFetching: true, isError: false, error: null }; // Replace with actual data fetching logic
 
   const triggerContent = (
-    <div className="flex gap-1">
+    <div className={cn("flex", styles.container)}>
       <img
         src={profilePicture}
         alt="Profile"
-        className="mr-4 size-12 cursor-pointer rounded-lg"
+        className={cn(styles.image, "cursor-pointer rounded-lg")}
       />
-      <div className="flex flex-col gap-1">
+      <div className={cn("flex flex-col", styles.textContainer)}>
         <div className="flex items-center gap-2">
-          <span>{name}</span>•
-          <span className="text-muted-foreground text-sm">{connection}</span>
+          <span className={styles.name}>{name}</span>
+          {connection && (
+            <>
+              •
+              <span className={cn("text-muted-foreground", styles.meta)}>
+                {connection}
+              </span>
+            </>
+          )}
         </div>
         <div className="space-x-2">
-          <MapPin className="text-destructive inline-block size-5" />
-          <span className="text-muted-foreground text-sm">
+          <MapPin
+            className={cn("text-destructive inline-block", styles.icon)}
+          />
+          <span className={cn("text-muted-foreground", styles.meta)}>
             {location || "N/A"}
           </span>
         </div>
@@ -99,20 +157,25 @@ export function UserCard({
     return (
       <>
         <div className="flex items-center pt-2">
-          <MapPin className="text-destructive mr-2 h-4 w-4 opacity-70" />
-          <span className="text-muted-foreground text-xs">
+          <MapPin
+            className={cn(
+              "text-destructive mr-2 opacity-70",
+              styles.hover.icon,
+            )}
+          />
+          <span className={cn("text-muted-foreground", styles.hover.meta)}>
             {userDetails?.location || location || "N/A"}
           </span>
         </div>
         <div className="flex items-center pt-1">
-          <Mail className="mr-2 h-4 w-4 opacity-70" />
-          <span className="text-muted-foreground text-xs">
+          <Mail className={cn("mr-2 opacity-70", styles.hover.icon)} />
+          <span className={cn("text-muted-foreground", styles.hover.meta)}>
             {userDetails?.showEmail ? userDetails.email || "N/A" : "Hidden"}
           </span>
         </div>
         <div className="flex items-center pt-1">
-          <Phone className="mr-2 h-4 w-4 opacity-70" />
-          <span className="text-muted-foreground text-xs">
+          <Phone className={cn("mr-2 opacity-70", styles.hover.icon)} />
+          <span className={cn("text-muted-foreground", styles.hover.meta)}>
             {userDetails?.showPhone ? userDetails.phone || "N/A" : "Hidden"}
           </span>
         </div>
@@ -141,7 +204,7 @@ export function UserCard({
 
         <div className="flex flex-col gap-4">
           <div className="flex justify-between space-x-4">
-            <Avatar className="size-16 rounded-lg">
+            <Avatar className={cn(styles.hover.avatar, "rounded-lg")}>
               {isFetching ? (
                 <Skeleton className="h-full w-full rounded-lg" />
               ) : (
@@ -155,7 +218,7 @@ export function UserCard({
             </Avatar>
 
             <div className="flex-1 space-y-1">
-              <h4 className="text-sm font-semibold">
+              <h4 className={cn("font-semibold", styles.hover.name)}>
                 {name}
                 {isFetching && (
                   <Skeleton className="ml-2 inline-block h-3 w-20 align-middle" />
@@ -176,12 +239,12 @@ export function UserCard({
                 <Skeleton className="h-4 w-full" />
               ) : isNetwork ? (
                 <>
-                  <Mail className="mr-2 h-4 w-4" />
+                  <Mail className={cn("mr-2", styles.hover.icon)} />
                   Message
                 </>
               ) : (
                 <>
-                  <UserPlus className="mr-2 h-4 w-4" /> Connect
+                  <UserPlus className={cn("mr-2", styles.hover.icon)} /> Connect
                 </>
               )}
             </Button>
@@ -194,7 +257,7 @@ export function UserCard({
                 <Skeleton className="h-4 w-full" />
               ) : (
                 <>
-                  <Eye className="mr-2 h-4 w-4" /> View Profile
+                  <Eye className={cn("mr-2", styles.hover.icon)} /> View Profile
                 </>
               )}
             </Button>

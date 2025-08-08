@@ -44,6 +44,7 @@ export type ChatSummaryListItem =
       partner: string;
       lastMessage: string;
       lastMessageTimestamp: number;
+      lastMessageId: string;
       lastMessageStatus?: ChatMessageStatus;
       unreadCount: number;
       presence?: Presence;
@@ -54,6 +55,8 @@ export type ChatSummaryListItem =
       groupId: string;
       lastMessage: string;
       lastMessageTimestamp: number;
+      lastMessageId: string;
+      lastMessageStatus?: ChatMessageStatus;
       unreadCount: number;
       isGroup: true;
       groupDetails: GroupDetails;

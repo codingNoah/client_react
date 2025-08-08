@@ -7,6 +7,7 @@ import type { ChatMessageStatus } from "@/modules/messaging/types/chatMessage";
 
 export interface MessageListItemProps extends Thread {
   onClick?: () => void;
+  selected?: boolean;
 }
 
 const MessageListItem: React.FC<MessageListItemProps> = ({
@@ -19,10 +20,13 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
   unreadCount,
   type,
   onClick,
+  selected = false,
 }) => {
   return (
     <div
-      className="hover:bg-accent bg-card text-card-foreground flex cursor-pointer items-center gap-3 px-4 py-3"
+      className={`hover:bg-accent text-card-foreground flex cursor-pointer items-center gap-3 px-4 py-3 ${
+        selected ? '!bg-accent' : 'bg-card'
+      }`}
       onClick={onClick}
       aria-label={`${type} - ${names} message summary`}
     >
@@ -48,7 +52,7 @@ const MessageListItem: React.FC<MessageListItemProps> = ({
       {/* Time & Unread */}
       <div className="flex min-w-[60px] flex-col items-end">
         <span className="flex items-center gap-1">
-          <ChatMessageStatusIndicator className="text-muted-foreground" status={lastMessageStatus as ChatMessageStatus} />
+          <ChatMessageStatusIndicator className="text-muted-foreground mb-1" status={lastMessageStatus as ChatMessageStatus} />
           <span className="text-muted-foreground mb-1 text-xs">
             {formatTime(timestamp)}
           </span>
