@@ -17,6 +17,8 @@ import { ProfilePage } from "@/pages/ProfilePage";
 import NetworkingPage from "@/pages/NetworkPage";
 import { NotificationSettings } from "@/modules/setting/Tabs/NotificationSetting";
 import { UserProfilePage } from "@/pages/UserProfilePage";
+
+import ReportsSlidePage from "@/pages/ReportsPage";
 import { PropertyViewLayout } from "@/modules/properties-view/PropertyViewLayout";
 import PropertyBase from "@/modules/properties-view/Pages/PropertyBase";
 import DraftProperties from "@/modules/properties-view/Pages/DraftProperties";
@@ -64,6 +66,10 @@ export const router = createBrowserRouter([
       {
         path: "/rei-directory",
         Component: ReiDirectoryPage,
+      },
+      {
+        path: "/reports",
+        Component: ReportsSlidePage,
       },
       {
         path: "/network",
