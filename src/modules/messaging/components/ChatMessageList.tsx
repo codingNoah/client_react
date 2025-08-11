@@ -14,24 +14,57 @@ interface ChatMessageListProps {
   threadType?: 'one-on-one' | 'general' | 'property';
   isEditing?: boolean;
   isReplying?: boolean;
+  initialScrollToMessageId?: string;
 }
 
-const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, onLoadMore, hasMore, threadId, threadType = 'one-on-one', isEditing = false, isReplying = false }) => {
+const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, onLoadMore, hasMore, isLoading = false, threadId, threadType = 'one-on-one', isEditing = false, isReplying = false, initialScrollToMessageId }) => {
   console.log('threadId', threadId);
   const scrollContainerId = `scrollableDiv-${threadId}`;
+  const hasJumpedRef = React.useRef(false);
+
+  // One-time jump to the first unread message when provided
+  React.useEffect(() => {
+    if (!initialScrollToMessageId || hasJumpedRef.current) return;
+    const el = document.querySelector(`[data-message-id="${initialScrollToMessageId}"]`);
+    if (el instanceof HTMLElement) {
+      try {
+        el.scrollIntoView({ block: 'center' });
+        hasJumpedRef.current = true;
+      } catch (_) {}
+      return;
+    }
+    // If the element is not yet in DOM (pagination not loaded yet), keep trying briefly
+    const attemptsEndAt = Date.now() + 1200; // up to ~1.2s
+    const interval = setInterval(() => {
+      if (hasJumpedRef.current || Date.now() > attemptsEndAt) {
+        clearInterval(interval);
+        return;
+      }
+      const elTry = document.querySelector(`[data-message-id="${initialScrollToMessageId}"]`);
+      if (elTry instanceof HTMLElement) {
+        try {
+          elTry.scrollIntoView({ block: 'center' });
+          hasJumpedRef.current = true;
+        } catch (_) {}
+        clearInterval(interval);
+      }
+    }, 150);
+    return () => clearInterval(interval);
+  }, [initialScrollToMessageId]);
+
   return (
     <div 
       id={scrollContainerId}
-      className={`flex w-full flex-col-reverse gap-2 h-full overflow-y-auto px-2 py-4 transition-opacity duration-200 ${(isEditing || isReplying) ? 'opacity-60 pointer-events-none' : ''}`} 
-      style={{ scrollbarWidth: 'none' }}
+      className={`relative flex w-full flex-col-reverse gap-2 h-full overflow-y-auto px-2 py-4 transition-opacity duration-200 ${(isEditing || isReplying) ? 'opacity-60 pointer-events-none' : ''}`} 
+      // style={{ scrollbarWidth: 'none' }}
     >
       <InfiniteScroll
         dataLength={chatMessages.length} 
         next={onLoadMore!}
-        style={{ display: 'flex', flexDirection: 'column-reverse', minHeight: '20rem' }}
+        style={{ display: 'flex', flexDirection: 'column-reverse', minHeight: '20rem', overflowY: 'hidden' }}
         inverse={true}
         hasMore={hasMore!}
-        loader={<div className="text-center text-muted-foreground py-2">Loading...</div>}
+        loader={isLoading ? <div className="text-center text-muted-foreground py-2">Loading...</div> : null}
         scrollableTarget={scrollContainerId}
         endMessage={
           <p className="text-center text-xs text-muted-foreground py-4">
@@ -53,8 +86,11 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatW
 
         {/* Typing indicator (shows at the bottom) */}
         <TypingMessageIndicator chatId={threadId} />
+        {/* Stable anchor for jumping to latest message */}
+        <div id={`latest-anchor-${threadId}`} />
         </div>
       </InfiniteScroll>
+
     </div>
   );
 };
