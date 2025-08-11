@@ -10,7 +10,10 @@ import {
   Route,
 } from "lucide-react";
 import { PropertyDetail } from "./components/PropertyDetail";
+import { DealStructureModal } from "./components/property-detail-forms/DealStructure";
+import { useState } from "react";
 export function PropertyListing() {
+  const [isDealStructureModalOpen, setIsDealStructureModalOpen] = useState(false);
   return (
     <div className="property-listing-page flex flex-col gap-4">
       <Card className="main-top-listing flex flex-row gap-4 border-none p-4 shadow-none">
@@ -55,7 +58,7 @@ export function PropertyListing() {
               Saved 2 Minutes Ago
             </span>
             <div className="flex items-center gap-2">
-              <Button variant="secondary">
+              <Button variant="secondary" onClick={() => setIsDealStructureModalOpen(true)}>
                 <Handshake className="mr-2 h-4 w-4" /> Deal Structure
               </Button>
               <Button variant="secondary">
@@ -82,6 +85,7 @@ export function PropertyListing() {
           </div>
         </Card>
       </div>
+      <DealStructureModal open={isDealStructureModalOpen} onOpenChange={setIsDealStructureModalOpen} />
     </div>
   );
 }
