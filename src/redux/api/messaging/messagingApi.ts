@@ -8,18 +8,22 @@ interface ChatSummaryResponse {
   lastEvaluatedKey?: Record<string, any>;
 }
 
-export interface PaginatedMessages {
-  messages: (RawGroupMessage | RawOneToOneMessage)[]; // <-- Use a union type
-  lastEvaluatedKey?: {
-    chatId: string;
-    messageId: string;
-  };
+export interface CursorPagination {
+  hasMoreOlder: boolean;
+  hasMoreNewer: boolean;
+  olderMessagesCursor: string | null;
+  newerMessagesCursor: string | null;
+}
+
+export interface CursorPaginatedMessages {
+  messages: (RawGroupMessage | RawOneToOneMessage)[];
+  pagination: CursorPagination;
 }
 
 export const messagingApi = createApi({
   reducerPath: 'messagingApi',
   baseQuery: fetchBaseQuery({
-    baseUrl: 'https://message-service-dispo.onrender.com',
+    baseUrl: 'http://localhost:3000',
     prepareHeaders: (headers, {getState}) => {
       const token = (getState() as RootState).auth.token?.idToken;
       if (token) {
@@ -53,26 +57,28 @@ export const messagingApi = createApi({
     }),
 
     getOneToOneChats: builder.query<
-      PaginatedMessages, 
+      CursorPaginatedMessages,
       {
         senderId: string;
         recipientId: string;
         limit?: number;
-        chatId?: string;
-        messageId?: string;
+        direction?: 'before' | 'after';
+        cursorMessageId?: string;
+        anchorTimestamp?: number;
       }
     >({
-      query: ({ senderId, recipientId, limit = 20, chatId, messageId }) => {
+      query: ({ senderId, recipientId, limit = 30, direction, cursorMessageId, anchorTimestamp }) => {
         const params: Record<string, any> = { limit };
-        if (chatId) params.chatId = chatId;
-        if (messageId) params.messageId = messageId;
+        if (direction) params.direction = direction;
+        if (cursorMessageId) params.cursorMessageId = cursorMessageId;
+        if (anchorTimestamp) params.anchorTimestamp = anchorTimestamp;
         return {
           url: `/chat/${senderId}/${recipientId}`,
           params,
         };
       },
       providesTags: (result, error, { recipientId }) => [
-        { type: "Messages", id: recipientId },
+        { type: 'Messages', id: recipientId },
       ],
     }),
 

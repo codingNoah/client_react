@@ -6,12 +6,12 @@ import MessageActionPanel from "@/modules/messaging/components/MessageActionPane
 import { nanoid } from '@reduxjs/toolkit';
 import ChatMessageList from "@/modules/messaging/components/ChatMessageList";
 import { useLazyGetOneToOneChatsQuery, useSendOneToOneMessageMutation, useLazyGetGroupMessagesQuery, useSendGroupMessageMutation, useReplyToMessageMutation, useEditMessageMutation, useGetChatSummariesQuery } from "@/redux/api/messaging/messagingApi";
-import { appendMessageToThread, setMessagesForThread, clearMessagesForThread, prependMessages, updateMessageStatus, editMessage } from "@/redux/api/messaging/messagingSlice";
+import { appendMessageToThread, setMessagesForThread, clearMessagesForThread, updateMessageStatus, editMessage, prependOlderMessages, appendNewerMessages } from "@/redux/api/messaging/messagingSlice";
 import type { RootState } from "@/redux/store";
 import type { Thread } from "@/modules/messaging/types/thread";
 import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
 import { concatIdsWithHash, getOtherIdFromHashPair } from "@/lib/utils";
-import type { PaginatedMessages } from '@/redux/api/messaging/messagingApi';
+import type { CursorPaginatedMessages } from '@/redux/api/messaging/messagingApi';
 import { transformMessageToChatMessage } from '@/lib/messageTransformer';
 import { messagingApi } from '@/redux/api/messaging/messagingApi';
 import { appToast } from '@/lib/appToast';
@@ -30,83 +30,147 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
   const user = useSelector((state: RootState) => state.auth.user);
 
 
-  const [cursor, setCursor] = useState<{ chatId: string; messageId: string } | null>(null);
-  const [hasMore, setHasMore] = useState(true);
+  const [olderCursorMessageId, setOlderCursorMessageId] = useState<string | null>(null);
+  const [newerCursorMessageId, setNewerCursorMessageId] = useState<string | null>(null);
+  const [hasMoreOlder, setHasMoreOlder] = useState<boolean>(true);
+  const [hasMoreNewer, setHasMoreNewer] = useState<boolean>(false);
+  const [isLoadingOlder, setIsLoadingOlder] = useState(false);
+  const [isLoadingNewer, setIsLoadingNewer] = useState(false);
+  const [lastPrependedCount, setLastPrependedCount] = useState(0);
+  const loadedForThreadRef = React.useRef<string | null>(null);
 
   const [triggerGetMessages, { isFetching }] = thread.type === 'one-on-one' 
     ? useLazyGetOneToOneChatsQuery() 
     : useLazyGetGroupMessagesQuery();
 
-  const loadMessages = useCallback(async (currentCursor: typeof cursor, isInitialLoad = false) => {
-      
-    if (isFetching || (!hasMore && !isInitialLoad)) return;
-
-    const queryArgs = {
-      senderId: user?.id || '',
-      recipientId: thread.id, // Or groupId for groups
-      groupId: thread.id,
-      limit: 20,
-      chatId: currentCursor?.chatId,
-      messageId: currentCursor?.messageId,
-    };
-    
+  const loadInitial = useCallback(async () => {
+    if (thread.type !== 'one-on-one') return; // keep group behavior as-is for now
+    if (isFetching) return;
     try {
-      const response = await triggerGetMessages(queryArgs as any).unwrap() as PaginatedMessages; 
-      
-      // --- Transform the raw messages before dispatching ---
-      const rawMessages = response.messages || [];
-      const transformedMessages = rawMessages.map(transformMessageToChatMessage);
+      const response = await triggerGetMessages({
+        senderId: user?.id || '',
+        recipientId: thread.id,
+        limit: 30,
+      } as any).unwrap() as CursorPaginatedMessages;
 
-      const nextCursor = response.lastEvaluatedKey || null;
-      
-      if (currentCursor) {
-        dispatch(prependMessages({ threadId: thread.id, messages: transformedMessages }));
-      } else {
-        dispatch(setMessagesForThread({ threadId: thread.id, messages: transformedMessages }));
-      }
+      const transformed = (response.messages || []).map(transformMessageToChatMessage);
+      dispatch(setMessagesForThread({ threadId: thread.id, messages: transformed }));
 
-      setCursor(nextCursor);
-      setHasMore(!!nextCursor);
+      const p = response.pagination;
+      setOlderCursorMessageId(p.olderMessagesCursor);
+      setNewerCursorMessageId(p.newerMessagesCursor);
+      setHasMoreOlder(!!p.hasMoreOlder);
+      setHasMoreNewer(!!p.hasMoreNewer);
+      setLastPrependedCount(0);
     } catch (err) {
       console.error('Failed to fetch messages:', err);
-      setHasMore(false);
+      setHasMoreOlder(false);
+      setHasMoreNewer(false);
     }
-  }, [thread.id, thread.type, triggerGetMessages, dispatch, isFetching, hasMore, user?.id]);
+  }, [thread.id, thread.type, triggerGetMessages, dispatch, user?.id]);
+
+  const messages = useSelector((state: RootState) => {
+    const openChat = state.messaging.openChats.find(c => c.thread.id === thread.id);
+    if (openChat) return openChat.thread.messages ?? [];
+    const mobileChat = state.messaging.activeMobileChat;
+    if (mobileChat && mobileChat.id === thread.id) return mobileChat.messages ?? [];
+    const selectedModalThread = state.messaging.selectedModalThread;
+    if (selectedModalThread && selectedModalThread.id === thread.id) return selectedModalThread.messages ?? [];
+    return [];
+  });
+
+  const loadOlder = useCallback(async () => {
+    console.log("loadOlder", olderCursorMessageId);
+    if (thread.type !== 'one-on-one') return;
+    if (isFetching || isLoadingOlder || !hasMoreOlder) return;
+    setIsLoadingOlder(true);
+    try {
+      const response = await triggerGetMessages({
+        senderId: user?.id || '',
+        recipientId: thread.id,
+        limit: 30,
+        direction: 'before',
+        cursorMessageId: olderCursorMessageId || undefined,
+      } as any).unwrap() as CursorPaginatedMessages;
+
+      const transformed = (response.messages || []).map(transformMessageToChatMessage);
+      // Only count truly new messages for scroll preservation
+      const existingIds = new Set((messages || []).map(m => m.messageId));
+      const unique = transformed.filter(m => !existingIds.has(m.messageId));
+      setLastPrependedCount(unique.length);
+      if (unique.length > 0) {
+        dispatch(prependOlderMessages({ threadId: thread.id, messages: unique }));
+      }
+
+      const p = response.pagination;
+      setOlderCursorMessageId(p.olderMessagesCursor);
+      setHasMoreOlder(!!p.hasMoreOlder);
+      setNewerCursorMessageId(p.newerMessagesCursor);
+      setHasMoreNewer(!!p.hasMoreNewer);
+    } catch (err) {
+      console.error('Failed to fetch older messages:', err);
+      setHasMoreOlder(false);
+    } finally {
+      setIsLoadingOlder(false);
+    }
+  }, [thread.id, thread.type, triggerGetMessages, dispatch, isFetching, isLoadingOlder, hasMoreOlder, olderCursorMessageId, user?.id, messages]);
+
+  const loadNewer = useCallback(async () => {
+    console.log("loadNewer", newerCursorMessageId);
+    if (thread.type !== 'one-on-one') return;
+    if (isFetching || isLoadingNewer || !hasMoreNewer) return;
+    setIsLoadingNewer(true);
+    try {
+      const response = await triggerGetMessages({
+        senderId: user?.id || '',
+        recipientId: thread.id,
+        limit: 30,
+        direction: 'after',
+        cursorMessageId: newerCursorMessageId || undefined,
+      } as any).unwrap() as CursorPaginatedMessages;
+
+      const transformed = (response.messages || []).map(transformMessageToChatMessage);
+      // Only add truly new messages
+      const existingIds = new Set((messages || []).map(m => m.messageId));
+      const unique = transformed.filter(m => !existingIds.has(m.messageId));
+      setLastPrependedCount(0);
+      if (unique.length > 0) {
+        dispatch(appendNewerMessages({ threadId: thread.id, messages: unique }));
+      }
+
+      const p = response.pagination;
+      setNewerCursorMessageId(p.newerMessagesCursor);
+      setHasMoreNewer(!!p.hasMoreNewer);
+      setOlderCursorMessageId(p.olderMessagesCursor);
+      setHasMoreOlder(!!p.hasMoreOlder);
+    } catch (err) {
+      console.error('Failed to fetch newer messages:', err);
+      setHasMoreNewer(false);
+    } finally {
+      setIsLoadingNewer(false);
+    }
+  }, [thread.id, thread.type, triggerGetMessages, dispatch, isFetching, isLoadingNewer, hasMoreNewer, newerCursorMessageId, user?.id, messages]);
   
  
   useEffect(() => {
-      
-    setCursor(null);
-    setHasMore(true);
-    
-    loadMessages(null, true);
+    if (loadedForThreadRef.current === thread.id) {
+      return;
+    }
+    loadedForThreadRef.current = thread.id;
+    setOlderCursorMessageId(null);
+    setNewerCursorMessageId(null);
+    setHasMoreOlder(true);
+    setHasMoreNewer(false);
+    setLastPrependedCount(0);
+    loadInitial();
     return () => {
-
       if (isChatWindow) {
         dispatch(clearMessagesForThread({ threadId: thread.id }));
       }
     };
-  }, [thread.id, isChatWindow, dispatch]);
+  }, [thread.id, isChatWindow, dispatch, loadInitial]);
 
-  const messages = useSelector((state: RootState) => {
-    const openChat = state.messaging.openChats.find(c => c.thread.id === thread.id);
-    if (openChat) {
-      return openChat.thread.messages ?? [];
-    }
-
-    const mobileChat = state.messaging.activeMobileChat;
-    if (mobileChat && mobileChat.id === thread.id) {
-      return mobileChat.messages ?? [];
-    }
-
-    // Check for selectedModalThread (InboxModal case)
-    const selectedModalThread = state.messaging.selectedModalThread;
-    if (selectedModalThread && selectedModalThread.id === thread.id) {
-      return selectedModalThread.messages ?? [];
-    }
-    
-    return []; 
-  });
+  
 
   // Pull unread count from chat summaries cache
   const { data: chatSummariesData } = useGetChatSummariesQuery(
@@ -356,9 +420,13 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
           <ChatMessageList
             isChatWindow={isChatWindow}
             chatMessages={messages}
-            isLoading={isFetching}
-            hasMore={hasMore}
-            onLoadMore={() => loadMessages(cursor)}
+            isLoadingOlder={isLoadingOlder}
+            isLoadingNewer={isLoadingNewer}
+            hasMoreOlder={hasMoreOlder}
+            hasMoreNewer={hasMoreNewer}
+            onLoadOlder={loadOlder}
+            onLoadNewer={loadNewer}
+            lastPrependedCount={lastPrependedCount}
             threadId={thread.id}
             threadType={thread.type}
             isEditing={!!editingMessage}

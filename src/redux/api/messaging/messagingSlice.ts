@@ -411,6 +411,57 @@ const messagingSlice = createSlice({
       }
     },
 
+    // Strictly prepend older page without resorting the entire list
+    prependOlderMessages(state, action: PayloadAction<{ threadId: string | number; messages: ChatMessage[] }>) {
+      const { threadId, messages } = action.payload;
+      let listRef: ChatMessage[] | undefined;
+      const openChat = state.openChats.find(c => String(c.thread.id) === String(threadId));
+      if (openChat) {
+        if (!openChat.thread.messages) openChat.thread.messages = [];
+        listRef = openChat.thread.messages;
+      } else if (state.activeMobileChat && String(state.activeMobileChat.id) === String(threadId)) {
+        if (!state.activeMobileChat.messages) state.activeMobileChat.messages = [];
+        listRef = state.activeMobileChat.messages;
+      } else if (state.selectedModalThread && String(state.selectedModalThread.id) === String(threadId)) {
+        if (!state.selectedModalThread.messages) state.selectedModalThread.messages = [];
+        listRef = state.selectedModalThread.messages;
+      }
+
+      if (listRef) {
+        const existingIds = new Set(listRef.map(m => m.messageId));
+        const unique = messages.filter(m => !existingIds.has(m.messageId));
+        if (unique.length > 0) {
+          // Older messages belong at the start; do not re-sort the entire list
+          listRef.splice(0, 0, ...unique);
+        }
+      }
+    },
+
+    // Strictly append newer page without resorting the entire list
+    appendNewerMessages(state, action: PayloadAction<{ threadId: string | number; messages: ChatMessage[] }>) {
+      const { threadId, messages } = action.payload;
+      let listRef: ChatMessage[] | undefined;
+      const openChat = state.openChats.find(c => String(c.thread.id) === String(threadId));
+      if (openChat) {
+        if (!openChat.thread.messages) openChat.thread.messages = [];
+        listRef = openChat.thread.messages;
+      } else if (state.activeMobileChat && String(state.activeMobileChat.id) === String(threadId)) {
+        if (!state.activeMobileChat.messages) state.activeMobileChat.messages = [];
+        listRef = state.activeMobileChat.messages;
+      } else if (state.selectedModalThread && String(state.selectedModalThread.id) === String(threadId)) {
+        if (!state.selectedModalThread.messages) state.selectedModalThread.messages = [];
+        listRef = state.selectedModalThread.messages;
+      }
+
+      if (listRef) {
+        const existingIds = new Set(listRef.map(m => m.messageId));
+        const unique = messages.filter(m => !existingIds.has(m.messageId));
+        if (unique.length > 0) {
+          listRef.push(...unique);
+        }
+      }
+    },
+
     // Message seen tracking
     markMessageAsSeen(state, action: PayloadAction<{ messageId: string; threadId: string | number }>) {
       const { messageId } = action.payload;
@@ -553,6 +604,8 @@ export const {
   updateMessageStatus,
   updateMessageStatusToReceiver,
   prependMessages,
+  prependOlderMessages,
+  appendNewerMessages,
   // Message seen tracking actions
   markMessageAsSeen,
   clearSeenMessages,
