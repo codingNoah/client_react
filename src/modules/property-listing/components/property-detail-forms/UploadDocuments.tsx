@@ -205,12 +205,12 @@ export function UploadDocumentsModal({ open, onOpenChange }: UploadDocumentsModa
 
     return (
       <Dialog open={showUploadDialog === documentType} onOpenChange={() => setShowUploadDialog(null)}>
-        <DialogContent className="min-w-[80vw] min-h-[73vh] bg-card text-card-foreground p-6">
+        <DialogContent
+          showCloseButton={false}
+          className="!w-[80vw] sm:!max-w-[70vw] max-w-none !max-h-[73vh] min-h-[73vh] bg-card text-card-foreground p-6 !flex !flex-col"
+        >
           <DialogHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
             <DialogTitle className="text-lg font-medium">Upload "{documentType}" PDF</DialogTitle>
-            <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => setShowUploadDialog(null)}>
-              <X className="h-4 w-4" />
-            </Button>
           </DialogHeader>
 
           <div className="space-y-4">
@@ -403,7 +403,10 @@ export function UploadDocumentsModal({ open, onOpenChange }: UploadDocumentsModa
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
+        <DialogContent
+          showCloseButton={false}
+          className="!w-[80vw] sm:!max-w-[80vw] max-w-none !max-h-[90vh] overflow-hidden !flex !flex-col"
+        >
           <DialogHeader className="flex-shrink-0">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
