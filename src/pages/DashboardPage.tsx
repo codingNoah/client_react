@@ -1,4 +1,3 @@
-import { MediaUpload } from "@/components/shared/MediaUpload";
 import { Card } from "@/components/ui/card";
 import { Wrapper } from "@/modules/buybox/ui/Wrapper";
 import DefaultPropertyCard from "@/modules/properties-view/components/DefaultPropertyCard";
