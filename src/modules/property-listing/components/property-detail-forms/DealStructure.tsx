@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge"
 import { Plus, FileText, Sparkles } from "lucide-react"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Dot } from "lucide-react"
+import { FormNumericInput } from "@/components/shared/FormNumericInput"
 
 import { dealStructureSchema } from "@/modules/property-listing/lib/type"
 
@@ -28,16 +29,16 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
   const form = useForm<DealStructureFormData>({
     resolver: zodResolver(dealStructureSchema),
     defaultValues: {
-      listingPrice: "10,000",
-      buyItNowPrice: "50,000",
-      minimumOffersPrice: "30,000",
-      wholesaleContractAmount: "10,000",
-      afterRepairValue: "10,000",
+      listingPrice: "10000",
+      buyItNowPrice: "50000",
+      minimumOffersPrice: "30000",
+      wholesaleContractAmount: "10000",
+      afterRepairValue: "10000",
       companyName: "Type",
       escrowOfficer: "Name",
       closeOfEscrow: "2029-12-12",
       earnestMoneyDeposit1: "500",
-      earnestMoneyDeposit2: "5,000",
+      earnestMoneyDeposit2: "5000",
     },
   })
 
@@ -104,10 +105,18 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                     <FormItem>
                       <FormLabel className="text-gray-800 text-sm font-[400]">Listing Price</FormLabel>
                       <FormControl>
-                        <div className="relative">
-                          <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
-                          <Input {...field} className="pl-8 h-12 bg-white" />
-                        </div>
+                        <FormNumericInput
+                          value={field.value}
+                          onValueChange={(vals) => field.onChange(vals.value)}
+                          prefix="$"
+                          thousandSeparator="," 
+                          allowNegative={false}
+                          decimalScale={0}
+                          className="h-12 bg-white"
+                          name={field.name}
+                          onBlur={field.onBlur}
+                          ref={field.ref}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -121,10 +130,18 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                     <FormItem>
                       <FormLabel className="text-gray-800 text-sm font-[400]">Buy it Now Price</FormLabel>
                       <FormControl>
-                        <div className="relative">
-                          <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
-                          <Input {...field} className="pl-8 h-12 bg-white" />
-                        </div>
+                        <FormNumericInput
+                          value={field.value}
+                          onValueChange={(vals) => field.onChange(vals.value)}
+                          prefix="$"
+                          thousandSeparator="," 
+                          allowNegative={false}
+                          decimalScale={0}
+                          className="h-12 bg-white"
+                          name={field.name}
+                          onBlur={field.onBlur}
+                          ref={field.ref}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -138,10 +155,18 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                     <FormItem>
                       <FormLabel className="text-gray-800 text-sm font-[400]">Minimum Offers Price</FormLabel>
                       <FormControl>
-                        <div className="relative">
-                          <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
-                          <Input {...field} className="pl-8 h-12 bg-white" />
-                        </div>
+                        <FormNumericInput
+                          value={field.value}
+                          onValueChange={(vals) => field.onChange(vals.value)}
+                          prefix="$"
+                          thousandSeparator="," 
+                          allowNegative={false}
+                          decimalScale={0}
+                          className="h-12 bg-white"
+                          name={field.name}
+                          onBlur={field.onBlur}
+                          ref={field.ref}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -157,10 +182,18 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                   <FormItem>
                     <FormLabel className="text-gray-800 text-sm font-[400]">Wholesale Contract Purchase Amount</FormLabel>
                     <FormControl>
-                      <div className="relative max-w-md">
-                        <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
-                        <Input {...field} className="pl-8 h-12 bg-white" />
-                      </div>
+                      <FormNumericInput
+                        value={field.value}
+                        onValueChange={(vals) => field.onChange(vals.value)}
+                        prefix="$"
+                        thousandSeparator="," 
+                        allowNegative={false}
+                        decimalScale={0}
+                        className="h-12 bg-white max-w-md"
+                        name={field.name}
+                        onBlur={field.onBlur}
+                        ref={field.ref}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -175,10 +208,18 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                   <FormItem>
                     <FormLabel className="text-gray-800 text-sm font-[400]">After Repair Value</FormLabel>
                     <FormControl>
-                      <div className="relative max-w-md">
-                        <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
-                        <Input {...field} className="pl-8 h-12 bg-white" />
-                      </div>
+                      <FormNumericInput
+                        value={field.value}
+                        onValueChange={(vals) => field.onChange(vals.value)}
+                        prefix="$"
+                        thousandSeparator="," 
+                        allowNegative={false}
+                        decimalScale={0}
+                        className="h-12 bg-white max-w-md"
+                        name={field.name}
+                        onBlur={field.onBlur}
+                        ref={field.ref}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -189,15 +230,10 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
             {/* Liens Section */}
             <div className="space-y-4 bg-[#F2F2F799] p-3 rounded-[0.5rem]">
               <h3 className="text-lg font-medium">Liens</h3>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={addLien}
-                className="text-gray-600 border-dashed bg-transparent"
-              >
-                <Plus className="w-4 h-4 mr-2" />
+              <span onClick={addLien} className="flex text-gray-600 text-sm font-[400] cursor-pointer">
+                <Plus className="w-5 h-5 px-3 py-2.5 mr-2 bg-card stroke-text-muted-foreground rounded-[0.31rem]" />
                 Add Lien
-              </Button>
+              </span>
               {liens.length > 0 && (
                 <div className="space-y-2">
                   {liens.map((lien, index) => (
@@ -265,12 +301,18 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                       render={({ field }) => (
                         <FormItem className="flex-1">
                           <FormControl>
-                            <div className="relative">
-                              <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">
-                                $
-                              </span>
-                              <Input {...field} className="pl-8 h-12 bg-white" />
-                            </div>
+                            <FormNumericInput
+                              value={field.value}
+                              onValueChange={(vals) => field.onChange(vals.value)}
+                              prefix="$"
+                              thousandSeparator="," 
+                              allowNegative={false}
+                              decimalScale={0}
+                              className="h-12 bg-white"
+                              name={field.name}
+                              onBlur={field.onBlur}
+                              ref={field.ref}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -282,12 +324,18 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                       render={({ field }) => (
                         <FormItem className="flex-1">
                           <FormControl>
-                            <div className="relative">
-                              <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">
-                                $
-                              </span>
-                              <Input {...field} className="pl-8 h-12 bg-white" />
-                            </div>
+                            <FormNumericInput
+                              value={field.value}
+                              onValueChange={(vals) => field.onChange(vals.value)}
+                              prefix="$"
+                              thousandSeparator="," 
+                              allowNegative={false}
+                              decimalScale={0}
+                              className="h-12 bg-white"
+                              name={field.name}
+                              onBlur={field.onBlur}
+                              ref={field.ref}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>

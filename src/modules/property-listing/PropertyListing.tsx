@@ -11,9 +11,11 @@ import {
 } from "lucide-react";
 import { PropertyDetail } from "./components/PropertyDetail";
 import { DealStructureModal } from "./components/property-detail-forms/DealStructure";
+import { UploadDocumentsModal } from "./components/property-detail-forms/UploadDocuments";
 import { useState } from "react";
 export function PropertyListing() {
   const [isDealStructureModalOpen, setIsDealStructureModalOpen] = useState(false);
+  const [isUploadDocumentsModalOpen, setIsUploadDocumentsModalOpen] = useState(false);
   return (
     <div className="property-listing-page flex flex-col gap-4">
       <Card className="main-top-listing flex flex-row gap-4 border-none p-4 shadow-none">
@@ -61,7 +63,7 @@ export function PropertyListing() {
               <Button variant="secondary" onClick={() => setIsDealStructureModalOpen(true)}>
                 <Handshake className="mr-2 h-4 w-4" /> Deal Structure
               </Button>
-              <Button variant="secondary">
+              <Button variant="secondary" onClick={() => setIsUploadDocumentsModalOpen(true)}>
                 <FileText className="mr-2 h-4 w-4" /> Documents
               </Button>
               <Button variant="secondary">
@@ -86,6 +88,7 @@ export function PropertyListing() {
         </Card>
       </div>
       <DealStructureModal open={isDealStructureModalOpen} onOpenChange={setIsDealStructureModalOpen} />
+      <UploadDocumentsModal open={isUploadDocumentsModalOpen} onOpenChange={setIsUploadDocumentsModalOpen} />
     </div>
   );
 }
