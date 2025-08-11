@@ -31,17 +31,12 @@ export const messagingApi = createApi({
   tagTypes: ['Threads', 'Messages'],
 
   endpoints: (builder) => ({
-    getChatSummaries: builder.query<ChatSummaryResponse, { cursor?: Record<string, any>} | {sender: string} | void>({
+    getChatSummaries: builder.query<ChatSummaryResponse, { sender: string; cursor?: Record<string, any> }>({
       query: (arg) => {
-        // Handle sender parameter
-        if (!arg || !('sender' in arg)) {
-          throw new Error('Sender ID is required');
-        }
-        
         let url = `/chat/all-data/${arg.sender}?limit=15`;
 
-        // Handle cursor if present
-        if ('cursor' in arg && arg.cursor) {
+        // Handle cursor if present for pagination
+        if (arg.cursor) {
           const params = Object.entries(arg.cursor as Record<string, unknown>)
             .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
             .join('&');
@@ -53,6 +48,8 @@ export const messagingApi = createApi({
         return url;
       },
       providesTags: ['Threads'],
+      // Keep previous data while loading next page
+      keepUnusedDataFor: 60, // Keep for 60 seconds
     }),
 
     getOneToOneChats: builder.query<
@@ -117,6 +114,150 @@ export const messagingApi = createApi({
       }),
       invalidatesTags: ['Messages'],
     }),
+
+    // Message Operations
+    deleteMessage: builder.mutation<any, { 
+      messageId: string; 
+      chatId: string;
+      senderId: string;
+      chatType: 'one_to_one' | 'group';
+      deleteForEveryone?: boolean;
+    }>({
+      query: ({ chatId, senderId, messageId, chatType, deleteForEveryone = false }) => ({
+        url: chatType === 'one_to_one' ? `/chat/delete/${encodeURIComponent(messageId)}/${encodeURIComponent(chatId)}` : `/group/message/delete/${encodeURIComponent(chatId)}`,
+        method: 'DELETE',
+        body: {
+          deleteForEveryone,
+          sender: senderId,
+        },
+      }),
+      // Optimistic update
+      async onQueryStarted(_, { queryFulfilled }) {
+        try {
+          await queryFulfilled;
+        } catch (error) {
+          // Revert optimistic update on error
+          console.error('Delete message failed:', error);
+        }
+      },
+      invalidatesTags: ['Messages'],
+    }),
+
+    editMessage: builder.mutation<any, { 
+      messageId: string; 
+      newContent: string;
+      chatType: 'one_to_one' | 'group';
+      chatId: string;
+    }>({
+      query: ({ messageId, newContent, chatType, chatId }) => ({
+        url: chatType === 'one_to_one' ? `/chat/edit/${encodeURIComponent(messageId)}/${encodeURIComponent(chatId)}` : `/group/message/edit/${encodeURIComponent(chatId)}/${encodeURIComponent(messageId)}`,
+        method: 'PUT',
+        body: {
+          newMessage: newContent
+        },
+      }),
+      // Optimistic update
+      async onQueryStarted({ messageId, newContent, chatType, chatId }, { dispatch, queryFulfilled, getState }) {
+        try {
+
+          const userId = (getState() as RootState).auth.user?.id;
+          if (userId) {
+            dispatch(
+              messagingApi.util.updateQueryData(
+                'getChatSummaries',
+                { sender: userId },
+                (draft) => {
+                  if (draft.result) {
+                    const summaryIndex = draft.result.findIndex(item =>
+                      chatType === 'one_to_one'
+                        ? ('partner' in item ? item.partner === (chatId.includes('#') ? chatId.replace(`${userId}#`, '').replace(`#${userId}`, '') : chatId) : false)
+                        : ('groupId' in item ? item.groupId === chatId : false)
+                    );
+                    if (summaryIndex !== -1) {
+                      const summary = draft.result[summaryIndex];
+                      if(summary.lastMessageId === messageId) {
+                        summary.lastMessage = newContent;
+                        summary.lastMessageTimestamp = Date.now();
+                      }
+
+                    }
+                  }
+                }
+              )
+            );
+          }
+        } catch (error) {
+          // Revert optimistic update on error
+          console.error('Edit message failed:', error);
+        }
+      },
+      invalidatesTags: ['Messages'],
+    }),
+
+    replyToMessage: builder.mutation<any, { 
+      parentMessageId: string; 
+      content: string;
+      chatType: 'one_to_one' | 'group';
+      senderId: string;
+      recipientId?: string;
+      groupId?: string;
+    }>({
+      query: ({ parentMessageId, content, chatType, senderId, recipientId, groupId }) => ({
+        url: chatType === 'one_to_one' ? `/chat/reply/${encodeURIComponent(parentMessageId)}` : `/group/message/reply/`,
+        method: 'POST',
+        body: {
+          sender: senderId,
+          recipient: recipientId,
+          message: content,
+        },
+      }),
+      // Optimistic update
+      async onQueryStarted({ parentMessageId, content, chatType, senderId, recipientId, groupId }, { dispatch, queryFulfilled }) {
+        try {
+          const result = await queryFulfilled;
+          // Update chat summaries with new reply
+          if (result.data?.messageId) {
+            dispatch(
+              messagingApi.util.updateQueryData(
+                'getChatSummaries',
+                { sender: senderId },
+                (draft) => {
+                  if (draft.result) {
+                    const summaryIndex = draft.result.findIndex(item => 
+                      chatType === 'one_to_one' 
+                        ? ('partner' in item ? item.partner === recipientId : false)
+                        : ('groupId' in item ? item.groupId === groupId : false)
+                    );
+                    
+                    if (summaryIndex !== -1) {
+                      const summary = draft.result[summaryIndex];
+                      summary.lastMessage = content;
+                      summary.lastMessageTimestamp = Date.now();
+                      
+                      // Move to top (most recent)
+                      const updatedSummary = draft.result.splice(summaryIndex, 1)[0];
+                      draft.result.unshift(updatedSummary);
+                    }
+                  }
+                }
+              )
+            );
+          }
+        } catch (error) {
+          console.error('Reply to message failed:', error);
+        }
+      },
+      invalidatesTags: ['Messages'],
+    }),
+
+    // Get message by ID for reply previews
+    getMessageById: builder.query<any, { chatId: string; messageId: string; chatType: 'one_to_one' | 'group' }>({
+      query: ({ chatId, messageId, chatType }) => ({
+        url: chatType === 'one_to_one' ? `/chat/message/${encodeURIComponent(chatId)}/${encodeURIComponent(messageId)}` : `/group/message/${encodeURIComponent(chatId)}/${encodeURIComponent(messageId)}`,
+        method: 'GET',
+      }),
+      providesTags: (result, error, { messageId }) => [{ type: 'Messages', id: messageId }],
+    }),
   }),
 });
 
@@ -128,5 +269,9 @@ export const {
   useCreateGroupMutation,
   useSendGroupMessageMutation,
   useLazyGetOneToOneChatsQuery,
+  useDeleteMessageMutation,
+  useEditMessageMutation,
+  useReplyToMessageMutation,
+  useGetMessageByIdQuery,
 } = messagingApi;
 

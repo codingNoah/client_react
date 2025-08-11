@@ -1,3 +1,5 @@
+import type { ChatMessageStatus } from "@/modules/messaging/types/chatMessage";
+
 export interface ChatSummary {
   userId: string;
   friendId: string;
@@ -42,6 +44,8 @@ export type ChatSummaryListItem =
       partner: string;
       lastMessage: string;
       lastMessageTimestamp: number;
+      lastMessageId: string;
+      lastMessageStatus?: ChatMessageStatus;
       unreadCount: number;
       presence?: Presence;
       userDetails: UserDetails;
@@ -51,6 +55,8 @@ export type ChatSummaryListItem =
       groupId: string;
       lastMessage: string;
       lastMessageTimestamp: number;
+      lastMessageId: string;
+      lastMessageStatus?: ChatMessageStatus;
       unreadCount: number;
       isGroup: true;
       groupDetails: GroupDetails;

@@ -199,6 +199,10 @@ body {
   font-family: "Poppins", sans-serif;
 }
 
+p {
+  line-height: 1.5rem;
+}
+
 /* Custom Cropper Styles */
 .cropper-container {
   direction: ltr;

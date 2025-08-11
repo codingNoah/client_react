@@ -3,6 +3,7 @@ import { useAppDispatch, useAppSelector } from "@/redux/hook";
 import ChatWindow from "./ChatWindow";
 import ChatView from "./ChatView";
 import MinimizedChatItem from './MinimizedChatItem';
+import InboxModal from "./InboxModal";
 import {
   closeChat,
   minimizeChat,
@@ -32,8 +33,12 @@ const MessagingOverlay: React.FC = () => {
     (state) => state.messaging.newThreadType,
   );
   const minimizedMobileChats = useAppSelector(state => state.messaging.minimizedMobileChats);
+  const inboxModalOpen = useAppSelector(state => state.messaging.inboxModalOpen);
 
-  // Mobile: render NewThreadChatWindow fullscreen if activeMobileNewThreadType is set
+  if (inboxModalOpen) {
+    return <InboxModal />;
+  }
+
   if (isMobile && activeMobileNewThreadType) {
     return (
       <div className="fixed inset-0 top-[3.75rem] z-[200] flex items-end">
@@ -50,11 +55,10 @@ const MessagingOverlay: React.FC = () => {
     );
   }
 
-  // Mobile: render modal ChatView if active
   if (isMobile && activeMobileChat) {
     return (
       <div className="fixed inset-x-0 top-[3.75rem] z-[20] flex h-[calc(100dvh-3.75rem)] flex-col bg-background">
-        <div className="bg-card flex-1 w-full rounded-t-xl shadow-lg overflow-hidden">
+        <div className="bg-card flex-1 w-100vw rounded-t-xl shadow-lg overflow-hidden">
           <ChatView
             isChatWindow={false}
             thread={activeMobileChat}

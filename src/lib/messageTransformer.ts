@@ -29,6 +29,8 @@ export interface RawOneToOneMessage {
   isPinned: boolean;
   chatId: string;
   isEdited: boolean;
+  editedAt: number;
+  repliedTo: string;
   createdAt: string;
   attachments: any[];
   message: string;
@@ -84,6 +86,7 @@ export const transformMessageToChatMessage = (
     return {
       chatId: rawMessage.chatId,
       messageId: rawMessage.messageId,
+      repliedTo: rawMessage.repliedTo,
       senderId: rawMessage.senderId,
       recipientId: rawMessage.recipientId,
       message: rawMessage.message,
@@ -92,6 +95,7 @@ export const transformMessageToChatMessage = (
       isStarred: rawMessage.isStarred,
       isRead: rawMessage.isRead,
       isEdited: rawMessage.isEdited,
+      editedAt: rawMessage.editedAt,
       isDeletedForEveryone: rawMessage.isDeletedForEveryone,
       deletedForUsers: rawMessage.deletedForUsers,
       attachments: rawMessage.attachments,  

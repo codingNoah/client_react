@@ -44,16 +44,16 @@ const MessageOptions: React.FC<MessageOptionsProps> = ({
   const [openUp, setOpenUp] = useState(false);
 
   
-  useEffect(() => {
-    if (!isOpen) return;
-    function handleClick(e: MouseEvent) {
-      if (btnRef.current && !btnRef.current.contains(e.target as Node)) {
-        onClose(); 
-      }
-    }
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
-  }, [isOpen, onClose]);
+  // useEffect(() => {
+  //   if (!isOpen) return;
+  //   function handleClick(e: MouseEvent) {
+  //     if (btnRef.current && !btnRef.current.contains(e.target as Node)) {
+  //       onClose(); 
+  //     }
+  //   }
+  //   document.addEventListener('mousedown', handleClick);
+  //   return () => document.removeEventListener('mousedown', handleClick);
+  // }, [isOpen, onClose]);
 
 
   

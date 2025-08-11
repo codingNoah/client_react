@@ -2,7 +2,6 @@ import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 import type { Thread } from "@/modules/messaging/types/thread";
 import type { ChatMessage } from "@/modules/messaging/types/chatMessage";
-import type { ChatSummaryListItem } from "@/modules/messaging/types/chatSummary";
 import { getDefaultGroupNameFromUsers, sortMessagesChronologically } from "@/lib/utils";
 import { messagingApi } from "./messagingApi"; // <-- Make sure this is imported
 
@@ -17,6 +16,8 @@ export interface ChatWindowState {
 interface MessagingState {
   inboxOpen: boolean;
   inboxExpanded: boolean;
+  inboxModalOpen: boolean; // New state for modal mode
+  selectedModalThread: Thread | null; // Track selected thread in modal
   openChats: ChatWindowState[];
   openWindows: Array<{ type: "chat"; id: string } | { type: "new-thread" }>;
   activeMobileChat: Thread | null;
@@ -26,19 +27,18 @@ interface MessagingState {
   newThreadType: "property" | "general" | null;
   minimizedMobileChats: Thread[];
   typing: Record<string, { senderId: string, chatType: string } | undefined>;
-  // New chat summaries state
-  chatSummaries: {
-    items: ChatSummaryListItem[];
-    isLoading: boolean;
-    isError: boolean;
-    hasMore: boolean;
-    lastCursor?: Record<string, any>;
-  };
+  // Message visibility tracking
+  seenMessages: string[]; // messageIds that have been seen locally
+  // Message operations state
+  replyToMessage: Record<string, { messageId: string; content: string; senderId: string } | null>; // threadId -> reply info
+  editingMessage: Record<string, { messageId: string; originalContent: string } | null>; // threadId -> editing info
 }
 
 const initialState: MessagingState = {
   inboxOpen: false,
   inboxExpanded: false,
+  inboxModalOpen: false,
+  selectedModalThread: null,
   openChats: [],
   openWindows: [],
   activeMobileChat: null,
@@ -48,13 +48,11 @@ const initialState: MessagingState = {
   newThreadType: null,
   minimizedMobileChats: [],
   typing: {},
-  // New chat summaries state
-  chatSummaries: {
-    items: [],
-    isLoading: false,
-    isError: false,
-    hasMore: false,
-  },
+  // Message visibility tracking
+  seenMessages: [],
+  // Message operations state
+  replyToMessage: {},
+  editingMessage: {},
 };
 
 const messagingSlice = createSlice({
@@ -75,6 +73,17 @@ const messagingSlice = createSlice({
     },
     toggleInboxExpand(state) {
       state.inboxExpanded = !state.inboxExpanded;
+    },
+    openInboxModal(state) {
+      state.inboxModalOpen = true;
+      state.inboxOpen = false; // Close the popup when opening modal
+    },
+    closeInboxModal(state) {
+      state.inboxModalOpen = false;
+      state.selectedModalThread = null; // Clear selected thread when closing modal
+    },
+    setSelectedModalThread(state, action: PayloadAction<Thread | null>) {
+      state.selectedModalThread = action.payload;
     },
     openChat(
       state,
@@ -152,8 +161,6 @@ const messagingSlice = createSlice({
 
       // Track if chat is open (desktop or mobile)
       const chat = state.openChats.find((c) => c.thread.id === threadId);
-      const isMobileActive = state.activeMobileChat && state.activeMobileChat.id === threadId;
-      const isChatOpen = !!chat || !!isMobileActive;
 
       // Update openChats (desktop)
       if (chat) {
@@ -166,38 +173,22 @@ const messagingSlice = createSlice({
           state.activeMobileChat.messages = [];
         state.activeMobileChat.messages.unshift(message);
       }
+      // Update selectedModalThread (InboxModal)
+      if (state.selectedModalThread && state.selectedModalThread.id === threadId) {
+        if (!state.selectedModalThread.messages) state.selectedModalThread.messages = [];
+        state.selectedModalThread.messages.unshift(message);
+      }
 
       // Always re-sort the entire list after any modification
       const openChat = state.openChats.find(c => String(c.thread.id) === String(threadId));
       if (openChat) {
         openChat.thread.messages = sortMessagesChronologically(openChat.thread.messages);
-      } else if (state.activeMobileChat) {
+      } else if (state.activeMobileChat && state.activeMobileChat.id === threadId) {
         state.activeMobileChat.messages = sortMessagesChronologically(state.activeMobileChat.messages);
+      } else if (state.selectedModalThread && state.selectedModalThread.id === threadId) {
+        state.selectedModalThread.messages = sortMessagesChronologically(state.selectedModalThread.messages);
       }
-
-      // Update chat summaries with the new message
-      const summaryIndex = state.chatSummaries.items.findIndex(item => 
-        ('partner' in item ? item.partner : item.groupId) === String(threadId)
-      );
-
-      if (summaryIndex !== -1) {
-        const summary = state.chatSummaries.items[summaryIndex];
-        summary.lastMessage = message.message;
-        summary.lastMessageTimestamp = message.timestamp;
-
-        // If chat is not open, increment unreadCount
-        if (!isChatOpen) {
-          if (typeof summary.unreadCount === "number") {
-            summary.unreadCount += 1;
-          } else {
-            summary.unreadCount = 1;
-          }
-        }
-
-        // Move updated summary to the top (most recent)
-        const updatedSummary = state.chatSummaries.items.splice(summaryIndex, 1)[0];
-        state.chatSummaries.items.unshift(updatedSummary);
-      }
+      
     },
     // Mobile-specific
     openMobileChat(state, action: PayloadAction<Thread>) {
@@ -276,19 +267,22 @@ const messagingSlice = createSlice({
       state.minimizedMobileChats = state.minimizedMobileChats.filter(t => t.id !== action.payload);
     },
 
-    // --- Add these new reducers ---
+   
     setMessagesForThread(state, action: PayloadAction<{ threadId: string | number; messages: ChatMessage[] }>) {
       const { threadId, messages } = action.payload;
 
-      // Handle desktop chats
       const openChat = state.openChats.find(c => c.thread.id === threadId);
       if (openChat) {
-        openChat.thread.messages = sortMessagesChronologically(messages); // Sort on set
+        openChat.thread.messages = sortMessagesChronologically(messages); 
+      }
+ 
+      if (state.activeMobileChat && state.activeMobileChat.id === threadId) {
+        state.activeMobileChat.messages = sortMessagesChronologically(messages); 
       }
 
-      // Handle active mobile chat
-      if (state.activeMobileChat && state.activeMobileChat.id === threadId) {
-        state.activeMobileChat.messages = sortMessagesChronologically(messages); // Sort on set
+      // Handle selectedModalThread (InboxModal case)
+      if (state.selectedModalThread && state.selectedModalThread.id === threadId) {
+        state.selectedModalThread.messages = sortMessagesChronologically(messages);
       }
     },
 
@@ -300,6 +294,10 @@ const messagingSlice = createSlice({
         }
         if (state.activeMobileChat?.id === threadId) {
             state.activeMobileChat.messages = [];
+        }
+        // Handle selectedModalThread (InboxModal case)
+        if (state.selectedModalThread?.id === threadId) {
+            state.selectedModalThread.messages = [];
         }
     },
     userTyping(state, action: PayloadAction<{ chatId: string; senderId: string; chatType: string }>) {
@@ -334,15 +332,19 @@ const messagingSlice = createSlice({
       }
 
       // Only update the specified thread
-      let found = false;
       const chat = state.openChats.find(c => String(c.thread.id) === String(threadId));
       if (chat) {
-        found = updateStatusInMessages(chat.thread.messages);
+        updateStatusInMessages(chat.thread.messages);
       }
 
       // Try to update in activeMobileChat if it matches threadId
       if (state.activeMobileChat && String(state.activeMobileChat.id) === String(threadId)) {
         updateStatusInMessages(state.activeMobileChat.messages);
+      }
+
+      // Handle selectedModalThread (InboxModal case)
+      if (state.selectedModalThread && state.selectedModalThread.id === threadId) {
+        updateStatusInMessages(state.selectedModalThread.messages);
       }
     },
 
@@ -355,18 +357,7 @@ const messagingSlice = createSlice({
       const { threadId } = action.payload;
 
       console.log("updateMessageStatusToReceiver dispatching", "threadId", threadId);
-
-      let summary = state.chatSummaries.items.find(item => {
-        if ('groupId' in item && item.groupId) {
-          return String(item.groupId) === String(threadId);
-        } else if ('partner' in item && item.partner) {
-          return String(item.partner) === String(threadId);
-        }
-        return false;
-      });
-      if (summary && typeof summary.unreadCount === 'number' && summary.unreadCount > 0) {
-        summary.unreadCount = Math.max(0, summary.unreadCount - 1);
-      }
+      // Note: Chat summaries are managed by RTK Query, not this slice
     },
 
     prependMessages(state, action: PayloadAction<{ threadId: string | number; messages: ChatMessage[] }>) {
@@ -386,6 +377,12 @@ const messagingSlice = createSlice({
       ) {
         if (!state.activeMobileChat.messages) state.activeMobileChat.messages = [];
         messageList = state.activeMobileChat.messages;
+      } else if (
+        state.selectedModalThread &&
+        String(state.selectedModalThread.id) === String(threadId)
+      ) {
+        if (!state.selectedModalThread.messages) state.selectedModalThread.messages = [];
+        messageList = state.selectedModalThread.messages;
       }
 
       if (messageList) {
@@ -394,83 +391,126 @@ const messagingSlice = createSlice({
         
         const combined = [...messageList, ...uniqueNewMessages]; // Combine old and new
 
-        // Sort the entire combined list
+        // Sort the entire combined list and write back to the correct target
+        const sorted = sortMessagesChronologically(combined);
+
         const chat = state.openChats.find(c => String(c.thread.id) === String(threadId));
         if (chat) {
-          chat.thread.messages = sortMessagesChronologically(combined);
-        } else if (state.activeMobileChat) {
-          state.activeMobileChat.messages = sortMessagesChronologically(combined);
+          chat.thread.messages = sorted;
+        } else if (
+          state.activeMobileChat &&
+          String(state.activeMobileChat.id) === String(threadId)
+        ) {
+          state.activeMobileChat.messages = sorted;
+        } else if (
+          state.selectedModalThread &&
+          String(state.selectedModalThread.id) === String(threadId)
+        ) {
+          state.selectedModalThread.messages = sorted;
         }
       }
     },
 
-    // Chat summaries reducers
-    setChatSummariesLoading(state, action: PayloadAction<boolean>) {
-      state.chatSummaries.isLoading = action.payload;
-    },
-
-    setChatSummariesError(state, action: PayloadAction<boolean>) {
-      state.chatSummaries.isError = action.payload;
-    },
-
-    setChatSummaries(state, action: PayloadAction<{
-      items: ChatSummaryListItem[];
-      hasMore: boolean;
-      lastCursor?: Record<string, any>;
-    }>) {
-      const { items, hasMore, lastCursor } = action.payload;
-      state.chatSummaries.items = items;
-      state.chatSummaries.hasMore = hasMore;
-      state.chatSummaries.lastCursor = lastCursor;
-    },
-
-    appendChatSummaries(state, action: PayloadAction<{
-      items: ChatSummaryListItem[];
-      hasMore: boolean;
-      lastCursor?: Record<string, any>;
-    }>) {
-      const { items, hasMore, lastCursor } = action.payload;
-      // Filter out duplicates based on unique identifiers
-      const existingIds = new Set(state.chatSummaries.items.map(item => 
-        'partner' in item ? item.partner : item.groupId
-      ));
-      const uniqueNewItems = items.filter(item => 
-        !existingIds.has('partner' in item ? item.partner : item.groupId)
-      );
-      state.chatSummaries.items = [...state.chatSummaries.items, ...uniqueNewItems];
-      state.chatSummaries.hasMore = hasMore;
-      state.chatSummaries.lastCursor = lastCursor;
-    },
-
-    updateChatSummary(state, action: PayloadAction<{
-      threadId: string;
-      lastMessage: string;
-      lastMessageTimestamp: number;
-      unreadCount?: number;
-    }>) {
-      const { threadId, lastMessage, lastMessageTimestamp, unreadCount } = action.payload;
+    // Message seen tracking
+    markMessageAsSeen(state, action: PayloadAction<{ messageId: string; threadId: string | number }>) {
+      const { messageId } = action.payload;
       
-      const summaryIndex = state.chatSummaries.items.findIndex(item => 
-        ('partner' in item ? item.partner : item.groupId) === threadId
-      );
+      // Add to seen messages (only if not already there)
+      if (!state.seenMessages.includes(messageId)) {
+        state.seenMessages.push(messageId);
+      }
+      
+      // Note: Chat summaries are managed by RTK Query, not this slice
+    },
 
-      if (summaryIndex !== -1) {
-        const summary = state.chatSummaries.items[summaryIndex];
-        summary.lastMessage = lastMessage;
-        summary.lastMessageTimestamp = lastMessageTimestamp;
-        if (unreadCount !== undefined) {
-          summary.unreadCount = unreadCount;
+    // Clear seen messages (for cleanup)
+    clearSeenMessages(state) {
+      state.seenMessages = [];
+    },
+
+    // Message Operations
+    deleteMessage(state, action: PayloadAction<{ messageId: string; threadId: string | number; deleteForEveryone?: boolean; senderId: string }>) {
+      const { messageId, threadId, deleteForEveryone = false, senderId } = action.payload;
+      
+      function deleteMessageInThread(messages: ChatMessage[] | undefined) {
+        if (!messages) return;
+        const messageIndex = messages.findIndex(m => m.messageId === messageId);
+        if (messageIndex !== -1) {
+          if (deleteForEveryone) {
+            messages[messageIndex].isDeletedForEveryone = true;
+            messages[messageIndex].message = "This message was deleted";
+          } else {
+            messages[messageIndex].deletedForUsers = [...(messages[messageIndex].deletedForUsers || []), senderId];
+            messages[messageIndex].message = "You deleted this message";
+          }
         }
-        // Move updated summary to the top (most recent)
-        const updatedSummary = state.chatSummaries.items.splice(summaryIndex, 1)[0];
-        state.chatSummaries.items.unshift(updatedSummary);
+      }
+
+      // Update in openChats
+      const chat = state.openChats.find(c => String(c.thread.id) === String(threadId));
+      if (chat) {
+        deleteMessageInThread(chat.thread.messages);
+      }
+
+      // Update in activeMobileChat
+      if (state.activeMobileChat && String(state.activeMobileChat.id) === String(threadId)) {
+        deleteMessageInThread(state.activeMobileChat.messages);
+      }
+
+      // Handle selectedModalThread (InboxModal case)
+      if (state.selectedModalThread && state.selectedModalThread.id === threadId) {
+        deleteMessageInThread(state.selectedModalThread.messages);
+      }
+
+    },
+
+    editMessage(state, action: PayloadAction<{ messageId: string; newContent: string; threadId: string | number }>) {
+      const { messageId, newContent, threadId } = action.payload;
+      
+      function editMessageInThread(messages: ChatMessage[] | undefined) {
+        if (!messages) return;
+        const message = messages.find(m => m.messageId === messageId);
+        if (message) {
+          message.message = newContent;
+          message.isEdited = true;
+          message.editedAt = Date.now();
+        }
+      }
+
+      // Update in openChats
+      const chat = state.openChats.find(c => String(c.thread.id) === String(threadId));
+      if (chat) {
+        editMessageInThread(chat.thread.messages);
+      }
+
+      // Update in activeMobileChat
+      if (state.activeMobileChat && String(state.activeMobileChat.id) === String(threadId)) {
+        editMessageInThread(state.activeMobileChat.messages);
+      }
+
+      if (state.selectedModalThread && state.selectedModalThread.id === threadId) {
+        editMessageInThread(state.selectedModalThread.messages);
       }
     },
 
-    clearChatSummaries(state) {
-      state.chatSummaries.items = [];
-      state.chatSummaries.hasMore = false;
-      state.chatSummaries.lastCursor = undefined;
+    setReplyToMessage(state, action: PayloadAction<{ messageId: string; content: string; senderId: string; threadId: string | number }>) {
+      const { messageId, content, senderId, threadId } = action.payload;
+      state.replyToMessage[String(threadId)] = { messageId, content, senderId };
+    },
+
+    clearReplyToMessage(state, action: PayloadAction<{ threadId: string | number }>) {
+      const { threadId } = action.payload;
+      delete state.replyToMessage[String(threadId)];
+    },
+
+    setEditingMessage(state, action: PayloadAction<{ messageId: string; originalContent: string; threadId: string | number }>) {
+      const { messageId, originalContent, threadId } = action.payload;
+      state.editingMessage[String(threadId)] = { messageId, originalContent };
+    },
+
+    clearEditingMessage(state, action: PayloadAction<{ threadId: string | number }>) {
+      const { threadId } = action.payload;
+      delete state.editingMessage[String(threadId)];
     },
   },
 });
@@ -481,6 +521,9 @@ export const {
   expandInbox,
   minimizeInbox,
   toggleInboxExpand,
+  openInboxModal,
+  closeInboxModal,
+  setSelectedModalThread,
   openChat,
   closeChat,
   focusChat,
@@ -510,19 +553,20 @@ export const {
   updateMessageStatus,
   updateMessageStatusToReceiver,
   prependMessages,
-  // Chat summaries actions
-  setChatSummariesLoading,
-  setChatSummariesError,
-  setChatSummaries,
-  appendChatSummaries,
-  updateChatSummary,
-  clearChatSummaries,
+  // Message seen tracking actions
+  markMessageAsSeen,
+  clearSeenMessages,
+  deleteMessage,
+  editMessage,
+  setReplyToMessage,
+  clearReplyToMessage,
+  setEditingMessage,
+  clearEditingMessage,
 } = messagingSlice.actions;
 
 
 export const createThread =
   ({
-    type,
     users,
     firstMessage,
     isMobile,
@@ -536,13 +580,11 @@ export const createThread =
   }) =>
   async (dispatch: any, getState: any) => {
 
-
     if (users.length === 1) {
       const recipient = users[0];
       if (!recipient) return;
 
       try {
-        
         await dispatch(
           messagingApi.endpoints.sendOneToOneMessage.initiate({
             sender: currentUserId || '',
@@ -552,7 +594,7 @@ export const createThread =
         ).unwrap();
 
         const tempThreadForUi: Thread = {
-          id: recipient.id, 
+          id: recipient.id,
           avatars: [recipient.avatar],
           names: recipient.name,
           lastMessage: firstMessage,
@@ -561,7 +603,41 @@ export const createThread =
           messages: [],
         };
 
-       
+        // Add to chat summary cache
+        const state = getState();
+        const userId = currentUserId || state.auth?.user?.id;
+        if (userId) {
+          dispatch(
+            messagingApi.util.updateQueryData(
+              'getChatSummaries',
+              { sender: userId },
+              (draft: any) => {
+                if (!draft.result) draft.result = [];
+                // Only add if not already present
+                const exists = draft.result.some(
+                  (item: any) =>
+                    ('partner' in item ? item.partner : item.groupId) === String(tempThreadForUi.id)
+                );
+                if (!exists) {
+                  draft.result.unshift({
+                    partner: tempThreadForUi.id,
+                    userDetails: {
+                      id: recipient.id,
+                      name: recipient.name,
+                      img: recipient.avatar,
+                    },
+                    lastMessage: tempThreadForUi.lastMessage,
+                    lastMessageTimestamp: tempThreadForUi.timestamp,
+                    lastMessageStatus: 'sent',
+                    unreadCount: 0,
+                    type: 'one-on-one',
+                  });
+                }
+              }
+            )
+          );
+        }
+
         dispatch(closeNewThreadWindow());
         if (isMobile) {
           dispatch(openMobileChat(tempThreadForUi));
@@ -569,37 +645,32 @@ export const createThread =
         } else {
           dispatch(openChat({ thread: tempThreadForUi, expanded: true }));
         }
-
       } catch (error) {
         console.error("Failed to send one-to-one message:", error);
       }
-
     } else {
-
       const userIds = users.map((u) => u.id);
-      const allUserIds = [...new Set([...userIds, currentUserId || ''])]; 
+      const allUserIds = [...new Set([...userIds, currentUserId || ''])];
 
       try {
-        
         const apiResponse = await dispatch(
-          messagingApi.endpoints.createGroup.initiate({ 
-            initialMembers: allUserIds, 
-            name: getDefaultGroupNameFromUsers(users), 
-            propertyId: "general-message-thread" 
+          messagingApi.endpoints.createGroup.initiate({
+            initialMembers: allUserIds,
+            name: getDefaultGroupNameFromUsers(users),
+            propertyId: "general-message-thread"
           })
         ).unwrap();
 
         const newGroupThread: Thread = {
-          id: apiResponse.groupId, 
-          avatars: users.map(u => u.avatar), 
-          names: apiResponse.name, 
+          id: apiResponse.groupId,
+          avatars: users.map(u => u.avatar),
+          names: apiResponse.name,
           lastMessage: firstMessage.trim() || "Group created",
           timestamp: apiResponse.createdAt,
-          type: 'general', 
-          messages: [], 
+          type: 'general',
+          messages: [],
         };
 
-        
         if (firstMessage.trim() && newGroupThread.id) {
           await dispatch(
             messagingApi.endpoints.sendGroupMessage.initiate({
@@ -608,8 +679,38 @@ export const createThread =
             })
           );
         }
-        
-        
+
+        // Add to chat summary cache
+        const state = getState();
+        const userId = currentUserId || state.auth?.user?.id;
+        if (userId) {
+          dispatch(
+            messagingApi.util.updateQueryData(
+              'getChatSummaries',
+              { sender: userId },
+              (draft: any) => {
+                if (!draft.result) draft.result = [];
+                // Only add if not already present
+                const exists = draft.result.some(
+                  (item: any) =>
+                    ('partner' in item ? item.partner : item.groupId) === String(newGroupThread.id)
+                );
+                if (!exists) {
+                  draft.result.unshift({
+                    groupId: newGroupThread.id,
+                    name: newGroupThread.names,
+                    avatars: newGroupThread.avatars,
+                    lastMessage: newGroupThread.lastMessage,
+                    lastMessageTimestamp: newGroupThread.timestamp,
+                    unreadCount: 0,
+                    type: 'general',
+                  });
+                }
+              }
+            )
+          );
+        }
+
         dispatch(closeNewThreadWindow());
         if (isMobile) {
           dispatch(openMobileChat(newGroupThread));
@@ -617,11 +718,10 @@ export const createThread =
         } else {
           dispatch(openChat({ thread: newGroupThread, expanded: true }));
         }
-        
       } catch (error) {
         console.error("Failed to create group:", error);
       }
     }
-  };
+  }
 
 export default messagingSlice.reducer;
