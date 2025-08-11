@@ -20,6 +20,7 @@ import { UserProfilePage } from "@/pages/UserProfilePage";
 import { PropertyViewLayout } from "@/modules/properties-view/PropertyViewLayout";
 import PropertyBase from "@/modules/properties-view/Pages/PropertyBase";
 import DraftProperties from "@/modules/properties-view/Pages/DraftProperties";
+import PropertyListingPage from "@/pages/PropertyListingPage";
 
 export const router = createBrowserRouter([
   {
@@ -104,6 +105,10 @@ export const router = createBrowserRouter([
             Component: DraftProperties,
           },
         ],
+      },
+      {
+        path: "/properties/add",
+        Component: PropertyListingPage,
       },
       {
         path: "profile",
