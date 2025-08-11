@@ -230,8 +230,13 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
             {/* Liens Section */}
             <div className="space-y-4 bg-[#F2F2F799] p-3 rounded-[0.5rem]">
               <h3 className="text-lg font-medium">Liens</h3>
-              <span onClick={addLien} className="flex text-gray-600 text-sm font-[400] cursor-pointer">
-                <Plus className="w-5 h-5 px-3 py-2.5 mr-2 bg-card stroke-text-muted-foreground rounded-[0.31rem]" />
+              <span
+                onClick={addLien}
+                className="inline-flex items-center gap-2 text-card-foreground text-sm font-[400] cursor-pointer"
+                >
+                <span className="inline-flex items-center justify-center bg-card rounded-[0.31rem] p-1.5">
+                    <Plus className="size-4 text-muted-foreground" />
+                </span>
                 Add Lien
               </span>
               {liens.length > 0 && (

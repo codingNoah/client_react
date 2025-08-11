@@ -11,4 +11,30 @@ export const dealStructureSchema = z.object({
     closeOfEscrow: z.string().min(1, "Close of escrow date is required"),
     earnestMoneyDeposit1: z.string().min(1, "First earnest money deposit is required"),
     earnestMoneyDeposit2: z.string().min(1, "Second earnest money deposit is required"),
-  })
+})
+
+
+export type UploadStatus = "uploading" | "complete" | "error";
+
+export interface FileUpload {
+  file: File;
+  progress: number;
+  status: UploadStatus;
+  id: string;
+}
+
+export interface DocumentFile {
+  name: string;
+  id: string;
+  uploadDate: string;
+}
+
+export interface DocumentTypeWithFiles {
+  type: string;
+  files: DocumentFile[];
+}
+
+
+
+
+
