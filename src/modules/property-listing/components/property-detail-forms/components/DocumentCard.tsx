@@ -1,18 +1,24 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Upload } from "lucide-react";
+import { Eye, Plus, Trash2, Upload } from "lucide-react";
 
 export function DocumentCard({
   title,
   isCustom = false,
   onUpload,
   onAddCustom,
+  previewUrl,
+  onPreview,
+  onDelete,
 }: {
   title: string;
   isCustom?: boolean;
   onUpload: () => void;
   onAddCustom?: () => void;
+  previewUrl?: string | null;
+  onPreview?: () => void;
+  onDelete?: () => void;
 }) {
   return (
     <div className="bg-[#1179EC0F] rounded-lg p-4 h-24 flex items-center justify-between hover:bg-gray-100 transition-colors">
@@ -27,11 +33,30 @@ export function DocumentCard({
           +
         </Button>
       ) : (
-        <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={onUpload}>
-          <div className="h-8 w-8 rounded-full border-2 border-gray-300 flex items-center justify-center hover:border-gray-400 transition-colors">
-            <Upload className="h-4 w-4 text-gray-400" />
+        previewUrl ? (
+          <div className="relative h-20 w-28 shrink-0 rounded-lg overflow-hidden">
+            <img src={previewUrl} alt={`${title} preview`} className="h-full w-full object-cover" />
+            <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white flex items-center justify-between px-2 py-1.5">
+              <button type="button" className="p-1" onClick={onUpload}>
+                <Plus className="h-4 w-4" />
+              </button>
+              <div className="h-4 w-px bg-white/30" />
+              <button type="button" className="p-1" onClick={onPreview}>
+                <Eye className="h-4 w-4" />
+              </button>
+              <div className="h-4 w-px bg-white/30" />
+              <button type="button" className="p-1" onClick={onDelete}>
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </div>
           </div>
-        </Button>
+        ) : (
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={onUpload}>
+            <div className="h-8 w-8 rounded-full border-2 border-gray-300 flex items-center justify-center hover:border-gray-400 transition-colors">
+              <Upload className="h-4 w-4 text-gray-400" />
+            </div>
+          </Button>
+        )
       )}
     </div>
   );

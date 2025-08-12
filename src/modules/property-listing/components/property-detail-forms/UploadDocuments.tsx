@@ -1,8 +1,6 @@
 "use client"
 
-import type React from "react"
-
-import { useState, useRef } from "react"
+import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
@@ -38,6 +36,7 @@ export function UploadDocumentsModal({ open, onOpenChange }: UploadDocumentsModa
   const [uploadingFiles, setUploadingFiles] = useState<Record<string, FileUpload>>({})
   const [showCustomInput, setShowCustomInput] = useState(false)
   const [showUploadDialog, setShowUploadDialog] = useState<string | null>(null)
+  const [previews, setPreviews] = useState<Record<string, string>>({})
 
   const form = useForm<UploadFormData>({
     resolver: zodResolver(uploadSchema),
@@ -89,6 +88,9 @@ export function UploadDocumentsModal({ open, onOpenChange }: UploadDocumentsModa
   const handleFileUpload = (documentType: string, file: File) => {
     setShowUploadDialog(null)
     simulateUpload(documentType, file)
+    // create a preview URL (for images/pdf first page if supported by browser)
+    const url = URL.createObjectURL(file)
+    setPreviews((p) => ({ ...p, [documentType]: url }))
   }
 
   const handleSubmit = (data: UploadFormData) => {
@@ -117,9 +119,11 @@ export function UploadDocumentsModal({ open, onOpenChange }: UploadDocumentsModa
           </DialogHeader>
 
           <div className="flex-1  py-4">
-            {Object.values(uploadingFiles).map((upload) => (
-              <UploadProgress key={upload.id} upload={upload} />
-            ))}
+            {Object.values(uploadingFiles)
+              .filter((u) => u.status !== "complete")
+              .map((upload) => (
+                <UploadProgress key={upload.id} upload={upload} />
+              ))}
 
             <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
               {viewMode === "list" ? (
@@ -134,7 +138,24 @@ export function UploadDocumentsModal({ open, onOpenChange }: UploadDocumentsModa
               ) : (
                 <div className="grid grid-cols-3 gap-4">
                   {documentTypesWithFiles.map((docType, index) => (
-                    <DocumentCard key={`${docType.type}-${index}`} title={docType.type} onUpload={() => setShowUploadDialog(docType.type)} />
+                    <DocumentCard
+                      key={`${docType.type}-${index}`}
+                      title={docType.type}
+                      onUpload={() => setShowUploadDialog(docType.type)}
+                      previewUrl={previews[docType.type]}
+                      onPreview={() => {
+                        const url = previews[docType.type]
+                        if (url) window.open(url, "_blank")
+                      }}
+                      onDelete={() => {
+                        const url = previews[docType.type]
+                        if (url) URL.revokeObjectURL(url)
+                        setPreviews((p) => {
+                          const { [docType.type]: _, ...rest } = p
+                          return rest
+                        })
+                      }}
+                    />
                   ))}
                   <DocumentCard title="Custom Documents" isCustom onUpload={() => {}} onAddCustom={() => setShowCustomInput(true)} />
                 </div>
