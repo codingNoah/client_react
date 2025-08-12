@@ -27,7 +27,7 @@ export function DocumentCard({
     <div className={clsx("relative bg-[#1179EC0F] rounded-lg p-4 h-24 flex items-center justify-between hover:bg-gray-100 transition-colors", isCustom && "bg-card border-dashed border-2 border-gray-300 justify-center")}> 
       <span className="text-sm font-[400] text-card-foreground">{title}</span>
       {typeof count === "number" && count > 0 && (
-        <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-xs rounded-full px-2 py-0.5">
+        <span className="absolute top-1 right-1 z-5 bg-primary text-primary-foreground text-xs rounded-full px-2 py-0.5">
           {count}
         </span>
       )}
@@ -43,7 +43,7 @@ export function DocumentCard({
         </Button>
       ) : (
         previewUrl ? (
-          <div className="relative h-20 w-28 shrink-0 rounded-lg overflow-hidden">
+          <div className="relative mr-[-0.875rem] h-[5.875rem] w-28 shrink-0 rounded-lg overflow-hidden">
             <img src={previewUrl} alt={`${title} preview`} className="h-full w-full object-cover" />
             <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white flex items-center justify-between px-2 py-1.5">
               <button type="button" className="p-1" onClick={onUpload}>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Upload, FileText, Trash2, X } from "lucide-react";
@@ -71,6 +71,13 @@ export function UploadDropzoneDialog({
   };
 
   const hasActiveUploads = useMemo(() => localUploads.some((u) => u.isUploading), [localUploads]);
+
+  // Auto-close when all uploads (if any) have finished
+  useEffect(() => {
+    if (localUploads.length > 0 && !hasActiveUploads) {
+      onOpenChange(false);
+    }
+  }, [localUploads, hasActiveUploads, onOpenChange]);
 
   return (
     <Dialog modal={false} open={open} onOpenChange={onOpenChange}>
@@ -164,7 +171,7 @@ export function UploadDropzoneDialog({
             Cancel
           </Button>
           <Button type="button" variant="default" onClick={() => onOpenChange(false)} disabled={hasActiveUploads}> 
-            Close
+            Done
           </Button>
         </div>
       </DialogContent>

@@ -91,7 +91,6 @@ export function UploadDocumentsModal({ open, onOpenChange }: UploadDocumentsModa
   }
 
   const handleFileUpload = async (documentType: string, file: File) => {
-    setShowUploadDialog(null)
     simulateUpload(documentType, file)
     // create a preview URL (for images/pdf first page if supported by browser)
     const isImage = file.type.startsWith("image/")
