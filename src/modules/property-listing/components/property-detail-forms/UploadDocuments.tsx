@@ -154,8 +154,8 @@ export function UploadDocumentsModal({ open, onOpenChange }: UploadDocumentsModa
                       })
                     }}
                   />
-                  <div className="flex justify-center pt-4">
-                    <Button variant="ghost" className="text-gray-600" onClick={() => setShowCustomInput(true)}>
+                  <div className="flex justify-center border-2 border-dashed rounded-[0.5rem] border-[#D3D3DE]">
+                    <Button type="button" variant="ghost" className="text-gray-600" onClick={() => setShowCustomInput(true)}>
                       Custom Documents +
                     </Button>
                   </div>

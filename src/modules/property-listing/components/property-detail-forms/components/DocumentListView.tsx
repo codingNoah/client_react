@@ -57,7 +57,7 @@ export function DocumentListView({
                       <img
                         src={previewUrl}
                         alt={`${docType.type} preview`}
-                        className="h-7 w-9 shrink-0 rounded-md object-cover border"
+                        className="h-9 w-9 shrink-0 rounded-md object-cover border"
                         onError={e => {
                           (e.target as HTMLImageElement).style.display = "none";
                         }}
@@ -68,13 +68,13 @@ export function DocumentListView({
                       </div>
                     )}
                     <div className="relative max-w-[60%] min-w-0">
-                      <span className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-xs text-card-foreground/90">
-                        <span className="truncate max-w-[32ch]">
+                      <span className="inline-flex items-center gap-2 rounded-[1.625rem]  bg-muted text-sm text-card-foreground/90">
+                        <span className="truncate max-w-[32ch] leading-5 px-2 py-1">
                           {getFileName(docType)}
                         </span>
                       </span>
                       {count > 1 && (
-                        <span className="ml-2 align-middle rounded-full bg-muted text-muted-foreground text-[10px] px-2 py-0.5">
+                        <span className="ml-2 align-middle rounded-full bg-muted text-muted-foreground text-sm px-2 py-1">
                           {count - 1}+
                         </span>
                       )}
