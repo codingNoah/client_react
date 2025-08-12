@@ -89,6 +89,7 @@ export function UploadDropzoneDialog({
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0];
+                console.log("here is selected file", file);
                 if (file) handleFileSelect(file);
               }}
               accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
@@ -99,33 +100,55 @@ export function UploadDropzoneDialog({
           </div>
 
           {uploadedFile && (
-            <div className={cn("border-2 border-dashed rounded-lg p-4 transition-all", isUploading ? "border-blue-400 bg-blue-50" : "border-gray-300 bg-gray-50")}> 
-              <div className="flex items-center justify-between">
+            <div
+              className={cn(
+                "border-2 border-dashed rounded-lg p-4 transition-all relative overflow-hidden",
+                isUploading ? "border-blue-400" : "border-gray-300"
+              )}
+              style={{
+                backgroundColor: isUploading ? undefined : "#D9E9FF",
+              }}
+            >
+              {/* Progress background fill */}
+              {isUploading && (
+                <div
+                  className="absolute left-0 top-0 h-full transition-all duration-200"
+                  style={{
+                    width: `${uploadProgress}%`,
+                    background: "#D9E9FF",
+                    zIndex: 0,
+                  }}
+                />
+              )}
+              <div className="flex items-center justify-between relative z-10">
                 <div className="flex items-center gap-3">
                   <div className="bg-blue-500 rounded p-2">
                     <FileText className="h-5 w-5 text-white" />
                   </div>
                   <span className="text-sm font-medium text-gray-700">{uploadedFile.name}</span>
                 </div>
-                <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-red-400 hover:text-red-600" onClick={() => { setUploadedFile(null); setUploadProgress(0); setIsUploading(false); }}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-6 w-6 p-0 text-destructive/50 hover:text-destructive"
+                  onClick={() => {
+                    setUploadedFile(null);
+                    setUploadProgress(0);
+                    setIsUploading(false);
+                  }}
+                >
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
-              {isUploading && (
-                <div className="mt-3">
-                  <Progress value={uploadProgress} className="h-1" />
-                  <p className="text-xs text-gray-500 mt-1">{Math.round(uploadProgress)}% uploading...</p>
-                </div>
-              )}
             </div>
           )}
         </div>
 
         <div className="flex justify-end gap-3 pt-6">
-          <Button  type="button" variant="outline" onClick={() => onOpenChange(false)} className="text-gray-600">
+          <Button  type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button type="button" onClick={() => uploadedFile && onDone(uploadedFile)} disabled={!uploadedFile || isUploading} className={cn(uploadedFile && !isUploading ? "bg-blue-600 hover:bg-blue-700" : "bg-gray-400")}> 
+          <Button type="button" variant="default" onClick={() => uploadedFile && onDone(uploadedFile)} disabled={!uploadedFile || isUploading}> 
             Done
           </Button>
         </div>

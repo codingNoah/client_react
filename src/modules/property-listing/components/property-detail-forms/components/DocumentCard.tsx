@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Eye, Plus, Trash2, Upload } from "lucide-react";
+import clsx from "clsx";
 
 export function DocumentCard({
   title,
@@ -21,8 +22,8 @@ export function DocumentCard({
   onDelete?: () => void;
 }) {
   return (
-    <div className="bg-[#1179EC0F] rounded-lg p-4 h-24 flex items-center justify-between hover:bg-gray-100 transition-colors">
-      <span className="text-sm font-medium text-gray-700">{title}</span>
+    <div className={clsx("bg-[#1179EC0F] rounded-lg p-4 h-24 flex items-center justify-between hover:bg-gray-100 transition-colors", isCustom && "bg-card border-dashed border-2 border-gray-300 justify-center")}>
+      <span className="text-sm font-[400] text-card-foreground">{title}</span>
       {isCustom ? (
         <Button
           type="button"
