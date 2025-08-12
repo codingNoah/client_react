@@ -102,7 +102,6 @@ export function EditorToolbar({
 }: EditorToolbarProps) {
   const { theme } = useTheme();
   const { undo, redo, history, copyToClipboard, clearClipboard, deleteElement } = useReportsStore();
-  const [fontSize, setFontSize] = useState('16');
 
   const canUndo = history.past.length > 0;
   const canRedo = history.future.length > 0;
@@ -119,10 +118,24 @@ export function EditorToolbar({
     if (isTextSelected && selectedElements.length === 1) {
       const element = selectedElements[0];
       if (element.type === 'text' && 'style' in element) {
-        const newWeight = element.style.fontWeight === 'bold' ? 'normal' : 'bold';
-        onElementUpdate(element.id, {
-          style: { ...element.style, fontWeight: newWeight }
+        const currentWeight = element.style.fontWeight;
+        const newWeight = currentWeight === 'bold' ? 'normal' : 'bold';
+        console.log('Bold toggle:', { 
+          currentWeight, 
+          currentWeightType: typeof currentWeight,
+          currentWeightLength: currentWeight ? currentWeight.length : 0,
+          newWeight, 
+          newWeightType: typeof newWeight,
+          newWeightLength: newWeight ? newWeight.length : 0,
+          elementId: element.id 
         });
+        
+        const updatePayload = {
+          style: { ...element.style, fontWeight: newWeight }
+        };
+        console.log('Sending update to Redux:', updatePayload);
+        
+        onElementUpdate(element.id, updatePayload);
       }
     }
   };
@@ -146,6 +159,67 @@ export function EditorToolbar({
         const newDecoration = element.style.textDecoration === 'underline' ? 'none' : 'underline';
         onElementUpdate(element.id, {
           style: { ...element.style, textDecoration: newDecoration }
+        });
+      }
+    }
+  };
+
+  // Font family handler
+  const handleFontFamilyChange = (newFontFamily: string) => {
+    if (isTextSelected && selectedElements.length === 1) {
+      const element = selectedElements[0];
+      if (element.type === 'text' && 'style' in element) {
+        onElementUpdate(element.id, {
+          style: { ...element.style, fontFamily: newFontFamily }
+        });
+      }
+    }
+  };
+
+  // Font size handler
+  const handleFontSizeChange = (newFontSize: string) => {
+    if (isTextSelected && selectedElements.length === 1) {
+      const element = selectedElements[0];
+      if (element.type === 'text' && 'style' in element) {
+        onElementUpdate(element.id, {
+          style: { ...element.style, fontSize: parseInt(newFontSize) }
+        });
+      }
+    }
+  };
+
+  // Text color handler
+  const handleTextColorChange = (newColor: string) => {
+    if (isTextSelected && selectedElements.length === 1) {
+      const element = selectedElements[0];
+      if (element.type === 'text' && 'style' in element) {
+        onElementUpdate(element.id, {
+          style: { ...element.style, color: newColor }
+        });
+      }
+    }
+  };
+
+  // Image rotation functions
+  const handleImageRotate = (degrees: number) => {
+    if (isImageSelected && selectedElements.length === 1) {
+      const element = selectedElements[0];
+      if (element.type === 'image') {
+        const currentRotation = element.rotation || 0;
+        const newRotation = (currentRotation + degrees) % 360;
+        onElementUpdate(element.id, {
+          rotation: newRotation
+        });
+      }
+    }
+  };
+
+  const handleImageRotateTo = (degrees: number) => {
+    if (isImageSelected && selectedElements.length === 1) {
+      const element = selectedElements[0];
+      if (element.type === 'image') {
+        onElementUpdate(element.id, {
+          rotation: degrees
         });
       }
     }
@@ -402,8 +476,11 @@ export function EditorToolbar({
 
           <Separator orientation="vertical" className="h-6" />
 
-          <Select value="Arial">
-            <SelectTrigger className="w-24 h-8 text-xs">
+          <Select 
+            value={isTextSelected && selectedElements[0]?.type === 'text' && 'style' in selectedElements[0] ? selectedElements[0].style.fontFamily : 'Arial'}
+            onValueChange={handleFontFamilyChange}
+          >
+            <SelectTrigger className="w-32 h-8 text-xs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -411,10 +488,29 @@ export function EditorToolbar({
               <SelectItem value="Times New Roman">Times New Roman</SelectItem>
               <SelectItem value="Helvetica">Helvetica</SelectItem>
               <SelectItem value="Georgia">Georgia</SelectItem>
+              <SelectItem value="Verdana">Verdana</SelectItem>
+              <SelectItem value="Courier New">Courier New</SelectItem>
+              <SelectItem value="Impact">Impact</SelectItem>
+              <SelectItem value="Comic Sans MS">Comic Sans MS</SelectItem>
+              <SelectItem value="Trebuchet MS">Trebuchet MS</SelectItem>
+              <SelectItem value="Lucida Console">Lucida Console</SelectItem>
+              <SelectItem value="Tahoma">Tahoma</SelectItem>
+              <SelectItem value="Segoe UI">Segoe UI</SelectItem>
+              <SelectItem value="Open Sans">Open Sans</SelectItem>
+              <SelectItem value="Roboto">Roboto</SelectItem>
+              <SelectItem value="Lato">Lato</SelectItem>
+              <SelectItem value="Montserrat">Montserrat</SelectItem>
+              <SelectItem value="Source Sans Pro">Source Sans Pro</SelectItem>
+              <SelectItem value="Raleway">Raleway</SelectItem>
+              <SelectItem value="Poppins">Poppins</SelectItem>
+              <SelectItem value="Inter">Inter</SelectItem>
             </SelectContent>
           </Select>
 
-          <Select value={fontSize} onValueChange={setFontSize}>
+          <Select 
+            value={isTextSelected && selectedElements[0]?.type === 'text' && 'style' in selectedElements[0] ? selectedElements[0].style.fontSize.toString() : '16'}
+            onValueChange={handleFontSizeChange}
+          >
             <SelectTrigger className="w-16 h-8 text-xs">
               <SelectValue />
             </SelectTrigger>
@@ -426,6 +522,22 @@ export function EditorToolbar({
               ))}
             </SelectContent>
           </Select>
+
+          <Separator orientation="vertical" className="h-6" />
+
+          {/* Text Color Picker */}
+          <div className="flex items-center space-x-1 flex-shrink-0">
+            <label className="text-xs text-gray-600 font-medium">Color:</label>
+            <div className="relative">
+              <input
+                type="color"
+                value={isTextSelected && selectedElements[0]?.type === 'text' && 'style' in selectedElements[0] ? selectedElements[0].style.color : '#000000'}
+                onChange={(e) => handleTextColorChange(e.target.value)}
+                className="w-8 h-6 border border-gray-300 rounded cursor-pointer"
+                title="Text Color"
+              />
+            </div>
+          </div>
 
           <Separator orientation="vertical" className="h-6" />
 
@@ -490,12 +602,109 @@ export function EditorToolbar({
           <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
             <Sparkles className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-            <RotateCcw className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-            <RotateCw className="h-4 w-4" />
-          </Button>
+
+          <Separator orientation="vertical" className="h-6" />
+
+          {/* Rotation Controls */}
+          <div className="flex items-center gap-1">
+            <span className="text-xs text-gray-600 font-medium px-2">Rotate:</span>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-8 w-8 p-0"
+              onClick={() => handleImageRotate(-90)}
+              title="Rotate Left 90°"
+            >
+              <RotateCcw className="h-4 w-4" />
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-8 w-8 p-0"
+              onClick={() => handleImageRotate(90)}
+              title="Rotate Right 90°"
+            >
+              <RotateCw className="h-4 w-4" />
+            </Button>
+          </div>
+
+          <Separator orientation="vertical" className="h-6" />
+
+          {/* Major Angle Rotation Buttons */}
+          <div className="flex items-center gap-1">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-6 px-2 text-xs"
+              onClick={() => handleImageRotateTo(0)}
+              title="Reset to 0°"
+            >
+              0°
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-6 px-2 text-xs"
+              onClick={() => handleImageRotateTo(45)}
+              title="Rotate to 45°"
+            >
+              45°
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-6 px-2 text-xs"
+              onClick={() => handleImageRotateTo(90)}
+              title="Rotate to 90°"
+            >
+              90°
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-6 px-2 text-xs"
+              onClick={() => handleImageRotateTo(135)}
+              title="Rotate to 135°"
+            >
+              135°
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-6 px-2 text-xs"
+              onClick={() => handleImageRotateTo(180)}
+              title="Rotate to 180°"
+            >
+              180°
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-6 px-2 text-xs"
+              onClick={() => handleImageRotateTo(225)}
+              title="Rotate to 225°"
+            >
+              225°
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-6 px-2 text-xs"
+              onClick={() => handleImageRotateTo(270)}
+              title="Rotate to 270°"
+            >
+              270°
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-6 px-2 text-xs"
+              onClick={() => handleImageRotateTo(315)}
+              title="Rotate to 315°"
+            >
+              315°
+            </Button>
+          </div>
 
           <Separator orientation="vertical" className="h-6" />
 

@@ -54,6 +54,33 @@ export function EditableTextElement({
   const isUpdatingRef = useRef(false);
   const isDraggingRef = useRef(false);
 
+  // Debug when component receives new props
+  useEffect(() => {
+    console.log('EditableTextElement received new props:', { 
+      id, 
+      style: { 
+        fontWeight: style.fontWeight, 
+        fontStyle: style.fontStyle, 
+        textDecoration: style.textDecoration 
+      },
+      content,
+    isSelected,
+      isEditing
+    });
+  }, [id, style.fontWeight, style.fontStyle, style.textDecoration, content, isSelected, isEditing]);
+
+  // Debug when the entire element object changes (from Redux store)
+  useEffect(() => {
+    console.log('EditableTextElement element object changed:', { 
+      id, 
+      fullStyle: style,
+      content,
+    position,
+    size,
+      rotation
+  });
+  }, [id, style, content, position, size, rotation]);
+
   // Debug when selection state changes
   useEffect(() => {
     console.log(`EditableTextElement ${id}: Selection state changed to:`, isSelected);
@@ -63,7 +90,7 @@ export function EditableTextElement({
   useEffect(() => {
     if (isSelected && transformerRef.current && groupRef.current) {
       console.log('Attaching transformer to group for element:', id);
-      transformerRef.current.nodes([groupRef.current]);
+          transformerRef.current.nodes([groupRef.current]);
       transformerRef.current.getLayer().batchDraw();
     }
   }, [isSelected, id]);
@@ -100,6 +127,51 @@ export function EditableTextElement({
   useEffect(() => {
     setForceRender(prev => prev + 1);
   }, [position.x, position.y]);
+
+  // Force re-render when style changes to ensure text styling updates are visible
+  useEffect(() => {
+    setForceRender(prev => prev + 1);
+  }, [style.fontWeight, style.fontStyle, style.textDecoration, style.fontSize, style.fontFamily, style.color]);
+
+  // Debug style changes
+  useEffect(() => {
+    console.log('EditableTextElement style updated:', { 
+      id, 
+      fontWeight: style.fontWeight, 
+      fontStyle: style.fontStyle, 
+      textDecoration: style.textDecoration 
+    });
+  }, [id, style.fontWeight, style.fontStyle, style.textDecoration]);
+
+  // Debug Konva Text fontWeight values
+  useEffect(() => {
+    console.log('Konva Text fontWeight debug:', { 
+      id,
+      styleFontWeight: style.fontWeight, 
+      computedFontWeight: style.fontWeight || 'normal',
+      isEditing 
+    });
+  }, [id, style.fontWeight, isEditing]);
+
+  // Debug all Konva Text style properties
+  useEffect(() => {
+    console.log('Konva Text ALL style properties:', { 
+      id,
+      fontWeight: style.fontWeight,
+      fontWeightType: typeof style.fontWeight,
+      fontWeightLength: style.fontWeight ? style.fontWeight.length : 0,
+      fontWeightBold: style.fontWeight === 'bold',
+      fontWeightNormal: style.fontWeight === 'normal',
+      fontStyle: style.fontStyle,
+      textDecoration: style.textDecoration,
+      fontSize: style.fontSize,
+      fontFamily: style.fontFamily,
+      isEditing,
+      forceRender
+    });
+  }, [id, style.fontWeight, style.fontStyle, style.textDecoration, style.fontSize, style.fontFamily, isEditing, forceRender]);
+
+  // Remove the problematic font update effect that was breaking the resizer
 
   const handleTransform = useCallback(() => {
     if (groupRef.current) {
@@ -188,7 +260,14 @@ export function EditableTextElement({
     e.evt.preventDefault();
     e.evt.stopPropagation();
     
-    console.log('Text element clicked:', { id, isSelected, isEditing, event: e.evt.type });
+    console.log('Text element clicked:', { 
+      id, 
+      isSelected, 
+      isEditing, 
+      event: e.evt.type,
+      hasOnSelect: !!onSelect,
+      hasOnStartEdit: !!onStartEdit
+    });
     
     // Stop any active dragging
     if (isDraggingRef.current && groupRef.current) {
@@ -214,7 +293,9 @@ export function EditableTextElement({
     // If not selected, select it first and then start editing
     if (!isSelected) {
       console.log('Element was not selected, now selecting it and starting edit');
+      console.log('Calling onSelect for element:', id);
       onSelect();
+      console.log('onSelect called, now starting edit after selection');
       // Start editing immediately after selection
       setTimeout(() => {
         console.log('Starting edit after selection for element:', id);
@@ -230,6 +311,26 @@ export function EditableTextElement({
   const displayText = content || ''; // Only show actual content, no placeholder text
   
   const textColor = style.color || '#000000'; // Use actual text color, no placeholder color
+
+  // Function to get the correct Konva fontStyle value
+  const getKonvaFontStyle = () => {
+    let fontStyle = '';
+    
+    // Add italic if needed
+    if (style.fontStyle === 'italic') {
+      fontStyle += 'italic ';
+    }
+    
+    // Add weight if needed
+    if (style.fontWeight === 'bold') {
+      fontStyle += 'bold';
+    } else {
+      fontStyle += 'normal';
+    }
+    
+    // Return trimmed result
+    return fontStyle.trim();
+  };
 
   return (
     <React.Fragment>
@@ -261,7 +362,7 @@ export function EditableTextElement({
         
         {/* Text content - completely hidden when editing */}
         <Text
-          key={`${id}-${content}-${style.fontWeight}-${isEditing}-${forceRender}`}
+          key={`${id}-${content}-${style.fontWeight}-${style.fontStyle}-${style.textDecoration}-${isEditing}-${forceRender}`}
           ref={textRef}
           x={8}
           y={8}
@@ -270,7 +371,8 @@ export function EditableTextElement({
           text={displayText}
           fontSize={style.fontSize || 14}
           fontFamily={style.fontFamily || 'Arial, sans-serif'}
-          fontWeight={style.fontWeight === '700' ? 'bold' : 'normal'}
+          fontStyle={getKonvaFontStyle()}
+          textDecoration={style.textDecoration || 'none'}
           fill={textColor}
           align={style.textAlign || 'left'}
           lineHeight={style.lineHeight || 1.2}
