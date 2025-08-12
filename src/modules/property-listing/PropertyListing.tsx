@@ -5,21 +5,29 @@ import {
   FileText,
   FrameIcon,
   Handshake,
+  HouseIcon,
   MapPin,
+  MapPinHouseIcon,
   Presentation,
   Route,
 } from "lucide-react";
 import { PropertyDetail } from "./components/PropertyDetail";
+import { ModalHost } from "./components/ModalHost";
+import { usePageModal } from "./context/PropertyModalContext";
+import ImageGallery from "./components/ImageGallery";
+import PropertyMemebers from "./components/PropertyMemebers";
+// removed unsupported `inspector/promises` import for browser compatibility
 import { DealStructureModal } from "./components/property-detail-forms/DealStructure";
 import { UploadDocumentsModal } from "./components/property-detail-forms/UploadDocuments";
 import { useState } from "react";
 export function PropertyListing() {
+  const { openModal: _openModal } = usePageModal();
   const [isDealStructureModalOpen, setIsDealStructureModalOpen] = useState(false);
   const [isUploadDocumentsModalOpen, setIsUploadDocumentsModalOpen] = useState(false);
   return (
     <div className="property-listing-page flex flex-col gap-4">
       <Card className="main-top-listing flex flex-row gap-4 border-none p-4 shadow-none">
-        <div className="gallery-left-side flex flex-5/12 flex-col gap-4">
+        <div className="gallery-left-side flex flex-[37%] flex-col gap-4">
           <div className="property-location w-full">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -32,21 +40,44 @@ export function PropertyListing() {
                 <Button variant="ghost" size="icon">
                   <FileScan className="text-primary h-6 w-6" />
                 </Button>
-                <Button variant="ghost" size="icon">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => _openModal("image-gallery")}
+                >
                   <FrameIcon className="text-primary h-6 w-6" />
                 </Button>
               </div>
             </div>
           </div>
           <div className="property-gallery-detail">
-            <div className="gallery-image flex h-96 w-full items-center justify-center bg-gray-200">
-              Gallery Image Placeholder
-            </div>
+            <ImageGallery
+              images={[
+                "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?q=80&w=1600&auto=format&fit=crop",
+                "https://images.unsplash.com/photo-1460317442991-0ec209397118?q=80&w=1600&auto=format&fit=crop",
+                "https://images.unsplash.com/photo-1501183638710-841dd1904471?q=80&w=1600&auto=format&fit=crop",
+                "https://images.unsplash.com/photo-1570129477492-45c003edd2be?q=80&w=1600&auto=format&fit=crop",
+                "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?q=80&w=1600&auto=format&fit=crop",
+                "https://images.unsplash.com/photo-1460317442991-0ec209397118?q=80&w=1600&auto=format&fit=crop",
+                "https://images.unsplash.com/photo-1505839673365-e3971f8d9184?q=80&w=1600&auto=format&fit=crop",
+                "https://images.unsplash.com/photo-1484154218962-a197022b5858?q=80&w=1600&auto=format&fit=crop",
+              ]}
+              badgeIcons={[
+                {
+                  icon: <MapPinHouseIcon />,
+                  name: "Google Maps",
+                  url: "https://www.google.com/maps/place/123+Main+St,+Springfield,+IL+54186",
+                },
+                {
+                  icon: <HouseIcon className="text-primary" />,
+                  name: "Red Fine",
+                  url: "https://www.google.com/maps/place/123+Main+St,+Springfield,+IL+54186",
+                },
+              ]}
+            />
           </div>
           <div className="shared-with-people">
-            <div className="flex h-10 w-full items-center justify-center bg-gray-200">
-              Shared With People Placeholder
-            </div>
+            <PropertyMemebers />
           </div>
           <div className="property-notes">
             <div className="flex h-80 w-full items-center justify-center bg-gray-200">
@@ -54,7 +85,7 @@ export function PropertyListing() {
             </div>
           </div>
         </div>
-        <div className="property-detail-right-side flex flex-7/12 flex-col gap-4">
+        <div className="property-detail-right-side flex flex-[63%] flex-col gap-4">
           <div className="property-action-buttons flex items-center justify-between">
             <span className="text-muted-foreground text-sm">
               Saved 2 Minutes Ago
@@ -87,6 +118,7 @@ export function PropertyListing() {
           </div>
         </Card>
       </div>
+      <ModalHost />
       <DealStructureModal open={isDealStructureModalOpen} onOpenChange={setIsDealStructureModalOpen} />
       <UploadDocumentsModal open={isUploadDocumentsModalOpen} onOpenChange={setIsUploadDocumentsModalOpen} />
     </div>

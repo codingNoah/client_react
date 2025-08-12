@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import { ExpertiseSelect } from "@/components/shared/ExpertiseSelect";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,34 +25,44 @@ import {
 } from "@/redux/api/user/userApi";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { QueryResource } from "@/components/shared/QueryResource";
+import type { ApiResponse } from "@/redux/api/type";
 
 // --- Main Parent Component ---
 // This component's job is to fetch data and handle the loading state.
 export default function Expertise() {
-  const { data: expertiseData, isLoading: isLoadingExpertise } =
-    useGetExpertiseQuery();
-
-  // 1. While the initial data is loading, show a skeleton placeholder.
-  // This provides a better user experience than a blank screen.
-  if (isLoadingExpertise) {
-    return (
-      <div className="bg-card flex flex-col gap-6 rounded-lg p-4">
-        <Skeleton className="h-8 w-1/3" />
-        <Skeleton className="h-20 w-full" />
-        <Skeleton className="h-10 w-full" />
-      </div>
-    );
-  }
-
-  // 2. Once loading is complete, render the actual form component.
-  // THE KEY PROP IS CRUCIAL: By passing a unique key derived from the fetched
-  // data, we tell React to destroy the old form component and mount a brand
-  // new one whenever the data changes. This completely avoids all timing
-  // issues with useEffect and form.reset().
   return (
-    <ExpertiseForm
-      key={JSON.stringify(expertiseData)}
-      initialData={expertiseData?.data?.expertise}
+    <QueryResource<
+      // API response type must match the RTK Query hook's response
+      ApiResponse<{ expertise?: TExpertiseSchema } | null>,
+      // Selected type the form consumes
+      TExpertiseSchema
+    >
+      mode="form"
+      useQuery={useGetExpertiseQuery}
+      // Map nullable API data to undefined for the consumer
+      select={(api) => api.data?.expertise ?? undefined}
+      component={ExpertiseForm}
+      fallbackWhenEmpty={{ selected_expertise: "" }}
+      loading={
+        <div className="bg-card flex flex-col gap-6 rounded-lg p-4">
+          <Skeleton className="h-8 w-1/3" />
+          <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-10 w-full" />
+        </div>
+      }
+      error={({ refetch }) => (
+        <div className="p-4">
+          Failed to load.{" "}
+          <button
+            type="button"
+            className="underline"
+            onClick={() => refetch?.()}
+          >
+            Retry
+          </button>
+        </div>
+      )}
     />
   );
 }
