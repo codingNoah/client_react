@@ -1,9 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { Upload, FileText, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -19,9 +18,8 @@ export function UploadDropzoneDialog({
   onDone: (file: File) => void;
 }) {
   const [dragActive, setDragActive] = useState(false);
-  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
+  type LocalUpload = { id: string; file: File; progress: number; isUploading: boolean };
+  const [localUploads, setLocalUploads] = useState<LocalUpload[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleDrag = (e: React.DragEvent) => {
@@ -31,33 +29,48 @@ export function UploadDropzoneDialog({
     else if (e.type === "dragleave") setDragActive(false);
   };
 
+  const startUploadForFiles = (files: File[]) => {
+    const newEntries: LocalUpload[] = files.map((file) => ({
+      id: `${file.name}-${file.size}-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      file,
+      progress: 0,
+      isUploading: true,
+    }));
+
+    setLocalUploads((prev) => [...prev, ...newEntries]);
+
+    newEntries.forEach((entry) => {
+      const interval = setInterval(() => {
+        setLocalUploads((prev) => {
+          const next = prev.map((u) => {
+            if (u.id !== entry.id) return u;
+            const nextProgress = Math.min(u.progress + Math.random() * 20, 100);
+            return { ...u, progress: nextProgress, isUploading: nextProgress < 100 };
+          });
+
+          const finished = next.find((u) => u.id === entry.id && u.progress >= 100);
+          if (finished) {
+            clearInterval(interval);
+            // Notify parent for the completed file
+            onDone(entry.file);
+          }
+          return next;
+        });
+      }, 200);
+    });
+  };
+
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
     const files = e.dataTransfer.files;
     if (files && files.length > 0) {
-      // Process all dropped files via parent handler
-      Array.from(files).forEach((f) => onDone(f));
-      onOpenChange(false);
+      startUploadForFiles(Array.from(files));
     }
   };
 
-  const handleFileSelect = (file: File) => {
-    setUploadedFile(file);
-    setIsUploading(true);
-    setUploadProgress(0);
-    const interval = setInterval(() => {
-      setUploadProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setIsUploading(false);
-          return 100;
-        }
-        return prev + Math.random() * 20;
-      });
-    }, 200);
-  };
+  const hasActiveUploads = useMemo(() => localUploads.some((u) => u.isUploading), [localUploads]);
 
   return (
     <Dialog modal={false} open={open} onOpenChange={onOpenChange}>
@@ -95,8 +108,7 @@ export function UploadDropzoneDialog({
               onChange={(e) => {
                 const files = e.target.files;
                 if (files && files.length > 0) {
-                  Array.from(files).forEach((f) => onDone(f));
-                  onOpenChange(false);
+                  startUploadForFiles(Array.from(files));
                 }
               }}
               accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
@@ -106,47 +118,43 @@ export function UploadDropzoneDialog({
             </Button>
           </div>
 
-          {uploadedFile && (
-            <div
-              className={cn(
-                "border-2 border-dashed rounded-lg p-4 transition-all relative overflow-hidden",
-                isUploading ? "border-blue-400" : "border-gray-300"
-              )}
-              style={{
-                backgroundColor: isUploading ? undefined : "#D9E9FF",
-              }}
-            >
-              {/* Progress background fill */}
-              {isUploading && (
+          {localUploads.length > 0 && (
+            <div className="space-y-3">
+              {localUploads.map((u) => (
                 <div
-                  className="absolute left-0 top-0 h-full transition-all duration-200"
-                  style={{
-                    width: `${uploadProgress}%`,
-                    background: "#D9E9FF",
-                    zIndex: 0,
-                  }}
-                />
-              )}
-              <div className="flex items-center justify-between relative z-10">
-                <div className="flex items-center gap-3">
-                  <div className="bg-blue-500 rounded p-2">
-                    <FileText className="h-5 w-5 text-white" />
-                  </div>
-                  <span className="text-sm font-medium text-gray-700">{uploadedFile.name}</span>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-6 w-6 p-0 text-destructive/50 hover:text-destructive"
-                  onClick={() => {
-                    setUploadedFile(null);
-                    setUploadProgress(0);
-                    setIsUploading(false);
-                  }}
+                  key={u.id}
+                  className={cn(
+                    "border-2 border-dashed rounded-lg p-4 transition-all relative overflow-hidden",
+                    u.isUploading ? "border-blue-400" : "border-gray-300"
+                  )}
+                  style={{ backgroundColor: u.isUploading ? undefined : "#D9E9FF" }}
                 >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
+                  {u.isUploading && (
+                    <div
+                      className="absolute left-0 top-0 h-full transition-all duration-200"
+                      style={{ width: `${u.progress}%`, background: "#D9E9FF", zIndex: 0 }}
+                    />
+                  )}
+                  <div className="flex items-center justify-between relative z-10">
+                    <div className="flex items-center gap-3">
+                      <div className="bg-blue-500 rounded p-2">
+                        <FileText className="h-5 w-5 text-white" />
+                      </div>
+                      <span className="text-sm font-medium text-gray-700">{u.file.name}</span>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 w-6 p-0 text-destructive/50 hover:text-destructive"
+                      onClick={() => {
+                        setLocalUploads((prev) => prev.filter((x) => x.id !== u.id));
+                      }}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>
@@ -155,8 +163,8 @@ export function UploadDropzoneDialog({
           <Button  type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button type="button" variant="default" onClick={() => uploadedFile && onDone(uploadedFile)} disabled={!uploadedFile || isUploading}> 
-            Done
+          <Button type="button" variant="default" onClick={() => onOpenChange(false)} disabled={hasActiveUploads}> 
+            Close
           </Button>
         </div>
       </DialogContent>

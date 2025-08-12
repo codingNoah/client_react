@@ -16,6 +16,7 @@ import { UploadDropzoneDialog } from "@/modules/property-listing/components/prop
 import { DocumentListView } from "@/modules/property-listing/components/property-detail-forms/components/DocumentListView"
 import type { FileUpload } from "@/modules/property-listing/lib/type"
 import { documentTypesWithFiles } from "@/modules/property-listing/lib/data"
+import { generatePdfThumbnail } from "@/modules/property-listing/lib/pdfThumb"
 
 const uploadSchema = z.object({
   customDocumentName: z.string().optional(),
@@ -89,12 +90,23 @@ export function UploadDocumentsModal({ open, onOpenChange }: UploadDocumentsModa
     }, 500)
   }
 
-  const handleFileUpload = (documentType: string, file: File) => {
+  const handleFileUpload = async (documentType: string, file: File) => {
     setShowUploadDialog(null)
     simulateUpload(documentType, file)
     // create a preview URL (for images/pdf first page if supported by browser)
-    const url = URL.createObjectURL(file)
-    setPreviews((p) => ({ ...p, [documentType]: [...(p[documentType] || []), url] }))
+    const isImage = file.type.startsWith("image/")
+    let thumbUrl = ""
+    if (isImage) {
+      thumbUrl = URL.createObjectURL(file)
+    } else if (file.type === "application/pdf") {
+      try {
+        thumbUrl = await generatePdfThumbnail(file)
+      } catch (err) {
+        console.error("Failed generating PDF thumbnail", err)
+        thumbUrl = "" // fallback
+      }
+    }
+    setPreviews((p) => ({ ...p, [documentType]: [...(p[documentType] || []), thumbUrl] }))
   }
 
   const handleSubmit = (data: UploadFormData) => {
