@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { useForm } from "react-hook-form"
+import { useFieldArray, useForm, type SubmitHandler } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -27,16 +27,7 @@ interface DealStructureModalProps {
 }
 
 export function DealStructureModal({ open, onOpenChange }: DealStructureModalProps) {
-  type Lien = {
-    type: string
-    amount: string
-    monthlyPayment: string
-    maturityDate: string
-    hoaHead?: string
-    hoaName?: string
-  }
-
-  const [liens, setLiens] = useState<Lien[]>([])
+  // liens managed via RHF field array (not local state)
   const [lienOpen, setLienOpen] = useState<Record<number, boolean>>({})
   const [lienMonth, setLienMonth] = useState<Record<number, Date | undefined>>({})
   const [lienValue, setLienValue] = useState<Record<number, string>>({})
@@ -55,7 +46,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
   ]
 
   const form = useForm<DealStructureFormData>({
-    resolver: zodResolver(dealStructureSchema),
+    resolver: zodResolver(dealStructureSchema) as any,
     defaultValues: {
       listingPrice: "10000",
       buyItNowPrice: "50000",
@@ -65,9 +56,15 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
       companyName: "Type",
       escrowOfficer: "Name",
       closeOfEscrow: "2029-12-12",
+      liens: [],
       earnestMoneyDeposit1: "500",
       earnestMoneyDeposit2: "5000",
     },
+  })
+
+  const { fields: lienFields, append: appendLien, remove } = useFieldArray({
+    control: form.control,
+    name: "liens",
   })
 
   // Close of Escrow input state based on demo pattern
@@ -77,32 +74,13 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
   const [closeMonth, setCloseMonth] = useState<Date | undefined>(initialCloseDate)
   const [closeValue, setCloseValue] = useState<string>(formatDate(initialCloseDate))
 
-  const onSubmit = (data: DealStructureFormData) => {
+  const onSubmit: SubmitHandler<DealStructureFormData> = (data) => {
     console.log("Form submitted:", data)
     onOpenChange(false)
   }
 
   const addLien = () => {
-    setLiens((prev) => [
-      ...prev,
-      { type: "", amount: "", monthlyPayment: "", maturityDate: "" },
-    ])
-  }
-
-  const updateLien = (
-    index: number,
-    key: keyof Lien,
-    value: string,
-  ) => {
-    setLiens((prev) => {
-      const next = [...prev]
-      next[index] = { ...next[index], [key]: value }
-      return next
-    })
-  }
-
-  const removeLien = (index: number) => {
-    setLiens((prev) => prev.filter((_, i) => i !== index))
+    appendLien({ type: "", amount: "", monthlyPayment: "", maturityDate: "", hoaHead: "", hoaName: "" })
   }
 
   function formatDate(date?: Date) {
@@ -303,35 +281,37 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
             <div className="space-y-4 bg-[#F2F2F799] p-3 rounded-[0.5rem]">
               <h3 className="text-lg font-medium">Liens</h3>
 
-              {liens.map((lien, index) => (
-                <div key={index} className="bg-card/70 rounded-lg p-3 space-y-3">
-                  <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+              {form.watch("liens").map((_, index) => (
+                <div key={index} className="rounded-lg p-3 space-y-3">
+                  <div className="grid grid-cols-1 md:grid-cols-[repeat(4,1fr)_0.2fr]  gap-4 items-end">
                     <div className="space-y-2">
                       <FormLabel>Lien Type</FormLabel>
-                      <Select
-                        value={lien.type}
-                        onValueChange={(v) => updateLien(index, "type", v)}
-                      >
-                        <SelectTrigger className="bg-card !h-10 !mb-0 space-y-2">
-                          <SelectValue placeholder="Select" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {lienTypes.map((t) => (
-                            <SelectItem key={t} value={t}>
-                              {t}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <FormControl>
+                        <Select
+                        value={form.watch(`liens.${index}.type`)}
+                        onValueChange={(v) => form.setValue(`liens.${index}.type`, v, { shouldDirty: true })}
+                        >
+                            <SelectTrigger className="bg-card !h-10 !w-full !mb-0 space-y-2">
+                                <SelectValue placeholder="Select" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {lienTypes.map((t) => (
+                                <SelectItem key={t} value={t}>
+                                    {t}
+                                </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                      </FormControl>
                     </div>
 
-                    {lien.type && (
+                    {form.watch(`liens.${index}.type`) && (
                       <>
                         <div className="space-y-2">
                           <FormLabel>Amount</FormLabel>
                           <FormNumericInput
-                            value={lien.amount}
-                            onValueChange={(vals) => updateLien(index, "amount", vals.value)}
+                            value={form.watch(`liens.${index}.amount`) || ""}
+                            onValueChange={(vals) => form.setValue(`liens.${index}.amount`, vals.value, { shouldDirty: true })}
                             prefix="$"
                             thousandSeparator="," 
                             allowNegative={false}
@@ -343,8 +323,8 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                         <div className="space-y-2">
                           <FormLabel>Monthly Payment</FormLabel>
                           <FormNumericInput
-                            value={lien.monthlyPayment}
-                            onValueChange={(vals) => updateLien(index, "monthlyPayment", vals.value)}
+                            value={form.watch(`liens.${index}.monthlyPayment`) || ""}
+                            onValueChange={(vals) => form.setValue(`liens.${index}.monthlyPayment`, vals.value, { shouldDirty: true })}
                             prefix="$"
                             thousandSeparator="," 
                             allowNegative={false}
@@ -359,7 +339,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                             <Input
                               value={
                                 lienValue[index] ??
-                                (lien.maturityDate ? formatDate(new Date(lien.maturityDate)) : "")
+                                (form.watch(`liens.${index}.maturityDate`) ? formatDate(new Date(form.watch(`liens.${index}.maturityDate`))) : "")
                               }
                               placeholder="January 01, 2025"
                               className="bg-card text-card-foreground h-10 pr-10"
@@ -368,7 +348,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                                 setLienValue((p) => ({ ...p, [index]: v }))
                                 const d = new Date(v)
                                 if (isValidDate(d)) {
-                                  updateLien(index, "maturityDate", d.toISOString())
+                                  form.setValue(`liens.${index}.maturityDate`, d.toISOString(), { shouldDirty: true })
                                   setLienMonth((p) => ({ ...p, [index]: d }))
                                 }
                               }}
@@ -389,12 +369,12 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                               <PopoverContent className="w-auto overflow-hidden p-0" align="end" alignOffset={-8} sideOffset={10}>
                                 <Calendar
                                   mode="single"
-                                  selected={lien.maturityDate ? new Date(lien.maturityDate) : undefined}
+                                  selected={form.watch(`liens.${index}.maturityDate`) ? new Date(form.watch(`liens.${index}.maturityDate`)) : undefined}
                                   month={lienMonth[index]}
                                   onMonthChange={(m) => setLienMonth((p) => ({ ...p, [index]: m }))}
                                   onSelect={(d) => {
                                     if (d) {
-                                      updateLien(index, "maturityDate", d.toISOString())
+                                      form.setValue(`liens.${index}.maturityDate`, d.toISOString(), { shouldDirty: true })
                                       setLienValue((p) => ({ ...p, [index]: formatDate(d) }))
                                     }
                                     setLienOpen((p) => ({ ...p, [index]: false }))
@@ -405,11 +385,11 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-end">
+                        <div className="items-center bg-card justify-end rounded-lg border-border border">
                           <Button
                             type="button"
                             variant="ghost"
-                            onClick={() => removeLien(index)}
+                            onClick={() => remove(index)}
                             className="h-10 w-10 p-0 text-red-400 hover:text-red-600"
                           >
                             <Trash2 className="h-5 w-5" />
@@ -422,7 +402,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
               ))}
 
               <span
-                onClick={addLien}
+                onClick={() => appendLien({ type: "", amount: "", monthlyPayment: "", maturityDate: "", hoaHead: "", hoaName: "" })}
                 className="inline-flex items-center gap-2 text-card-foreground text-sm font-[400] cursor-pointer"
               >
                 <span className="inline-flex items-center justify-center bg-card rounded-[0.31rem] p-1.5">

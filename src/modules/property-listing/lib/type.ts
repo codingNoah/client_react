@@ -11,6 +11,16 @@ export const dealStructureSchema = z.object({
     closeOfEscrow: z.string().min(1, "Close of escrow date is required"),
     earnestMoneyDeposit1: z.string().min(1, "First earnest money deposit is required"),
     earnestMoneyDeposit2: z.string().min(1, "Second earnest money deposit is required"),
+    liens: z.array(
+      z.object({
+        type: z.string().min(1, "Lien type is required"),
+        amount: z.string().optional().default(""),
+        monthlyPayment: z.string().optional().default(""),
+        maturityDate: z.string().optional().default(""),
+        hoaHead: z.string().optional(),
+        hoaName: z.string().optional(),
+      }),
+    ).default([]),
 })
 
 
