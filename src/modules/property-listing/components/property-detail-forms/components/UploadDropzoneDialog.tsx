@@ -56,14 +56,14 @@ export function UploadDropzoneDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog modal={false} open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="!w-[50vw] sm:!max-w-[50vw] max-w-none !max-h-[73vh] min-h-[73vh] bg-card text-card-foreground p-6 !flex !flex-col"
+        className="!w-[30vw] sm:!max-w-[30vw] max-w-none !max-h-[73vh] min-h-[40vh] bg-card text-card-foreground p-6 !flex !flex-col"
       >
         <DialogHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
           <DialogTitle className="text-lg font-medium">Upload "{documentType}" PDF</DialogTitle>
-          <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => onOpenChange(false)}>
+          <Button type="button" variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => onOpenChange(false)}>
             <X className="h-4 w-4" />
           </Button>
         </DialogHeader>
@@ -93,7 +93,7 @@ export function UploadDropzoneDialog({
               }}
               accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
             />
-            <Button variant="secondary" className="bg-blue-200 hover:bg-blue-300 text-gray-700" onClick={() => fileInputRef.current?.click()}>
+            <Button type="button" variant="secondary" className="bg-blue-200 hover:bg-blue-300 text-gray-700" onClick={() => fileInputRef.current?.click()}>
               Choose File
             </Button>
           </div>
@@ -122,10 +122,10 @@ export function UploadDropzoneDialog({
         </div>
 
         <div className="flex justify-end gap-3 pt-6">
-          <Button variant="outline" onClick={() => onOpenChange(false)} className="text-gray-600">
+          <Button  type="button" variant="outline" onClick={() => onOpenChange(false)} className="text-gray-600">
             Cancel
           </Button>
-          <Button onClick={() => uploadedFile && onDone(uploadedFile)} disabled={!uploadedFile || isUploading} className={cn(uploadedFile && !isUploading ? "bg-blue-600 hover:bg-blue-700" : "bg-gray-400")}> 
+          <Button type="button" onClick={() => uploadedFile && onDone(uploadedFile)} disabled={!uploadedFile || isUploading} className={cn(uploadedFile && !isUploading ? "bg-blue-600 hover:bg-blue-700" : "bg-gray-400")}> 
             Done
           </Button>
         </div>

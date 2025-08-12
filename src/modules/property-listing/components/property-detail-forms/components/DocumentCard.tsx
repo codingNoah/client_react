@@ -25,6 +25,7 @@ export function DocumentCard({
       <span className="text-sm font-medium text-gray-700">{title}</span>
       {isCustom ? (
         <Button
+          type="button"
           variant="ghost"
           size="sm"
           className="h-8 w-8 p-0 text-gray-400 hover:text-gray-600"
@@ -51,7 +52,7 @@ export function DocumentCard({
             </div>
           </div>
         ) : (
-          <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={onUpload}>
+          <Button type="button" variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={onUpload}>
             <div className="h-8 w-8 rounded-full border-2 border-gray-300 flex items-center justify-center hover:border-gray-400 transition-colors">
               <Upload className="h-4 w-4 text-gray-400" />
             </div>

@@ -8,11 +8,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { ViewToggle } from "./components/ViewToggle"
-import { UploadProgress } from "./components/UploadProgress"
-import { DocumentCard } from "./components/DocumentCard"
-import { UploadDropzoneDialog } from "./components/UploadDropzoneDialog"
-import { DocumentListView } from "./components/DocumentListView"
+import { ViewToggle } from "@/modules/property-listing/components/property-detail-forms/components/ViewToggle"
+import { DocumentCard } from "@/modules/property-listing/components/property-detail-forms/components/DocumentCard"
+import { UploadDropzoneDialog } from "@/modules/property-listing/components/property-detail-forms/components/UploadDropzoneDialog"
+import { DocumentListView } from "@/modules/property-listing/components/property-detail-forms/components/DocumentListView"
 import type { FileUpload } from "@/modules/property-listing/lib/type"
 import { documentTypesWithFiles } from "@/modules/property-listing/lib/data"
 
@@ -103,6 +102,9 @@ export function UploadDocumentsModal({ open, onOpenChange }: UploadDocumentsModa
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
+          onPointerDownOutside={(e) => { if (showUploadDialog) e.preventDefault(); }}
+          onInteractOutside={(e) => { if (showUploadDialog) e.preventDefault(); }}
+          onEscapeKeyDown={(e) => { if (showUploadDialog) e.preventDefault(); }}
           showCloseButton={false}
           className="bg-card !w-[50vw] sm:!max-w-[50vw] max-w-none !max-h-[90vh] overflow-hidden !flex !flex-col"
         >
@@ -119,11 +121,6 @@ export function UploadDocumentsModal({ open, onOpenChange }: UploadDocumentsModa
           </DialogHeader>
 
           <div className="flex-1  py-4">
-            {Object.values(uploadingFiles)
-              .filter((u) => u.status !== "complete")
-              .map((upload) => (
-                <UploadProgress key={upload.id} upload={upload} />
-              ))}
 
             <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
               {viewMode === "list" ? (
