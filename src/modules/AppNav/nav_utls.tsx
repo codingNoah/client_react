@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { HomeIcon, SearchCode,ChartNoAxesCombined } from "lucide-react";
+import { HomeIcon, SearchCode, ChartNoAxesCombined } from "lucide-react";
 import HomeDispo from "@/assets/images/homedipo_logo_text.svg";
 import REiDirectory from "@/assets/images/rei_directory_logo_text.svg";
 import Dashboard from "@/assets/images/sidebar_dashboard.svg?react";
@@ -74,8 +74,8 @@ export const primaryNavLinks: NavLink[] = [
     icon: Network,
     url: "/network",
     items: [
-      { title: "Buyers", url: "/" },
-      { title: "Team", url: "/" },
+      { title: "Buyers", url: "/buyers" },
+      { title: "Team", url: "/team" },
     ],
   },
   {

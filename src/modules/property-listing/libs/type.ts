@@ -38,6 +38,14 @@ export const propertyListingSchema = z.object({
   // Others
   indoorFeatures: z.array(z.string()).optional(),
   exteriorMaterial: z.array(z.string()).optional(),
+
+  wasteType: z.string().optional(),
+  waterType: z.string().optional(),
+  electricSupply: z.string().optional(),
+
+  // Newly added fields to match UI
+  roofAge: z.string().optional(),
+  foundation: z.string().optional(),
 });
 
 // We can infer the TypeScript type directly from the schema
