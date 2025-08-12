@@ -26,7 +26,7 @@ export function DocumentCard({
   return (
     <div className={clsx("relative bg-[#1179EC0F] rounded-lg p-4 h-24 flex items-center justify-between hover:bg-gray-100 transition-colors", isCustom && "bg-card border-dashed border-2 border-gray-300 justify-center")}> 
       <span className="text-sm font-[400] text-card-foreground">{title}</span>
-      {count && count > 0 && (
+      {typeof count === "number" && count > 0 && (
         <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-xs rounded-full px-2 py-0.5">
           {count}
         </span>

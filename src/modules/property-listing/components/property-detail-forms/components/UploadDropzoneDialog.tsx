@@ -36,7 +36,11 @@ export function UploadDropzoneDialog({
     e.stopPropagation();
     setDragActive(false);
     const files = e.dataTransfer.files;
-    if (files && files[0]) handleFileSelect(files[0]);
+    if (files && files.length > 0) {
+      // Process all dropped files via parent handler
+      Array.from(files).forEach((f) => onDone(f));
+      onOpenChange(false);
+    }
   };
 
   const handleFileSelect = (file: File) => {
@@ -91,7 +95,8 @@ export function UploadDropzoneDialog({
               onChange={(e) => {
                 const files = e.target.files;
                 if (files && files.length > 0) {
-                  handleFileSelect(files[0]);
+                  Array.from(files).forEach((f) => onDone(f));
+                  onOpenChange(false);
                 }
               }}
               accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
