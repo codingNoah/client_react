@@ -136,8 +136,7 @@ export function UploadDocumentsModal({ open, onOpenChange }: UploadDocumentsModa
             </div>
           </DialogHeader>
 
-          <div className="flex-1  py-4">
-
+          <div className="flex-1 overflow-y-auto  py-4">
             <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
               {viewMode === "list" ? (
                 <>
