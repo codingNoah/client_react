@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Eye, Trash2, FileText, Upload, Download } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { DocumentTypeWithFiles } from "@/modules/property-listing/lib/type";
 
 
@@ -82,37 +83,38 @@ export function DocumentListView({
                 ) : (
                   <div className="text-muted-foreground text-xs"></div>
                 )}
-                <div className="flex items-center gap-1 mr-3">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="h-7 w-7 p-0"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="h-7 w-7 p-0"
-                    onClick={() => onPreview(docType.type)}
-                    aria-label={`Preview ${docType.type}`}
-                    disabled={count === 0}
-                  >
-                    <Eye className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="h-7 w-7 p-0 text-destructive/80"
-                    onClick={() => onDeleteFirst(docType.type)}
-                    aria-label={`Delete first file of ${docType.type}`}
-                    disabled={count === 0}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
+                 <div className="flex items-center gap-1 mr-3">
+                   <Button
+                     type="button"
+                     variant="ghost"
+                     size="sm"
+                     className={cn("h-7 w-7 p-0", count === 0 && "text-muted-foreground/50")}
+                     disabled={count === 0}
+                   >
+                     <Download className="h-3.5 w-3.5" />
+                   </Button>
+                   <Button
+                     type="button"
+                     variant="ghost"
+                     size="sm"
+                     className={cn("h-7 w-7 p-0", count === 0 && "text-muted-foreground/50")}
+                     onClick={() => onPreview(docType.type)}
+                     aria-label={`Preview ${docType.type}`}
+                     disabled={count === 0}
+                   >
+                     <Eye className="h-3.5 w-3.5" />
+                   </Button>
+                   <Button
+                     type="button"
+                     variant="ghost"
+                     size="sm"
+                     className={cn("h-7 w-7 p-0", count === 0 ? "text-muted-foreground/50" : "text-destructive/80")}
+                     onClick={() => onDeleteFirst(docType.type)}
+                     aria-label={`Delete first file of ${docType.type}`}
+                     disabled={count === 0}
+                   >
+                     <Trash2 className="h-3.5 w-3.5" />
+                   </Button>
                   <Button
                     type="button"
                     variant="outline"
