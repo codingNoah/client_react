@@ -282,7 +282,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
               <h3 className="text-lg font-medium">Liens</h3>
 
               {form.watch("liens").map((_, index) => (
-                <div key={index} className="rounded-lg p-3 space-y-3">
+                <div key={index} className="rounded-lg p-3 space-y-1">
                   <div className="grid grid-cols-1 md:grid-cols-[repeat(4,1fr)_0.2fr]  gap-4 items-end">
                     <div className="space-y-2">
                       <FormLabel>Lien Type</FormLabel>
