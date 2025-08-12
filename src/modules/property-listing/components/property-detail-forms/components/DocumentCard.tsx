@@ -46,15 +46,27 @@ export function DocumentCard({
           <div className="relative mr-[-0.875rem] h-[5.875rem] w-28 shrink-0 rounded-lg overflow-hidden">
             <img src={previewUrl} alt={`${title} preview`} className="h-full w-full object-cover" />
             <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white flex items-center justify-between px-2 py-1.5">
-              <button type="button" className="p-1" onClick={onUpload}>
+              <button
+                type="button"
+                className="p-1 hover:bg-white/10 rounded cursor-pointer transition-colors"
+                onClick={onUpload}
+              >
                 <Plus className="h-4 w-4" />
               </button>
               <div className="h-4 w-px bg-white/30" />
-              <button type="button" className="p-1" onClick={onPreview}>
+              <button
+                type="button"
+                className="p-1 hover:bg-white/10 rounded cursor-pointer transition-colors"
+                onClick={onPreview}
+              >
                 <Eye className="h-4 w-4" />
               </button>
               <div className="h-4 w-px bg-white/30" />
-              <button type="button" className="p-1" onClick={onDelete}>
+              <button
+                type="button"
+                className="p-1 hover:bg-white/10 rounded cursor-pointer transition-colors"
+                onClick={onDelete}
+              >
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
