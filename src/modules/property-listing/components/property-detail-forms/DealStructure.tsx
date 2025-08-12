@@ -15,6 +15,7 @@ import { Dot } from "lucide-react"
 import { FormNumericInput } from "@/components/shared/FormNumericInput"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Calendar } from "@/components/ui/calendar"
 
 import { dealStructureSchema } from "@/modules/property-listing/lib/type"
 
@@ -36,6 +37,9 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
   }
 
   const [liens, setLiens] = useState<Lien[]>([])
+  const [lienOpen, setLienOpen] = useState<Record<number, boolean>>({})
+  const [lienMonth, setLienMonth] = useState<Record<number, Date | undefined>>({})
+  const [lienValue, setLienValue] = useState<Record<number, string>>({})
 
   const lienTypes = [
     "Tax",
@@ -66,6 +70,13 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
     },
   })
 
+  // Close of Escrow input state based on demo pattern
+  const initialClose = form.getValues("closeOfEscrow")
+  const initialCloseDate = initialClose ? new Date(initialClose) : undefined
+  const [closeOpen, setCloseOpen] = useState(false)
+  const [closeMonth, setCloseMonth] = useState<Date | undefined>(initialCloseDate)
+  const [closeValue, setCloseValue] = useState<string>(formatDate(initialCloseDate))
+
   const onSubmit = (data: DealStructureFormData) => {
     console.log("Form submitted:", data)
     onOpenChange(false)
@@ -92,6 +103,24 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
 
   const removeLien = (index: number) => {
     setLiens((prev) => prev.filter((_, i) => i !== index))
+  }
+
+  function formatDate(date?: Date) {
+    if (!date) return ""
+    try {
+      return date.toLocaleDateString("en-US", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+      })
+    } catch {
+      return ""
+    }
+  }
+
+  function isValidDate(date?: Date) {
+    if (!date) return false
+    return !isNaN(date.getTime())
   }
 
   return (
@@ -155,7 +184,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                           thousandSeparator="," 
                           allowNegative={false}
                           decimalScale={0}
-                          className="h-12 bg-white"
+                          className="h-12 bg-card"
                           name={field.name}
                           onBlur={field.onBlur}
                           ref={field.ref}
@@ -180,7 +209,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                           thousandSeparator="," 
                           allowNegative={false}
                           decimalScale={0}
-                          className="h-12 bg-white"
+                          className="h-12 bg-card"
                           name={field.name}
                           onBlur={field.onBlur}
                           ref={field.ref}
@@ -205,7 +234,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                           thousandSeparator="," 
                           allowNegative={false}
                           decimalScale={0}
-                          className="h-12 bg-white"
+                          className="h-12 bg-card"
                           name={field.name}
                           onBlur={field.onBlur}
                           ref={field.ref}
@@ -232,7 +261,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                         thousandSeparator="," 
                         allowNegative={false}
                         decimalScale={0}
-                        className="h-12 bg-white max-w-md"
+                        className="h-12 bg-card max-w-md"
                         name={field.name}
                         onBlur={field.onBlur}
                         ref={field.ref}
@@ -258,7 +287,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                         thousandSeparator="," 
                         allowNegative={false}
                         decimalScale={0}
-                        className="h-12 bg-white max-w-md"
+                        className="h-12 bg-card max-w-md"
                         name={field.name}
                         onBlur={field.onBlur}
                         ref={field.ref}
@@ -275,7 +304,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
               <h3 className="text-lg font-medium">Liens</h3>
 
               {liens.map((lien, index) => (
-                <div key={index} className="bg-white/70 rounded-lg p-3 space-y-3">
+                <div key={index} className="bg-card/70 rounded-lg p-3 space-y-3">
                   <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
                     <div className="space-y-2">
                       <FormLabel>Lien Type</FormLabel>
@@ -283,7 +312,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                         value={lien.type}
                         onValueChange={(v) => updateLien(index, "type", v)}
                       >
-                        <SelectTrigger className="bg-white">
+                        <SelectTrigger className="bg-card !h-10 !mb-0 space-y-2">
                           <SelectValue placeholder="Select" />
                         </SelectTrigger>
                         <SelectContent>
@@ -307,7 +336,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                             thousandSeparator="," 
                             allowNegative={false}
                             decimalScale={0}
-                            className="h-12 bg-white"
+                            className="h-10 bg-card"
                           />
                         </div>
 
@@ -320,28 +349,60 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                             thousandSeparator="," 
                             allowNegative={false}
                             decimalScale={0}
-                            className="h-12 bg-white"
+                            className="h-10 bg-card"
                           />
                         </div>
 
                         <div className="space-y-2">
                           <FormLabel>Maturity Date</FormLabel>
-                          <Popover>
-                            <PopoverTrigger asChild>
-                              <Button variant="outline" className="justify-start h-12">
-                                <CalendarIcon className="mr-2 h-4 w-4" />
-                                {lien.maturityDate ? lien.maturityDate : "mm/dd/yyyy"}
-                              </Button>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-2" align="start">
-                              <Input
-                                type="date"
-                                value={lien.maturityDate}
-                                onChange={(e) => updateLien(index, "maturityDate", e.target.value)}
-                                className="h-10"
-                              />
-                            </PopoverContent>
-                          </Popover>
+                          <div className="relative flex gap-2">
+                            <Input
+                              value={
+                                lienValue[index] ??
+                                (lien.maturityDate ? formatDate(new Date(lien.maturityDate)) : "")
+                              }
+                              placeholder="January 01, 2025"
+                              className="bg-card text-card-foreground h-10 pr-10"
+                              onChange={(e) => {
+                                const v = e.target.value
+                                setLienValue((p) => ({ ...p, [index]: v }))
+                                const d = new Date(v)
+                                if (isValidDate(d)) {
+                                  updateLien(index, "maturityDate", d.toISOString())
+                                  setLienMonth((p) => ({ ...p, [index]: d }))
+                                }
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === "ArrowDown") {
+                                  e.preventDefault()
+                                  setLienOpen((p) => ({ ...p, [index]: true }))
+                                }
+                              }}
+                            />
+                            <Popover open={!!lienOpen[index]} onOpenChange={(o) => setLienOpen((p) => ({ ...p, [index]: o }))}>
+                              <PopoverTrigger asChild>
+                                <Button id={`lien-date-${index}`} variant="ghost" className="absolute top-1/2 right-2 size-6 -translate-y-1/2">
+                                  <CalendarIcon className="size-3.5" />
+                                  <span className="sr-only">Pick a date</span>
+                                </Button>
+                              </PopoverTrigger>
+                              <PopoverContent className="w-auto overflow-hidden p-0" align="end" alignOffset={-8} sideOffset={10}>
+                                <Calendar
+                                  mode="single"
+                                  selected={lien.maturityDate ? new Date(lien.maturityDate) : undefined}
+                                  month={lienMonth[index]}
+                                  onMonthChange={(m) => setLienMonth((p) => ({ ...p, [index]: m }))}
+                                  onSelect={(d) => {
+                                    if (d) {
+                                      updateLien(index, "maturityDate", d.toISOString())
+                                      setLienValue((p) => ({ ...p, [index]: formatDate(d) }))
+                                    }
+                                    setLienOpen((p) => ({ ...p, [index]: false }))
+                                  }}
+                                />
+                              </PopoverContent>
+                            </Popover>
+                          </div>
                         </div>
 
                         <div className="flex items-center justify-end">
@@ -357,27 +418,6 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                       </>
                     )}
                   </div>
-
-                  {lien.type === "HOA" && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <FormLabel>HOA Head</FormLabel>
-                        <Input
-                          value={lien.hoaHead ?? ""}
-                          onChange={(e) => updateLien(index, "hoaHead", e.target.value)}
-                          className="bg-white"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <FormLabel>HOA Name</FormLabel>
-                        <Input
-                          value={lien.hoaName ?? ""}
-                          onChange={(e) => updateLien(index, "hoaName", e.target.value)}
-                          className="bg-white"
-                        />
-                      </div>
-                    </div>
-                  )}
                 </div>
               ))}
 
@@ -404,7 +444,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                     <FormItem>
                       <FormLabel className="text-gray-800 text-sm font-[400]">Company Name</FormLabel>
                       <FormControl>
-                        <Input {...field} className="h-12 bg-white" />
+                        <Input {...field} className="h-10 bg-card" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -418,7 +458,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                     <FormItem>
                       <FormLabel className="text-gray-800 text-sm font-[400]">Escrow Officer</FormLabel>
                       <FormControl>
-                        <Input {...field} className="h-12 bg-white" />
+                        <Input {...field} className="h-10 bg-card" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -432,7 +472,53 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                     <FormItem>
                       <FormLabel className="text-gray-800 text-sm font-[400]">Close of Escrow</FormLabel>
                       <FormControl>
-                        <Input {...field} type="date" className="h-12 bg-white" />
+                        <div className="relative flex gap-2">
+                          <Input
+                            value={
+                              closeValue || (field.value ? formatDate(new Date(field.value)) : "")
+                            }
+                            placeholder="January 01, 2025"
+                            className="bg-card text-card-foreground h-10 pr-10"
+                            onChange={(e) => {
+                              const v = e.target.value
+                              setCloseValue(v)
+                              const d = new Date(v)
+                              if (isValidDate(d)) {
+                                field.onChange(d.toISOString())
+                                setCloseMonth(d)
+                              }
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "ArrowDown") {
+                                e.preventDefault()
+                                setCloseOpen(true)
+                              }
+                            }}
+                          />
+                          <Popover open={closeOpen} onOpenChange={setCloseOpen}>
+                            <PopoverTrigger asChild>
+                              <Button id='date-picker' variant='ghost' className='absolute top-1/2 right-2 size-6 -translate-y-1/2'>
+                                <CalendarIcon className='size-3.5' />
+                                <span className='sr-only'>Pick a date</span>
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className='w-auto overflow-hidden p-0' align='end' alignOffset={-8} sideOffset={10}>
+                              <Calendar
+                                mode='single'
+                                selected={field.value ? new Date(field.value) : undefined}
+                                month={closeMonth}
+                                onMonthChange={setCloseMonth}
+                                onSelect={(date) => {
+                                  if (date) {
+                                    field.onChange(date.toISOString())
+                                    setCloseValue(formatDate(date))
+                                  }
+                                  setCloseOpen(false)
+                                }}
+                              />
+                            </PopoverContent>
+                          </Popover>
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -455,7 +541,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                               thousandSeparator="," 
                               allowNegative={false}
                               decimalScale={0}
-                              className="h-12 bg-white"
+                              className="h-10 bg-card"
                               name={field.name}
                               onBlur={field.onBlur}
                               ref={field.ref}
@@ -478,7 +564,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                               thousandSeparator="," 
                               allowNegative={false}
                               decimalScale={0}
-                              className="h-12 bg-white"
+                              className="h-10 bg-card"
                               name={field.name}
                               onBlur={field.onBlur}
                               ref={field.ref}
