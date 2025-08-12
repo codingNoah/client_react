@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { ViewToggle } from "@/modules/property-listing/components/property-detail-forms/components/ViewToggle"
 import { DocumentCard } from "@/modules/property-listing/components/property-detail-forms/components/DocumentCard"
+import { DocumentsPreviewModal } from "@/modules/property-listing/components/property-detail-forms/components/DocumentsPreviewModal"
+import { SingleDocumentViewModal } from "@/modules/property-listing/components/property-detail-forms/components/SingleDocumentViewModal"
 import { UploadDropzoneDialog } from "@/modules/property-listing/components/property-detail-forms/components/UploadDropzoneDialog"
 import { DocumentListView } from "@/modules/property-listing/components/property-detail-forms/components/DocumentListView"
 import type { FileUpload } from "@/modules/property-listing/lib/type"
@@ -35,7 +37,10 @@ export function UploadDocumentsModal({ open, onOpenChange }: UploadDocumentsModa
   const [uploadingFiles, setUploadingFiles] = useState<Record<string, FileUpload>>({})
   const [showCustomInput, setShowCustomInput] = useState(false)
   const [showUploadDialog, setShowUploadDialog] = useState<string | null>(null)
-  const [previews, setPreviews] = useState<Record<string, string>>({})
+  // store multiple previews per document type
+  const [previews, setPreviews] = useState<Record<string, string[]>>({})
+  const [previewModalType, setPreviewModalType] = useState<string | null>(null)
+  const [fullViewUrl, setFullViewUrl] = useState<string | null>(null)
 
   const form = useForm<UploadFormData>({
     resolver: zodResolver(uploadSchema),
@@ -89,7 +94,7 @@ export function UploadDocumentsModal({ open, onOpenChange }: UploadDocumentsModa
     simulateUpload(documentType, file)
     // create a preview URL (for images/pdf first page if supported by browser)
     const url = URL.createObjectURL(file)
-    setPreviews((p) => ({ ...p, [documentType]: url }))
+    setPreviews((p) => ({ ...p, [documentType]: [...(p[documentType] || []), url] }))
   }
 
   const handleSubmit = (data: UploadFormData) => {
@@ -139,17 +144,15 @@ export function UploadDocumentsModal({ open, onOpenChange }: UploadDocumentsModa
                       key={`${docType.type}-${index}`}
                       title={docType.type}
                       onUpload={() => setShowUploadDialog(docType.type)}
-                      previewUrl={previews[docType.type]}
-                      onPreview={() => {
-                        const url = previews[docType.type]
-                        if (url) window.open(url, "_blank")
-                      }}
+                      previewUrl={(previews[docType.type] || [])[0]}
+                      count={(previews[docType.type] || []).length}
+                      onPreview={() => setPreviewModalType(docType.type)}
                       onDelete={() => {
-                        const url = previews[docType.type]
-                        if (url) URL.revokeObjectURL(url)
+                        const first = (previews[docType.type] || [])[0]
+                        if (first) URL.revokeObjectURL(first)
                         setPreviews((p) => {
-                          const { [docType.type]: _, ...rest } = p
-                          return rest
+                          const remaining = (p[docType.type] || []).slice(1)
+                          return { ...p, [docType.type]: remaining }
                         })
                       }}
                     />
@@ -204,6 +207,36 @@ export function UploadDocumentsModal({ open, onOpenChange }: UploadDocumentsModa
           documentType={showUploadDialog}
           onOpenChange={() => setShowUploadDialog(null)}
           onDone={(file) => handleFileUpload(showUploadDialog, file)}
+        />
+      )}
+
+      {previewModalType && (
+        <DocumentsPreviewModal
+          open={!!previewModalType}
+          onOpenChange={() => setPreviewModalType(null)}
+          documentType={previewModalType}
+          previews={previews[previewModalType] || []}
+          onView={(idx) => {
+            const url = (previews[previewModalType] || [])[idx] || null
+            setFullViewUrl(url)
+          }}
+          onDelete={(idx) => {
+            const list = previews[previewModalType] || []
+            const toRemove = list[idx]
+            if (toRemove) URL.revokeObjectURL(toRemove)
+            const next = [...list]
+            next.splice(idx, 1)
+            setPreviews((p) => ({ ...p, [previewModalType]: next }))
+          }}
+        />
+      )}
+
+      {fullViewUrl && (
+        <SingleDocumentViewModal
+          open={!!fullViewUrl}
+          onOpenChange={() => setFullViewUrl(null)}
+          title={previewModalType || "Document"}
+          url={fullViewUrl}
         />
       )}
     </>

@@ -86,11 +86,13 @@ export function UploadDropzoneDialog({
             <input
               ref={fileInputRef}
               type="file"
+              multiple
               className="hidden"
               onChange={(e) => {
-                const file = e.target.files?.[0];
-                console.log("here is selected file", file);
-                if (file) handleFileSelect(file);
+                const files = e.target.files;
+                if (files && files.length > 0) {
+                  handleFileSelect(files[0]);
+                }
               }}
               accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
             />
