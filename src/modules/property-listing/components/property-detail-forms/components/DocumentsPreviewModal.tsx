@@ -1,8 +1,8 @@
 "use client";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Eye, Trash2 } from "lucide-react";
+import { Eye, Trash2, X } from "lucide-react";
 
 export function DocumentsPreviewModal({
   open,
@@ -20,10 +20,15 @@ export function DocumentsPreviewModal({
   onDelete: (index: number) => void;
 }) {
   return (
-    <Dialog modal={false} open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="!w-[80vw] sm:!max-w-[80vw] max-w-none !max-h-[85vh] overflow-hidden !flex !flex-col">
-        <DialogHeader>
+    <Dialog modal={false}  open={open} onOpenChange={onOpenChange}>
+      <DialogContent showCloseButton={false} className="!w-[31vw] !p-0 !bg-card sm:!max-w-[80vw] max-w-none !max-h-[85vh] overflow-hidden !flex !flex-col">
+        <DialogHeader className="w-full border-b border-border !m-0 !p-4 flex flex-row items-center justify-between text-left">
           <DialogTitle>View Documents</DialogTitle>
+          <DialogClose asChild>
+            <Button type="button" variant="ghost" size="sm" className="h-6 w-6 p-0">
+              <X className="h-4 w-4" />
+            </Button>
+          </DialogClose>
         </DialogHeader>
         <div className="flex-1 overflow-auto p-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

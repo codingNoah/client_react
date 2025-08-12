@@ -118,9 +118,9 @@ export function UploadDocumentsModal({ open, onOpenChange }: UploadDocumentsModa
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
-          onPointerDownOutside={(e) => { if (showUploadDialog) e.preventDefault(); }}
-          onInteractOutside={(e) => { if (showUploadDialog) e.preventDefault(); }}
-          onEscapeKeyDown={(e) => { if (showUploadDialog) e.preventDefault(); }}
+          onPointerDownOutside={(e) => { if (showUploadDialog || previewModalType || fullViewUrl) e.preventDefault(); }}
+          onInteractOutside={(e) => { if (showUploadDialog || previewModalType || fullViewUrl) e.preventDefault(); }}
+          onEscapeKeyDown={(e) => { if (showUploadDialog || previewModalType || fullViewUrl) e.preventDefault(); }}
           showCloseButton={false}
           className="bg-card !w-[50vw] sm:!max-w-[50vw] max-w-none !max-h-[90vh] overflow-hidden !flex !flex-col"
         >

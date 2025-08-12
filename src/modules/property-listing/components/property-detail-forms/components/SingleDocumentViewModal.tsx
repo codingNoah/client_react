@@ -1,7 +1,8 @@
 "use client";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { X } from "lucide-react";
 
 export function SingleDocumentViewModal({
   open,
@@ -16,9 +17,14 @@ export function SingleDocumentViewModal({
 }) {
   return (
     <Dialog modal={false} open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="!w-[90vw] sm:!max-w-[90vw] max-w-none !max-h-[90vh] overflow-hidden !flex !flex-col">
-        <DialogHeader>
+      <DialogContent showCloseButton={false} className="!w-[31vw] !bg-card sm:!max-w-[90vw] max-w-none !p-0 !max-h-[82vh] overflow-hidden !flex !flex-col">
+        <DialogHeader className="w-full border-b border-border !m-0 !p-4 flex flex-row items-center justify-between text-left">
           <DialogTitle>View Document</DialogTitle>
+          <DialogClose asChild>
+            <Button type="button" variant="ghost" size="sm" className="h-6 w-6 p-0">
+              <X className="h-4 w-4" />
+            </Button>
+          </DialogClose>
         </DialogHeader>
         <div className="flex-1 overflow-auto p-4">
           {url ? (
