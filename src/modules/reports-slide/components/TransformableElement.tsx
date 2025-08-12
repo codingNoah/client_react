@@ -30,10 +30,10 @@ export function TransformableElement({
       transformerRef.current.nodes([elementRef.current]);
       transformerRef.current.getLayer().batchDraw();
     }
-  }, [isSelected]);
+  }, [isSelected, element.id]);
 
   useEffect(() => {
-    if (element.type === 'image' && element.src) {
+    if (element.type === 'image' && 'src' in element && element.src) {
       const img = new window.Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
@@ -41,7 +41,7 @@ export function TransformableElement({
       };
       img.src = element.src;
     }
-  }, [element.type, element.src]);
+  }, [element.type, element]);
 
   const handleTransform = () => {
     if (elementRef.current) {
@@ -49,14 +49,18 @@ export function TransformableElement({
       const scaleX = node.scaleX();
       const scaleY = node.scaleY();
 
+      // IMPORTANT: Keep the original position, don't update it during rotation
+      // This ensures the element rotates in place around its center
+      const newPosition = {
+        x: element.position.x, // Keep original position
+        y: element.position.y, // Keep original position
+      };
+
       node.scaleX(1);
       node.scaleY(1);
 
       onUpdate({
-        position: {
-          x: node.x(),
-          y: node.y(),
-        },
+        position: newPosition,
         size: {
           width: Math.max(5, node.width() * scaleX),
           height: Math.max(5, node.height() * scaleY),
@@ -119,7 +123,7 @@ export function TransformableElement({
           <KonvaImage
             ref={elementRef}
             {...commonProps}
-            image={image}
+            image={image || undefined}
             cornerRadius={4}
             stroke={isSelected ? '#3b82f6' : 'transparent'}
             strokeWidth={isSelected ? 2 : 0}
