@@ -1,0 +1,102 @@
+// Define a reusable type for our dropdown options
+export type OptionType = {
+  label: string;
+  value: string;
+};
+
+// --- Data for Property Details ---
+
+export const PROPERTY_TYPE_OPTIONS: OptionType[] = [
+  { value: "single_family", label: "Single Family" },
+  { value: "condo", label: "Condo" },
+  { value: "townhouse", label: "Townhouse" },
+  { value: "multi_family", label: "Multi-Family" },
+  { value: "lot", label: "Lot / Land" },
+];
+
+// Helper to generate a list of years
+const currentYear = new Date().getFullYear();
+export const YEAR_BUILT_OPTIONS: OptionType[] = Array.from(
+  { length: currentYear - 1899 },
+  (_, i) => {
+    const year = currentYear - i;
+    return { value: year.toString(), label: year.toString() };
+  },
+);
+
+export const BED_BATH_OPTIONS: OptionType[] = [
+  { value: "1", label: "1" },
+  { value: "2", label: "2" },
+  { value: "3", label: "3" },
+  { value: "4", label: "4" },
+  { value: "5", label: "5+" },
+];
+
+export const HOA_FREQUENCY_OPTIONS: OptionType[] = [
+  { value: "monthly", label: "Monthly" },
+  { value: "quarterly", label: "Quarterly" },
+  { value: "annually", label: "Annually" },
+];
+
+// --- Data for Additional Informations ---
+
+export const APPLIANCE_OPTIONS: OptionType[] = [
+  { value: "dishwasher", label: "Dishwasher" },
+  { value: "dryer", label: "Dryer" },
+  { value: "microwave", label: "Microwave" },
+  { value: "oven", label: "Oven" },
+  { value: "refrigerator", label: "Refrigerator" },
+  { value: "washer", label: "Washer" },
+];
+
+export const BASEMENT_OPTIONS: OptionType[] = [
+  { value: "finished", label: "Finished" },
+  { value: "unfinished", label: "Unfinished" },
+  { value: "partially_finished", label: "Partially Finished" },
+  { value: "none", label: "None" },
+];
+
+export const FLOORING_OPTIONS: OptionType[] = [
+  { value: "carpet", label: "Carpet" },
+  { value: "hardwood", label: "Hardwood" },
+  { value: "laminate", label: "Laminate" },
+  { value: "tile", label: "Tile" },
+  { value: "vinyl", label: "Vinyl" },
+];
+
+export const COOLING_OPTIONS: OptionType[] = [
+  { value: "central_air", label: "Central Air" },
+  { value: "evaporative_cooler", label: "Evaporative Cooler" },
+  { value: "geothermal", label: "Geothermal" },
+  { value: "wall_unit", label: "Wall Unit" },
+  { value: "none", label: "None" },
+];
+
+export const HEATING_OPTIONS: OptionType[] = [
+  { value: "forced_air", label: "Forced Air" },
+  { value: "heat_pump", label: "Heat Pump" },
+  { value: "radiant", label: "Radiant" },
+  { value: "furnace", label: "Furnace" },
+];
+
+export const HEATING_FUEL_OPTIONS: OptionType[] = [
+  { value: "electric", label: "Electric" },
+  { value: "natural_gas", label: "Natural Gas" },
+  { value: "propane", label: "Propane" },
+  { value: "oil", label: "Oil" },
+];
+
+export const INDOOR_FEATURES_OPTIONS: OptionType[] = [
+  { value: "fireplace", label: "Fireplace" },
+  { value: "vaulted_ceiling", label: "Vaulted Ceiling" },
+  { value: "walk_in_closet", label: "Walk-In Closet" },
+  { value: "skylights", label: "Skylights" },
+];
+
+export const EXTERIOR_MATERIAL_OPTIONS: OptionType[] = [
+  { value: "brick", label: "Brick" },
+  { value: "siding", label: "Siding" },
+  { value: "stucco", label: "Stucco" },
+  { value: "stone", label: "Stone" },
+  { value: "wood", label: "Wood" },
+];

@@ -14,7 +14,7 @@ export function PropertyListing() {
   return (
     <div className="property-listing-page flex flex-col gap-4">
       <Card className="main-top-listing flex flex-row gap-4 border-none p-4 shadow-none">
-        <div className="gallery-left-side flex flex-4/12 flex-col gap-4">
+        <div className="gallery-left-side flex flex-5/12 flex-col gap-4">
           <div className="property-location w-full">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -49,7 +49,7 @@ export function PropertyListing() {
             </div>
           </div>
         </div>
-        <div className="property-detail-right-side flex flex-8/12 flex-col gap-4">
+        <div className="property-detail-right-side flex flex-7/12 flex-col gap-4">
           <div className="property-action-buttons flex items-center justify-between">
             <span className="text-muted-foreground text-sm">
               Saved 2 Minutes Ago
