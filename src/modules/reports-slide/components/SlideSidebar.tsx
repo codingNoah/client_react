@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/components/theme-provider';
-import type { Slide } from '../types/slideTypes';
+import type { Slide, SlideElement } from '../types/slideTypes';
 
 interface SlideSidebarProps {
   slides: Slide[];
@@ -135,6 +135,98 @@ export function SlideSidebar({
   );
 }
 
+// Component to render a preview of the actual slide content
+function SlidePreview({ slide }: { slide: Slide }) {
+  const { theme } = useTheme();
+  
+  // Calculate scale to fit the entire slide within the preview area
+  // This ensures all content is visible, not just the top-left portion
+  const previewWidth = 128; // Thumbnail width
+  const previewHeight = 72; // Thumbnail height (16:9 aspect ratio)
+  
+  // Calculate scale to fit the entire slide within the preview
+  const scaleX = previewWidth / slide.size.width;  // 128 / 1920 = 0.067
+  const scaleY = previewHeight / slide.size.height; // 72 / 1080 = 0.067
+  const scale = Math.min(scaleX, scaleY); // Use the smaller scale to fit entirely
+  
+  return (
+    <div className="w-full h-full relative overflow-hidden bg-white">
+      {/* Background */}
+      <div 
+        className="absolute inset-0"
+        style={{
+          backgroundColor: slide.background.type === 'color' ? slide.background.value : '#ffffff'
+        }}
+      />
+      
+      {/* Render slide elements at their scaled positions and sizes */}
+      {slide.elements.map((element) => (
+        <SlideElementPreview 
+          key={element.id} 
+          element={element} 
+          scale={scale}
+        />
+      ))}
+    </div>
+  );
+}
+
+// Component to render individual slide elements in preview
+function SlideElementPreview({ element, scale }: { element: SlideElement, scale: number }) {
+  const { theme } = useTheme();
+  
+  // With the simple scaling approach, elements keep their original positions and sizes
+  // The entire slide is scaled down, so we don't need to recalculate positions
+  const elementStyle = {
+    position: 'absolute' as const,
+    left: `${element.position.x * scale}px`,
+    top: `${element.position.y * scale}px`,
+    width: `${element.size.width * scale}px`,
+    height: `${element.size.height * scale}px`,
+    transform: `rotate(${element.rotation}deg)`,
+    transformOrigin: 'center center',
+  };
+
+  switch (element.type) {
+    case 'text':
+      return (
+        <div
+          className="flex items-center justify-center text-sm font-medium text-gray-800 bg-blue-100 border border-blue-200 rounded p-1 overflow-hidden"
+          style={elementStyle}
+        >
+          {element.content ? (
+            <span className="truncate max-w-full leading-tight">
+              {element.content.length > 25 ? element.content.substring(0, 25) + '...' : element.content}
+            </span>
+          ) : (
+            <span className="text-gray-500">Text</span>
+          )}
+        </div>
+      );
+      
+    case 'image':
+      return (
+        <div
+          className="bg-gray-200 border border-gray-300 rounded flex items-center justify-center"
+          style={elementStyle}
+        >
+          <div className="text-lg">🖼️</div>
+        </div>
+      );
+      
+    case 'shape':
+      return (
+        <div
+          className="bg-blue-200 border border-blue-300 rounded"
+          style={elementStyle}
+        />
+      );
+      
+    default:
+      return null;
+  }
+}
+
 interface SlideThumbnailProps {
   slide: Slide;
   index: number;
@@ -185,17 +277,7 @@ function SlideThumbnail({
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900">
-              <div className="text-center">
-                <div className="text-sm font-medium text-muted-foreground">
-                  {slide.title}
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  {slide.elements.length} elements
-                  
-                </div>
-              </div>
-            </div>
+            <SlidePreview slide={slide} />
           )}
 
           <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/10" />

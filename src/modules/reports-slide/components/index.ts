@@ -6,4 +6,6 @@ export { TransformableElement } from './TransformableElement';
 export { Grid } from './Grid';
 export { Rulers } from './Rulers';
 export { MenuBar } from './MenuBar';
-export { AppHeader } from './AppHeader'; 
+export { AppHeader } from './AppHeader';
+export { EditableTextElement } from './EditableTextElement';
+export { TextEditor } from './TextEditor'; 

@@ -13,6 +13,7 @@ export default function ReportSlide() {
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
   const [baseScale, setBaseScale] = useState(1);
   const [contentPosition, setContentPosition] = useState({ x: 0, y: 0, width: 0, height: 0 });
+  const [isTextInsertionMode, setIsTextInsertionMode] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   
   const {
@@ -32,6 +33,11 @@ export default function ReportSlide() {
   } = useReportsStore();
 
   const selectedSlide = slides[currentSlideIndex];
+
+  // Get the actual selected elements from the current slide
+  const selectedElements = selectedSlide 
+    ? selectedSlide.elements.filter(element => selectedElementIds.includes(element.id))
+    : [];
 
   const handleSlideSelect = useCallback((slideId: string) => {
     const slideIndex = slides.findIndex(slide => slide.id === slideId);
@@ -57,13 +63,19 @@ export default function ReportSlide() {
     const updateContainerSize = () => {
       if (containerRef.current) {
         const rect = containerRef.current.getBoundingClientRect();
+        console.log('ReportSlide - Container Rect:', rect);
+        console.log('ReportSlide - Window Size:', { width: window.innerWidth, height: window.innerHeight });
+        console.log('ReportSlide - Sidebar Collapsed:', isCollapsed);
         setContainerSize({ width: rect.width, height: rect.height });
       }
     };
 
-    const timer = setTimeout(updateContainerSize, 100);
-    
+    // Immediate update
     updateContainerSize();
+    
+    // Delayed update to ensure DOM has fully updated after sidebar state change
+    const timer = setTimeout(updateContainerSize, 150);
+    
     window.addEventListener('resize', updateContainerSize);
     return () => {
       clearTimeout(timer);
@@ -82,10 +94,16 @@ export default function ReportSlide() {
       
       <EditorToolbar
         selectedElementIds={selectedElementIds}
+        selectedElements={selectedElements}
         zoom={settings.zoom}
         onZoomChange={handleZoomChange}
         onAddElement={addElement}
+        onElementUpdate={updateElement}
         currentSlideIndex={currentSlideIndex}
+        onTextInsertionModeChange={setIsTextInsertionMode}
+        isTextInsertionMode={isTextInsertionMode}
+        slideWidth={stageSize.width}
+        slideHeight={stageSize.height}
       />
 
       <div className="flex flex-1 overflow-hidden">
@@ -97,7 +115,7 @@ export default function ReportSlide() {
           onDeleteSlide={deleteSlide}
         />
 
-        <div ref={containerRef} className="relative flex flex-1 overflow-hidden">
+        <div className="relative flex flex-1 overflow-hidden">
           {/* Rulers positioned around the CanvasEditor border */}
           <div className="absolute inset-0 pointer-events-none z-10">
             <Rulers
@@ -110,7 +128,7 @@ export default function ReportSlide() {
             />
           </div>
           
-          <div className="flex flex-1 overflow-hidden">
+          <div ref={containerRef} className="flex flex-1 overflow-hidden">
             <CanvasEditor
               slide={selectedSlide}
               selectedElementIds={selectedElementIds}
@@ -119,6 +137,10 @@ export default function ReportSlide() {
               onElementDelete={deleteElement}
               zoom={settings.zoom}
               settings={settings}
+              containerSize={containerSize}
+              isTextInsertionMode={isTextInsertionMode}
+              onTextInsertionModeChange={setIsTextInsertionMode}
+              onAddElement={addElement}
               onMouseMove={setMousePosition}
               onStageSizeChange={setStageSize}
               onBaseScaleChange={setBaseScale}

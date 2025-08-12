@@ -179,7 +179,10 @@ const reportsSlice = createSlice({
         addElement: (state, action: PayloadAction<SlideElement>) => {
             const currentSlide = state.slides[state.currentSlideIndex];
             if (currentSlide) {
-                currentSlide.elements.push(action.payload);
+                const newElement = action.payload;
+                currentSlide.elements.push(newElement);
+                // Automatically select the newly added element
+                state.selectedElementIds = [newElement.id];
                 state.history.past.push([...state.slides]);
                 state.history.future = [];
             }
