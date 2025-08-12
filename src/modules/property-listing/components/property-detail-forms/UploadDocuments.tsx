@@ -141,7 +141,20 @@ export function UploadDocumentsModal({ open, onOpenChange }: UploadDocumentsModa
             <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
               {viewMode === "list" ? (
                 <>
-                  <DocumentListView items={documentTypesWithFiles} onUpload={(t) => setShowUploadDialog(t)} />
+                  <DocumentListView
+                    items={documentTypesWithFiles}
+                    previewsMap={previews}
+                    onUpload={(t) => setShowUploadDialog(t)}
+                    onPreview={(t) => setPreviewModalType(t)}
+                    onDeleteFirst={(t) => {
+                      const first = (previews[t] || [])[0]
+                      if (first) URL.revokeObjectURL(first)
+                      setPreviews((p) => {
+                        const remaining = (p[t] || []).slice(1)
+                        return { ...p, [t]: remaining }
+                      })
+                    }}
+                  />
                   <div className="flex justify-center pt-4">
                     <Button variant="ghost" className="text-gray-600" onClick={() => setShowCustomInput(true)}>
                       Custom Documents +
