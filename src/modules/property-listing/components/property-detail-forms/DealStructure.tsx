@@ -9,10 +9,12 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
-import { Plus, FileText, Sparkles } from "lucide-react"
+import { Plus, FileText, Sparkles, Trash2, Calendar as CalendarIcon } from "lucide-react"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Dot } from "lucide-react"
 import { FormNumericInput } from "@/components/shared/FormNumericInput"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 
 import { dealStructureSchema } from "@/modules/property-listing/lib/type"
 
@@ -24,7 +26,29 @@ interface DealStructureModalProps {
 }
 
 export function DealStructureModal({ open, onOpenChange }: DealStructureModalProps) {
-  const [liens, setLiens] = useState<string[]>([])
+  type Lien = {
+    type: string
+    amount: string
+    monthlyPayment: string
+    maturityDate: string
+    hoaHead?: string
+    hoaName?: string
+  }
+
+  const [liens, setLiens] = useState<Lien[]>([])
+
+  const lienTypes = [
+    "Tax",
+    "HOA",
+    "Mechanics",
+    "Utility",
+    "Solar",
+    "Child Support",
+    "HVAC",
+    "Water Softener",
+    "Hard Money",
+    "Other",
+  ]
 
   const form = useForm<DealStructureFormData>({
     resolver: zodResolver(dealStructureSchema),
@@ -48,7 +72,26 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
   }
 
   const addLien = () => {
-    setLiens([...liens, `Lien ${liens.length + 1}`])
+    setLiens((prev) => [
+      ...prev,
+      { type: "", amount: "", monthlyPayment: "", maturityDate: "" },
+    ])
+  }
+
+  const updateLien = (
+    index: number,
+    key: keyof Lien,
+    value: string,
+  ) => {
+    setLiens((prev) => {
+      const next = [...prev]
+      next[index] = { ...next[index], [key]: value }
+      return next
+    })
+  }
+
+  const removeLien = (index: number) => {
+    setLiens((prev) => prev.filter((_, i) => i !== index))
   }
 
   return (
@@ -230,24 +273,123 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
             {/* Liens Section */}
             <div className="space-y-4 bg-[#F2F2F799] p-3 rounded-[0.5rem]">
               <h3 className="text-lg font-medium">Liens</h3>
+
+              {liens.map((lien, index) => (
+                <div key={index} className="bg-white/70 rounded-lg p-3 space-y-3">
+                  <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+                    <div className="space-y-2">
+                      <FormLabel>Lien Type</FormLabel>
+                      <Select
+                        value={lien.type}
+                        onValueChange={(v) => updateLien(index, "type", v)}
+                      >
+                        <SelectTrigger className="bg-white">
+                          <SelectValue placeholder="Select" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {lienTypes.map((t) => (
+                            <SelectItem key={t} value={t}>
+                              {t}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {lien.type && (
+                      <>
+                        <div className="space-y-2">
+                          <FormLabel>Amount</FormLabel>
+                          <FormNumericInput
+                            value={lien.amount}
+                            onValueChange={(vals) => updateLien(index, "amount", vals.value)}
+                            prefix="$"
+                            thousandSeparator="," 
+                            allowNegative={false}
+                            decimalScale={0}
+                            className="h-12 bg-white"
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <FormLabel>Monthly Payment</FormLabel>
+                          <FormNumericInput
+                            value={lien.monthlyPayment}
+                            onValueChange={(vals) => updateLien(index, "monthlyPayment", vals.value)}
+                            prefix="$"
+                            thousandSeparator="," 
+                            allowNegative={false}
+                            decimalScale={0}
+                            className="h-12 bg-white"
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <FormLabel>Maturity Date</FormLabel>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <Button variant="outline" className="justify-start h-12">
+                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                {lien.maturityDate ? lien.maturityDate : "mm/dd/yyyy"}
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-2" align="start">
+                              <Input
+                                type="date"
+                                value={lien.maturityDate}
+                                onChange={(e) => updateLien(index, "maturityDate", e.target.value)}
+                                className="h-10"
+                              />
+                            </PopoverContent>
+                          </Popover>
+                        </div>
+
+                        <div className="flex items-center justify-end">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() => removeLien(index)}
+                            className="h-10 w-10 p-0 text-red-400 hover:text-red-600"
+                          >
+                            <Trash2 className="h-5 w-5" />
+                          </Button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  {lien.type === "HOA" && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <FormLabel>HOA Head</FormLabel>
+                        <Input
+                          value={lien.hoaHead ?? ""}
+                          onChange={(e) => updateLien(index, "hoaHead", e.target.value)}
+                          className="bg-white"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <FormLabel>HOA Name</FormLabel>
+                        <Input
+                          value={lien.hoaName ?? ""}
+                          onChange={(e) => updateLien(index, "hoaName", e.target.value)}
+                          className="bg-white"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+
               <span
                 onClick={addLien}
                 className="inline-flex items-center gap-2 text-card-foreground text-sm font-[400] cursor-pointer"
-                >
+              >
                 <span className="inline-flex items-center justify-center bg-card rounded-[0.31rem] p-1.5">
-                    <Plus className="size-4 text-muted-foreground" />
+                  <Plus className="size-4 text-muted-foreground" />
                 </span>
                 Add Lien
               </span>
-              {liens.length > 0 && (
-                <div className="space-y-2">
-                  {liens.map((lien, index) => (
-                    <div key={index} className="p-3 border rounded-md bg-gray-50">
-                      {lien}
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
 
             {/* Title Company / Attorney Section */}
