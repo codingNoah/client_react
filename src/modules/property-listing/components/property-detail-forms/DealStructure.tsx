@@ -159,6 +159,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                           value={field.value}
                           onValueChange={(vals) => field.onChange(vals.value)}
                           prefix="$"
+                          placeholder="$"
                           thousandSeparator="," 
                           allowNegative={false}
                           decimalScale={0}
@@ -184,6 +185,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                           value={field.value}
                           onValueChange={(vals) => field.onChange(vals.value)}
                           prefix="$"
+                          placeholder="$"
                           thousandSeparator="," 
                           allowNegative={false}
                           decimalScale={0}
@@ -209,6 +211,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                           value={field.value}
                           onValueChange={(vals) => field.onChange(vals.value)}
                           prefix="$"
+                          placeholder="$"
                           thousandSeparator="," 
                           allowNegative={false}
                           decimalScale={0}
@@ -236,6 +239,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                         value={field.value}
                         onValueChange={(vals) => field.onChange(vals.value)}
                         prefix="$"
+                        placeholder="$"
                         thousandSeparator="," 
                         allowNegative={false}
                         decimalScale={0}
@@ -262,6 +266,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                         value={field.value}
                         onValueChange={(vals) => field.onChange(vals.value)}
                         prefix="$"
+                        placeholder="$"
                         thousandSeparator="," 
                         allowNegative={false}
                         decimalScale={0}
@@ -291,12 +296,12 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                         value={form.watch(`liens.${index}.type`)}
                         onValueChange={(v) => form.setValue(`liens.${index}.type`, v, { shouldDirty: true })}
                         >
-                            <SelectTrigger className="bg-card !h-10 !w-full !mb-0 space-y-2">
-                                <SelectValue placeholder="Select" />
+                            <SelectTrigger className="bg-card !h-10 !w-full !mb-0">
+                                <SelectValue  placeholder="Select" />
                             </SelectTrigger>
                             <SelectContent>
                                 {lienTypes.map((t) => (
-                                <SelectItem key={t} value={t}>
+                                <SelectItem  key={t} value={t}>
                                     {t}
                                 </SelectItem>
                                 ))}
@@ -313,6 +318,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                             value={form.watch(`liens.${index}.amount`) || ""}
                             onValueChange={(vals) => form.setValue(`liens.${index}.amount`, vals.value, { shouldDirty: true })}
                             prefix="$"
+                            placeholder="$"
                             thousandSeparator="," 
                             allowNegative={false}
                             decimalScale={0}
@@ -326,6 +332,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                             value={form.watch(`liens.${index}.monthlyPayment`) || ""}
                             onValueChange={(vals) => form.setValue(`liens.${index}.monthlyPayment`, vals.value, { shouldDirty: true })}
                             prefix="$"
+                            placeholder="$"
                             thousandSeparator="," 
                             allowNegative={false}
                             decimalScale={0}
@@ -518,6 +525,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                               value={field.value}
                               onValueChange={(vals) => field.onChange(vals.value)}
                               prefix="$"
+                              placeholder="$"
                               thousandSeparator="," 
                               allowNegative={false}
                               decimalScale={0}
@@ -541,6 +549,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                               value={field.value}
                               onValueChange={(vals) => field.onChange(vals.value)}
                               prefix="$"
+                              placeholder="$"
                               thousandSeparator="," 
                               allowNegative={false}
                               decimalScale={0}
