@@ -2,7 +2,7 @@
 
 import React, { Suspense } from "react";
 import { usePageModal } from "@/modules/property-listing/context/PropertyModalContext";
-import { ca } from "zod/v4/locales";
+// host modals opened via PropertyModalContext
 
 // Code-split heavy modals
 const PropertyDetailModal = React.lazy(
@@ -12,6 +12,18 @@ const PropertyDetailModal = React.lazy(
 const ImageGalleryModal = React.lazy(
   () =>
     import("@/modules/property-listing/components/modals/ImageGalleryModal"),
+);
+const DealStructureModal = React.lazy(
+  () =>
+    import("@/modules/property-listing/components/property-detail-forms/DealStructure").then(
+      (m) => ({ default: m.DealStructureModal }),
+    ),
+);
+const UploadDocumentsModal = React.lazy(
+  () =>
+    import("@/modules/property-listing/components/property-detail-forms/UploadDocuments").then(
+      (m) => ({ default: m.UploadDocumentsModal }),
+    ),
 );
 export function ModalHost() {
   const { active, closeModal } = usePageModal();
@@ -38,6 +50,20 @@ export function ModalHost() {
       return (
         <Suspense fallback={null}>
           <ImageGalleryModal open onOpenChange={onOpenChange} />
+        </Suspense>
+      );
+    }
+    case "deal-structure": {
+      return (
+        <Suspense fallback={null}>
+          <DealStructureModal open onOpenChange={onOpenChange} />
+        </Suspense>
+      );
+    }
+    case "upload-documents": {
+      return (
+        <Suspense fallback={null}>
+          <UploadDocumentsModal open onOpenChange={onOpenChange} />
         </Suspense>
       );
     }
