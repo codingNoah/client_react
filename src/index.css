@@ -45,6 +45,11 @@
   /* Added custom color as requested */
   --custom-hsl-233: hsl(233, 60%, 97%);
 
+  /* Notes surface */
+  --notes: #F0F7C399;
+  --form-gray: #F2F2F799;
+  --notes-foreground: var(--foreground);
+
   --font-sans: Inter, sans-serif;
   --font-serif: Source Serif 4, serif;
   --font-mono: IBM Plex Mono, monospace;
@@ -106,6 +111,11 @@
   /* Added dark equivalent for custom color */
   --custom-hsl-233: hsl(230, 18%, 35%);
 
+  /* Notes surface (dark) */
+  --notes: hsl(70 18% 23%);
+  --form-gray: #1C1C2099;
+  --notes-foreground: var(--foreground);
+
   --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
   --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
   --shadow-sm:
@@ -165,6 +175,12 @@
 
   /* Added custom color variable for theme inline */
   --color-custom-hsl-233: var(--custom-hsl-233, hsl(233, 60%, 97%));
+
+  /* Notes color token */
+  --color-notes: var(--notes);
+  --color-notes-foreground: var(--notes-foreground);
+  --color-form-gray: var(--form-gray);
+
 
   /* Unchanged Font, Radius, and Shadow Variables */
   --font-sans: var(--font-sans);

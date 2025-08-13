@@ -143,7 +143,7 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
                   <Textarea
                     value={editContent}
                     onChange={(e) => setEditContent(e.target.value)}
-                    className="text-gray-700 text-sm leading-relaxed bg-[#F0F7C399] dark:bg-[#3A452099] border-gray-300 resize-none min-h-[60px]"
+                    className="text-card-foreground text-sm leading-relaxed bg-notes border-gray-300 resize-none min-h-[60px]"
                     onKeyDown={(e) => {
                       if (e.key === "Escape") {
                         cancelEditing()
@@ -151,13 +151,13 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
                     }}
                   />
                 ) : (
-                  <p className="text-gray-700 text-sm leading-relaxed">{note.content}</p>
+                  <p className="text-muted-foreground text-sm leading-relaxed">{note.content}</p>
                 )}
               </div>
 
               {/* Timestamp and Edit Button */}
               <div className="flex-shrink-0 flex items-start gap-2">
-                <span className="text-xs text-gray-500 font-medium">{formatTime(note.timestamp)}</span>
+                <span className="text-xs text-muted-foreground font-medium">{formatTime(note.timestamp)}</span>
 
                 {note.author === "test_user" && (
                   <Button
@@ -193,17 +193,17 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
   return (
     <>
       {/* Inline Notes - Always visible */}
-      <div className="w-full h-full bg-[#F0F7C399] dark:bg-[#3A452099] rounded-[1.25rem]">
+      <div className="w-full h-full bg-notes rounded-[1.25rem]">
         {/* Header */}
         <div className="mx-4 mt-4 pb-2 border-b border-gray-200">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-semibold text-gray-800">Notes</h2>
+            <h2 className="text-[1.125rem] font-semibold text-card-foreground">Notes</h2>
             <div className="flex items-center">
               <Button variant="ghost" size="sm" className="p-1" onClick={() => handleModalToggle(true)}>
-                <Expand className="h-5 w-5 text-gray-600" />
+                <Expand className="h-5 w-5 text-card-foreground" />
               </Button>
               <Button variant="ghost" size="sm" className="p-1">
-                <MoreVertical className="h-5 w-5 text-gray-600" />
+                <MoreVertical className="h-5 w-5 text-card-foreground" />
               </Button>
             </div>
           </div>
@@ -219,7 +219,7 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
                 variant="ghost"
                 size="sm"
                 onClick={() => handleModalToggle(true)}
-                className="text-gray-600 hover:text-gray-800"
+                className="text-muted-foreground hover:text-card-foreground"
               >
                 View All {notes.length} Notes
               </Button>
@@ -232,13 +232,13 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
       {(mode === "modal" || open || isModalOpen) && (
         <Dialog open={open || isModalOpen} onOpenChange={onOpenChange || handleModalToggle}>
           <DialogContent showCloseButton={false} className="min-w-[42vw] min-h-[84vh] bg-card p-4  border-gray-200">
-            <div className="wrapper bg-[#F0F7C399] dark:bg-[#3A452099] rounded-[1rem] p-[1.25rem]">
+            <div className="wrapper bg-notes rounded-[1rem] p-[1.25rem]">
                 <DialogHeader className="border-b border-gray-200 pb-4">
                 <div className="flex items-center justify-between">
-                    <DialogTitle className="text-2xl font-semibold text-gray-800">Notes</DialogTitle>
+                    <DialogTitle className="text-2xl font-semibold text-card-foreground">Notes</DialogTitle>
                     <div className="flex items-center gap-2">
                     <Button variant="ghost" size="sm" className="p-1">
-                        <MoreVertical className="h-5 w-5 text-gray-600" />
+                        <MoreVertical className="h-5 w-5 text-card-foreground" />
                     </Button>
                     </div>
                 </div>

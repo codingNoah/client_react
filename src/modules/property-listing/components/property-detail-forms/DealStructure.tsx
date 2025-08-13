@@ -135,11 +135,11 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             {/* Contract Details Section */}
-            <div className="space-y-4 bg-[#F2F2F799] p-3 rounded-[0.5rem]">
+            <div className="space-y-4 bg-form-gray p-3 rounded-[0.5rem]">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-medium">Contract Details</h3>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-gray-600">Deal type:</span>
+                  <span className="text-sm text-muted-foreground">Deal type:</span>
                   <Badge variant="secondary" className="bg-blue-100 text-blue-800 px-4 py-1 rounded-[2.5rem]">
                     Cash
                   </Badge>
@@ -153,7 +153,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                   name="listingPrice"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-gray-800 text-sm font-[400]">Listing Price</FormLabel>
+                      <FormLabel className="text-muted-foreground text-sm font-[400]">Listing Price</FormLabel>
                       <FormControl>
                         <FormNumericInput
                           value={field.value}
@@ -179,7 +179,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                   name="buyItNowPrice"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-gray-800 text-sm font-[400]">Buy it Now Price</FormLabel>
+                      <FormLabel className="text-muted-foreground text-sm font-[400]">Buy it Now Price</FormLabel>
                       <FormControl>
                         <FormNumericInput
                           value={field.value}
@@ -205,7 +205,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                   name="minimumOffersPrice"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-gray-800 text-sm font-[400]">Minimum Offers Price</FormLabel>
+                      <FormLabel className="text-muted-foreground text-sm font-[400]">Minimum Offers Price</FormLabel>
                       <FormControl>
                         <FormNumericInput
                           value={field.value}
@@ -233,7 +233,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                 name="wholesaleContractAmount"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-gray-800 text-sm font-[400]">Wholesale Contract Purchase Amount</FormLabel>
+                    <FormLabel className="text-muted-foreground text-sm font-[400]">Wholesale Contract Purchase Amount</FormLabel>
                     <FormControl>
                       <FormNumericInput
                         value={field.value}
@@ -260,7 +260,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                 name="afterRepairValue"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-gray-800 text-sm font-[400]">After Repair Value</FormLabel>
+                    <FormLabel className="text-muted-foreground text-sm font-[400]">After Repair Value</FormLabel>
                     <FormControl>
                       <FormNumericInput
                         value={field.value}
@@ -283,13 +283,13 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
             </div>
 
             {/* Liens Section */}
-            <div className="space-y-4 bg-[#F2F2F799] p-3 rounded-[0.5rem]">
+            <div className="space-y-4 bg-form-gray p-3 rounded-[0.5rem]">
               <h3 className="text-lg font-medium">Liens</h3>
 
               {form.watch("liens").map((_, index) => (
                 <div key={index} className="rounded-lg p-3 space-y-1">
                   <div className="grid grid-cols-1 md:grid-cols-[repeat(4,1fr)_0.2fr]  gap-4 items-end">
-                    <div className="space-y-2">
+                    <div className="space-y-2 text-muted-foreground">
                       <FormLabel>Lien Type</FormLabel>
                       <FormControl>
                         <Select
@@ -312,7 +312,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
 
                     {form.watch(`liens.${index}.type`) && (
                       <>
-                        <div className="space-y-2">
+                        <div className="space-y-2 text-muted-foreground">
                           <FormLabel>Amount</FormLabel>
                           <FormNumericInput
                             value={form.watch(`liens.${index}.amount`) || ""}
@@ -326,7 +326,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                           />
                         </div>
 
-                        <div className="space-y-2">
+                        <div className="space-y-2 text-muted-foreground">
                           <FormLabel>Monthly Payment</FormLabel>
                           <FormNumericInput
                             value={form.watch(`liens.${index}.monthlyPayment`) || ""}
@@ -340,7 +340,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                           />
                         </div>
 
-                        <div className="space-y-2">
+                        <div className="space-y-2 text-muted-foreground">
                           <FormLabel>Maturity Date</FormLabel>
                           <div className="relative flex gap-2">
                             <Input
@@ -349,7 +349,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                                 (form.watch(`liens.${index}.maturityDate`) ? formatDate(new Date(form.watch(`liens.${index}.maturityDate`))) : "")
                               }
                               placeholder="January 01, 2025"
-                              className="bg-card text-card-foreground h-10 pr-10"
+                              className="bg-card text-muted-foreground h-10 pr-10"
                               onChange={(e) => {
                                 const v = e.target.value
                                 setLienValue((p) => ({ ...p, [index]: v }))
@@ -410,7 +410,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
 
               <span
                 onClick={() => appendLien({ type: "", amount: "", monthlyPayment: "", maturityDate: "", hoaHead: "", hoaName: "" })}
-                className="inline-flex items-center gap-2 text-card-foreground text-sm font-[400] cursor-pointer"
+                className="inline-flex items-center gap-2 text-muted-foreground text-sm font-[400] cursor-pointer"
               >
                 <span className="inline-flex items-center justify-center bg-card rounded-[0.31rem] p-1.5">
                   <Plus className="size-4 text-muted-foreground" />
@@ -420,7 +420,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
             </div>
 
             {/* Title Company / Attorney Section */}
-            <div className="space-y-4 bg-[#F2F2F799] p-3 rounded-[0.5rem]">
+            <div className="space-y-4 bg-form-gray p-3 rounded-[0.5rem]">
               <h3 className="text-lg font-medium">Title Company / Attorney</h3>
 
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -429,7 +429,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                   name="companyName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-gray-800 text-sm font-[400]">Company Name</FormLabel>
+                      <FormLabel className="text-muted-foreground text-sm font-[400]">Company Name</FormLabel>
                       <FormControl>
                         <Input {...field} className="h-10 bg-card" />
                       </FormControl>
@@ -443,7 +443,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                   name="escrowOfficer"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-gray-800 text-sm font-[400]">Escrow Officer</FormLabel>
+                      <FormLabel className="text-muted-foreground text-sm font-[400]">Escrow Officer</FormLabel>
                       <FormControl>
                         <Input {...field} className="h-10 bg-card" />
                       </FormControl>
@@ -457,7 +457,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                   name="closeOfEscrow"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-gray-800 text-sm font-[400]">Close of Escrow</FormLabel>
+                      <FormLabel className="text-muted-foreground text-sm font-[400]">Close of Escrow</FormLabel>
                       <FormControl>
                         <div className="relative flex gap-2">
                           <Input
@@ -513,7 +513,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                 />
 
                 <div className="space-y-2">
-                  <Label className="text-gray-800 text-sm font-[400]">Ernest Money Deposit</Label>
+                  <Label className="text-muted-foreground text-sm font-[400]">Ernest Money Deposit</Label>
                   <div className="flex gap-2">
                     <FormField
                       control={form.control}
