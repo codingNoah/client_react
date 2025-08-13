@@ -112,8 +112,8 @@
   --custom-hsl-233: hsl(230, 18%, 35%);
 
   /* Notes surface (dark) */
-  --notes: hsl(70 18% 23%);
-  --form-gray: #1C1C2099;
+  --notes: #F0F7C399;
+  --form-gray: hsla(240, 4%, 12%, 0.2);
   --notes-foreground: var(--foreground);
 
   --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);

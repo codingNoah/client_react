@@ -29,7 +29,7 @@ export function DocumentListView({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-3 !mb-0 gap-4 text-[0.875rem] font-[700] bg-[#F2F4F7] text-card-foreground rounded-tl-xl rounded-tr-xl px-4 py-4 border-b">
+      <div className="grid grid-cols-3 !mb-0 gap-4 text-[0.875rem] font-[700] bg-accent text-card-foreground rounded-tl-xl rounded-tr-xl px-4 py-4 border-b">
         <div className="col-span-1 w-1/2 ml-3">Document Types</div>
         <div className="col-span-2">Files</div>
       </div>
@@ -45,7 +45,7 @@ export function DocumentListView({
           return (
             <div
               key={docType.type || index}
-              className="grid grid-cols-3 py-3  !mb-0 border-r border-l border-b border-[#E4E7EC] items-center"
+              className="grid grid-cols-3 py-3  !mb-0 border-r border-l border-b border-border items-center"
             >
               <div className="col-span-1 ml-[1.75rem] w-1/2 text-sm font-medium text-card-foreground !mb-0 break-words">
                 {docType.type || <span className="italic text-muted-foreground">Unknown</span>}
