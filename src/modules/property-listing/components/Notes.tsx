@@ -127,7 +127,7 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
       <div className="space-y-0">
         {displayedNotes.map((note, index) => (
           <div key={note.id}>
-            <div className="flex items-start gap-3 py-4 relative">
+            <div className="flex items-start gap-3 py-2 relative">
               {/* Avatar */}
               <div className="flex-shrink-0">
                 <img
@@ -143,7 +143,7 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
                   <Textarea
                     value={editContent}
                     onChange={(e) => setEditContent(e.target.value)}
-                    className="text-gray-700 text-sm leading-relaxed bg-[#F0F7C399] border-gray-300 resize-none min-h-[60px]"
+                    className="text-gray-700 text-sm leading-relaxed bg-[#F0F7C399] dark:bg-[#3A452099] border-gray-300 resize-none min-h-[60px]"
                     onKeyDown={(e) => {
                       if (e.key === "Escape") {
                         cancelEditing()
@@ -193,9 +193,9 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
   return (
     <>
       {/* Inline Notes - Always visible */}
-      <div className="w-full h-full bg-[#F0F7C399] rounded-[1.25rem]">
+      <div className="w-full h-full bg-[#F0F7C399] dark:bg-[#3A452099] rounded-[1.25rem]">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-gray-200">
+        <div className="mx-4 mt-4 pb-2 border-b border-gray-200">
           <div className="flex items-center justify-between">
             <h2 className="text-2xl font-semibold text-gray-800">Notes</h2>
             <div className="flex items-center">
@@ -210,7 +210,7 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
         </div>
 
         {/* Notes List */}
-        <div className="px-6 py-4 overflow-y-auto">
+        <div className="px-4 py-2 overflow-y-auto">
           {renderNotesList(false)}
 
           {notes.length > 3 && (
@@ -232,7 +232,7 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
       {(mode === "modal" || open || isModalOpen) && (
         <Dialog open={open || isModalOpen} onOpenChange={onOpenChange || handleModalToggle}>
           <DialogContent showCloseButton={false} className="min-w-[42vw] min-h-[84vh] bg-card p-4  border-gray-200">
-            <div className="wrapper bg-[#F0F7C399] rounded-[1rem] p-[1.25rem]">
+            <div className="wrapper bg-[#F0F7C399] dark:bg-[#3A452099] rounded-[1rem] p-[1.25rem]">
                 <DialogHeader className="border-b border-gray-200 pb-4">
                 <div className="flex items-center justify-between">
                     <DialogTitle className="text-2xl font-semibold text-gray-800">Notes</DialogTitle>
