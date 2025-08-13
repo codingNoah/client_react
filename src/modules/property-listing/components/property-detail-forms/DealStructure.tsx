@@ -103,8 +103,8 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} className="bg-card text-card-foreground max-w-4xl min-w-[50vw] max-h-[90vh] min-h-[73vh] overflow-y-auto p-6">
-        <DialogHeader className="flex flex-row items-center justify-between space-y-0 mb-5">
+      <DialogContent showCloseButton={false} className="bg-card text-card-foreground w-[100vw] sm:w-[90vw] lg:min-w-[51vw] max-w-4xl max-h-[100vh] min-h-[100vh] md:min-h-[73vh] overflow-y-auto p-4 sm:p-6">
+        <DialogHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between space-y-0 mb-4 sm:mb-5">
           <div className="flex items-center gap-4">
             <DialogTitle className="text-xl font-[500]">Deal Structure</DialogTitle>
             <span className="text-muted-foreground text-sm flex items-center gap-1">
@@ -112,7 +112,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
               Saved 2 Minutes Ago
             </span>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
               size="sm"
@@ -135,7 +135,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             {/* Contract Details Section */}
-            <div className="space-y-4 bg-form-gray p-3 rounded-[0.5rem]">
+            <div className="space-y-4 bg-form-gray p-3 sm:p-4 rounded-[0.5rem]">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-medium">Contract Details</h3>
                 <div className="flex items-center gap-2">
@@ -283,7 +283,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
             </div>
 
             {/* Liens Section */}
-            <div className="space-y-4 bg-form-gray p-3 rounded-[0.5rem]">
+            <div className="space-y-4 bg-form-gray p-3 sm:p-4 rounded-[0.5rem]">
               <h3 className="text-lg font-medium">Liens</h3>
 
               {form.watch("liens").map((_, index) => (
@@ -342,7 +342,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
 
                         <div className="space-y-2 text-muted-foreground">
                           <FormLabel>Maturity Date</FormLabel>
-                          <div className="relative flex gap-2">
+                  <div className="relative flex gap-2">
                             <Input
                               value={
                                 lienValue[index] ??
@@ -420,7 +420,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
             </div>
 
             {/* Title Company / Attorney Section */}
-            <div className="space-y-4 bg-form-gray p-3 rounded-[0.5rem]">
+            <div className="space-y-4 bg-form-gray p-3 sm:p-4 rounded-[0.5rem]">
               <h3 className="text-lg font-medium">Title Company / Attorney</h3>
 
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -514,7 +514,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
 
                 <div className="space-y-2">
                   <Label className="text-muted-foreground text-sm font-[400]">Ernest Money Deposit</Label>
-                  <div className="flex gap-2">
+                  <div className="flex flex-col sm:flex-row gap-2">
                     <FormField
                       control={form.control}
                       name="earnestMoneyDeposit1"
@@ -569,7 +569,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
             </div>
 
             {/* Action Buttons */}
-            <div className="flex justify-end gap-3">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="px-6">
                 Cancel
               </Button>

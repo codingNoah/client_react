@@ -47,7 +47,7 @@ export function DocumentListView({
               key={docType.type || index}
               className="grid grid-cols-3 py-3  !mb-0 border-r border-l border-b border-border items-center"
             >
-              <div className="col-span-1 ml-[1.75rem] w-1/2 text-sm font-medium text-card-foreground !mb-0 break-words">
+              <div className="col-span-1 ml-[1.75rem] w-1/2 text-sm font-medium text-muted-foreground !mb-0 break-words">
                 {docType.type || <span className="italic text-muted-foreground">Unknown</span>}
               </div>
               <div className="col-span-2 flex items-center justify-between">
