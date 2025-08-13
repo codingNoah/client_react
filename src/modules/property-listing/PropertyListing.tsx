@@ -77,7 +77,7 @@ export function PropertyListing() {
             <PropertyMemebers />
           </div>
           <div className="property-notes">
-            <div className="flex h-73 w-full items-center justify-center overflow-hidden">
+            <div className="flex bg-white h-73 w-full items-center justify-center overflow-hidden rounded-[1.25rem]">
               <Notes />
             </div>
           </div>
