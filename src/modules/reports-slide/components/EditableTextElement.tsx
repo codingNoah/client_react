@@ -308,9 +308,32 @@ export function EditableTextElement({
     isDraggingRef.current = true;
   }, []);
 
-  const displayText = content || ''; // Only show actual content, no placeholder text
+  // Only show placeholder when content is truly empty (no whitespace or actual text)
+  const hasContent = content && content.trim().length > 0;
+  const displayText = hasContent ? content : 'Click to edit';
   
-  const textColor = style.color || '#000000'; // Use actual text color, no placeholder color
+  // Use muted color for placeholder, normal color for content
+  const textColor = hasContent ? (style.color || '#000000') : '#9ca3af';
+  
+  // Ensure we never show placeholder when there's any content
+  const shouldShowPlaceholder = !hasContent && !isEditing;
+  
+  // Debug logging to see what's happening
+  console.log('EditableTextElement render:', { 
+    id, 
+    content, 
+    hasContent, 
+    displayText, 
+    isEditing,
+    position 
+  });
+  
+  // Force re-render when content changes to ensure placeholder updates
+  useEffect(() => {
+    if (content !== undefined) {
+      setForceRender(prev => prev + 1);
+    }
+  }, [content]);
 
   // Function to get the correct Konva fontStyle value
   const getKonvaFontStyle = () => {
@@ -368,12 +391,12 @@ export function EditableTextElement({
           y={8}
           width={size.width - 16}
           height={size.height - 16}
-          text={displayText}
+          text={shouldShowPlaceholder ? 'Click to edit' : (content || '')}
           fontSize={style.fontSize || 14}
           fontFamily={style.fontFamily || 'Arial, sans-serif'}
           fontStyle={getKonvaFontStyle()}
           textDecoration={style.textDecoration || 'none'}
-          fill={textColor}
+          fill={shouldShowPlaceholder ? '#9ca3af' : (style.color || '#000000')}
           align={style.textAlign || 'left'}
           lineHeight={style.lineHeight || 1.2}
           listening={!isEditing}

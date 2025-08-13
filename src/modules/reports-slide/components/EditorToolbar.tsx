@@ -71,7 +71,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/components/theme-provider';
 import { useReportsStore } from '../hooks/useReportsStore';
-import type { ElementType, SlideElement } from '../types/slideTypes';
+import type { ElementType, SlideElement, Slide } from '../types/slideTypes';
 
 interface EditorToolbarProps {
   selectedElementIds: string[];
@@ -85,6 +85,7 @@ interface EditorToolbarProps {
   isTextInsertionMode: boolean;
   slideWidth: number;
   slideHeight: number;
+  onAddSlide: (slide: Slide) => void; // Add this prop for creating new slides
 }
 
 export function EditorToolbar({
@@ -99,6 +100,7 @@ export function EditorToolbar({
   isTextInsertionMode,
   slideWidth,
   slideHeight,
+  onAddSlide,
 }: EditorToolbarProps) {
   const { theme } = useTheme();
   const { undo, redo, history, copyToClipboard, clearClipboard, deleteElement } = useReportsStore();
@@ -200,13 +202,23 @@ export function EditorToolbar({
     }
   };
 
+  // Function to normalize rotation to 0-360 range
+  const normalizeRotation = (rotation: number): number => {
+    // Convert negative rotation to positive 0-360 range
+    let normalized = rotation % 360;
+    if (normalized < 0) {
+      normalized += 360;
+    }
+    return normalized;
+  };
+
   // Image rotation functions
   const handleImageRotate = (degrees: number) => {
     if (isImageSelected && selectedElements.length === 1) {
       const element = selectedElements[0];
       if (element.type === 'image') {
         const currentRotation = element.rotation || 0;
-        const newRotation = (currentRotation + degrees) % 360;
+        const newRotation = normalizeRotation(currentRotation + degrees);
         onElementUpdate(element.id, {
           rotation: newRotation
         });
@@ -218,11 +230,33 @@ export function EditorToolbar({
     if (isImageSelected && selectedElements.length === 1) {
       const element = selectedElements[0];
       if (element.type === 'image') {
+        // Normalize the target rotation to 0-360 range
+        const normalizedRotation = normalizeRotation(degrees);
         onElementUpdate(element.id, {
-          rotation: degrees
+          rotation: normalizedRotation
         });
       }
     }
+  };
+
+  // Function to create and add a new slide
+  const handleAddSlide = () => {
+    const newSlide: Slide = {
+      id: `slide-${Date.now()}`,
+      title: `Slide ${currentSlideIndex + 2}`, // +2 because we want the next slide number
+      elements: [],
+      background: {
+        type: 'color',
+        value: '#ffffff',
+      },
+      size: {
+        width: slideWidth,
+        height: slideHeight,
+      },
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    onAddSlide(newSlide);
   };
 
   const handleAddElement = (type: ElementType) => {
@@ -456,6 +490,19 @@ export function EditorToolbar({
           <Image className="mr-2 h-4 w-4" />
           Image
         </Button>
+
+        <Separator orientation="vertical" className="h-6" />
+
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={handleAddSlide}
+          className="h-8 px-3"
+          title="Add New Slide"
+        >
+          <Plus className="mr-2 h-4 w-4" />
+          New Slide
+        </Button>
       </div>
 
       {/* Text Formatting Section - Only Visible When Text is Selected */}
@@ -630,80 +677,29 @@ export function EditorToolbar({
 
           <Separator orientation="vertical" className="h-6" />
 
-          {/* Major Angle Rotation Buttons */}
+          {/* Major Angle Rotation Dropdown */}
           <div className="flex items-center gap-1">
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="h-6 px-2 text-xs"
-              onClick={() => handleImageRotateTo(0)}
-              title="Reset to 0°"
+            <span className="text-xs text-gray-600 font-medium px-2">Angle:</span>
+            <Select
+              value={isImageSelected && selectedElements[0]?.type === 'image' ? String(selectedElements[0].rotation || 0) : "0"}
+              onValueChange={(value) => handleImageRotateTo(parseInt(value))}
             >
-              0°
-            </Button>
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="h-6 px-2 text-xs"
-              onClick={() => handleImageRotateTo(45)}
-              title="Rotate to 45°"
-            >
-              45°
-            </Button>
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="h-6 px-2 text-xs"
-              onClick={() => handleImageRotateTo(90)}
-              title="Rotate to 90°"
-            >
-              90°
-            </Button>
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="h-6 px-2 text-xs"
-              onClick={() => handleImageRotateTo(135)}
-              title="Rotate to 135°"
-            >
-              135°
-            </Button>
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="h-6 px-2 text-xs"
-              onClick={() => handleImageRotateTo(180)}
-              title="Rotate to 180°"
-            >
-              180°
-            </Button>
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="h-6 px-2 text-xs"
-              onClick={() => handleImageRotateTo(225)}
-              title="Rotate to 225°"
-            >
-              225°
-            </Button>
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="h-6 px-2 text-xs"
-              onClick={() => handleImageRotateTo(270)}
-              title="Rotate to 270°"
-            >
-              270°
-            </Button>
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="h-6 px-2 text-xs"
-              onClick={() => handleImageRotateTo(315)}
-              title="Rotate to 315°"
-            >
-              315°
-            </Button>
+              <SelectTrigger className="h-8 w-20">
+                <SelectValue>
+                  {isImageSelected && selectedElements[0]?.type === 'image' 
+                    ? `${Math.round(selectedElements[0].rotation || 0)}°` 
+                    : "0°"}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="0">0°</SelectItem>
+                <SelectItem value="45">45°</SelectItem>
+                <SelectItem value="90">90°</SelectItem>
+                <SelectItem value="180">180°</SelectItem>
+                <SelectItem value="270">270°</SelectItem>
+                <SelectItem value="360">360°</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <Separator orientation="vertical" className="h-6" />
