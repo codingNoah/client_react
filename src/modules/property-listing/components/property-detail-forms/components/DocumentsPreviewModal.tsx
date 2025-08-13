@@ -19,7 +19,7 @@ export function DocumentsPreviewModal({
 }) {
   return (
     <Dialog modal={false}  open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} className="!w-[31vw] !p-0 !bg-card sm:!max-w-[80vw] max-w-none !max-h-[85vh] overflow-hidden !flex !flex-col">
+      <DialogContent showCloseButton={false} className="!w-[96vw] sm:!w-[80vw] lg:!w-[31vw] !p-0 !bg-card max-w-none !max-h-[85vh] overflow-hidden !flex !flex-col">
         <DialogHeader className="w-full border-b border-border !m-0 !p-4 flex flex-row items-center justify-between text-left">
           <DialogTitle>View Documents</DialogTitle>
           <DialogClose asChild>
@@ -29,7 +29,7 @@ export function DocumentsPreviewModal({
           </DialogClose>
         </DialogHeader>
         <div className="flex-1 overflow-auto p-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {previews.map((url, idx) => (
               <div key={`${url}-${idx}`} className="relative rounded-xl border bg-card p-2">
                 <img src={url} alt={`${documentType} ${idx + 1}`} className="w-full h-[340px] object-contain" />

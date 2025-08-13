@@ -120,10 +120,10 @@ export function UploadDocumentsModal({ open, onOpenChange }: UploadDocumentsModa
           onInteractOutside={(e) => { if (showUploadDialog || previewModalType || fullViewUrl) e.preventDefault(); }}
           onEscapeKeyDown={(e) => { if (showUploadDialog || previewModalType || fullViewUrl) e.preventDefault(); }}
           showCloseButton={false}
-          className="bg-card !w-[50vw] sm:!max-w-[50vw] max-w-none !max-h-[90vh] overflow-hidden !flex !flex-col"
+          className="bg-card !w-[100vw] sm:!w-[90vw] lg:!w-[50vw] sm:!max-w-[90vw] max-w-none !max-h-[100vh] overflow-hidden !flex !flex-col p-4 sm:p-6"
         >
           <DialogHeader className="flex-shrink-0">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-2">
                 <DialogTitle className="text-xl font-semibold">
                   {viewMode === "list" ? "Documents" : "Upload Documents"}
@@ -159,7 +159,7 @@ export function UploadDocumentsModal({ open, onOpenChange }: UploadDocumentsModa
                   </div>
                 </>
               ) : (
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   {documentTypesWithFiles.map((docType, index) => (
                     <DocumentCard
                       key={`${docType.type}-${index}`}
