@@ -100,3 +100,43 @@ export const EXTERIOR_MATERIAL_OPTIONS: OptionType[] = [
   { value: "stone", label: "Stone" },
   { value: "wood", label: "Wood" },
 ];
+
+// Additional: Roof age and foundation
+export const ROOF_AGE_OPTIONS: OptionType[] = [
+  { value: "0_5", label: "0-5 years" },
+  { value: "6_10", label: "6-10 years" },
+  { value: "11_20", label: "11-20 years" },
+  { value: "20_plus", label: "20+ years" },
+  { value: "unknown", label: "Unknown" },
+];
+
+export const FOUNDATION_OPTIONS: OptionType[] = [
+  { value: "slab", label: "Slab" },
+  { value: "basement", label: "Basement" },
+  { value: "crawl_space", label: "Crawl Space" },
+  { value: "pier_and_beam", label: "Pier & Beam" },
+];
+
+export const dealTypeOptions = [
+  { value: "cash", label: "Cash" },
+  { value: "creative", label: "Creative" },
+];
+
+//wasteType
+
+export const WASTE_TYPE_OPTIONS: OptionType[] = [
+  { value: "septic", label: "Septic" },
+  { value: "public", label: "Public" },
+];
+
+//   waterType: z.string().optional(),
+//   electricSupply: z.string().optional(),
+
+export const WATER_TYPE_OPTIONS: OptionType[] = [
+  { value: "well", label: "Well" },
+  { value: "public", label: "Public" },
+];
+export const ELECTRIC_SUPPLY_OPTIONS: OptionType[] = [
+  { value: "yes", label: "Yes" },
+  { value: "no", label: "No" },
+];
