@@ -2,6 +2,7 @@
 
 "use client";
 
+import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, ChevronDown, Flag, X } from "lucide-react";
 import {
   Collapsible,
@@ -19,7 +20,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils"; // Your utility for merging Tailwind classes
 
 import { primaryNavLinks, type NavLink } from "./nav_utls";
-import { Link, useMatch } from "react-router";
+import { Link, useLocation } from "react-router";
 import MobileLogo from "@/assets/images/homedipo_icon.svg";
 import { useSidebar } from "@/context/SidebarContext";
 import { useDispatch, useSelector } from "react-redux";
@@ -187,9 +188,24 @@ function NavItem({
   onNavigate?: () => void;
 }) {
   const Icon = link.icon;
-
-  //get active path from the link object from react router
-  const isActivePath = useMatch(link.url);
+  const location = useLocation();
+  const pathname = location.pathname;
+  // Active checks for parent and children based on current URL
+  const isParentActive =
+    pathname === link.url || pathname.startsWith(link.url + "/");
+  const isChildActive = (link.items ?? []).some(
+    (item) => pathname === item.url || pathname.startsWith(item.url + "/"),
+  );
+  const isActivePath = isParentActive || isChildActive;
+  // control dropdown open state unconditionally; init open if parent/child active
+  const [open, setOpen] = useState<boolean>(() =>
+    Boolean(link.items && (link.isActive || isParentActive || isChildActive)),
+  );
+  useEffect(() => {
+    if (link.items && (isParentActive || isChildActive)) {
+      setOpen(true);
+    }
+  }, [link.items, isParentActive, isChildActive]);
 
   const dispatch = useDispatch();
   const isMobile = useMediaQuery("(max-width: 1024px)");
@@ -248,7 +264,7 @@ function NavItem({
   if (link.items) {
     return (
       // Add className="group" to the root Collapsible component
-      <Collapsible defaultOpen={link.isActive} className="group">
+      <Collapsible open={open} onOpenChange={setOpen} className="group">
         <Button
           variant="ghost"
           className={cn(
@@ -283,7 +299,10 @@ function NavItem({
                 key={item.title}
                 variant="ghost"
                 className={cn(
-                  "h-9 justify-start pl-4 text-[13px] text-slate-600",
+                  "h-9 justify-start pl-4 text-[13px]",
+                  pathname === item.url || pathname.startsWith(item.url + "/")
+                    ? activeLinkClasses
+                    : "text-slate-600",
                 )}
                 asChild
               >

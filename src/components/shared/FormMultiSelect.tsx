@@ -43,7 +43,7 @@ export function FormMultiSelect<TFieldValues extends FieldValues>({
   label,
   options,
   collapseSelections,
-  className,
+  className = "bg-input/20",
 }: FormMultiSelectProps<TFieldValues>) {
   return (
     <FormField
