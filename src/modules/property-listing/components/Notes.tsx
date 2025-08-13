@@ -3,13 +3,24 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Textarea } from "@/components/ui/textarea"
 import { Edit, Save, Expand, MoreVertical } from "lucide-react"
 import { useState } from "react"
+import { formatTime } from "@/lib/utils"
 
 interface Note {
   id: string
   avatar: string
   content: string
-  timestamp: string
+  timestamp: number
   author: string
+}
+
+const now = new Date()
+const nowMs = now.getTime()
+const hoursAgo = (h: number) => nowMs - h * 60 * 60 * 1000
+const daysAgo = (d: number) => nowMs - d * 24 * 60 * 60 * 1000
+const daysSinceWeekday = (weekdayIndex: number) => {
+  // 0 = Sunday ... 6 = Saturday
+  const delta = (now.getDay() + 7 - weekdayIndex) % 7 || 7
+  return daysAgo(delta)
 }
 
 const mockNotes: Note[] = [
@@ -18,7 +29,7 @@ const mockNotes: Note[] = [
     avatar: "https://randomuser.me/api/portraits/men/32.jpg",
     content:
       "Spacious backyard, updated kitchen, and located in a quiet, family-friendly neighborhood. Good school district.",
-    timestamp: "2 Hours Ago",
+    timestamp: hoursAgo(2),
     author: "test_user",
   },
   {
@@ -26,14 +37,14 @@ const mockNotes: Note[] = [
     avatar: "https://randomuser.me/api/portraits/women/44.jpg",
     content:
       "This property offers great potential with its spacious layout and also prime location, though it could benefit from minor cosmetic updates to maximize value. The kitchen and bathrooms have been recently updated.",
-    timestamp: "17 Hours Ago",
+    timestamp: hoursAgo(17),
     author: "other_user",
   },
   {
     id: "3",
     avatar: "https://randomuser.me/api/portraits/men/65.jpg",
     content: "Track all interactions with each seller or agent.",
-    timestamp: "Yesterday",
+    timestamp: daysAgo(1),
     author: "test_user",
   },
   {
@@ -41,64 +52,33 @@ const mockNotes: Note[] = [
     avatar: "https://randomuser.me/api/portraits/women/12.jpg",
     content:
       "Exterior paint is peeling, and the roof may need inspection due to visible wear. Minor repairs in bathrooms.",
-    timestamp: "Thursday",
+    timestamp: daysSinceWeekday(4) /* Thursday */,
     author: "other_user",
   },
   {
     id: "5",
     avatar: "https://randomuser.me/api/portraits/men/23.jpg",
     content: "Minor repairs in bathrooms",
-    timestamp: "Monday",
+    timestamp: daysSinceWeekday(1) /* Monday */,
     author: "other_user",
   },
   {
     id: "6",
     avatar: "https://randomuser.me/api/portraits/women/36.jpg",
     content: "The property appears to be in fair condition, with solid structure and decent curb appeal.",
-    timestamp: "7/12/2025",
+    timestamp: new Date("7/12/2025").getTime(),
     author: "test_user",
   },
   {
     id: "7",
     avatar: "https://randomuser.me/api/portraits/men/41.jpg",
     content: "exterior needs some attention to improve curb appeal and marketability.",
-    timestamp: "6/21/2025",
+    timestamp: new Date("6/21/2025").getTime(),
     author: "other_user",
   },
 ]
 
-const parseTimestamp = (timestamp: string): Date => {
-  const now = new Date()
-
-  if (timestamp === "Just now") {
-    return now
-  }
-
-  if (timestamp.includes("Hours Ago")) {
-    const hours = Number.parseInt(timestamp.split(" ")[0])
-    return new Date(now.getTime() - hours * 60 * 60 * 1000)
-  }
-
-  if (timestamp === "Yesterday") {
-    return new Date(now.getTime() - 24 * 60 * 60 * 1000)
-  }
-
-  if (timestamp === "Thursday") {
-    const daysAgo = (now.getDay() + 7 - 4) % 7 || 7
-    return new Date(now.getTime() - daysAgo * 24 * 60 * 60 * 1000)
-  }
-
-  if (timestamp === "Monday") {
-    const daysAgo = (now.getDay() + 7 - 1) % 7 || 7
-    return new Date(now.getTime() - daysAgo * 24 * 60 * 60 * 1000)
-  }
-
-  if (timestamp.includes("/")) {
-    return new Date(timestamp)
-  }
-
-  return now
-}
+// timestamps are numeric now (ms since epoch)
 
 interface NotesProps {
   mode?: "inline" | "modal"
@@ -111,7 +91,7 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
   const [editContent, setEditContent] = useState("")
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [notes, setNotes] = useState(() =>
-    [...mockNotes].sort((a, b) => parseTimestamp(b.timestamp).getTime() - parseTimestamp(a.timestamp).getTime()),
+    [...mockNotes].sort((a, b) => b.timestamp - a.timestamp),
   )
 
   const startEditing = (noteId: string, content: string) => {
@@ -122,9 +102,9 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
   const saveNote = (noteId: string) => {
     setNotes((prevNotes) => {
       const updatedNotes = prevNotes.map((note) =>
-        note.id === noteId ? { ...note, content: editContent, timestamp: "Just now" } : note,
+        note.id === noteId ? { ...note, content: editContent, timestamp: Date.now() } : note,
       )
-      return updatedNotes.sort((a, b) => parseTimestamp(b.timestamp).getTime() - parseTimestamp(a.timestamp).getTime())
+      return updatedNotes.sort((a, b) => b.timestamp - a.timestamp)
     })
     setEditingNoteId(null)
     setEditContent("")
@@ -177,7 +157,7 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
 
               {/* Timestamp and Edit Button */}
               <div className="flex-shrink-0 flex items-start gap-2">
-                <span className="text-xs text-gray-500 font-medium">{note.timestamp}</span>
+                <span className="text-xs text-gray-500 font-medium">{formatTime(note.timestamp)}</span>
 
                 {note.author === "test_user" && (
                   <Button
