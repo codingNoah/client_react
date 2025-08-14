@@ -270,7 +270,7 @@ export function TemplateLibraryModal({ open, onOpenChange, onBack, onTemplateGen
             {/* Main Content */}
             <div className="flex-1 overflow-auto">
               <ScrollArea className="h-full">
-                <div className="p-6">
+                <div className="p-6 overflow-auto">
                   {selectedCategory === "all" ? (
                     // Show all templates grouped by category
                     <div className="space-y-8">
@@ -338,7 +338,7 @@ export function TemplateLibraryModal({ open, onOpenChange, onBack, onTemplateGen
                     </div>
                   ) : (
                     // Show filtered templates
-                    <div>
+                    <div className="overflow-auto">
                       <div className="flex items-center gap-2 mb-6">
                         <h2 className="text-lg font-semibold">
                           {categories.find((c) => c.id === selectedCategory)?.name ||

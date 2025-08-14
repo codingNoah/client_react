@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { TemplateLibraryModal } from "@/modules/property-listing/components/TemplateLibraryModal"
+import { Separator } from "@radix-ui/react-separator"
+
 import {
   X,
   MapPin,
@@ -156,16 +158,16 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
   return (
     <>
       <Dialog open={open && !isTemplateLibraryOpen} onOpenChange={onOpenChange}>
-        <DialogContent showCloseButton={false}  className="bg-card text-card-foreground min-w-[52vw] max-w-7xl max-h-[90vh] overflow-hidden p-0">
-          <DialogHeader className="px-6 py-4 border-b">
+        <DialogContent showCloseButton={false}  className="bg-card text-card-foreground min-w-[52vw] max-w-7xl max-h-[90vh] gap-0 overflow-auto p-0 rounded-3xl">
+          <DialogHeader className="px-6 py-3 border-b">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <Presentation className="h-6 w-6" />
                 <div>
                   <DialogTitle className="text-xl font-semibold">Presentations</DialogTitle>
-                  <div className="flex items-center gap-1 text-sm text-muted-foreground mt-1">
-                    <MapPin className="h-4 w-4 text-red-500" />
-                    <span>123 Main St, Springfield IL 54186</span>
+                  <div className="flex items-center gap-1 text-sm font-[500] text-muted-foreground mt-1">
+                    <MapPin className="h-4 w-4 text-destructive" />
+                    <span className="text-[1rem]">123 Main St, Springfield IL 54186</span>
                   </div>
                 </div>
               </div>
@@ -177,14 +179,14 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
 
           <div className="flex-1 overflow-auto px-6 py-6">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-fit grid-cols-2 mb-6">
-                <TabsTrigger value="generated" className="flex items-center gap-2">
+              <TabsList className="text-muted-foreground grid w-fit grid-cols-2 mb-6 bg-card">
+                <TabsTrigger value="generated" className="bg-card pb-3 text-[1rem] data-[state=active]:text-card-foreground data-[state=active]:border-primary data-[state=active]:bg-card dark:data-[state=active]:border-primary h-full rounded-none border-0 border-b-1 border-transparent data-[state=active]:shadow-none">
                   Generated Presentations
                   <Badge variant="secondary" className="ml-1">
                     {presentations.length}
                   </Badge>
                 </TabsTrigger>
-                <TabsTrigger value="drafts" className="flex items-center gap-2">
+                <TabsTrigger value="drafts" className="bg-card pb-3 text-[1rem] data-[state=active]:text-card-foreground data-[state=active]:border-primary data-[state=active]:bg-card dark:data-[state=active]:border-primary h-full rounded-none border-0 border-b-1 border-transparent data-[state=active]:shadow-none">
                   Drafts
                   <Badge variant="secondary" className="ml-1">
                     {drafts.length}
@@ -202,32 +204,44 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
                     {presentations.map((presentation) => (
                       <div
                         key={presentation.id}
-                        className="flex items-center gap-4 p-4 border rounded-lg hover:bg-muted/50 transition-colors"
+                        className="flex items-center gap-4 p-4 border border-border rounded-[0.5rem] hover:bg-muted/50 transition-colors"
                       >
                         <img
                           src={presentation.thumbnail || getRandomImageUrl(120, 80, presentation.id)}
                           alt={presentation.title}
-                          className="w-20 h-14 object-cover rounded border"
+                          className="w-[8.4375rem] h-[4.375rem] object-cover rounded border"
                         />
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-1">
-                            <h3 className="font-medium truncate">{presentation.title}</h3>
-                            <Badge variant="outline" className="text-xs">
+                          <div className="flex items-center gap-2 mb-2">
+                            <h3 className="font-[600] text-muted-foreground truncate">{presentation.title}</h3>
+                            <Badge className="text-xs text-muted-foreground rounded-[0.625rem] bg-muted">
                               {presentation.type}
                             </Badge>
                           </div>
-                          <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                          <div className="flex items-center gap-4 text-[0.75rem] text-muted-foreground">
                             <div className="flex items-center gap-1">
                               <FileText className="h-4 w-4" />
                               <span>{presentation.pages} Pages</span>
+                              <Separator
+                                orientation="vertical"
+                                className="h-5 bg-border w-[1px]"
+                              />
                             </div>
                             <div className="flex items-center gap-1">
                               <Calendar className="h-4 w-4" />
                               <span>Created {presentation.created}</span>
+                              <Separator
+                                orientation="vertical"
+                                className="h-5 bg-border w-[1px]"
+                              />
                             </div>
                             <div className="flex items-center gap-1">
                               <Calendar className="h-4 w-4" />
                               <span>Updated {presentation.updated}</span>
+                              <Separator
+                                orientation="vertical"
+                                className="h-5 bg-border w-[1px]"
+                              />
                             </div>
                             <div className="flex items-center gap-1">
                               <Eye className="h-4 w-4" />
@@ -287,14 +301,26 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
                               <FileText className="h-4 w-4" />
                               <span>{draft.pages} Pages</span>
                             </div>
+                            <Separator
+                                orientation="vertical"
+                                className="h-5 bg-border w-[1px]"
+                            />
                             <div className="flex items-center gap-1">
                               <Calendar className="h-4 w-4" />
                               <span>Created {draft.created}</span>
                             </div>
+                            <Separator
+                                orientation="vertical"
+                                className="h-5 bg-border w-[1px]"
+                            />
                             <div className="flex items-center gap-1">
                               <Calendar className="h-4 w-4" />
                               <span>Updated {draft.updated}</span>
                             </div>
+                            <Separator
+                                orientation="vertical"
+                                className="h-5 bg-border w-[1px]"
+                            />
                             <div className="flex items-center gap-1">
                               <Eye className="h-4 w-4" />
                               <span>{draft.views} Views</span>
