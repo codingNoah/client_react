@@ -17,7 +17,7 @@ export function SingleDocumentViewModal({
 }) {
   return (
     <Dialog modal={false} open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} className="!w-[31vw] !bg-card sm:!max-w-[90vw] max-w-none !p-0 !max-h-[82vh] overflow-hidden !flex !flex-col">
+      <DialogContent showCloseButton={false} className="!w-[96vw] sm:!w-[90vw] lg:!w-[31vw] !bg-card max-w-none !p-0 !max-h-[82vh] overflow-hidden !flex !flex-col">
         <DialogHeader className="w-full border-b border-border !m-0 !p-4 flex flex-row items-center justify-between text-left">
           <DialogTitle>View Document</DialogTitle>
           <DialogClose asChild>

@@ -30,6 +30,7 @@ import ImageGallery from "./components/ImageGallery";
 import PropertyMemebers from "./components/PropertyMemebers";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PropertyComps from "./components/PropertyComps";
+import { Notes } from "@/modules/property-listing/components/Notes";
 // removed unsupported `inspector/promises` import for browser compatibility
 // Modals will be opened via ModalHost using context
 export function PropertyListing() {
@@ -90,8 +91,8 @@ export function PropertyListing() {
             <PropertyMemebers />
           </div>
           <div className="property-notes">
-            <div className="flex h-80 w-full items-center justify-center bg-gray-200">
-              Property Notes Placeholder
+            <div className="flex bg-white h-73 w-full items-center justify-center overflow-hidden rounded-[1.25rem]">
+              <Notes />
             </div>
           </div>
         </div>
