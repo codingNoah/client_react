@@ -1,5 +1,3 @@
-"use client";
-
 import { Button } from "@/components/ui/button";
 import { Eye, Trash2, FileText, Upload, Download } from "lucide-react";
 import { cn } from "@/lib/utils";
