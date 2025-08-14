@@ -4,6 +4,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Edit, Save, Expand, MoreVertical, Plus } from "lucide-react"
 import { useState } from "react"
 import { formatTime } from "@/lib/utils"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 interface Note {
   id: string
@@ -94,6 +95,10 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
   const [notes, setNotes] = useState(() =>
     [...mockNotes].sort((a, b) => b.timestamp - a.timestamp),
   )
+
+  const isMobile = useIsMobile()
+
+
 
   const startEditing = (noteId: string, content: string) => {
     setEditingNoteId(noteId)
@@ -271,7 +276,7 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
       {(mode === "modal" || open || isModalOpen) && (
         <Dialog open={open || isModalOpen} onOpenChange={onOpenChange || handleModalToggle}>
           <DialogContent
-            showCloseButton={false}
+            showCloseButton={isMobile ? true : false}
             className="w-full max-w-[100vw] max-h-[100vh] md:max-h-[84vh] md:max-w-[42vw] h-[100vh] md:h-[84vh] bg-white p-0 sm:p-4 dark:p-0 border-gray-200"
           >
             <div className="wrapper bg-[#F0F7C399] rounded-[1rem] p-[1.25rem] h-full">
