@@ -43,6 +43,16 @@ export function TransformableElement({
     }
   }, [element.type, element]);
 
+  // Function to normalize rotation to 0-360 range
+  const normalizeRotation = (rotation: number): number => {
+    // Convert negative rotation to positive 0-360 range
+    let normalized = rotation % 360;
+    if (normalized < 0) {
+      normalized += 360;
+    }
+    return normalized;
+  };
+
   const handleTransform = () => {
     if (elementRef.current) {
       const node = elementRef.current;
@@ -59,13 +69,16 @@ export function TransformableElement({
       node.scaleX(1);
       node.scaleY(1);
 
+      // Normalize rotation to 0-360 range
+      const normalizedRotation = normalizeRotation(node.rotation());
+
       onUpdate({
         position: newPosition,
         size: {
           width: Math.max(5, node.width() * scaleX),
           height: Math.max(5, node.height() * scaleY),
         },
-        rotation: node.rotation(),
+        rotation: normalizedRotation,
       });
     }
   };
@@ -128,6 +141,11 @@ export function TransformableElement({
             stroke={isSelected ? '#3b82f6' : 'transparent'}
             strokeWidth={isSelected ? 2 : 0}
             opacity={element.style.opacity}
+            // Ensure image rotates around its center
+            offsetX={element.size.width / 2}
+            offsetY={element.size.height / 2}
+            x={element.position.x + element.size.width / 2}
+            y={element.position.y + element.size.height / 2}
           />
         );
 
@@ -276,6 +294,10 @@ export function TransformableElement({
             }
             return newBox;
           }}
+          // Ensure rotation happens around element center
+          centerOffset={{ x: element.size.width / 2, y: element.size.height / 2 }}
+          rotationAnchorOffset={20}
+          shouldOverdrawWholeArea={true}
         />
       )}
     </Group>

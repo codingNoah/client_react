@@ -15,6 +15,7 @@ import type { PaginatedMessages } from '@/redux/api/messaging/messagingApi';
 import { transformMessageToChatMessage } from '@/lib/messageTransformer';
 import { messagingApi } from '@/redux/api/messaging/messagingApi';
 import { appToast } from '@/lib/appToast';
+import { selectCurrentUser } from '@/redux/api/auth/userSlice';
 
 
 interface ChatViewProps {
@@ -27,7 +28,7 @@ interface ChatViewProps {
 
 const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimize, isChatWindow }) => {
   const dispatch = useDispatch();
-  const user = useSelector((state: RootState) => state.auth.user);
+  const user = useSelector(selectCurrentUser);
 
 
   const [cursor, setCursor] = useState<{ chatId: string; messageId: string } | null>(null);

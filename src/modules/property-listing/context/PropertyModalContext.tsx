@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 "use client";
 
-import React, {
+import {
   createContext,
   useCallback,
   useContext,
@@ -15,7 +15,8 @@ export type ModalId =
   | "deal-structure"
   | "deal-tracker"
   | "presentations"
-  | "image-gallery";
+  | "image-gallery"
+  | "upload-documents";
 
 export type ModalPayload = {
   "deal-structure": { propertyId: string };
@@ -23,6 +24,7 @@ export type ModalPayload = {
   "deal-tracker": { propertyId: string };
   presentations: { propertyId: string };
   "image-gallery": null;
+  "upload-documents": { propertyId?: string } | null;
 };
 
 type ActiveModal = { id: ModalId; payload?: unknown } | null;

@@ -307,7 +307,7 @@ export function CanvasEditor({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (isTextInsertionMode) {
-          onTextInsertionModeChange(false);
+        onTextInsertionModeChange(false);
         }
       }
     };

@@ -104,6 +104,7 @@ export default function ReportSlide() {
         isTextInsertionMode={isTextInsertionMode}
         slideWidth={stageSize.width}
         slideHeight={stageSize.height}
+        onAddSlide={addSlide}
       />
 
       <div className="flex flex-1 overflow-hidden">

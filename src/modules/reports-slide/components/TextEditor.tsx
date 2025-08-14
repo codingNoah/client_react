@@ -64,9 +64,9 @@ export function TextEditor({
         rotation: element.rotation
       });
 
-      const stage = stageRef.current;
-      const stageRect = stage.container().getBoundingClientRect();
-      
+    const stage = stageRef.current;
+    const stageRect = stage.container().getBoundingClientRect();
+    
       console.log('TextEditor: Stage rect:', stageRect);
       console.log('TextEditor: Container size:', containerSize);
       console.log('TextEditor: Slide dimensions:', { slideWidth, slideHeight });
@@ -110,7 +110,7 @@ export function TextEditor({
       textareaRef.current.style.opacity = '1';
       
       console.log('TextEditor: Styles applied, setting isPositioned to true');
-      setIsPositioned(true);
+    setIsPositioned(true);
       console.log('TextEditor: Successfully positioned');
       
       // Focus immediately after positioning
@@ -237,7 +237,7 @@ export function TextEditor({
         style={{
           fontFamily: element.style.fontFamily || 'Arial, sans-serif',
           fontSize: `${element.style.fontSize || 14}px`,
-          fontWeight: element.style.fontWeight === '700' ? 'bold' : 'normal',
+          fontWeight: element.style.fontWeight || 'normal',
           color: element.style.color || '#000000',
           textAlign: (element.style.textAlign as 'left' | 'center' | 'right' | 'justify') || 'left',
           lineHeight: element.style.lineHeight || 1.2,
@@ -281,7 +281,7 @@ export function TextEditor({
       style={{
         fontFamily: element.style.fontFamily || 'Arial, sans-serif',
         fontSize: `${element.style.fontSize || 14}px`,
-        fontWeight: element.style.fontWeight === '700' ? 'bold' : 'normal',
+        fontWeight: element.style.fontWeight || 'normal',
         color: element.style.color || '#000000',
         textAlign: (element.style.textAlign as 'left' | 'center' | 'right' | 'justify') || 'left',
         lineHeight: element.style.lineHeight || 1.2,
