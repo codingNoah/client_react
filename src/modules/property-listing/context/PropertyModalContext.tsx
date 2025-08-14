@@ -22,7 +22,7 @@ export type ModalPayload = {
   "deal-structure": { propertyId: string };
   "property-detail": null;
   "deal-tracker": { propertyId: string };
-  presentations: { propertyId: string };
+  "presentations": { propertyId: string };
   "image-gallery": null;
   "upload-documents": { propertyId?: string } | null;
 };
