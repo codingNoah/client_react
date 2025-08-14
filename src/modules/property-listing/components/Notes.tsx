@@ -270,7 +270,7 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
       {/* Modal - Conditionally rendered on top */}
       {(mode === "modal" || open || isModalOpen) && (
         <Dialog open={open || isModalOpen} onOpenChange={onOpenChange || handleModalToggle}>
-          <DialogContent showCloseButton={false} className="min-w-[42vw] min-h-[84vh] bg-white p-4 dark:p-0  border-gray-200">
+          <DialogContent showCloseButton={false} className="w-[100vh] max-w-[100vh] md:min-w-[42vw] h-[100vh] md:h-[84vh] bg-white p-0 sm:p-4 dark:p-0 border-gray-200">
             <div className="wrapper bg-[#F0F7C399] rounded-[1rem] p-[1.25rem]">
                 <DialogHeader className="border-b border-gray-200 pb-4">
                 <div className="flex items-center justify-between">
@@ -283,7 +283,7 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
                 </div>
                 </DialogHeader>
 
-                <div className="px-0 py-4 h-full overflow-y-auto">{renderNotesList(true)}</div>
+                <div className="px-0 py-4 h-[90vh] md:h-full overflow-y-auto">{renderNotesList(true)}</div>
             </div>
           </DialogContent>
         </Dialog>
