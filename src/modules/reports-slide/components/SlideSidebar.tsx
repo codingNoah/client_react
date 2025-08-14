@@ -110,7 +110,7 @@ export function SlideSidebar({
             elementDiv.style.fontSize = `${element.style?.fontSize || 24}px`;
             elementDiv.style.color = element.style?.color || '#000000';
             elementDiv.style.fontWeight = element.style?.fontWeight || 'normal';
-            elementDiv.style.lineHeight = element.style?.lineHeight || 1.2;
+            elementDiv.style.lineHeight = element.style?.lineHeight?.toString() || "1.2";
             elementDiv.style.padding = '10px';
             elementDiv.style.overflow = 'hidden';
             elementDiv.style.whiteSpace = 'pre-wrap';
@@ -268,7 +268,7 @@ export function SlideSidebar({
               variant="ghost"
               size="sm"
               className="h-7 w-7 p-0 hover:bg-gray-200 dark:hover:bg-gray-700"
-              title="Exportss"
+              title="Export"
               onClick={() => exportAllSlidesToPDF(slides)}
 disabled={isExporting}
           >
