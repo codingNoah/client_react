@@ -8,4 +8,5 @@ export { Rulers } from './Rulers';
 export { MenuBar } from './MenuBar';
 export { AppHeader } from './AppHeader';
 export { EditableTextElement } from './EditableTextElement';
-export { TextEditor } from './TextEditor'; 
+export { TextEditor } from './TextEditor';
+export { SlidePreviewModal } from './SlidePreviewModal'; 

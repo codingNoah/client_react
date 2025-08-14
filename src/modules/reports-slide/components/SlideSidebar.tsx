@@ -17,11 +17,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Loader2 } from "lucide-react"; // loader icon
+
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/components/theme-provider';
 import type { Slide, SlideElement, ImageElement } from '../types/slideTypes';
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
+import { SlidePreviewModal } from './SlidePreviewModal';
 
 interface SlideSidebarProps {
   slides: Slide[];
@@ -50,15 +53,21 @@ export function SlideSidebar({
 }: SlideSidebarProps) {
   const { theme } = useTheme();
   const [isDragging, setIsDragging] = useState(false);
+  const [isExporting, setIsExporting] = useState(false); // loader state
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+
   async function exportAllSlidesToPDF(slides: Slide[]) {
     console.log("Exporting slides", slides[0].id);
     // return;
+    setIsExporting(true); // show loader
+
     if (!slides.length) {
       alert('No slides to export!');
       return;
     }
+ 
   
-    const pdf = new jsPDF("landscape");
+    const pdf = new jsPDF("landscape"); 
     
     // Create a hidden container for high-quality rendering
     const exportContainer = document.createElement('div');
@@ -101,12 +110,15 @@ export function SlideSidebar({
             elementDiv.style.fontSize = `${element.style?.fontSize || 24}px`;
             elementDiv.style.color = element.style?.color || '#000000';
             elementDiv.style.fontWeight = element.style?.fontWeight || 'normal';
-            elementDiv.style.lineHeight = element.style?.lineHeight || '1.2';
+            elementDiv.style.lineHeight = element.style?.lineHeight?.toString() || "1.2";
             elementDiv.style.padding = '10px';
             elementDiv.style.overflow = 'hidden';
             elementDiv.style.whiteSpace = 'pre-wrap';
             elementDiv.style.wordBreak = 'break-word';
             elementDiv.textContent = element.content;
+            elementDiv.style.fontStyle = element.style?.fontStyle || 'normal';
+            elementDiv.style.textAlign = element.style?.textAlign || 'left';
+            elementDiv.style.textDecoration = element.style?.textDecoration || 'none';
           } 
           else if (element.type === 'image') {
             const img = document.createElement('img');
@@ -151,9 +163,11 @@ export function SlideSidebar({
       alert(`Export failed: ${error.message}`);
     } finally {
       document.body.removeChild(exportContainer);
+      setIsExporting(false); // hide loader
+
     }
   }
-  
+    
   const handleAddSlide = () => {
     const newSlide: Slide = {
       id: `slide-${Date.now()}`,
@@ -246,6 +260,7 @@ export function SlideSidebar({
               size="sm"
               className="h-7 w-7 p-0 hover:bg-gray-200 dark:hover:bg-gray-700"
               title="Preview"
+              onClick={() => setIsPreviewOpen(true)}
             >
               <Eye className="h-3 w-3" />
             </Button>
@@ -253,12 +268,16 @@ export function SlideSidebar({
               variant="ghost"
               size="sm"
               className="h-7 w-7 p-0 hover:bg-gray-200 dark:hover:bg-gray-700"
-              title="Exportss"
+              title="Export"
               onClick={() => exportAllSlidesToPDF(slides)}
-
-            >
+disabled={isExporting}
+          >
+            {isExporting ? (
+              <Loader2 className="h-3 w-3 animate-spin text-blue-600" />
+            ) : (
               <Download className="h-3 w-3" />
-            </Button>
+            )}
+          </Button>
             <Button
               variant="ghost"
               size="sm"
@@ -270,6 +289,14 @@ export function SlideSidebar({
           </div>
         </div>
       </div>
+      
+      {/* Preview Modal */}
+      <SlidePreviewModal
+        slides={slides}
+        initialSlideIndex={selectedSlideIndex}
+        isOpen={isPreviewOpen}
+        onClose={() => setIsPreviewOpen(false)}
+      />
     </div>
   );
 }
@@ -362,6 +389,7 @@ function SlideElementPreview({ element, scale }: { element: SlideElement, scale:
       const scaledFontSize = originalFontSize ;
       const minReadableFontSize = 8; // Minimum font size for readability
       const thumbnailFontSize = Math.max(scaledFontSize, minReadableFontSize);
+      console.log("elementstylesss",elementStyle)
       console.log('thumbnailFontSize', thumbnailFontSize,originalFontSize,scaledFontSize,element.style?.fontSize);
       return (
         <div

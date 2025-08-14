@@ -178,9 +178,18 @@ export function CanvasEditor({
 
 
   const handleStageClick = useCallback((e: any) => {
-    console.log('CanvasEditor: Stage clicked, target:', e.target);
+    console.log('🎯 CanvasEditor: Stage clicked, target:', e.target);
+    console.log('🎯 CanvasEditor: isTextInsertionMode:', isTextInsertionMode);
+    console.log('🎯 CanvasEditor: Event propagation stopped');
+    
+    // Stop event propagation to prevent multiple handlers
+    e.cancelBubble = true;
+    if (e.evt) {
+      e.evt.stopPropagation();
+    }
     
     if (isTextInsertionMode) {
+      console.log('📝 CanvasEditor: Creating new text element');
       // Convert screen coordinates to slide coordinates
       const stage = e.target.getStage();
       const stageRect = stage.container().getBoundingClientRect();
@@ -188,8 +197,10 @@ export function CanvasEditor({
       const mouseY = e.evt.clientY - stageRect.top;
       
       // Convert to slide coordinates
-      const slideX = (mouseX - (containerSize.width - slideWidth * baseScale * zoom) / 2) / (baseScale * zoom);
-      const slideY = (mouseY - (containerSize.height - slideHeight * baseScale * zoom) / 2) / (baseScale * zoom);
+      const contentOffsetX = (containerSize.width - slideWidth * baseScale * zoom) / 2;
+      const contentOffsetY = (containerSize.height - slideHeight * baseScale * zoom) / 2;
+      const slideX = (mouseX - contentOffsetX) / (baseScale * zoom);
+      const slideY = (mouseY - contentOffsetY) / (baseScale * zoom);
       
       // Calculate text element size (90% of slide width)
       const textWidth = slideWidth * 0.9;
@@ -199,7 +210,7 @@ export function CanvasEditor({
         id: uuidv4(),
         type: 'text',
         position: { x: slideX, y: slideY },
-        size: { width: textWidth / (baseScale * zoom), height: 50 }, // Convert back to slide coordinates
+        size: { width: textWidth, height: 50 },
         rotation: 0,
         zIndex: (slide?.elements.length || 0) + 1, // Use proper z-index
         locked: false,
@@ -217,13 +228,18 @@ export function CanvasEditor({
         },
       };
       
+      console.log('✨ CanvasEditor: Created text element:', newTextElement);
+      
       // Add the element and immediately start editing it
       onAddElement(newTextElement);
       onTextInsertionModeChange(false);
       
+      console.log('🔄 CanvasEditor: Called onAddElement and disabled text insertion mode');
+      
       // Immediately start editing the newly created text element
       // This makes it work like Google Slides - text field appears immediately
       setTimeout(() => {
+        console.log('⏰ CanvasEditor: Setting editing element ID:', newTextElement.id);
         setEditingElementId(newTextElement.id);
       }, 100); // Small delay to ensure element is added to the store
     } else {
@@ -345,7 +361,6 @@ export function CanvasEditor({
               y={(containerSize.height - slideHeight * baseScale * zoom) / 2}
               scaleX={baseScale * zoom}
               scaleY={baseScale * zoom}
-              onClick={handleStageClick}
             >
               <Rect
                 name="slide-background"
@@ -354,7 +369,6 @@ export function CanvasEditor({
                 fill={slide.background.type === 'color' ? slide.background.value : '#ffffff'}
                 stroke="#e5e7eb"
                 strokeWidth={1}
-                onClick={handleStageClick}
               />
               
 
