@@ -120,7 +120,7 @@ export function UploadDocumentsModal({ open, onOpenChange }: UploadDocumentsModa
           onInteractOutside={(e) => { if (showUploadDialog || previewModalType || fullViewUrl) e.preventDefault(); }}
           onEscapeKeyDown={(e) => { if (showUploadDialog || previewModalType || fullViewUrl) e.preventDefault(); }}
           showCloseButton={false}
-          className="bg-card !w-[100vw] sm:!w-[90vw] lg:!w-[50vw] sm:!max-w-[90vw] max-w-none !max-h-[100vh] overflow-hidden !flex !flex-col p-4 sm:p-6"
+          className="bg-card !w-[100vw] sm:!w-[90vw] lg:!w-[50vw] sm:!max-w-[90vw] max-w-none md:min-h-[73vh] !max-h-[83vh] overflow-hidden !flex !flex-col p-4 sm:p-6"
         >
           <DialogHeader className="flex-shrink-0">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">

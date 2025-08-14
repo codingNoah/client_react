@@ -139,7 +139,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-medium">Contract Details</h3>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-muted-foreground">Deal type:</span>
+                  <span className="text-sm text-muted-foreground font-[500]">Deal type:</span>
                   <Badge variant="secondary" className="bg-blue-100 text-blue-800 px-4 py-1 rounded-[2.5rem]">
                     Cash
                   </Badge>
@@ -153,7 +153,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                   name="listingPrice"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-muted-foreground text-sm font-[400]">Listing Price</FormLabel>
+                      <FormLabel className="text-muted-foreground text-sm font-[500]">Listing Price</FormLabel>
                       <FormControl>
                         <FormNumericInput
                           value={field.value}
@@ -179,7 +179,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                   name="buyItNowPrice"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-muted-foreground text-sm font-[400]">Buy it Now Price</FormLabel>
+                      <FormLabel className="text-muted-foreground text-sm font-[500]">Buy it Now Price</FormLabel>
                       <FormControl>
                         <FormNumericInput
                           value={field.value}
@@ -205,7 +205,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                   name="minimumOffersPrice"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-muted-foreground text-sm font-[400]">Minimum Offers Price</FormLabel>
+                      <FormLabel className="text-muted-foreground text-sm font-[500]">Minimum Offers Price</FormLabel>
                       <FormControl>
                         <FormNumericInput
                           value={field.value}
@@ -233,7 +233,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                 name="wholesaleContractAmount"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-muted-foreground text-sm font-[400]">Wholesale Contract Purchase Amount</FormLabel>
+                    <FormLabel className="text-muted-foreground text-sm font-[500]">Wholesale Contract Purchase Amount</FormLabel>
                     <FormControl>
                       <FormNumericInput
                         value={field.value}
@@ -243,7 +243,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                         thousandSeparator="," 
                         allowNegative={false}
                         decimalScale={0}
-                        className="h-12 bg-card max-w-md"
+                        className="h-12 bg-card min-w-[100%] max-w-[100%]"
                         name={field.name}
                         onBlur={field.onBlur}
                         ref={field.ref}
@@ -260,7 +260,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                 name="afterRepairValue"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-muted-foreground text-sm font-[400]">After Repair Value</FormLabel>
+                    <FormLabel className="text-muted-foreground text-sm font-[500]">After Repair Value</FormLabel>
                     <FormControl>
                       <FormNumericInput
                         value={field.value}
@@ -270,7 +270,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                         thousandSeparator="," 
                         allowNegative={false}
                         decimalScale={0}
-                        className="h-12 bg-card max-w-md"
+                        className="h-12 bg-card min-w-[100%] max-w-[100%]"
                         name={field.name}
                         onBlur={field.onBlur}
                         ref={field.ref}
@@ -289,7 +289,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
               {form.watch("liens").map((_, index) => (
                 <div key={index} className="rounded-lg p-3 space-y-1">
                   <div className="grid grid-cols-1 md:grid-cols-[repeat(4,1fr)_0.2fr]  gap-4 items-end">
-                    <div className="space-y-2 text-muted-foreground">
+                    <div className="space-y-2 text-muted-foreground font-[500]">
                       <FormLabel>Lien Type</FormLabel>
                       <FormControl>
                         <Select
@@ -312,7 +312,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
 
                     {form.watch(`liens.${index}.type`) && (
                       <>
-                        <div className="space-y-2 text-muted-foreground">
+                        <div className="space-y-2 text-muted-foreground font-[500]">
                           <FormLabel>Amount</FormLabel>
                           <FormNumericInput
                             value={form.watch(`liens.${index}.amount`) || ""}
@@ -326,7 +326,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                           />
                         </div>
 
-                        <div className="space-y-2 text-muted-foreground">
+                        <div className="space-y-2 text-muted-foreground font-[500]">
                           <FormLabel>Monthly Payment</FormLabel>
                           <FormNumericInput
                             value={form.watch(`liens.${index}.monthlyPayment`) || ""}
@@ -340,55 +340,55 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                           />
                         </div>
 
-                        <div className="space-y-2 text-muted-foreground">
+                        <div className="space-y-2 text-muted-foreground font-[500]">
                           <FormLabel>Maturity Date</FormLabel>
-                  <div className="relative flex gap-2">
-                            <Input
-                              value={
-                                lienValue[index] ??
-                                (form.watch(`liens.${index}.maturityDate`) ? formatDate(new Date(form.watch(`liens.${index}.maturityDate`))) : "")
-                              }
-                              placeholder="January 01, 2025"
-                              className="bg-card text-muted-foreground h-10 pr-10"
-                              onChange={(e) => {
-                                const v = e.target.value
-                                setLienValue((p) => ({ ...p, [index]: v }))
-                                const d = new Date(v)
-                                if (isValidDate(d)) {
-                                  form.setValue(`liens.${index}.maturityDate`, d.toISOString(), { shouldDirty: true })
-                                  setLienMonth((p) => ({ ...p, [index]: d }))
+                            <div className="relative flex gap-2">
+                                <Input
+                                value={
+                                    lienValue[index] ??
+                                    (form.watch(`liens.${index}.maturityDate`) ? formatDate(new Date(form.watch(`liens.${index}.maturityDate`))) : "")
                                 }
-                              }}
-                              onKeyDown={(e) => {
-                                if (e.key === "ArrowDown") {
-                                  e.preventDefault()
-                                  setLienOpen((p) => ({ ...p, [index]: true }))
-                                }
-                              }}
-                            />
-                            <Popover open={!!lienOpen[index]} onOpenChange={(o) => setLienOpen((p) => ({ ...p, [index]: o }))}>
-                              <PopoverTrigger asChild>
-                                <Button id={`lien-date-${index}`} variant="ghost" className="absolute top-1/2 right-2 size-6 -translate-y-1/2">
-                                  <CalendarIcon className="size-3.5" />
-                                  <span className="sr-only">Pick a date</span>
-                                </Button>
-                              </PopoverTrigger>
-                              <PopoverContent className="w-auto overflow-hidden p-0" align="end" alignOffset={-8} sideOffset={10}>
-                                <Calendar
-                                  mode="single"
-                                  selected={form.watch(`liens.${index}.maturityDate`) ? new Date(form.watch(`liens.${index}.maturityDate`)) : undefined}
-                                  month={lienMonth[index]}
-                                  onMonthChange={(m) => setLienMonth((p) => ({ ...p, [index]: m }))}
-                                  onSelect={(d) => {
-                                    if (d) {
-                                      form.setValue(`liens.${index}.maturityDate`, d.toISOString(), { shouldDirty: true })
-                                      setLienValue((p) => ({ ...p, [index]: formatDate(d) }))
+                                placeholder="January 01, 2025"
+                                className="bg-card text-muted-foreground h-10 pr-10"
+                                onChange={(e) => {
+                                    const v = e.target.value
+                                    setLienValue((p) => ({ ...p, [index]: v }))
+                                    const d = new Date(v)
+                                    if (isValidDate(d)) {
+                                    form.setValue(`liens.${index}.maturityDate`, d.toISOString(), { shouldDirty: true })
+                                    setLienMonth((p) => ({ ...p, [index]: d }))
                                     }
-                                    setLienOpen((p) => ({ ...p, [index]: false }))
-                                  }}
+                                }}
+                                onKeyDown={(e) => {
+                                    if (e.key === "ArrowDown") {
+                                    e.preventDefault()
+                                    setLienOpen((p) => ({ ...p, [index]: true }))
+                                    }
+                                }}
                                 />
-                              </PopoverContent>
-                            </Popover>
+                                <Popover open={!!lienOpen[index]} onOpenChange={(o) => setLienOpen((p) => ({ ...p, [index]: o }))}>
+                                <PopoverTrigger asChild>
+                                    <Button id={`lien-date-${index}`} variant="ghost" className="absolute top-1/2 right-2 size-6 -translate-y-1/2">
+                                    <CalendarIcon className="size-3.5" />
+                                    <span className="sr-only">Pick a date</span>
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto overflow-hidden p-0" align="end" alignOffset={-8} sideOffset={10}>
+                                    <Calendar
+                                    mode="single"
+                                    selected={form.watch(`liens.${index}.maturityDate`) ? new Date(form.watch(`liens.${index}.maturityDate`)) : undefined}
+                                    month={lienMonth[index]}
+                                    onMonthChange={(m) => setLienMonth((p) => ({ ...p, [index]: m }))}
+                                    onSelect={(d) => {
+                                        if (d) {
+                                        form.setValue(`liens.${index}.maturityDate`, d.toISOString(), { shouldDirty: true })
+                                        setLienValue((p) => ({ ...p, [index]: formatDate(d) }))
+                                        }
+                                        setLienOpen((p) => ({ ...p, [index]: false }))
+                                    }}
+                                    />
+                                </PopoverContent>
+                                </Popover>
                           </div>
                         </div>
 
@@ -429,7 +429,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                   name="companyName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-muted-foreground text-sm font-[400]">Company Name</FormLabel>
+                      <FormLabel className="text-muted-foreground text-sm font-[500]">Company Name</FormLabel>
                       <FormControl>
                         <Input {...field} className="h-10 bg-card" />
                       </FormControl>
@@ -443,7 +443,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                   name="escrowOfficer"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-muted-foreground text-sm font-[400]">Escrow Officer</FormLabel>
+                      <FormLabel className="text-muted-foreground text-sm font-[500]">Escrow Officer</FormLabel>
                       <FormControl>
                         <Input {...field} className="h-10 bg-card" />
                       </FormControl>
@@ -457,7 +457,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                   name="closeOfEscrow"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-muted-foreground text-sm font-[400]">Close of Escrow</FormLabel>
+                      <FormLabel className="text-muted-foreground text-sm font-[500]">Close of Escrow</FormLabel>
                       <FormControl>
                         <div className="relative flex gap-2">
                           <Input
@@ -513,7 +513,7 @@ export function DealStructureModal({ open, onOpenChange }: DealStructureModalPro
                 />
 
                 <div className="space-y-2">
-                  <Label className="text-muted-foreground text-sm font-[400]">Ernest Money Deposit</Label>
+                  <Label className="text-muted-foreground text-sm font-[500]">Ernest Money Deposit</Label>
                   <div className="flex flex-col sm:flex-row gap-2">
                     <FormField
                       control={form.control}
