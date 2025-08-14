@@ -257,6 +257,7 @@ export function EditableTextElement({
   
   const textColor = content ? (style.color || '#000000') : '#999999';
 
+
   // Function to get the correct Konva fontStyle value
   const getKonvaFontStyle = () => {
     let fontStyle = '';
@@ -313,12 +314,12 @@ export function EditableTextElement({
           y={8}
           width={size.width - 16}
           height={size.height - 16}
-          text={displayText}
+          text={shouldShowPlaceholder ? 'Click to edit' : (content || '')}
           fontSize={style.fontSize || 14}
           fontFamily={style.fontFamily || 'Arial, sans-serif'}
           fontStyle={getKonvaFontStyle()}
           textDecoration={style.textDecoration || 'none'}
-          fill={textColor}
+          fill={shouldShowPlaceholder ? '#9ca3af' : (style.color || '#000000')}
           align={style.textAlign || 'left'}
           lineHeight={style.lineHeight || 1.2}
           listening={!isEditing}
