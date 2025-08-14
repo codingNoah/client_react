@@ -97,7 +97,7 @@ export function PropertyListing() {
               <Button variant="secondary">
                 <Route className="mr-2 h-4 w-4" /> Deal Tracker
               </Button>
-              <Button variant="secondary">
+              <Button variant="secondary" onClick={() => _openModal("presentations", { propertyId: "demo" })}>
                 <Presentation className="mr-2 h-4 w-4" /> Presentations
               </Button>
               <Button>Publish</Button>
