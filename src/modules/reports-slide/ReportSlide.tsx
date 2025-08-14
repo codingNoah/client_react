@@ -82,13 +82,17 @@ export default function ReportSlide() {
       window.removeEventListener('resize', updateContainerSize);
     };
   }, [isCollapsed]); 
+  const [title, setTitle] = useState("Untitled Presentation");
+  console.log("titledata",title)
 
   return (
     <div className={cn(
       "flex h-full w-full flex-col bg-background",
       theme === 'dark' ? 'dark' : 'light'
     )}>
-      <AppHeader />
+      <AppHeader 
+      setTitle={setTitle}
+      title={title}/>
       
       <MenuBar />
       
@@ -114,6 +118,7 @@ export default function ReportSlide() {
           onSlideSelect={handleSlideSelect}
           onAddSlide={addSlide}
           onDeleteSlide={deleteSlide}
+          slideName={title}
         />
 
         <div className="relative flex flex-1 overflow-hidden">
