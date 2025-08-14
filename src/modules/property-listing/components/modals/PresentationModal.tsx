@@ -2,28 +2,18 @@ import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { TemplateLibraryModal } from "@/modules/property-listing/components/TemplateLibraryModal"
-import { Separator } from "@radix-ui/react-separator"
+import { PresentationHeader } from "@/modules/property-listing/components/presentations/PresentationHeader"
+import { PresentationList } from "@/modules/property-listing/components/presentations/PresentationList"
+import { getRandomImageUrl, type PresentationItem } from "@/modules/property-listing/components/presentations/presentationUtils"
 
-import {
-  X,
-  MapPin,
-  FileText,
-  Calendar,
-  Eye,
-  Share2,
-  Download,
-  Star,
-  MoreHorizontal,
-  Plus,
-  Presentation,
-} from "lucide-react"
+import { Plus } from "lucide-react"
 
 const presentationSchema = z.object({
   name: z.string().min(1, "Presentation name is required"),
@@ -34,20 +24,9 @@ interface PresentationsModalProps {
   onOpenChange: (open: boolean) => void
 }
 
-interface PresentationItem {
-  id: string
-  title: string
-  type: string
-  pages: number
-  created: string
-  updated: string
-  views: number
-  thumbnail: string
-}
+// PresentationItem moved to presentationUtils
 
-// Helper to get a random image from picsum.photos with a unique seed
-const getRandomImageUrl = (width: number, height: number, seed: string | number) =>
-  `https://picsum.photos/seed/${seed}/${width}/${height}`
+// getRandomImageUrl moved to presentationUtils
 
 export function PresentationsModal({ open, onOpenChange }: PresentationsModalProps) {
   const [activeTab, setActiveTab] = useState("generated")
@@ -159,23 +138,7 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
     <>
       <Dialog open={open && !isTemplateLibraryOpen} onOpenChange={onOpenChange}>
         <DialogContent showCloseButton={false}  className="bg-card text-card-foreground min-w-[52vw] max-w-7xl max-h-[90vh] gap-0 overflow-auto p-0 rounded-3xl">
-          <DialogHeader className="px-6 py-3 border-b">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Presentation className="h-6 w-6" />
-                <div>
-                  <DialogTitle className="text-xl font-semibold">Presentations</DialogTitle>
-                  <div className="flex items-center gap-1 text-sm font-[500] text-muted-foreground mt-1">
-                    <MapPin className="h-4 w-4 text-destructive" />
-                    <span className="text-[1rem]">123 Main St, Springfield IL 54186</span>
-                  </div>
-                </div>
-              </div>
-              <Button variant="ghost" size="icon" onClick={() => onOpenChange(false)}>
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-          </DialogHeader>
+          <PresentationHeader onClose={() => onOpenChange(false)} />
 
           <div className="flex-1 overflow-auto px-6 py-6">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -195,159 +158,11 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
               </TabsList>
 
               <TabsContent value="generated" className="space-y-6">
-                {presentations.length === 0 ? (
-                  <div className="text-center py-12">
-                    <p className="text-muted-foreground">You haven't created any presentations yet.</p>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {presentations.map((presentation) => (
-                      <div
-                        key={presentation.id}
-                        className="flex items-center gap-4 p-4 border border-border rounded-[0.5rem] hover:bg-muted/50 transition-colors"
-                      >
-                        <img
-                          src={presentation.thumbnail || getRandomImageUrl(120, 80, presentation.id)}
-                          alt={presentation.title}
-                          className="w-[8.4375rem] h-[4.375rem] object-cover rounded border"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-2">
-                            <h3 className="font-[600] text-muted-foreground truncate">{presentation.title}</h3>
-                            <Badge className="text-xs text-muted-foreground rounded-[0.625rem] bg-muted">
-                              {presentation.type}
-                            </Badge>
-                          </div>
-                          <div className="flex items-center gap-4 text-[0.75rem] text-muted-foreground">
-                            <div className="flex items-center gap-1">
-                              <FileText className="h-4 w-4" />
-                              <span>{presentation.pages} Pages</span>
-                              <Separator
-                                orientation="vertical"
-                                className="h-5 bg-border w-[1px]"
-                              />
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <Calendar className="h-4 w-4" />
-                              <span>Created {presentation.created}</span>
-                              <Separator
-                                orientation="vertical"
-                                className="h-5 bg-border w-[1px]"
-                              />
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <Calendar className="h-4 w-4" />
-                              <span>Updated {presentation.updated}</span>
-                              <Separator
-                                orientation="vertical"
-                                className="h-5 bg-border w-[1px]"
-                              />
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <Eye className="h-4 w-4" />
-                              <span>{presentation.views} Views</span>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Button variant="ghost" size="icon">
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon">
-                            <Share2 className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon">
-                            <Download className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon">
-                            <Star className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon">
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                <PresentationList items={presentations} />
               </TabsContent>
 
               <TabsContent value="drafts" className="space-y-6">
-                {drafts.length === 0 ? (
-                  <div className="text-center py-12">
-                    <p className="text-muted-foreground">No drafts available.</p>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {drafts.map((draft) => (
-                      <div
-                        key={draft.id}
-                        className="flex items-center gap-4 p-4 border rounded-lg hover:bg-muted/50 transition-colors"
-                      >
-                        <img
-                          src={draft.thumbnail || getRandomImageUrl(120, 80, draft.id)}
-                          alt={draft.title}
-                          className="w-20 h-14 object-cover rounded border"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-1">
-                            <h3 className="font-medium truncate">{draft.title}</h3>
-                            <Badge variant="outline" className="text-xs">
-                              {draft.type}
-                            </Badge>
-                          </div>
-                          <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                            <div className="flex items-center gap-1">
-                              <FileText className="h-4 w-4" />
-                              <span>{draft.pages} Pages</span>
-                            </div>
-                            <Separator
-                                orientation="vertical"
-                                className="h-5 bg-border w-[1px]"
-                            />
-                            <div className="flex items-center gap-1">
-                              <Calendar className="h-4 w-4" />
-                              <span>Created {draft.created}</span>
-                            </div>
-                            <Separator
-                                orientation="vertical"
-                                className="h-5 bg-border w-[1px]"
-                            />
-                            <div className="flex items-center gap-1">
-                              <Calendar className="h-4 w-4" />
-                              <span>Updated {draft.updated}</span>
-                            </div>
-                            <Separator
-                                orientation="vertical"
-                                className="h-5 bg-border w-[1px]"
-                            />
-                            <div className="flex items-center gap-1">
-                              <Eye className="h-4 w-4" />
-                              <span>{draft.views} Views</span>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Button variant="ghost" size="icon">
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon">
-                            <Share2 className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon">
-                            <Download className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon">
-                            <Star className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon">
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                <PresentationList items={drafts} />
               </TabsContent>
             </Tabs>
 
@@ -357,7 +172,7 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
               <div className="border rounded-lg p-6 hover:shadow-md transition-shadow">
                 <div className="flex items-start gap-4 mb-4">
                   <div className="p-3 bg-blue-50 rounded-lg">
-                    <Presentation className="h-6 w-6 text-blue-600" />
+                    <span className="h-6 w-6 inline-block rounded bg-blue-200" />
                   </div>
                   <div className="flex-1">
                     <h3 className="font-semibold text-lg mb-2">Presentation Templates</h3>
