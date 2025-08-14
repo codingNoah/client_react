@@ -31,6 +31,7 @@ import PropertyMemebers from "./components/PropertyMemebers";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PropertyComps from "./components/PropertyComps";
 import { Notes } from "@/modules/property-listing/components/Notes";
+import DemographicDashboard from "./components/DemographicDashboard";
 // removed unsupported `inspector/promises` import for browser compatibility
 // Modals will be opened via ModalHost using context
 export function PropertyListing() {
@@ -134,7 +135,7 @@ export function PropertyListing() {
       </Card>
       <div className="underwriting-bottom-section">
         <Card className="p-4">
-          <div className="flex h-[90vh] w-full items-start justify-center">
+          <div className="flex min-h-[90vh] w-full items-start justify-center">
             {(() => {
               const tabs = [
                 {
@@ -155,7 +156,7 @@ export function PropertyListing() {
                   value: "demographics",
                   label: "Demographics",
                   icon: <BarChart2 className="h-4 w-4" />,
-                  content: <>Demographics Content</>,
+                  content: <DemographicDashboard />,
                 },
                 {
                   value: "crm",
