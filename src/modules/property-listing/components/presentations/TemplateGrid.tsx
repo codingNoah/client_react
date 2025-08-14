@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Star, Bookmark } from "lucide-react";
+import { BookmarkX } from "lucide-react";
 import type { Template } from "./types";
 
 export function TemplateCard({ template, onPreview, onToggleFavorite, onToggleBookmark }: {
@@ -22,21 +22,13 @@ export function TemplateCard({ template, onPreview, onToggleFavorite, onToggleBo
           variant="secondary"
           size="icon"
           className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
-          onClick={(e) => onToggleFavorite(template.id, e)}
-        >
-          <Star className={`h-4 w-4 ${template.isFavorite ? "fill-yellow-400 text-yellow-400" : ""}`} />
-        </Button>
-        <Button
-          variant="secondary"
-          size="icon"
-          className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
           onClick={(e) => onToggleBookmark(template.id, e)}
         >
-          <Bookmark className={`h-4 w-4 ${template.isBookmarked ? "fill-blue-500 text-blue-500" : ""}`} />
+          <BookmarkX className={`h-4 w-4 ${template.isBookmarked ? "fill-blue-500 text-blue-500" : ""}`} />
         </Button>
       </div>
       <div className="absolute bottom-2 right-2">
-        <Badge variant="secondary" className="text-xs">
+        <Badge  className="text-xs bg-black text-white">
           1 of {template.pages} Pages
         </Badge>
       </div>

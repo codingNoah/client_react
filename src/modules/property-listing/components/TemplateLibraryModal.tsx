@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { TemplatePreviewModal } from "@/modules/property-listing/components/TemplatePreviewModal"
-import { X, ArrowLeft, FileText, Plus } from "lucide-react"
+import { X, Undo2, FileText, Plus } from "lucide-react"
 import { CategoryCheckboxList, type CategoryItem } from "@/modules/property-listing/components/presentations/CategoryCheckboxList"
 import { TemplateGrid } from "@/modules/property-listing/components/presentations/TemplateGrid"
 import type { Template, Category as CatType } from "@/modules/property-listing/components/presentations/types"
@@ -190,7 +190,7 @@ export function TemplateLibraryModal({ open, onOpenChange, onBack, onTemplateGen
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <Button variant="ghost" size="icon" onClick={onBack}>
-                  <ArrowLeft className="h-4 w-4" />
+                  <Undo2 className="h-4 w-4" />
                 </Button>
                 <DialogTitle className="text-xl font-semibold">Presentation Templates Library</DialogTitle>
               </div>
@@ -217,7 +217,7 @@ export function TemplateLibraryModal({ open, onOpenChange, onBack, onTemplateGen
                       >
                         <div className="flex items-center gap-3">
                           <FileText className="h-4 w-4" />
-                          <span className="font-medium">{category.name}</span>
+                          <span className="font-medium text-sm">{category.name}</span>
                         </div>
                         <Badge variant="secondary" className="text-xs">
                           {category.count}
@@ -251,7 +251,7 @@ export function TemplateLibraryModal({ open, onOpenChange, onBack, onTemplateGen
             </div>
 
             {/* Main Content */}
-            <div className="flex-1 overflow-auto">
+            <div className="flex-1 h-[85vh] overflow-auto">
               <ScrollArea className="h-full">
                 <div className="p-6 overflow-auto">
                   {selectedCategory === "all" ? (
