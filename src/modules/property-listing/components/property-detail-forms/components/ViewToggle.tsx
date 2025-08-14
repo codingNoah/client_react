@@ -1,8 +1,7 @@
-"use client";
-
-import { Button } from "@/components/ui/button";
+import { LayoutGrid, List } from "lucide-react";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
-import { Grid3X3, List } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export function ViewToggle({
   value,
@@ -12,24 +11,29 @@ export function ViewToggle({
   onChange: (v: "list" | "grid") => void;
 }) {
   return (
-    <div className="flex items-center gap-1 bg-gray-100 rounded-md p-1">
-      <Button
-        variant="ghost"
-        size="sm"
-        className={cn("h-8 w-8 p-0", value === "list" && "bg-white shadow-sm")}
-        onClick={() => onChange("list")}
+    <ToggleGroup
+      type="single"
+      value={value}
+      onValueChange={(v) => {
+        if (v === "list" || v === "grid") onChange(v);
+      }}
+      variant="outline"
+      className={cn("bg-background", useIsMobile() && "hidden")}
+    >
+      <ToggleGroupItem
+        value="list"
+        aria-label="Switch to list view"
+        className="data-[state=on]:text-primary px-3 h-8 w-8 p-0"
       >
         <List className="h-4 w-4" />
-      </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        className={cn("h-8 w-8 p-0", value === "grid" && "bg-white shadow-sm")}
-        onClick={() => onChange("grid")}
+      </ToggleGroupItem>
+      <ToggleGroupItem
+        value="grid"
+        aria-label="Switch to grid view"
+        className="data-[state=on]:text-primary px-3 h-8 w-8 p-0"
       >
-        <Grid3X3 className="h-4 w-4" />
-      </Button>
-    </div>
+        <LayoutGrid className="h-4 w-4" />
+      </ToggleGroupItem>
+    </ToggleGroup>
   );
 }
-

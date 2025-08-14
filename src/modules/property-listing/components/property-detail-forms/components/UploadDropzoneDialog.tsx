@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -83,7 +81,7 @@ export function UploadDropzoneDialog({
     <Dialog modal={false} open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="!w-[30vw] sm:!max-w-[30vw] max-w-none !max-h-[73vh] min-h-[40vh] bg-card text-card-foreground p-6 !flex !flex-col"
+        className="!w-[96vw] sm:!w-[70vw] lg:!w-[30vw] max-w-none !max-h-[80vh] min-h-[40vh] bg-card text-card-foreground p-4 sm:p-6 !flex !flex-col"
       >
         <DialogHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
           <DialogTitle className="text-lg font-medium">Upload "{documentType}" PDF</DialogTitle>
@@ -95,7 +93,7 @@ export function UploadDropzoneDialog({
         <div className="space-y-4">
           <div
             className={cn(
-              "border-2 border-dashed rounded-lg p-12 text-center transition-all",
+              "border-2 border-dashed rounded-lg p-8 sm:p-12 text-center transition-all",
               dragActive ? "border-blue-400 bg-blue-50" : "border-blue-300 bg-blue-50/30",
             )}
             onDragEnter={handleDrag}
