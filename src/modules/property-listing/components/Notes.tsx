@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Textarea } from "@/components/ui/textarea"
-import { Edit, Save, Expand, MoreVertical } from "lucide-react"
+import { Edit, Save, Expand, MoreVertical, Plus } from "lucide-react"
 import { useState } from "react"
 import { formatTime } from "@/lib/utils"
 
@@ -90,6 +90,7 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null)
   const [editContent, setEditContent] = useState("")
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [pendingNewId, setPendingNewId] = useState<string | null>(null)
   const [notes, setNotes] = useState(() =>
     [...mockNotes].sort((a, b) => b.timestamp - a.timestamp),
   )
@@ -108,9 +109,14 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
     })
     setEditingNoteId(null)
     setEditContent("")
+    if (pendingNewId === noteId) setPendingNewId(null)
   }
 
   const cancelEditing = () => {
+    if (pendingNewId && editingNoteId === pendingNewId && editContent.trim() === "") {
+      setNotes((prev) => prev.filter((n) => n.id !== pendingNewId))
+      setPendingNewId(null)
+    }
     setEditingNoteId(null)
     setEditContent("")
   }
@@ -118,6 +124,36 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
   const handleModalToggle = (open: boolean) => {
     setIsModalOpen(open)
     onOpenChange?.(open)
+    if (!open && pendingNewId) {
+      const isEditingNew = editingNoteId === pendingNewId
+      const typed = editContent.trim()
+      setNotes((prev) => {
+        const pending = prev.find((n) => n.id === pendingNewId)
+        if (pending && pending.content.trim() === "" && (!isEditingNew || typed === "")) {
+          return prev.filter((n) => n.id !== pendingNewId)
+        }
+        return prev
+      })
+      setPendingNewId(null)
+      setEditingNoteId(null)
+      setEditContent("")
+    }
+  }
+
+  const addNewNote = () => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+    const newNote: Note = {
+      id,
+      avatar: "https://randomuser.me/api/portraits/men/32.jpg",
+      content: "",
+      timestamp: Date.now(),
+      author: "test_user",
+    }
+    setNotes((prev) => [newNote, ...prev])
+    setEditingNoteId(id)
+    setEditContent("")
+    setPendingNewId(id)
+    handleModalToggle(true)
   }
 
   const renderNotesList = (isModal = false) => {
@@ -201,6 +237,9 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
             <div className="flex items-center">
               <Button variant="ghost" size="sm" className="p-1" onClick={() => handleModalToggle(true)}>
                 <Expand className="h-5 w-5 text-gray-600" />
+              </Button>
+              <Button variant="ghost" size="sm" className="p-1" onClick={addNewNote}>
+                <Plus className="h-5 w-5 text-gray-600" />
               </Button>
               <Button variant="ghost" size="sm" className="p-1">
                 <MoreVertical className="h-5 w-5 text-gray-600" />
