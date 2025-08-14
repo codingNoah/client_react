@@ -15,7 +15,9 @@ const ImageGalleryModal = React.lazy(
 );
 const PresentationModal = React.lazy(
   () =>
-    import("@/modules/property-listing/components/modals/PresentationModal"),
+    import("@/modules/property-listing/components/modals/PresentationModal").then(
+      (m) => ({ default: m.PresentationsModal }),
+    ),
 );
 const DealStructureModal = React.lazy(
   () =>
@@ -58,10 +60,9 @@ export function ModalHost() {
       );
     }
     case "presentations": {
-      const payload = active.payload as { propertyId?: string } | null;
       return (
         <Suspense fallback={null}>
-          <PresentationModal open onOpenChange={onOpenChange} payload={payload} />
+          <PresentationModal open onOpenChange={onOpenChange} />
         </Suspense>
       );
     }
