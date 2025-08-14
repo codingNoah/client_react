@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,13 +8,17 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
+  BarChart2,
+  Calculator,
   FileScan,
   FileText,
   FrameIcon,
   Handshake,
+  Home,
   HouseIcon,
   MapPin,
   MapPinHouseIcon,
+  Network,
   Presentation,
   Route,
   MoreVertical,
@@ -23,6 +28,8 @@ import { ModalHost } from "./components/ModalHost";
 import { usePageModal } from "./context/PropertyModalContext";
 import ImageGallery from "./components/ImageGallery";
 import PropertyMemebers from "./components/PropertyMemebers";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import PropertyComps from "./components/PropertyComps";
 import { Notes } from "@/modules/property-listing/components/Notes";
 // removed unsupported `inspector/promises` import for browser compatibility
 // Modals will be opened via ModalHost using context
@@ -127,8 +134,60 @@ export function PropertyListing() {
       </Card>
       <div className="underwriting-bottom-section">
         <Card className="p-4">
-          <div className="flex h-[90vh] w-full items-center justify-center bg-gray-100">
-            Comps & Underwriting Section Placeholder
+          <div className="flex h-[90vh] w-full items-start justify-center">
+            {(() => {
+              const tabs = [
+                {
+                  value: "comparables",
+                  label: "Comparables",
+                  icon: <Home className="h-4 w-4" />,
+                  content: <>
+                    <PropertyComps />
+                  </>,
+                },
+                {
+                  value: "underwriting",
+                  label: "Underwriting",
+                  icon: <Calculator className="h-4 w-4" />,
+                  content: <>Underwriting Content</>,
+                },
+                {
+                  value: "demographics",
+                  label: "Demographics",
+                  icon: <BarChart2 className="h-4 w-4" />,
+                  content: <>Demographics Content</>,
+                },
+                {
+                  value: "crm",
+                  label: "CRM",
+                  icon: <Network className="h-4 w-4" />,
+                  content: <>CRM Content</>,
+                },
+              ];
+
+              return (
+                <Tabs defaultValue={tabs[0].value} className="w-full h-full">
+                  <TabsList className="flex gap-6 bg-transparent p-0 w-full justify-start border-0 border-b border-solid border-b-[hsl(218_26%_92%)]">
+                    {tabs.map((tab) => (
+                      <TabsTrigger
+                        key={tab.value}
+                        value={tab.value}
+                        className="flex items-center gap-2 max-w-fit rounded-none bg-transparent px-0 pb-2 shadow-none hover:bg-transparent focus-visible:ring-0 border-0 border-b-2 border-transparent data-[state=active]:!shadow-none data-[state=active]:text-blue-600 data-[state=active]:bg-transparent data-[state=active]:border-blue-600"
+                      >
+                        {tab.icon}
+                        {tab.label}
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
+                  {tabs.map((tab) => (
+                    <TabsContent key={tab.value} value={tab.value} className="h-full">
+                      {tab.content}
+                    </TabsContent>
+                  ))}
+                </Tabs>
+              );
+            })()}
+
           </div>
         </Card>
       </div>

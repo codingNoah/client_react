@@ -48,5 +48,98 @@ export const propertyListingSchema = z.object({
   foundation: z.string().optional(),
 });
 
+/* =========================
+   Types & Constants
+========================= */
+export type TabKey =
+  | "SoldComps"
+  | "ShortTermRental"
+  | "LongTermRental"
+  | "CoLiving"
+  | "AffordableHousing";
+
+export type Source =
+  | "zillow"
+  | "redfin"
+  | "realtor"
+  | "padsplit"
+  | "affordablehousing"
+  | "legacy";
+
+export interface Comp {
+  source: Source,
+  price: string
+  score: number
+  address: string
+  beds: number
+  baths: number
+  sqft: number
+  lotSize: string
+  yearBuilt: number
+  carSpaces: number
+  status: "Active" | "Pending" | "Sold"
+  averagePrice: {
+    amount: string
+    percentage: number
+    trend: "up" | "down"
+  }
+  averageSqft: {
+    amount: string
+    percentage: number
+    trend: "up" | "down"
+  }
+  averageAge: {
+    amount: string
+    trend: "up" | "down"
+  }
+  distance: string
+  imageUrl?: string
+}
+
+export interface ExtendedComp extends Comp {
+  activeTab: TabKey;
+}
+
+export type SubjectPropertyBase = {
+  id: string;
+  address: string;
+  // ...immutable/base subject details
+};
+export type SubjectTabData = {
+  // tab-specific metrics/fields for subject property
+  // e.g., capRate?: number; nightlyRate?: number; etc.
+  [k: string]: string | number | null | undefined;
+};
+
+export type RefreshStatus = "idle" | "running" | "failed" | "completed";
+
+export type Marker = { id: string; lat: number; lng: number; label?: string };
+
+export type CompsResponse = {
+  items: Comp[];
+  total: number;
+  // optionally: unpinnedCount?: number;
+};
+
+export type RefreshStatusResponse = {
+  status: RefreshStatus;
+  updatedAt?: string;
+};
+export type PropertyComparisonHeaderProps = {
+    activeTab: TabKey
+    title?: string
+    showingText: string
+    onRefresh: () => void
+    refreshStatus?: RefreshStatus
+    onPrev: () => void
+    onNext: () => void
+    isFirstPage: boolean
+    isLastPage: boolean
+    itemsPerPage: number
+    loading: boolean
+    page: number
+    totalPages?: number
+    totalCount: number
+}
 // We can infer the TypeScript type directly from the schema
 export type PropertyListingFormValues = z.infer<typeof propertyListingSchema>;
