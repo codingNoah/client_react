@@ -133,14 +133,14 @@ export function PropertyListing() {
       </div>
       {/* Mobile / Tablet Bottom Action Bar */}
       <div className="bg-background/95 supports-[backdrop-filter]:bg-background/60 fixed right-0 bottom-0 left-0 z-50 border-t backdrop-blur lg:hidden">
-        <div className="grid h-16 w-full grid-cols-4">
+        <div className="grid h-13 w-full grid-cols-4">
           <Button
             variant="ghost"
             className="flex h-full flex-col items-center justify-center gap-1 rounded-none text-xs font-medium"
             onClick={() => console.log("Deal Structure")}
           >
             <Handshake className="h-5 w-5" />
-            Deal
+            Deal Struc
           </Button>
           <Button
             variant="ghost"
@@ -151,13 +151,21 @@ export function PropertyListing() {
             Docs
           </Button>
           <Button
+            variant="ghost"
+            className="flex h-full flex-col items-center justify-center gap-1 rounded-none text-xs font-medium"
+            onClick={() => console.log("Documents")}
+          >
+            <Presentation className="size-5" />
+            Presentations
+          </Button>
+          <Button
             className="bg-primary text-primary-foreground hover:bg-primary/90 flex h-full flex-col items-center justify-center gap-1 rounded-none text-xs font-medium"
             onClick={() => console.log("Publish")}
           >
             <FileScan className="h-5 w-5" />
             Publish
           </Button>
-          <DropdownMenu>
+          {/* <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
@@ -175,7 +183,7 @@ export function PropertyListing() {
                 <Presentation className="mr-2 h-4 w-4" /> Presentations
               </DropdownMenuItem>
             </DropdownMenuContent>
-          </DropdownMenu>
+          </DropdownMenu> */}
         </div>
       </div>
       <ModalHost />
