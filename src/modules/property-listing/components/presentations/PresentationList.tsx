@@ -1,7 +1,8 @@
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Download, Eye, FileText, MoreVertical, Share2 } from "lucide-react";
+import { Calendar, Download, Eye, FileText, MoreVertical, Share2, Trash } from "lucide-react";
 import type { PresentationItem } from "./presentationUtils";
 import { Separator } from "@radix-ui/react-separator";
+
 
 export function PresentationRow({ item }: { item: PresentationItem }) {
   return (
@@ -54,6 +55,9 @@ export function PresentationRow({ item }: { item: PresentationItem }) {
         </span>
         <span className="cursor-pointer   hover:text-primary  transition-all duration-200 hover:scale-110" title="Download">
           <Download className="h-6 w-6" />
+        </span>
+        <span className="cursor-pointer   hover:text-primary  transition-all duration-200 hover:scale-110" title="Preview">
+          <Trash className="h-6 w-6" />
         </span>
         <span className="cursor-pointer  hover:text-primary  transition-all duration-200 hover:scale-110" title="More">
           <MoreVertical className="h-6 w-6" />

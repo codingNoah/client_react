@@ -12,6 +12,9 @@ import { TemplateLibraryModal } from "@/modules/property-listing/components/Temp
 import { PresentationHeader } from "@/modules/property-listing/components/presentations/PresentationHeader"
 import { PresentationList } from "@/modules/property-listing/components/presentations/PresentationList"
 import { getRandomImageUrl, type PresentationItem } from "@/modules/property-listing/components/presentations/presentationUtils"
+import TemplatePreview  from "@/assets/images/templates_preview.svg"
+import PresentationIcon from "@/assets/images/presentation_icon.svg?react"
+import BlankPresentation from "@/assets/images/blank_presentation.svg?react"
 
 import { Plus } from "lucide-react"
 
@@ -173,28 +176,20 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
               {/* Presentation Templates Card */}
               <div className="border rounded-lg p-6 hover:shadow-md transition-shadow">
                 <div className="flex items-start gap-4 mb-4">
-                  <div className="p-3 bg-blue-50 rounded-lg">
-                    <span className="h-6 w-6 inline-block rounded bg-blue-200" />
+                  <div className="">
+                    <PresentationIcon />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-semibold text-lg mb-2">Presentation Templates</h3>
+                    <p className="font-semibold text-lg">Presentation Templates</p>
                     <p className="text-muted-foreground text-sm mb-4">
-                      Jump start with an prebuilt slide to auto-fill your data
+                      Jump start with a prebuilt slide to auto-fill your data
                     </p>
                   </div>
                 </div>
 
                 {/* Template Thumbnails Grid */}
-                <div className="grid grid-cols-4 gap-2 mb-4">
-                  {Array.from({ length: 8 }).map((_, i) => (
-                    <div key={i} className="aspect-[4/3] bg-muted rounded border">
-                      <img
-                        src={getRandomImageUrl(80, 60, `template-thumb-${i + 1}`)}
-                        alt={`Template ${i + 1}`}
-                        className="w-full h-full object-cover rounded"
-                      />
-                    </div>
-                  ))}
+                <div className="">
+                  <img src={TemplatePreview} alt="template preview" />
                 </div>
 
                 <Button onClick={handleTemplateLibrary} className="w-full">
@@ -205,11 +200,9 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
               {/* Blank Presentation Card */}
               <div className="border rounded-lg p-6 hover:shadow-md transition-shadow">
                 <div className="flex items-start gap-4 mb-4">
-                  <div className="p-3 bg-green-50 rounded-lg">
-                    <Plus className="h-6 w-6 text-green-600" />
-                  </div>
+                  <BlankPresentation />
                   <div className="flex-1">
-                    <h3 className="font-semibold text-lg mb-2">Blank Presentation</h3>
+                    <p className="font-semibold text-lg">Blank Presentation</p>
                     <p className="text-muted-foreground text-sm mb-4">Design from scratch using the slides builder</p>
                   </div>
                 </div>
