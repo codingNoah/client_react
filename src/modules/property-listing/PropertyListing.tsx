@@ -1,6 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   FileScan,
   FileText,
   FrameIcon,
@@ -10,6 +16,7 @@ import {
   MapPinHouseIcon,
   Presentation,
   Route,
+  MoreVertical,
 } from "lucide-react";
 import { PropertyDetail } from "./components/PropertyDetail";
 import { ModalHost } from "./components/ModalHost";
@@ -21,7 +28,7 @@ export function PropertyListing() {
   const { openModal: _openModal } = usePageModal();
   return (
     <div className="property-listing-page flex flex-col gap-4">
-      <Card className="main-top-listing flex flex-row gap-4 border-none p-4 shadow-none">
+      <Card className="main-top-listing flex flex-col gap-4 border-none p-4 shadow-none lg:flex-row">
         <div className="gallery-left-side flex flex-[37%] flex-col gap-4">
           <div className="property-location w-full">
             <div className="flex items-center justify-between">
@@ -81,11 +88,11 @@ export function PropertyListing() {
           </div>
         </div>
         <div className="property-detail-right-side flex flex-[63%] flex-col gap-4">
-          <div className="property-action-buttons flex items-center justify-between">
+          <div className="property-action-buttons hidden items-center justify-between lg:flex">
             <span className="text-muted-foreground text-sm">
               Saved 2 Minutes Ago
             </span>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button variant="secondary">
                 <Handshake className="mr-2 h-4 w-4" /> Deal Structure
               </Button>
@@ -112,6 +119,53 @@ export function PropertyListing() {
             Comps & Underwriting Section Placeholder
           </div>
         </Card>
+      </div>
+      {/* Mobile / Tablet Bottom Action Bar */}
+      <div className="bg-background/95 supports-[backdrop-filter]:bg-background/60 fixed right-0 bottom-0 left-0 z-50 border-t backdrop-blur lg:hidden">
+        <div className="grid h-16 w-full grid-cols-4">
+          <Button
+            variant="ghost"
+            className="flex h-full flex-col items-center justify-center gap-1 rounded-none text-xs font-medium"
+            onClick={() => console.log("Deal Structure")}
+          >
+            <Handshake className="h-5 w-5" />
+            Deal
+          </Button>
+          <Button
+            variant="ghost"
+            className="flex h-full flex-col items-center justify-center gap-1 rounded-none text-xs font-medium"
+            onClick={() => console.log("Documents")}
+          >
+            <FileText className="h-5 w-5" />
+            Docs
+          </Button>
+          <Button
+            className="bg-primary text-primary-foreground hover:bg-primary/90 flex h-full flex-col items-center justify-center gap-1 rounded-none text-xs font-medium"
+            onClick={() => console.log("Publish")}
+          >
+            <FileScan className="h-5 w-5" />
+            Publish
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                className="flex h-full flex-col items-center justify-center gap-1 rounded-none text-xs font-medium"
+              >
+                <MoreVertical className="h-5 w-5" />
+                More
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" align="end" className="mb-2">
+              <DropdownMenuItem onClick={() => console.log("Deal Tracker")}>
+                <Route className="mr-2 h-4 w-4" /> Deal Tracker
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => console.log("Presentations")}>
+                <Presentation className="mr-2 h-4 w-4" /> Presentations
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
       <ModalHost />
     </div>

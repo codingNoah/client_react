@@ -90,7 +90,7 @@ export default function ImageGallery({
       </div>
 
       {/* Right thumbnails */}
-      <div className="grid grid-cols-1 grid-rows-3 gap-2 md:col-span-1">
+      <div className="grid grid-cols-3 grid-rows-1 gap-2 md:grid-cols-1 md:grid-rows-3">
         {thumbs.map((src, i) => {
           const isLast = i === 2;
           return (

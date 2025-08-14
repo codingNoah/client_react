@@ -9,20 +9,35 @@ import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import MapImage from "@/assets/map.png"; // Assuming you have a MapImage component
 import { Link } from "react-router";
+import { useCreatePropertyMutation } from "@/redux/api/property/propertyApi";
+import { LoadingButton } from "@/components/shared/LoadingButton";
 
 export default function PropertyListingInitialPage() {
   const [dealType, setDealType] = useState<string>("cash");
   const [creativeType, setCreativeType] = useState<string>("subject_to");
 
+  const [createProperty, { isLoading: isPropertyLoading }] =
+    useCreatePropertyMutation();
+  async function handleCreate() {
+    await createProperty({
+      city: "Dallas",
+      dealType: "cash",
+      state: "TX",
+      street: "123 Main St",
+      zipCode: "75201",
+      location: "123 Main St, Dallas, TX 75201",
+    });
+  }
+
   return (
-    <Card className="flex-1 p-6">
+    <Card className="h-full flex-1 p-6">
       {/* Top header row */}
 
       {/* Main grid */}
       <div className="grid grid-cols-12 gap-6">
         {/* Left form area */}
         <div className="col-span-12 lg:col-span-7">
-          <div className="mb-6 flex items-start justify-between gap-4">
+          <div className="mb-6 flex flex-col items-start justify-between gap-4 lg:flex-row">
             <div>
               <h1 className="text-2xl font-semibold tracking-tight">
                 Submit a Property
@@ -101,9 +116,14 @@ export default function PropertyListingInitialPage() {
       {/* Footer actions */}
       <div className="flex items-center justify-end gap-3">
         <Button variant="secondary">Cancel</Button>
-        <Link to="/properties/add/id-of-prop">
-          <Button>Continue</Button>
-        </Link>
+
+        <LoadingButton
+          onClick={handleCreate}
+          isLoading={isPropertyLoading}
+          loadingText="Creating"
+        >
+          Continue
+        </LoadingButton>
       </div>
     </Card>
   );
