@@ -140,22 +140,24 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
         <DialogContent showCloseButton={false}  className="bg-card text-card-foreground min-w-[52vw] max-w-7xl max-h-[90vh] gap-0 overflow-auto p-0 rounded-3xl">
           <PresentationHeader onClose={() => onOpenChange(false)} />
 
-          <div className="flex-1 overflow-auto px-6 py-6">
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="text-muted-foreground grid w-fit grid-cols-2 mb-6 bg-card">
-                <TabsTrigger value="generated" className="bg-card pb-3 text-[1rem] data-[state=active]:text-card-foreground data-[state=active]:border-primary data-[state=active]:bg-card dark:data-[state=active]:border-primary h-full rounded-none border-0 border-b-1 border-transparent data-[state=active]:shadow-none">
-                  Generated Presentations
-                  <Badge variant="secondary" className="ml-1">
-                    {presentations.length}
-                  </Badge>
-                </TabsTrigger>
-                <TabsTrigger value="drafts" className="bg-card pb-3 text-[1rem] data-[state=active]:text-card-foreground data-[state=active]:border-primary data-[state=active]:bg-card dark:data-[state=active]:border-primary h-full rounded-none border-0 border-b-1 border-transparent data-[state=active]:shadow-none">
-                  Drafts
-                  <Badge variant="secondary" className="ml-1">
-                    {drafts.length}
-                  </Badge>
-                </TabsTrigger>
-              </TabsList>
+          <div className="flex-1 overflow-auto mx-6 py-6">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full gap-0">
+              <div className="h-fit pb-[6px] mb-4 border-b border-border">
+                <TabsList className="text-muted-foreground border-b-2 border-border grid w-fit grid-cols-2 bg-card">
+                    <TabsTrigger value="generated" className="bg-card pb-3 text-[1rem] data-[state=active]:text-card-foreground data-[state=active]:border-primary data-[state=active]:bg-card dark:data-[state=active]:border-primary h-full rounded-none border-0 border-b-1 border-transparent data-[state=active]:shadow-none">
+                    Generated Presentations
+                    <Badge variant="secondary" className="ml-1">
+                        {presentations.length}
+                    </Badge>
+                    </TabsTrigger>
+                    <TabsTrigger value="drafts" className="bg-card pb-3 text-[1rem] data-[state=active]:text-card-foreground data-[state=active]:border-primary data-[state=active]:bg-card dark:data-[state=active]:border-primary h-full rounded-none border-0 border-b-1 border-transparent data-[state=active]:shadow-none">
+                    Drafts
+                    <Badge variant="secondary" className="ml-1">
+                        {drafts.length}
+                    </Badge>
+                    </TabsTrigger>
+                </TabsList>
+              </div>
 
               <TabsContent value="generated" className="space-y-6">
                 <PresentationList items={presentations} />

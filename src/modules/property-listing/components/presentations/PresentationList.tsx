@@ -1,7 +1,7 @@
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Download, Eye, FileText, MoreHorizontal, SeparatorHorizontalIcon as Separator, Star } from "lucide-react";
+import { Calendar, Download, Eye, FileText, MoreVertical, Share2 } from "lucide-react";
 import type { PresentationItem } from "./presentationUtils";
+import { Separator } from "@radix-ui/react-separator";
 
 export function PresentationRow({ item }: { item: PresentationItem }) {
   return (
@@ -22,37 +22,42 @@ export function PresentationRow({ item }: { item: PresentationItem }) {
           <div className="flex items-center gap-1">
             <FileText className="h-4 w-4" />
             <span>{item.pages} Pages</span>
-            <span className="h-5 w-px bg-border inline-block" />
           </div>
+          <Separator orientation="vertical" className="h-4 m-0 p-0 w-[1px] bg-muted" />
+
           <div className="flex items-center gap-1">
             <Calendar className="h-4 w-4" />
             <span>Created {item.created}</span>
-            <span className="h-5 w-px bg-border inline-block" />
           </div>
+          <Separator orientation="vertical" className="h-4 m-0 p-0 w-[1px] bg-muted" />
+
           <div className="flex items-center gap-1">
             <Calendar className="h-4 w-4" />
             <span>Updated {item.updated}</span>
-            <span className="h-5 w-px bg-border inline-block" />
           </div>
+          <Separator orientation="vertical" className="h-4 m-0 p-0 w-[1px] bg-muted" />
+
           <div className="flex items-center gap-1">
             <Eye className="h-4 w-4" />
             <span>{item.views} Views</span>
           </div>
+       
+
         </div>
       </div>
-      <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-        <Button variant="ghost" size="icon">
-          <Eye className="h-4 w-4" />
-        </Button>
-        <Button variant="ghost" size="icon">
-          <Download className="h-4 w-4" />
-        </Button>
-        <Button variant="ghost" size="icon">
-          <Star className="h-4 w-4" />
-        </Button>
-        <Button variant="ghost" size="icon">
-          <MoreHorizontal className="h-4 w-4" />
-        </Button>
+      <div className="flex text-card-foreground font-[400] items-center gap-4 opacity-0 group-hover:opacity-100 transition-opacity">
+        <span className="cursor-pointer   hover:text-primary  transition-all duration-200 hover:scale-110" title="Preview">
+          <Eye className="h-6 w-6" />
+        </span>
+        <span className="cursor-pointer   hover:text-primary  transition-all duration-200 hover:scale-110" title="Share">
+          <Share2 className="h-6 w-6" />
+        </span>
+        <span className="cursor-pointer   hover:text-primary  transition-all duration-200 hover:scale-110" title="Download">
+          <Download className="h-6 w-6" />
+        </span>
+        <span className="cursor-pointer  hover:text-primary  transition-all duration-200 hover:scale-110" title="More">
+          <MoreVertical className="h-6 w-6" />
+        </span>
       </div>
     </div>
   );
