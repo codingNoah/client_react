@@ -241,7 +241,7 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
                   <FormSelect
                     control={form.control}
                     name="hoaDuesFrequency"
-                    label="&nbsp;"
+                    label="HOA Frequency"
                     options={HOA_FREQUENCY_OPTIONS}
                     placeholder="Select"
                   />
