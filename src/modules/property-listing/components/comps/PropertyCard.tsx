@@ -160,7 +160,7 @@ export function PropertyCard({
           <PropertyMetric icon={HDBuiltIcon} value={`Built ${yearBuilt}`} label="" />
           <PropertyMetric icon={HDBathIcon} value={baths} label="Baths" />
           <PropertyMetric icon={HDLotIcon} value={lotSize} label="lot" />
-          <PropertyMetric icon={HDCarIcon} value={carSpaces} label="Car Attached" />
+          <PropertyMetric icon={HDCarIcon} value={carSpaces} label="Cars" />
         </div>
 
         {/* Comparison Metrics */}
