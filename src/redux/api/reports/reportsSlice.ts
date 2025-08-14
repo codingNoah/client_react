@@ -177,10 +177,14 @@ const reportsSlice = createSlice({
 
         // Element management
         addElement: (state, action: PayloadAction<SlideElement>) => {
+            console.log('📦 Redux: addElement called with:', action.payload);
             const currentSlide = state.slides[state.currentSlideIndex];
             if (currentSlide) {
                 const newElement = action.payload;
+                console.log('📦 Redux: Adding element to slide:', currentSlide.id, 'Element:', newElement.id);
+                console.log('📦 Redux: Current elements count before add:', currentSlide.elements.length);
                 currentSlide.elements.push(newElement);
+                console.log('📦 Redux: Current elements count after add:', currentSlide.elements.length);
                 // Automatically select the newly added element
                 state.selectedElementIds = [newElement.id];
                 state.history.past.push([...state.slides]);
