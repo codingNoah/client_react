@@ -1,9 +1,9 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { X, ArrowLeft } from "lucide-react"
+import { X, Undo2, ChevronLeft, ChevronRight } from "lucide-react"
 
 interface TemplatePreviewModalProps {
   open: boolean
@@ -74,6 +74,17 @@ export function TemplatePreviewModal({
       },
     ],
   }
+  const totalSlides = templateData.slides.length
+  const goPrev = () => setSelectedSlide((prev) => (prev - 1 + totalSlides) % totalSlides)
+  const goNext = () => setSelectedSlide((prev) => (prev + 1) % totalSlides)
+
+  const thumbButtonRefs = useRef<(HTMLButtonElement | null)[]>([])
+  useEffect(() => {
+    const el = thumbButtonRefs.current[selectedSlide]
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" })
+    }
+  }, [selectedSlide])
 
   const handleGenerate = () => {
     onGenerate?.(templateData.id)
@@ -93,7 +104,7 @@ export function TemplatePreviewModal({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Button variant="ghost" size="icon" onClick={onBack}>
-                <ArrowLeft className="h-4 w-4" />
+                <Undo2 className="h-4 w-4" />
               </Button>
               <DialogTitle className="text-xl font-semibold">Presentation Template Preview</DialogTitle>
             </div>
@@ -125,13 +136,16 @@ export function TemplatePreviewModal({
               </div>
             </div>
 
-            {/* Slide Thumbnails */}
-            <div className="space-y-4">
+            {/* Slide Thumbnails Carousel */}
+            <div className="relative">
               <ScrollArea className="w-full">
                 <div className="flex gap-4 pb-4">
                   {templateData.slides.map((slide, index) => (
                     <button
                       key={slide.id}
+                      ref={(el) => {
+                        thumbButtonRefs.current[index] = el
+                      }}
                       onClick={() => setSelectedSlide(index)}
                       className={`flex-shrink-0 border-2 rounded-lg overflow-hidden transition-all ${
                         selectedSlide === index ? "border-primary shadow-md" : "border-gray-200 hover:border-gray-300"
@@ -146,6 +160,27 @@ export function TemplatePreviewModal({
                       </div>
                     </button>
                   ))}
+
+                    <span
+                        role="button"
+                        tabIndex={0}
+                        className="absolute left-[-1rem] top-1/2 -translate-y-1/2 rounded-full bg-card text-border border border-border hover:bg-black/60 flex items-center justify-center cursor-pointer"
+                        onClick={goPrev}
+                        aria-label="Previous"
+                        
+                    >
+                        <ChevronLeft className="h-6 w-6" />
+                    </span>
+                    <span
+                        role="button"
+                        tabIndex={0}
+                        className="absolute right-[-1rem] top-1/2 -translate-y-1/2 rounded-full bg-card text-border border border-border hover:bg-black/60 flex items-center justify-center cursor-pointer"
+                        onClick={goNext}
+                        aria-label="Next"
+                    
+                    >
+                        <ChevronRight className="h-6 w-6" />
+                    </span>
                 </div>
               </ScrollArea>
             </div>
