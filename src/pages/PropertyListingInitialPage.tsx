@@ -8,13 +8,15 @@ import { MapPin, Search, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import MapImage from "@/assets/map.png"; // Assuming you have a MapImage component
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useCreatePropertyMutation } from "@/redux/api/property/propertyApi";
 import { LoadingButton } from "@/components/shared/LoadingButton";
 
 export default function PropertyListingInitialPage() {
   const [dealType, setDealType] = useState<string>("cash");
   const [creativeType, setCreativeType] = useState<string>("subject_to");
+  //navigate user using react router
+  const navigate = useNavigate();
 
   const [createProperty, { isLoading: isPropertyLoading }] =
     useCreatePropertyMutation();
@@ -27,6 +29,7 @@ export default function PropertyListingInitialPage() {
       zipCode: "75201",
       location: "123 Main St, Dallas, TX 75201",
     });
+    navigate("/properties/add/id");
   }
 
   return (
