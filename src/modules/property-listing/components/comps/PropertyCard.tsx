@@ -2,7 +2,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import type { ExtendedComp } from "../../libs/type"
-import { Home, DollarSign, User, Info, Bed, Bath, Square, Calendar, Car, BarChart3, MapPin, PinIcon } from "lucide-react"
+import { Home, DollarSign, User, Info, BarChart3, MapPin } from "lucide-react"
 import { CompPinIcon, HDBathIcon, HDBedIcon, HDBuiltIcon, HDCarIcon, HDLotIcon, HDSqFtIcon } from "@/components/icons/CustomIcons"
 
 
@@ -82,7 +82,7 @@ export function PropertyCard({
   const priceTagBorder = activeTab === "SoldComps" ? source === "legacy" ? "border-2 border-green-500" : "border-2 border-blue-500" : "border-0"
 
   return (
-    <Card className="w-full h-full overflow-hidden p-0 min-w-[300px] max-w-[300px]">
+    <Card className="w-full h-full overflow-hidden p-0 min-w-[24%] max-w-[24%]">
       {/* Property Image with Overlays */}
       <div className="relative bg-gradient-to-br from-purple-200 to-blue-200">
         <img src={imageUrl || "/placeholder.svg"} alt="Property" className="object-cover" />
@@ -160,7 +160,7 @@ export function PropertyCard({
           <PropertyMetric icon={HDBuiltIcon} value={`Built ${yearBuilt}`} label="" />
           <PropertyMetric icon={HDBathIcon} value={baths} label="Baths" />
           <PropertyMetric icon={HDLotIcon} value={lotSize} label="lot" />
-          <PropertyMetric icon={HDCarIcon} value={carSpaces} label="Car Attached" />
+          <PropertyMetric icon={HDCarIcon} value={carSpaces} label="Cars" />
         </div>
 
         {/* Comparison Metrics */}
