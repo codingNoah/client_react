@@ -30,10 +30,10 @@ export function TransformableElement({
       transformerRef.current.nodes([elementRef.current]);
       transformerRef.current.getLayer().batchDraw();
     }
-  }, [isSelected]);
+  }, [isSelected, element.id]);
 
   useEffect(() => {
-    if (element.type === 'image' && element.src) {
+    if (element.type === 'image' && 'src' in element && element.src) {
       const img = new window.Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
@@ -41,7 +41,17 @@ export function TransformableElement({
       };
       img.src = element.src;
     }
-  }, [element.type, element.src]);
+  }, [element.type, element]);
+
+  // Function to normalize rotation to 0-360 range
+  const normalizeRotation = (rotation: number): number => {
+    // Convert negative rotation to positive 0-360 range
+    let normalized = rotation % 360;
+    if (normalized < 0) {
+      normalized += 360;
+    }
+    return normalized;
+  };
 
   const handleTransform = () => {
     if (elementRef.current) {
@@ -49,19 +59,26 @@ export function TransformableElement({
       const scaleX = node.scaleX();
       const scaleY = node.scaleY();
 
+      // IMPORTANT: Keep the original position, don't update it during rotation
+      // This ensures the element rotates in place around its center
+      const newPosition = {
+        x: element.position.x, // Keep original position
+        y: element.position.y, // Keep original position
+      };
+
       node.scaleX(1);
       node.scaleY(1);
 
+      // Normalize rotation to 0-360 range
+      const normalizedRotation = normalizeRotation(node.rotation());
+
       onUpdate({
-        position: {
-          x: node.x(),
-          y: node.y(),
-        },
+        position: newPosition,
         size: {
           width: Math.max(5, node.width() * scaleX),
           height: Math.max(5, node.height() * scaleY),
         },
-        rotation: node.rotation(),
+        rotation: normalizedRotation,
       });
     }
   };
@@ -119,11 +136,16 @@ export function TransformableElement({
           <KonvaImage
             ref={elementRef}
             {...commonProps}
-            image={image}
+            image={image || undefined}
             cornerRadius={4}
             stroke={isSelected ? '#3b82f6' : 'transparent'}
             strokeWidth={isSelected ? 2 : 0}
             opacity={element.style.opacity}
+            // Ensure image rotates around its center
+            offsetX={element.size.width / 2}
+            offsetY={element.size.height / 2}
+            x={element.position.x + element.size.width / 2}
+            y={element.position.y + element.size.height / 2}
           />
         );
 
@@ -272,6 +294,10 @@ export function TransformableElement({
             }
             return newBox;
           }}
+          // Ensure rotation happens around element center
+          centerOffset={{ x: element.size.width / 2, y: element.size.height / 2 }}
+          rotationAnchorOffset={20}
+          shouldOverdrawWholeArea={true}
         />
       )}
     </Group>

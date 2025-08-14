@@ -33,51 +33,6 @@ const initialState: ReportsState = {
             },
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
-        },
-        {
-            id: 'slide-2',
-            title: 'Slide 2',
-            elements: [],
-            background: {
-                type: 'color',
-                value: '#ffffff',
-            },
-            size: {
-                width: 1920,
-                height: 1080,
-            },
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-        },
-        {
-            id: 'slide-3',
-            title: 'Slide 3',
-            elements: [],
-            background: {
-                type: 'color',
-                value: '#ffffff',
-            },
-            size: {
-                width: 1920,
-                height: 1080,
-            },
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-        },
-        {
-            id: 'slide-4',
-            title: 'Slide 4',
-            elements: [],
-            background: {
-                type: 'color',
-                value: '#ffffff',
-            },
-            size: {
-                width: 1920,
-                height: 1080,
-            },
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
         }
     ],
     currentSlideIndex: 0,
@@ -179,7 +134,10 @@ const reportsSlice = createSlice({
         addElement: (state, action: PayloadAction<SlideElement>) => {
             const currentSlide = state.slides[state.currentSlideIndex];
             if (currentSlide) {
-                currentSlide.elements.push(action.payload);
+                const newElement = action.payload;
+                currentSlide.elements.push(newElement);
+                // Automatically select the newly added element
+                state.selectedElementIds = [newElement.id];
                 state.history.past.push([...state.slides]);
                 state.history.future = [];
             }

@@ -181,8 +181,8 @@ export function Rulers({ width, height, zoom, mousePosition, stageSize, contentP
                   style={{ 
                     fontSize: '10px',
                     top: tick,
-                    left: 2,
-                    transform: 'translateY(-50%) rotate(-90deg)',
+                    left: 0,
+                    transform: 'translateY(-50%)',
                     transformOrigin: 'center'
                   }}
                 >

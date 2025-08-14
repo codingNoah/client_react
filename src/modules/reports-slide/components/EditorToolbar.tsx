@@ -71,29 +71,193 @@ import {
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/components/theme-provider';
 import { useReportsStore } from '../hooks/useReportsStore';
-import type { ElementType, SlideElement } from '../types/slideTypes';
+import type { ElementType, SlideElement, Slide } from '../types/slideTypes';
 
 interface EditorToolbarProps {
   selectedElementIds: string[];
+  selectedElements: SlideElement[]; // Add this to get actual element data
   zoom: number;
   onZoomChange: (zoom: number) => void;
   onAddElement: (element: SlideElement) => void;
+  onElementUpdate: (elementId: string, updates: Partial<SlideElement>) => void; // Add this prop
   currentSlideIndex: number;
+  onTextInsertionModeChange: (isActive: boolean) => void;
+  isTextInsertionMode: boolean;
+  slideWidth: number;
+  slideHeight: number;
+  onAddSlide: (slide: Slide) => void; // Add this prop for creating new slides
 }
 
 export function EditorToolbar({
   selectedElementIds,
+  selectedElements,
   zoom,
   onZoomChange,
   onAddElement,
+  onElementUpdate,
   currentSlideIndex,
+  onTextInsertionModeChange,
+  isTextInsertionMode,
+  slideWidth,
+  slideHeight,
+  onAddSlide,
 }: EditorToolbarProps) {
   const { theme } = useTheme();
   const { undo, redo, history, copyToClipboard, clearClipboard, deleteElement } = useReportsStore();
-  const [fontSize, setFontSize] = useState('16');
 
   const canUndo = history.past.length > 0;
   const canRedo = history.future.length > 0;
+
+  // Determine what type of element is selected
+  const selectedElementType = selectedElements.length === 1 ? selectedElements[0].type : null;
+  const isTextSelected = selectedElementType === 'text';
+  const isImageSelected = selectedElementType === 'image';
+  const isShapeSelected = selectedElementType === 'shape';
+  const hasSelection = selectedElements.length > 0;
+
+  // Text decoration handlers
+  const handleBold = () => {
+    if (isTextSelected && selectedElements.length === 1) {
+      const element = selectedElements[0];
+      if (element.type === 'text' && 'style' in element) {
+        const currentWeight = element.style.fontWeight;
+        const newWeight = currentWeight === 'bold' ? 'normal' : 'bold';
+        console.log('Bold toggle:', { 
+          currentWeight, 
+          currentWeightType: typeof currentWeight,
+          currentWeightLength: currentWeight ? currentWeight.length : 0,
+          newWeight, 
+          newWeightType: typeof newWeight,
+          newWeightLength: newWeight ? newWeight.length : 0,
+          elementId: element.id 
+        });
+        
+        const updatePayload = {
+          style: { ...element.style, fontWeight: newWeight }
+        };
+        console.log('Sending update to Redux:', updatePayload);
+        
+        onElementUpdate(element.id, updatePayload);
+      }
+    }
+  };
+
+  const handleItalic = () => {
+    if (isTextSelected && selectedElements.length === 1) {
+      const element = selectedElements[0];
+      if (element.type === 'text' && 'style' in element) {
+        const newStyle = element.style.fontStyle === 'italic' ? 'normal' : 'italic';
+        onElementUpdate(element.id, {
+          style: { ...element.style, fontStyle: newStyle }
+        });
+      }
+    }
+  };
+
+  const handleUnderline = () => {
+    if (isTextSelected && selectedElements.length === 1) {
+      const element = selectedElements[0];
+      if (element.type === 'text' && 'style' in element) {
+        const newDecoration = element.style.textDecoration === 'underline' ? 'none' : 'underline';
+        onElementUpdate(element.id, {
+          style: { ...element.style, textDecoration: newDecoration }
+        });
+      }
+    }
+  };
+
+  // Font family handler
+  const handleFontFamilyChange = (newFontFamily: string) => {
+    if (isTextSelected && selectedElements.length === 1) {
+      const element = selectedElements[0];
+      if (element.type === 'text' && 'style' in element) {
+        onElementUpdate(element.id, {
+          style: { ...element.style, fontFamily: newFontFamily }
+        });
+      }
+    }
+  };
+
+  // Font size handler
+  const handleFontSizeChange = (newFontSize: string) => {
+    if (isTextSelected && selectedElements.length === 1) {
+      const element = selectedElements[0];
+      if (element.type === 'text' && 'style' in element) {
+        onElementUpdate(element.id, {
+          style: { ...element.style, fontSize: parseInt(newFontSize) }
+        });
+      }
+    }
+  };
+
+  // Text color handler
+  const handleTextColorChange = (newColor: string) => {
+    if (isTextSelected && selectedElements.length === 1) {
+      const element = selectedElements[0];
+      if (element.type === 'text' && 'style' in element) {
+        onElementUpdate(element.id, {
+          style: { ...element.style, color: newColor }
+        });
+      }
+    }
+  };
+
+  // Function to normalize rotation to 0-360 range
+  const normalizeRotation = (rotation: number): number => {
+    // Convert negative rotation to positive 0-360 range
+    let normalized = rotation % 360;
+    if (normalized < 0) {
+      normalized += 360;
+    }
+    return normalized;
+  };
+
+  // Image rotation functions
+  const handleImageRotate = (degrees: number) => {
+    if (isImageSelected && selectedElements.length === 1) {
+      const element = selectedElements[0];
+      if (element.type === 'image') {
+        const currentRotation = element.rotation || 0;
+        const newRotation = normalizeRotation(currentRotation + degrees);
+        onElementUpdate(element.id, {
+          rotation: newRotation
+        });
+      }
+    }
+  };
+
+  const handleImageRotateTo = (degrees: number) => {
+    if (isImageSelected && selectedElements.length === 1) {
+      const element = selectedElements[0];
+      if (element.type === 'image') {
+        // Normalize the target rotation to 0-360 range
+        const normalizedRotation = normalizeRotation(degrees);
+        onElementUpdate(element.id, {
+          rotation: normalizedRotation
+        });
+      }
+    }
+  };
+
+  // Function to create and add a new slide
+  const handleAddSlide = () => {
+    const newSlide: Slide = {
+      id: `slide-${Date.now()}`,
+      title: `Slide ${currentSlideIndex + 2}`, // +2 because we want the next slide number
+      elements: [],
+      background: {
+        type: 'color',
+        value: '#ffffff',
+      },
+      size: {
+        width: slideWidth,
+        height: slideHeight,
+      },
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    onAddSlide(newSlide);
+  };
 
   const handleAddElement = (type: ElementType) => {
     const element = createDefaultElement(type);
@@ -113,10 +277,20 @@ export function EditorToolbar({
 
     switch (type) {
       case 'text':
+        // Calculate text element size to take 90% of slide width
+        const textWidth = slideWidth * 0.9;
+        const textHeight = Math.max(100, textWidth * 0.15); // Maintain aspect ratio for height
+        
+        // Center the text element on the slide
+        const textX = (slideWidth - textWidth) / 2;
+        const textY = (slideHeight - textHeight) / 2;
+        
         return {
           ...baseElement,
           type: 'text',
-          content: 'Click to edit text',
+          content: '', // Start with empty content
+          position: { x: textX, y: textY },
+          size: { width: textWidth, height: textHeight },
           style: {
             fontSize: 16,
             fontFamily: 'Arial',
@@ -134,6 +308,9 @@ export function EditorToolbar({
           type: 'image',
           src: '',
           alt: 'Image',
+          // Better default positioning and sizing for images
+          position: { x: 200, y: 150 },
+          size: { width: 300, height: 200 },
           style: {
             opacity: 1,
             brightness: 1,
@@ -163,11 +340,45 @@ export function EditorToolbar({
     }
   };
 
+  const handleAddImage = () => {
+    // Create a file input element
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.style.display = 'none';
+    
+    input.onchange = (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const imageSrc = event.target?.result as string;
+          
+          // Create image element with the selected image
+          const imageElement = createDefaultElement('image') as any;
+          imageElement.src = imageSrc;
+          imageElement.alt = file.name;
+          
+          // Add the image element to the slide
+          onAddElement(imageElement);
+        };
+        reader.readAsDataURL(file);
+      }
+      
+      // Clean up
+      document.body.removeChild(input);
+    };
+    
+    document.body.appendChild(input);
+    input.click();
+  };
+
   return (
     <div className={cn(
       "flex h-12 items-center justify-start border-b bg-background px-4 gap-4",
       theme === 'dark' ? 'border-border' : 'border-gray-200'
     )}>
+      {/* Basic Tools Section - Always Visible */}
       <div className="flex items-center gap-1">
         <Button
           variant="ghost"
@@ -243,7 +454,7 @@ export function EditorToolbar({
         </Button>
 
         <Select value={zoom.toString()} onValueChange={(value) => onZoomChange(Number(value))}>
-          <SelectTrigger className="w-16 h-8 text-xs">
+          <SelectTrigger className="w-20 h-8 text-xs">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -258,11 +469,12 @@ export function EditorToolbar({
         </Select>
       </div>
 
+      {/* Add Elements Section - Always Visible */}
       <div className="flex items-center gap-1">
         <Button
-          variant="ghost"
+          variant={isTextInsertionMode ? "default" : "ghost"}
           size="sm"
-          onClick={() => handleAddElement('text')}
+          onClick={() => onTextInsertionModeChange(!isTextInsertionMode)}
           className="h-8 px-3"
         >
           <Type className="mr-2 h-4 w-4" />
@@ -272,102 +484,274 @@ export function EditorToolbar({
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => handleAddElement('image')}
+          onClick={() => handleAddImage()}
           className="h-8 px-3"
         >
           <Image className="mr-2 h-4 w-4" />
           Image
         </Button>
+
+        <Separator orientation="vertical" className="h-6" />
+
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={handleAddSlide}
+          className="h-8 px-3"
+          title="Add New Slide"
+        >
+          <Plus className="mr-2 h-4 w-4" />
+          New Slide
+        </Button>
       </div>
 
-      <div className="flex items-center gap-1 ">
-        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-          <AlignLeft className="h-4 w-4" />
-        </Button>
-        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-          <AlignCenter className="h-4 w-4" />
-        </Button>
-        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-          <AlignRight className="h-4 w-4" />
-        </Button>
-        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-          <AlignJustify className="h-4 w-4" />
-        </Button>
+      {/* Text Formatting Section - Only Visible When Text is Selected */}
+      {isTextSelected && (
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <AlignLeft className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <AlignCenter className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <AlignRight className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <AlignJustify className="h-4 w-4" />
+          </Button>
 
-        <Separator orientation="vertical" className="h-6" />
+          <Separator orientation="vertical" className="h-6" />
 
-        <Select value="Arial">
-          <SelectTrigger className="w-24 h-8 text-xs">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="Arial">Arial</SelectItem>
-            <SelectItem value="Times New Roman">Times New Roman</SelectItem>
-            <SelectItem value="Helvetica">Helvetica</SelectItem>
-            <SelectItem value="Georgia">Georgia</SelectItem>
-          </SelectContent>
-        </Select>
+          <Select 
+            value={isTextSelected && selectedElements[0]?.type === 'text' && 'style' in selectedElements[0] ? selectedElements[0].style.fontFamily : 'Arial'}
+            onValueChange={handleFontFamilyChange}
+          >
+            <SelectTrigger className="w-32 h-8 text-xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Arial">Arial</SelectItem>
+              <SelectItem value="Times New Roman">Times New Roman</SelectItem>
+              <SelectItem value="Helvetica">Helvetica</SelectItem>
+              <SelectItem value="Georgia">Georgia</SelectItem>
+              <SelectItem value="Verdana">Verdana</SelectItem>
+              <SelectItem value="Courier New">Courier New</SelectItem>
+              <SelectItem value="Impact">Impact</SelectItem>
+              <SelectItem value="Comic Sans MS">Comic Sans MS</SelectItem>
+              <SelectItem value="Trebuchet MS">Trebuchet MS</SelectItem>
+              <SelectItem value="Lucida Console">Lucida Console</SelectItem>
+              <SelectItem value="Tahoma">Tahoma</SelectItem>
+              <SelectItem value="Segoe UI">Segoe UI</SelectItem>
+              <SelectItem value="Open Sans">Open Sans</SelectItem>
+              <SelectItem value="Roboto">Roboto</SelectItem>
+              <SelectItem value="Lato">Lato</SelectItem>
+              <SelectItem value="Montserrat">Montserrat</SelectItem>
+              <SelectItem value="Source Sans Pro">Source Sans Pro</SelectItem>
+              <SelectItem value="Raleway">Raleway</SelectItem>
+              <SelectItem value="Poppins">Poppins</SelectItem>
+              <SelectItem value="Inter">Inter</SelectItem>
+            </SelectContent>
+          </Select>
 
-        <Select value={fontSize} onValueChange={setFontSize}>
-          <SelectTrigger className="w-16 h-8 text-xs">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {[8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 64, 72].map((size) => (
-              <SelectItem key={size} value={size.toString()}>
-                {size}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          <Select 
+            value={isTextSelected && selectedElements[0]?.type === 'text' && 'style' in selectedElements[0] ? selectedElements[0].style.fontSize.toString() : '16'}
+            onValueChange={handleFontSizeChange}
+          >
+            <SelectTrigger className="w-16 h-8 text-xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {[8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 64, 72].map((size) => (
+                <SelectItem key={size} value={size.toString()}>
+                  {size}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-        <Separator orientation="vertical" className="h-6" />
+          <Separator orientation="vertical" className="h-6" />
 
-        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-          <Bold className="h-4 w-4" />
-        </Button>
-        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-          <Italic className="h-4 w-4" />
-        </Button>
-        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-          <Underline className="h-4 w-4" />
-        </Button>
-        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-          <Strikethrough className="h-4 w-4" />
-        </Button>
+          {/* Text Color Picker */}
+          <div className="flex items-center space-x-1 flex-shrink-0">
+            <label className="text-xs text-gray-600 font-medium">Color:</label>
+            <div className="relative">
+              <input
+                type="color"
+                value={isTextSelected && selectedElements[0]?.type === 'text' && 'style' in selectedElements[0] ? selectedElements[0].style.color : '#000000'}
+                onChange={(e) => handleTextColorChange(e.target.value)}
+                className="w-8 h-6 border border-gray-300 rounded cursor-pointer"
+                title="Text Color"
+              />
+            </div>
+          </div>
 
-        <Separator orientation="vertical" className="h-6" />
+          <Separator orientation="vertical" className="h-6" />
 
-        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-          <Type className="h-4 w-4" />
-        </Button>
+          <Button 
+            variant={isTextSelected && selectedElements[0]?.type === 'text' && 'style' in selectedElements[0] && selectedElements[0].style.fontWeight === 'bold' ? "default" : "ghost"} 
+            size="sm" 
+            className="h-8 w-8 p-0"
+            onClick={handleBold}
+          >
+            <Bold className="h-4 w-4" />
+          </Button>
+          <Button 
+            variant={isTextSelected && selectedElements[0]?.type === 'text' && 'style' in selectedElements[0] && selectedElements[0].style.fontStyle === 'italic' ? "default" : "ghost"} 
+            size="sm" 
+            className="h-8 w-8 p-0"
+            onClick={handleItalic}
+          >
+            <Italic className="h-4 w-4" />
+          </Button>
+          <Button 
+            variant={isTextSelected && selectedElements[0]?.type === 'text' && 'style' in selectedElements[0] && selectedElements[0].style.textDecoration === 'underline' ? "default" : "ghost"} 
+            size="sm" 
+            className="h-8 w-8 p-0"
+            onClick={handleUnderline}
+          >
+            <Underline className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <Strikethrough className="h-4 w-4" />
+          </Button>
 
-        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-          <Highlighter className="h-4 w-4" />
-        </Button>
+          <Separator orientation="vertical" className="h-6" />
 
-        <Separator orientation="vertical" className="h-6" />
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <Type className="h-4 w-4" />
+          </Button>
 
-        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-          <List className="h-4 w-4" />
-        </Button>
-        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-          <ListOrdered className="h-4 w-4" />
-        </Button>
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <Highlighter className="h-4 w-4" />
+          </Button>
 
-        <Separator orientation="vertical" className="h-6" />
+          <Separator orientation="vertical" className="h-6" />
 
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <List className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <ListOrdered className="h-4 w-4" />
+          </Button>
+        </div>
+      )}
 
-        <Separator orientation="vertical" className="h-6" />
+      {/* Image Editing Section - Only Visible When Image is Selected */}
+      {isImageSelected && (
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <Crop className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <Filter className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <Sparkles className="h-4 w-4" />
+          </Button>
 
-        <Button variant="ghost" size="sm" className="h-8 px-3">
-          Format Options
-        </Button>
+          <Separator orientation="vertical" className="h-6" />
 
-        <Button variant="ghost" size="sm" className="h-8 px-3">
-          Animate
-        </Button>
-      </div>
+          {/* Rotation Controls */}
+          <div className="flex items-center gap-1">
+            <span className="text-xs text-gray-600 font-medium px-2">Rotate:</span>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-8 w-8 p-0"
+              onClick={() => handleImageRotate(-90)}
+              title="Rotate Left 90°"
+            >
+              <RotateCcw className="h-4 w-4" />
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-8 w-8 p-0"
+              onClick={() => handleImageRotate(90)}
+              title="Rotate Right 90°"
+            >
+              <RotateCw className="h-4 w-4" />
+            </Button>
+          </div>
+
+          <Separator orientation="vertical" className="h-6" />
+
+          {/* Major Angle Rotation Dropdown */}
+          <div className="flex items-center gap-1">
+            <span className="text-xs text-gray-600 font-medium px-2">Angle:</span>
+            <Select
+              value={isImageSelected && selectedElements[0]?.type === 'image' ? String(selectedElements[0].rotation || 0) : "0"}
+              onValueChange={(value) => handleImageRotateTo(parseInt(value))}
+            >
+              <SelectTrigger className="h-8 w-20">
+                <SelectValue>
+                  {isImageSelected && selectedElements[0]?.type === 'image' 
+                    ? `${Math.round(selectedElements[0].rotation || 0)}°` 
+                    : "0°"}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="0">0°</SelectItem>
+                <SelectItem value="45">45°</SelectItem>
+                <SelectItem value="90">90°</SelectItem>
+                <SelectItem value="180">180°</SelectItem>
+                <SelectItem value="270">270°</SelectItem>
+                <SelectItem value="360">360°</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <Separator orientation="vertical" className="h-6" />
+
+          <Button variant="ghost" size="sm" className="h-8 px-3">
+            <Palette className="mr-2 h-4 w-4" />
+            Adjust
+          </Button>
+          <Button variant="ghost" size="sm" className="h-8 px-3">
+            <Layers className="mr-2 h-4 w-4" />
+            Effects
+          </Button>
+        </div>
+      )}
+
+      {/* Shape Editing Section - Only Visible When Shape is Selected */}
+      {isShapeSelected && (
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <Palette className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <Move className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <RotateCcw className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <RotateCw className="h-4 w-4" />
+          </Button>
+
+          <Separator orientation="vertical" className="h-6" />
+
+          <Button variant="ghost" size="sm" className="h-8 px-3">
+            <Settings className="mr-2 h-4 w-4" />
+            Properties
+          </Button>
+        </div>
+      )}
+
+      {/* General Format Options - Only Visible When Something is Selected */}
+      {hasSelection && (
+        <div className="flex items-center gap-1">
+          <Separator orientation="vertical" className="h-6" />
+          <Button variant="ghost" size="sm" className="h-8 px-3">
+            Format Options
+          </Button>
+          <Button variant="ghost" size="sm" className="h-8 px-3">
+            Animate
+          </Button>
+        </div>
+      )}
     </div>
   );
 } 

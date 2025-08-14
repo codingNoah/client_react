@@ -24,6 +24,7 @@ import { usePageModal } from "./context/PropertyModalContext";
 import ImageGallery from "./components/ImageGallery";
 import PropertyMemebers from "./components/PropertyMemebers";
 // removed unsupported `inspector/promises` import for browser compatibility
+// Modals will be opened via ModalHost using context
 export function PropertyListing() {
   const { openModal: _openModal } = usePageModal();
   return (
@@ -93,10 +94,20 @@ export function PropertyListing() {
               Saved 2 Minutes Ago
             </span>
             <div className="flex flex-wrap items-center gap-2">
-              <Button variant="secondary">
+              <Button
+                variant="secondary"
+                onClick={() =>
+                  _openModal("deal-structure", { propertyId: "demo" })
+                }
+              >
                 <Handshake className="mr-2 h-4 w-4" /> Deal Structure
               </Button>
-              <Button variant="secondary">
+              <Button
+                variant="secondary"
+                onClick={() =>
+                  _openModal("upload-documents", { propertyId: "demo" })
+                }
+              >
                 <FileText className="mr-2 h-4 w-4" /> Documents
               </Button>
               <Button variant="secondary">
