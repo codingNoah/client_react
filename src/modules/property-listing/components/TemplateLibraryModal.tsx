@@ -240,11 +240,11 @@ export function TemplateLibraryModal({ open, onOpenChange, onBack, onTemplateGen
                   />
 
                   {/* Create Custom Template */}
-                  <div className="pt-4 border-t">
-                    <Button variant="outline" className="w-full justify-start gap-2 bg-transparent">
+                  <div className="w-full border text-sm border-border border-dashed rounded-lg bg-muted">
+                    <span className="flex items-center justify-start gap-2  px-4 py-2 rounded-md cursor-pointer select-none">
                       <Plus className="h-4 w-4" />
                       Create Custom Template
-                    </Button>
+                    </span>
                   </div>
                 </div>
               </ScrollArea>
