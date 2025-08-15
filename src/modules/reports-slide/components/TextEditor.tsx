@@ -148,42 +148,30 @@ export function TextEditor({
 
   // Handle keyboard events
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      // Don't prevent default - let it add a new line
-      // Don't save - keep editing mode active
-      console.log('TextEditor: Enter key pressed, adding new line');
-      return;
-    } else if (e.key === 'Escape') {
+    if (e.key === 'Escape') {
       e.preventDefault();
       onCancel();
     }
   };
 
-  // Add click outside detection
+  // Save on click outside
   useEffect(() => {
     const handleDocumentClick = (e: MouseEvent) => {
       if (textareaRef.current && !textareaRef.current.contains(e.target as Node)) {
-        console.log('TextEditor: Click detected outside textarea, saving and exiting edit mode');
         onSave(text);
       }
     };
-
-    // Add click listener to document
-    document.addEventListener('click', handleDocumentClick);
-
-    return () => {
-      document.removeEventListener('click', handleDocumentClick);
-    };
+    document.addEventListener('mousedown', handleDocumentClick);
+    return () => document.removeEventListener('mousedown', handleDocumentClick);
   }, [text, onSave]);
 
   // Handle blur - save content only when clicking outside the resizer
   const handleBlur = () => {
     setTimeout(() => {
       if (document.activeElement !== textareaRef.current) {
-        console.log('TextEditor: Blur detected, saving content and exiting edit mode');
         onSave(text);
       }
-    }, 100);
+    }, 60);
   };
 
   // Helper function to check if click is inside the resizer

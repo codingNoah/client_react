@@ -54,37 +54,7 @@ export function EditableTextElement({
   const isUpdatingRef = useRef(false);
   const isDraggingRef = useRef(false);
 
-  // Debug when component receives new props
-  useEffect(() => {
-    console.log('EditableTextElement received new props:', { 
-      id, 
-      style: { 
-        fontWeight: style.fontWeight, 
-        fontStyle: style.fontStyle, 
-        textDecoration: style.textDecoration 
-      },
-      content,
-    isSelected,
-      isEditing
-    });
-  }, [id, style.fontWeight, style.fontStyle, style.textDecoration, content, isSelected, isEditing]);
-
-  // Debug when the entire element object changes (from Redux store)
-  useEffect(() => {
-    console.log('EditableTextElement element object changed:', { 
-      id, 
-      fullStyle: style,
-      content,
-    position,
-    size,
-      rotation
-  });
-  }, [id, style, content, position, size, rotation]);
-
-  // Debug when selection state changes
-  useEffect(() => {
-    console.log(`EditableTextElement ${id}: Selection state changed to:`, isSelected);
-  }, [isSelected, id]);
+  // Reduce noisy logging
     
   // Attach transformer to the group when selected
   useEffect(() => {
@@ -132,44 +102,6 @@ export function EditableTextElement({
   useEffect(() => {
     setForceRender(prev => prev + 1);
   }, [style.fontWeight, style.fontStyle, style.textDecoration, style.fontSize, style.fontFamily, style.color]);
-
-  // Debug style changes
-  useEffect(() => {
-    console.log('EditableTextElement style updated:', { 
-      id, 
-      fontWeight: style.fontWeight, 
-      fontStyle: style.fontStyle, 
-      textDecoration: style.textDecoration 
-    });
-  }, [id, style.fontWeight, style.fontStyle, style.textDecoration]);
-
-  // Debug Konva Text fontWeight values
-  useEffect(() => {
-    console.log('Konva Text fontWeight debug:', { 
-      id,
-      styleFontWeight: style.fontWeight, 
-      computedFontWeight: style.fontWeight || 'normal',
-      isEditing 
-    });
-  }, [id, style.fontWeight, isEditing]);
-
-  // Debug all Konva Text style properties
-  useEffect(() => {
-    console.log('Konva Text ALL style properties:', { 
-      id,
-      fontWeight: style.fontWeight,
-      fontWeightType: typeof style.fontWeight,
-      fontWeightLength: style.fontWeight ? style.fontWeight.length : 0,
-      fontWeightBold: style.fontWeight === 'bold',
-      fontWeightNormal: style.fontWeight === 'normal',
-      fontStyle: style.fontStyle,
-      textDecoration: style.textDecoration,
-      fontSize: style.fontSize,
-      fontFamily: style.fontFamily,
-      isEditing,
-      forceRender
-    });
-  }, [id, style.fontWeight, style.fontStyle, style.textDecoration, style.fontSize, style.fontFamily, isEditing, forceRender]);
 
   // Remove the problematic font update effect that was breaking the resizer
 
@@ -221,41 +153,35 @@ export function EditableTextElement({
   }, [onUpdate]);
 
   const handleClick = useCallback((e: any) => {
-    // If we just finished dragging, ignore the click
-    if (isDraggingRef.current) {
-      return;
-    }
-    
+    // single-click: select only
+    if (isDraggingRef.current) return;
     e.evt.preventDefault();
     e.evt.stopPropagation();
-    
-    // If already editing, do nothing
-    if (isEditing) {
-      return;
-    }
-    
-    // If already selected, start editing
-    if (isSelected) {
-      onStartEdit();
-      return;
-    }
-    
-    // If not selected, select it first then start editing
     if (!isSelected) {
       onSelect();
-      setTimeout(() => {
-        onStartEdit();
-      }, 0);
     }
-  }, [isSelected, isEditing, onSelect, onStartEdit]);
+  }, [isSelected, onSelect]);
+
+  const handleDblClick = useCallback((e: any) => {
+    // double-click: enter edit mode
+    e.evt.preventDefault();
+    e.evt.stopPropagation();
+    if (!isEditing) {
+      if (!isSelected) {
+        onSelect();
+        setTimeout(() => onStartEdit(), 0);
+      } else {
+        onStartEdit();
+      }
+    }
+  }, [isEditing, isSelected, onSelect, onStartEdit]);
 
   const handleDragStart = useCallback(() => {
     isDraggingRef.current = true;
   }, []);
 
-  const displayText = content || 'Click here to add text';
-  
-  const textColor = content ? (style.color || '#000000') : '#999999';
+  const hasContent = Boolean(content && content.trim().length > 0);
+  const shouldShowPlaceholder = !hasContent && !isEditing;
 
 
   // Function to get the correct Konva fontStyle value
@@ -328,8 +254,8 @@ export function EditableTextElement({
           cursor={isEditing ? 'text' : 'pointer'}
           onClick={handleClick}
           onTap={handleClick}
-          onMouseEnter={() => console.log('Mouse enter on text element:', id)}
-          onMouseLeave={() => console.log('Mouse leave on text element:', id)}
+          onDblClick={handleDblClick}
+          onDblTap={handleDblClick}
         />
       </Group>
       
