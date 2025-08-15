@@ -153,14 +153,17 @@ export function EditableTextElement({
   }, [onUpdate]);
 
   const handleClick = useCallback((e: any) => {
-    // single-click: select only
+    // If a drag just happened, ignore the click
     if (isDraggingRef.current) return;
     e.evt.preventDefault();
     e.evt.stopPropagation();
     if (!isSelected) {
       onSelect();
+    } else if (!isEditing) {
+      // Already selected: single click enters edit mode
+      onStartEdit();
     }
-  }, [isSelected, onSelect]);
+  }, [isSelected, isEditing, onSelect, onStartEdit]);
 
   const handleDblClick = useCallback((e: any) => {
     // double-click: enter edit mode
@@ -266,21 +269,23 @@ export function EditableTextElement({
           boundBoxFunc={(oldBox, newBox) => {
             const minWidth = 50;
             const minHeight = 50;
-            
             if (newBox.width < minWidth || newBox.height < minHeight) {
               return oldBox;
             }
-            
             return newBox;
           }}
-          enabledAnchors={['middle-left', 'middle-right', 'top-center', 'bottom-center', 'top-left', 'top-right', 'bottom-left', 'bottom-right']}
+          // Horizontal/vertical resize anchors; rotation via handle
+          enabledAnchors={['middle-left', 'middle-right', 'top-center', 'bottom-center']}
           rotateEnabled={true}
+          rotationSnaps={[0, 90, 180, 270]}
+          rotationSnapTolerance={5}
+          rotationAnchorOffset={24}
+          centeredScaling={true}
           anchorSize={8}
           anchorStroke="#3B82F6"
           anchorFill="#ffffff"
           anchorStrokeWidth={2}
           anchorCornerRadius={2}
-          rotationAnchorOffset={20}
           keepRatio={false}
           flipEnabled={false}
         />
