@@ -6,6 +6,7 @@ import {
 } from "@/components/ui/tooltip";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import type { ReactNode } from "react";
+import { DealTypeControl } from "./DealTypeControl";
 
 type BadgeIcon = {
   url?: string;
@@ -46,9 +47,10 @@ export default function ImageGallery({
             {/* Cash pill */}
             {cashLabel ? (
               <div className="absolute bottom-4 left-4">
-                <Badge className="rounded-lg border-emerald-400 bg-emerald-100 px-2 text-sm text-emerald-500 shadow-lg">
-                  {cashLabel}
-                </Badge>
+                <DealTypeControl
+                  creativeTypeValue="subject_to"
+                  dealTypeValue="cash"
+                />
               </div>
             ) : null}
 

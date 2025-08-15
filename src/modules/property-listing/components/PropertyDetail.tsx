@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import {
   propertyListingSchema,
   type PropertyListingFormValues,
-} from "@/modules/property-listing/libs/type";
+} from "@/modules/property-listing/lib/propertyDetailType";
 
 import {
   APPLIANCE_OPTIONS,
@@ -26,7 +26,8 @@ import {
   WASTE_TYPE_OPTIONS,
   WATER_TYPE_OPTIONS,
   YEAR_BUILT_OPTIONS,
-} from "@/modules/property-listing/libs/data";
+  BATHS_OPTIONS,
+} from "@/modules/property-listing/lib/propertyDetailData";
 
 import { Form } from "@/components/ui/form";
 import { FormSelect } from "@/components/shared/FormSelect";
@@ -70,7 +71,7 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
       foundation: undefined,
       electricSupply: "yes",
       wasteType: "septic",
-      waterType: "public",
+      waterType: "municipal",
     },
   });
 
@@ -113,7 +114,6 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
         className,
       )}
       // Disable toggle interaction visually on desktop
-      disabled={isDesktop}
     >
       <span className="text-base font-medium">{title}</span>
       <div className="flex items-center gap-2">
@@ -137,7 +137,7 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
         {/* We use a top-level grid to create the two main columns */}
         <div className="flex flex-col gap-2 lg:flex-row">
           {/* Left Column: Property Details */}
-          <div className="flex-1 space-y-3">
+          <div className="flex-1 space-y-1">
             <HeaderButton
               title="Property Details"
               onToggle={() => !isDesktop && setShowDetails((p) => !p)}
@@ -147,8 +147,8 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
                   <Button
                     variant={"secondary"}
                     size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
+                    onClick={() => {
+                      console.log("Open property detail modal");
                       openModal("property-detail");
                     }}
                     className="hidden sm:inline-flex"
@@ -166,7 +166,7 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
                   : "grid-rows-[0fr] opacity-0",
               )}
             >
-              <div className="space-y-4 overflow-hidden pt-1">
+              <div className="space-y-1 overflow-hidden pt-1">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <FormSelect
                     control={form.control}
@@ -200,7 +200,7 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
                       name="bathrooms"
                       label="Bathroom"
                       className="bg-input/20"
-                      options={BED_BATH_OPTIONS}
+                      options={BATHS_OPTIONS}
                       placeholder="Select"
                     />
                   </div>
@@ -260,7 +260,7 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
                   inputType="textarea"
                   placeholder="Enter subdivision name"
                 />
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <FormAnimatedToggle
                     control={form.control}
                     name="wasteType"
@@ -290,7 +290,7 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
           />
 
           {/* Right Column: Additional Informations */}
-          <div className="flex-1 space-y-3">
+          <div className="flex-1 space-y-1">
             <HeaderButton
               title="Additional Informations"
               onToggle={() => !isDesktop && setShowAdditional((p) => !p)}
@@ -304,7 +304,7 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
                   : "grid-rows-[0fr] opacity-0",
               )}
             >
-              <div className="space-y-4 overflow-hidden pt-1">
+              <div className="space-y-1 overflow-hidden pt-1">
                 <h3 className="text-base">Interior</h3>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <FormMultiSelect

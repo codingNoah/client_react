@@ -1,61 +1,82 @@
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import type { ExtendedComp } from "../../libs/type"
-import { Home, DollarSign, User, Info, Bed, Bath, Square, Calendar, Car, BarChart3, MapPin, PinIcon } from "lucide-react"
-import { CompPinIcon, HDBathIcon, HDBedIcon, HDBuiltIcon, HDCarIcon, HDLotIcon, HDSqFtIcon } from "@/components/icons/CustomIcons"
-
-
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import type { ExtendedComp } from "../../lib/propertyDetailType";
+import {
+  Home,
+  DollarSign,
+  User,
+  Info,
+  Bed,
+  Bath,
+  Square,
+  Calendar,
+  Car,
+  BarChart3,
+  MapPin,
+  PinIcon,
+} from "lucide-react";
+import {
+  CompPinIcon,
+  HDBathIcon,
+  HDBedIcon,
+  HDBuiltIcon,
+  HDCarIcon,
+  HDLotIcon,
+  HDSqFtIcon,
+} from "@/components/icons/CustomIcons";
 
 const PropertyMetric = ({
-  icon : Icon,
+  icon: Icon,
   value,
   label,
 }: {
-  icon: any
-  value: string | number
-  label: string
+  icon: any;
+  value: string | number;
+  label: string;
 }) => (
-<div
-    className="flex items-center gap-1 text-sm text-muted-foreground truncate"
+  <div
+    className="text-muted-foreground flex items-center gap-1 truncate text-sm"
     title={`${value} ${label}`}
->
+  >
     <Icon className="h-4 w-4" />
     <span>
-        {value} {label}
+      {value} {label}
     </span>
-</div>
-)
+  </div>
+);
 
 const ComparisonMetric = ({
-    label,
-    amount,
-    percentage,
-    trend,
+  label,
+  amount,
+  percentage,
+  trend,
 }: {
-    label: string
-    amount: string
-    percentage: number
-    trend: "up" | "down"
+  label: string;
+  amount: string;
+  percentage: number;
+  trend: "up" | "down";
 }) => (
-    <div className="flex items-center justify-between py-1">
-        <span className="text-sm text-muted-foreground">{label}:</span>
-        <div className="flex items-center gap-2">
-            {trend === "up" ? (
-                <span className="text-green-500 font-bold">↑</span>
-            ) : (
-                <span className="text-red-500 font-bold">↓</span>
-            )}
-            <span
-                className={`text-sm font-medium ${
-                    trend === "up" && label === "Average sqft" ? "text-green-600" : "text-red-600"
-                }`}
-            >
-                {amount} ({percentage}%)
-            </span>
-        </div>
+  <div className="flex items-center justify-between py-1">
+    <span className="text-muted-foreground text-sm">{label}:</span>
+    <div className="flex items-center gap-2">
+      {trend === "up" ? (
+        <span className="font-bold text-green-500">↑</span>
+      ) : (
+        <span className="font-bold text-red-500">↓</span>
+      )}
+      <span
+        className={`text-sm font-medium ${
+          trend === "up" && label === "Average sqft"
+            ? "text-green-600"
+            : "text-red-600"
+        }`}
+      >
+        {amount} ({percentage}%)
+      </span>
     </div>
-)
+  </div>
+);
 
 export function PropertyCard({
   activeTab,
@@ -76,31 +97,48 @@ export function PropertyCard({
   distance,
   imageUrl = "https://images.unsplash.com/photo-1484154218962-a197022b5858?q=80&w=1600&auto=format&fit=crop",
 }: ExtendedComp) {
-  imageUrl = "https://images.unsplash.com/photo-1484154218962-a197022b5858?q=80&w=1600&auto=format&fit=crop";
+  imageUrl =
+    "https://images.unsplash.com/photo-1484154218962-a197022b5858?q=80&w=1600&auto=format&fit=crop";
 
-  const priceTagBg = activeTab === "SoldComps" ? source === "legacy" ? "bg-green-50" : "bg-blue-50" : "bg-white";
-  const priceTagBorder = activeTab === "SoldComps" ? source === "legacy" ? "border-2 border-green-500" : "border-2 border-blue-500" : "border-0"
+  const priceTagBg =
+    activeTab === "SoldComps"
+      ? source === "legacy"
+        ? "bg-green-50"
+        : "bg-blue-50"
+      : "bg-white";
+  const priceTagBorder =
+    activeTab === "SoldComps"
+      ? source === "legacy"
+        ? "border-2 border-green-500"
+        : "border-2 border-blue-500"
+      : "border-0";
 
   return (
-    <Card className="w-full h-full overflow-hidden p-0 min-w-[300px] max-w-[300px]">
+    <Card className="h-full w-full max-w-[300px] min-w-[300px] overflow-hidden p-0">
       {/* Property Image with Overlays */}
       <div className="relative bg-gradient-to-br from-purple-200 to-blue-200">
-        <img src={imageUrl || "/placeholder.svg"} alt="Property" className="object-cover" />
+        <img
+          src={imageUrl || "/placeholder.svg"}
+          alt="Property"
+          className="object-cover"
+        />
 
         {/* Price Tag */}
         <div className="absolute top-2 left-2">
-          <div className={`rounded-lg px-1 py-0.5 ${priceTagBg} ${priceTagBorder}`}>
-            <span className="font-normal text-xs">{price}</span>
+          <div
+            className={`rounded-lg px-1 py-0.5 ${priceTagBg} ${priceTagBorder}`}
+          >
+            <span className="text-xs font-normal">{price}</span>
           </div>
         </div>
 
         {/* Score and Pin Icon */}
         <div className="absolute top-2 right-2 flex items-center gap-1">
-          <div className="bg-white rounded-lg px-3 py-1 flex items-center gap-2">
+          <div className="flex items-center gap-2 rounded-lg bg-white px-3 py-1">
             <BarChart3 className="h-3 w-3" />
-            <span className="font-normal text-xs">{score}</span>
+            <span className="text-xs font-normal">{score}</span>
           </div>
-          <div className="bg-white rounded-[6px] p-1">
+          <div className="rounded-[6px] bg-white p-1">
             <CompPinIcon className="h-4 w-4 text-[#141B34]" />
           </div>
         </div>
@@ -109,23 +147,18 @@ export function PropertyCard({
         <div className="absolute bottom-2 left-2">
           <Badge
             variant="default"
-            className={`
-              ${status === "Sold" ? "bg-red-100 border border-red-500 text-red-500" : ""}
-              ${status === "Active" ? "bg-green-100 border border-green-500 text-green-500" : ""}
-              ${status === "Pending" ? "bg-orange-100 border border-orange-500 text-orange-500" : ""}
-              ${!["Sold", "Active", "Pending"].includes(status) ? "bg-white text-black" : ""}
-            `}
+            className={` ${status === "Sold" ? "border border-red-500 bg-red-100 text-red-500" : ""} ${status === "Active" ? "border border-green-500 bg-green-100 text-green-500" : ""} ${status === "Pending" ? "border border-orange-500 bg-orange-100 text-orange-500" : ""} ${!["Sold", "Active", "Pending"].includes(status) ? "bg-white text-black" : ""} `}
           >
             {status}
           </Badge>
         </div>
 
         {/* Map and App Icons */}
-        <div className="absolute bottom-4 right-4 flex gap-2">
-          <div className="bg-white rounded-lg p-2">
+        <div className="absolute right-4 bottom-4 flex gap-2">
+          <div className="rounded-lg bg-white p-2">
             <MapPin className="h-4 w-4 text-blue-600" />
           </div>
-          <div className="bg-white rounded-lg p-2">
+          <div className="rounded-lg bg-white p-2">
             <Home className="h-4 w-4 text-red-600" />
           </div>
         </div>
@@ -139,7 +172,11 @@ export function PropertyCard({
 
         {/* Navigation Tabs */}
         <div className="flex border-b">
-          <Button variant="ghost" size="sm" className="flex-1 rounded-none border-b-2 border-blue-600 text-blue-600">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="flex-1 rounded-none border-b-2 border-blue-600 text-blue-600"
+          >
             <Home className="h-4 w-4" />
           </Button>
           <Button variant="ghost" size="sm" className="flex-1 rounded-none">
@@ -154,17 +191,29 @@ export function PropertyCard({
         </div>
 
         {/* Property Details Grid */}
-        <div className="py-4 px-2 grid grid-cols-3 gap-2 border-b-1 border-gray-200">
+        <div className="grid grid-cols-3 gap-2 border-b-1 border-gray-200 px-2 py-4">
           <PropertyMetric icon={HDBedIcon} value={beds} label="Beds" />
-          <PropertyMetric icon={HDSqFtIcon} value={`${sqft.toLocaleString()}`} label="sqft" />
-          <PropertyMetric icon={HDBuiltIcon} value={`Built ${yearBuilt}`} label="" />
+          <PropertyMetric
+            icon={HDSqFtIcon}
+            value={`${sqft.toLocaleString()}`}
+            label="sqft"
+          />
+          <PropertyMetric
+            icon={HDBuiltIcon}
+            value={`Built ${yearBuilt}`}
+            label=""
+          />
           <PropertyMetric icon={HDBathIcon} value={baths} label="Baths" />
           <PropertyMetric icon={HDLotIcon} value={lotSize} label="lot" />
-          <PropertyMetric icon={HDCarIcon} value={carSpaces} label="Car Attached" />
+          <PropertyMetric
+            icon={HDCarIcon}
+            value={carSpaces}
+            label="Car Attached"
+          />
         </div>
 
         {/* Comparison Metrics */}
-        <div className="px-2 py-4 border-b">
+        <div className="border-b px-2 py-4">
           <ComparisonMetric
             label="Average Price"
             amount={averagePrice.amount}
@@ -178,14 +227,16 @@ export function PropertyCard({
             trend={averageSqft.trend}
           />
           <div className="flex items-center justify-between py-1">
-            <span className="text-sm text-muted-foreground">Average Age:</span>
+            <span className="text-muted-foreground text-sm">Average Age:</span>
             <div className="flex items-center gap-2">
               {averageAge.trend === "up" ? (
-                <span className="text-green-500 font-bold">↑</span>
+                <span className="font-bold text-green-500">↑</span>
               ) : (
-                <span className="text-red-500 font-bold">↓</span>
+                <span className="font-bold text-red-500">↓</span>
               )}
-              <span className={`text-sm font-medium ${averageAge.trend === "up" ? "text-green-600" : "text-red-600"}`}>
+              <span
+                className={`text-sm font-medium ${averageAge.trend === "up" ? "text-green-600" : "text-red-600"}`}
+              >
                 {averageAge.amount}
               </span>
             </div>
@@ -194,15 +245,15 @@ export function PropertyCard({
 
         {/* Map Section */}
         <div className="p-4">
-          <div className="h-32 bg-gray-100 rounded-lg relative overflow-hidden">
+          <div className="relative h-32 overflow-hidden rounded-lg bg-gray-100">
             <div className="absolute inset-0 bg-gradient-to-br from-blue-100 to-green-100">
               {/* Simplified map representation */}
-              <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-                <div className="bg-red-600 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold">
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transform">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-600 text-sm font-bold text-white">
                   S
                 </div>
               </div>
-              <div className="absolute bottom-2 right-2 bg-white rounded px-2 py-1 text-xs font-medium">
+              <div className="absolute right-2 bottom-2 rounded bg-white px-2 py-1 text-xs font-medium">
                 Distance: {distance}
               </div>
             </div>
@@ -210,5 +261,5 @@ export function PropertyCard({
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }

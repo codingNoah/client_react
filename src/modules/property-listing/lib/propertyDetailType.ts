@@ -67,33 +67,33 @@ export type Source =
   | "legacy";
 
 export interface Comp {
-  source: Source,
-  price: string
-  score: number
-  address: string
-  beds: number
-  baths: number
-  sqft: number
-  lotSize: string
-  yearBuilt: number
-  carSpaces: number
-  status: "Active" | "Pending" | "Sold"
+  source: Source;
+  price: string;
+  score: number;
+  address: string;
+  beds: number;
+  baths: number;
+  sqft: number;
+  lotSize: string;
+  yearBuilt: number;
+  carSpaces: number;
+  status: "Active" | "Pending" | "Sold";
   averagePrice: {
-    amount: string
-    percentage: number
-    trend: "up" | "down"
-  }
+    amount: string;
+    percentage: number;
+    trend: "up" | "down";
+  };
   averageSqft: {
-    amount: string
-    percentage: number
-    trend: "up" | "down"
-  }
+    amount: string;
+    percentage: number;
+    trend: "up" | "down";
+  };
   averageAge: {
-    amount: string
-    trend: "up" | "down"
-  }
-  distance: string
-  imageUrl?: string
+    amount: string;
+    trend: "up" | "down";
+  };
+  distance: string;
+  imageUrl?: string;
 }
 
 export interface ExtendedComp extends Comp {
@@ -126,20 +126,20 @@ export type RefreshStatusResponse = {
   updatedAt?: string;
 };
 export type PropertyComparisonHeaderProps = {
-    activeTab: TabKey
-    title?: string
-    showingText: string
-    onRefresh: () => void
-    refreshStatus?: RefreshStatus
-    onPrev: () => void
-    onNext: () => void
-    isFirstPage: boolean
-    isLastPage: boolean
-    itemsPerPage: number
-    loading: boolean
-    page: number
-    totalPages?: number
-    totalCount: number
-}
+  activeTab: TabKey;
+  title?: string;
+  showingText: string;
+  onRefresh: () => void;
+  refreshStatus?: RefreshStatus;
+  onPrev: () => void;
+  onNext: () => void;
+  isFirstPage: boolean;
+  isLastPage: boolean;
+  itemsPerPage: number;
+  loading: boolean;
+  page: number;
+  totalPages?: number;
+  totalCount: number;
+};
 // We can infer the TypeScript type directly from the schema
 export type PropertyListingFormValues = z.infer<typeof propertyListingSchema>;

@@ -1,7 +1,17 @@
 import React from "react";
 import TabNavigation from "@/components/shared/TabNavigation";
-import type { Comp, CompsResponse, ExtendedComp, Marker, PropertyComparisonHeaderProps, RefreshStatus, RefreshStatusResponse, SubjectTabData, TabKey } from "../libs/type";
-import { TABS, MOCK_COMPS } from "../libs/data";
+import type {
+  Comp,
+  CompsResponse,
+  ExtendedComp,
+  Marker,
+  PropertyComparisonHeaderProps,
+  RefreshStatus,
+  RefreshStatusResponse,
+  SubjectTabData,
+  TabKey,
+} from "../lib/propertyDetailType";
+import { TABS, MOCK_COMPS } from "../lib/propertyDetailData";
 import { PropertyComparisonHeader } from "./comps/CompHeader";
 import { PropertyCard } from "./comps/PropertyCard";
 import { SubjectPropertyCard } from "./comps/SubjectPropertyCard";
@@ -11,7 +21,10 @@ import { SubjectPropertyCard } from "./comps/SubjectPropertyCard";
 ========================= */
 
 const api = {
-  fetchSubjectBase: async (subjectId: string, _signal?: AbortSignal): Promise<ExtendedComp> => {
+  fetchSubjectBase: async (
+    subjectId: string,
+    _signal?: AbortSignal,
+  ): Promise<ExtendedComp> => {
     // TODO: replace with real call; return a full subject property payload similar to comps
     await new Promise((r) => setTimeout(r, 200));
     return {
@@ -50,7 +63,7 @@ const api = {
   fetchSubjectTabData: async (
     _subjectId: string,
     tab: TabKey,
-    _signal?: AbortSignal
+    _signal?: AbortSignal,
   ): Promise<SubjectTabData> => {
     // TODO: replace with real call
     await new Promise((r) => setTimeout(r, 250));
@@ -60,7 +73,7 @@ const api = {
     _tab: TabKey,
     page: number,
     perPage: number,
-    _signal?: AbortSignal
+    _signal?: AbortSignal,
   ): Promise<CompsResponse> => {
     // Use mock data with client-side pagination
     await new Promise((r) => setTimeout(r, 200));
@@ -98,8 +111,11 @@ const PropertyComps: React.FC = () => {
   const [currentPage, setCurrentPage] = React.useState<number>(1);
   const [itemsPerPage] = React.useState<number>(ITEMS_PER_PAGE_DEFAULT);
 
-  const [subjectProperty, setSubjectProperty] = React.useState<ExtendedComp | null>(null);
-  const [subjectTabData, setSubjectTabData] = React.useState<SubjectTabData>({});
+  const [subjectProperty, setSubjectProperty] =
+    React.useState<ExtendedComp | null>(null);
+  const [subjectTabData, setSubjectTabData] = React.useState<SubjectTabData>(
+    {},
+  );
   const [comps, setComps] = React.useState<ExtendedComp[]>([]);
   const [totalCount, setTotalCount] = React.useState<number>(0);
   const [markers, setMarkers] = React.useState<Marker[]>([]);
@@ -108,7 +124,9 @@ const PropertyComps: React.FC = () => {
   const [error, setError] = React.useState<string | null>(null);
 
   // per-tab background-refresh job status
-  const [compStatuses, setCompStatuses] = React.useState<Record<TabKey, RefreshStatus>>({
+  const [compStatuses, setCompStatuses] = React.useState<
+    Record<TabKey, RefreshStatus>
+  >({
     SoldComps: "idle",
     ShortTermRental: "idle",
     LongTermRental: "idle",
@@ -126,9 +144,12 @@ const PropertyComps: React.FC = () => {
   const fetchAbortRef = React.useRef<AbortController | null>(null);
   const statusPollRef = React.useRef<number | null>(null);
 
-  const setTabStatus = React.useCallback((tab: TabKey, status: RefreshStatus) => {
-    setCompStatuses((prev) => ({ ...prev, [tab]: status }));
-  }, []);
+  const setTabStatus = React.useCallback(
+    (tab: TabKey, status: RefreshStatus) => {
+      setCompStatuses((prev) => ({ ...prev, [tab]: status }));
+    },
+    [],
+  );
 
   const clearStatusPolling = React.useCallback(() => {
     if (statusPollRef.current !== null) {
@@ -158,7 +179,7 @@ const PropertyComps: React.FC = () => {
         }
       }, 2000);
     },
-    [clearStatusPolling, currentPage, setTabStatus]
+    [clearStatusPolling, currentPage, setTabStatus],
   );
 
   const loadData = React.useCallback(
@@ -179,7 +200,8 @@ const PropertyComps: React.FC = () => {
           api.fetchComps(tab, page, itemsPerPage, controller.signal),
         ]);
 
-        if (!subjectProperty) setSubjectProperty({ ...subjectRes, activeTab: tab });
+        if (!subjectProperty)
+          setSubjectProperty({ ...subjectRes, activeTab: tab });
         setSubjectTabData(tabRes);
         setComps(compsRes.items.map((comp) => ({ ...comp, activeTab: tab })));
         setTotalCount(compsRes.total);
@@ -193,7 +215,7 @@ const PropertyComps: React.FC = () => {
         setLoading(false);
       }
     },
-    [itemsPerPage, subjectProperty]
+    [itemsPerPage, subjectProperty],
   );
 
   /* ---------- Effects ---------- */
@@ -257,43 +279,45 @@ const PropertyComps: React.FC = () => {
     onPrev: () => handlePageChange(currentPage - 1),
     onNext: () => handlePageChange(currentPage + 1),
     showingText:
-      totalCount > 0 ? `Showing ${startIndex}–${endIndex} of ${totalCount}` : "No comps",
+      totalCount > 0
+        ? `Showing ${startIndex}–${endIndex} of ${totalCount}`
+        : "No comps",
     totalPages,
   };
 
   /* ---------- Render ---------- */
   const mainContent = (
-    <div className="w-full flex gap-4 h-full min-h-0 p-3">
+    <div className="flex h-full min-h-0 w-full gap-4 p-3">
       {/* Subject Property Card */}
-      <div className="w-[350px] flex-shrink-0 p-2 flex justify-center items-start">
+      <div className="flex w-[350px] flex-shrink-0 items-start justify-center p-2">
         {subjectProperty ? (
           <SubjectPropertyCard {...subjectProperty} />
         ) : (
-          <div className="text-sm text-muted-foreground">Loading subject…</div>
+          <div className="text-muted-foreground text-sm">Loading subject…</div>
         )}
       </div>
 
       {/* Comps column */}
-  <div className="flex flex-col min-h-0 flex-1 overflow-hidden">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         {/* Header: Refresh + showing text + pagination */}
         <PropertyComparisonHeader {...headerProps} />
 
         {/* Comps list */}
-  <div className="flex-1 min-h-0 overflow-y-auto pl-2">
+        <div className="min-h-0 flex-1 overflow-y-auto pl-2">
           {loading ? (
-            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">
+            <div className="text-muted-foreground flex h-full w-full items-center justify-center text-sm">
               Loading comps…
             </div>
           ) : error ? (
-            <div className="w-full h-full flex items-center justify-center text-sm text-red-600">
+            <div className="flex h-full w-full items-center justify-center text-sm text-red-600">
               {error}
             </div>
           ) : comps.length === 0 ? (
-            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">
+            <div className="text-muted-foreground flex h-full w-full items-center justify-center text-sm">
               No comps
             </div>
           ) : (
-            <div className="flex gap-3 overflow-x-auto max-w-full">
+            <div className="flex max-w-full gap-3 overflow-x-auto">
               {comps.map((c, idx) => (
                 <PropertyCard key={`${c.address}-${idx}`} {...c} />
               ))}
@@ -311,7 +335,7 @@ const PropertyComps: React.FC = () => {
         value: t.key,
         content: mainContent,
       })),
-    [mainContent]
+    [mainContent],
   );
 
   return (
@@ -319,7 +343,7 @@ const PropertyComps: React.FC = () => {
       tabs={tabsForNav}
       value={activeTab}
       onChange={(val) => handleTabChange(val as TabKey)}
-      className="w-full h-full flex"
+      className="flex h-full w-full"
     />
   );
 };

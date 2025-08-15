@@ -23,6 +23,9 @@ import {
   Route,
   MoreVertical,
 } from "lucide-react";
+
+import DocView from "@/assets/images/doc_view.svg?react";
+import ImageView from "@/assets/images/image_view.svg?react";
 import { PropertyDetail } from "./components/PropertyDetail";
 import { ModalHost } from "./components/ModalHost";
 import { usePageModal } from "./context/PropertyModalContext";
@@ -31,6 +34,7 @@ import PropertyMemebers from "./components/PropertyMemebers";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PropertyComps from "./components/PropertyComps";
 import { Notes } from "@/modules/property-listing/components/Notes";
+import { DealTypeControl } from "./components/DealTypeControl";
 // removed unsupported `inspector/promises` import for browser compatibility
 // Modals will be opened via ModalHost using context
 export function PropertyListing() {
@@ -49,14 +53,14 @@ export function PropertyListing() {
               </div>
               <div className="flex items-center gap-1">
                 <Button variant="ghost" size="icon">
-                  <FileScan className="text-primary h-6 w-6" />
+                  <DocView className="text-primary size-7" />
                 </Button>
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={() => _openModal("image-gallery")}
                 >
-                  <FrameIcon className="text-primary h-6 w-6" />
+                  <ImageView className="text-primary size-7" />
                 </Button>
               </div>
             </div>
@@ -91,11 +95,12 @@ export function PropertyListing() {
             <PropertyMemebers />
           </div>
           <div className="property-notes">
-            <div className="flex bg-white h-73 w-full items-center justify-center overflow-hidden rounded-[1.25rem]">
+            <div className="flex h-73 w-full items-center justify-center overflow-hidden rounded-[1.25rem] bg-white">
               <Notes />
             </div>
           </div>
         </div>
+
         <div className="property-detail-right-side flex flex-[63%] flex-col gap-4">
           <div className="property-action-buttons hidden items-center justify-between lg:flex">
             <span className="text-muted-foreground text-sm">
@@ -141,9 +146,11 @@ export function PropertyListing() {
                   value: "comparables",
                   label: "Comparables",
                   icon: <Home className="h-4 w-4" />,
-                  content: <>
-                    <PropertyComps />
-                  </>,
+                  content: (
+                    <>
+                      <PropertyComps />
+                    </>
+                  ),
                 },
                 {
                   value: "underwriting",
@@ -166,13 +173,13 @@ export function PropertyListing() {
               ];
 
               return (
-                <Tabs defaultValue={tabs[0].value} className="w-full h-full">
-                  <TabsList className="flex gap-6 bg-transparent p-0 w-full justify-start border-0 border-b border-solid border-b-[hsl(218_26%_92%)]">
+                <Tabs defaultValue={tabs[0].value} className="h-full w-full">
+                  <TabsList className="flex w-full justify-start gap-6 border-0 border-b border-solid border-b-[hsl(218_26%_92%)] bg-transparent p-0">
                     {tabs.map((tab) => (
                       <TabsTrigger
                         key={tab.value}
                         value={tab.value}
-                        className="flex items-center gap-2 max-w-fit rounded-none bg-transparent px-0 pb-2 shadow-none hover:bg-transparent focus-visible:ring-0 border-0 border-b-2 border-transparent data-[state=active]:!shadow-none data-[state=active]:text-blue-600 data-[state=active]:bg-transparent data-[state=active]:border-blue-600"
+                        className="flex max-w-fit items-center gap-2 rounded-none border-0 border-b-2 border-transparent bg-transparent px-0 pb-2 shadow-none hover:bg-transparent focus-visible:ring-0 data-[state=active]:border-blue-600 data-[state=active]:bg-transparent data-[state=active]:text-blue-600 data-[state=active]:!shadow-none"
                       >
                         {tab.icon}
                         {tab.label}
@@ -180,14 +187,17 @@ export function PropertyListing() {
                     ))}
                   </TabsList>
                   {tabs.map((tab) => (
-                    <TabsContent key={tab.value} value={tab.value} className="h-full">
+                    <TabsContent
+                      key={tab.value}
+                      value={tab.value}
+                      className="h-full"
+                    >
                       {tab.content}
                     </TabsContent>
                   ))}
                 </Tabs>
               );
             })()}
-
           </div>
         </Card>
       </div>
