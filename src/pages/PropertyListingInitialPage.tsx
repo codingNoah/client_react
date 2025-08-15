@@ -2,35 +2,95 @@
 
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { EnhancedInput } from "@/components/shared/enhanced-input";
-import { AnimatedToggle } from "@/components/shared/animated-toggle";
+import { AnimatedToggle } from "@/components/shared/AnimatedToggle";
 import { MapPin, Search, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState, useCallback } from "react";
 import { Card } from "@/components/ui/card";
-import MapImage from "@/assets/map.png"; // Assuming you have a MapImage component
-import { Link, useNavigate } from "react-router";
+// Map placeholder is replaced dynamically when Google Maps loads
+import { useNavigate } from "react-router";
 import { useCreatePropertyMutation } from "@/redux/api/property/propertyApi";
 import { LoadingButton } from "@/components/shared/LoadingButton";
+import { useGoogleMaps } from "@/hooks/useGoogleMaps";
+import { usePlacesAutocomplete } from "@/hooks/usePlacesAutocomplete";
+import { buildLocationString } from "@/lib/maps/address";
+import type { ParsedAddress } from "@/lib/maps/address";
+import { PropertyMap } from "@/components/maps/PropertyMap";
+import { useApiMutation } from "@/hooks/useApiMutation";
 
 export default function PropertyListingInitialPage() {
   const [dealType, setDealType] = useState<string>("cash");
   const [creativeType, setCreativeType] = useState<string>("subject_to");
+  const [address, setAddress] = useState<ParsedAddress | null>(null);
+  const [addressError, setAddressError] = useState<string | null>(null);
+  const addressInputRef = useRef<HTMLInputElement>(
+    null as unknown as HTMLInputElement,
+  );
+
+  const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
+  const mapsReady = useGoogleMaps(apiKey);
+
+  usePlacesAutocomplete(addressInputRef, {
+    country: "us",
+    onAddress: (parsed) => {
+      setAddress(parsed);
+      setAddressError(null);
+    },
+    onInvalid: (msg) => {
+      setAddress(null);
+      setAddressError(msg);
+    },
+  });
   //navigate user using react router
   const navigate = useNavigate();
 
-  const [createProperty, { isLoading: isPropertyLoading }] =
-    useCreatePropertyMutation();
-  async function handleCreate() {
-    await createProperty({
-      city: "Dallas",
-      dealType: "cash",
-      state: "TX",
-      street: "123 Main St",
-      zipCode: "75201",
-      location: "123 Main St, Dallas, TX 75201",
+  const [createPropertyTrigger] = useCreatePropertyMutation();
+
+  const [executeCreateProperty, { isLoading: isPropertyLoading }] =
+    useApiMutation(createPropertyTrigger, {
+      checkSuccess: (res: any) => {
+        if (!res || typeof res !== "object") return false;
+        if ("success" in res) return !!(res as any).success;
+        return !!res.id || !!res.data?.id; // fallback
+      },
+      successMessage: "Property created",
+      onSuccess: (res: any) => {
+        const newId = res?.id || res?.data?.id;
+        if (newId) {
+          navigate(`/properties/add/${newId}`);
+        } else {
+          setAddressError("Unexpected server response.");
+        }
+      },
+      onBusinessError: (res: any) => {
+        setAddressError(res?.message || "Unable to create property.");
+      },
+      onApiError: (res: any) => {
+        setAddressError(res?.message || "Server error creating property.");
+      },
+      onGenericError: () => {
+        setAddressError("Network error creating property.");
+      },
     });
-    navigate("/properties/add/id");
-  }
+  const isValidAddress = !!address?.isValid;
+
+  const handleCreate = useCallback(async () => {
+    if (!isValidAddress || !address) {
+      setAddressError("Select a complete US street address.");
+      return;
+    }
+    const payload: any = {
+      street: address.street,
+      city: address.city,
+      state: address.state,
+      zipCode: address.zipCode,
+      location: buildLocationString(address),
+      dealType,
+    };
+    if (dealType === "creative") {
+      payload.creativeStructure = creativeType;
+    }
+    await executeCreateProperty(payload);
+  }, [address, isValidAddress, dealType, creativeType, executeCreateProperty]);
 
   return (
     <Card className="h-full flex-1 p-6">
@@ -40,14 +100,15 @@ export default function PropertyListingInitialPage() {
       <div className="grid grid-cols-12 gap-6">
         {/* Left form area */}
         <div className="col-span-12 lg:col-span-7">
-          <div className="mb-6 flex flex-col items-start justify-between gap-4 lg:flex-row">
-            <div>
+          <div className="mb-6 flex flex-col items-start justify-between gap-4 xl:flex-row">
+            <div className="">
               <h1 className="text-2xl font-semibold tracking-tight">
-                Submit a Property
+                Add a Property
               </h1>
               <p className="text-muted-foreground mt-1 max-w-[520px] text-sm">
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris
-                non mollis orci.
+                Enter a Property Address to activate Home Dispo’s powerful
+                tools: Collaborate with Partners, start Messages and Threads,
+                List on the Marketplace, Connect with Buyers or Private Lenders.
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -59,16 +120,31 @@ export default function PropertyListingInitialPage() {
           </div>
           <h2 className="text-xl font-semibold">Location</h2>
           <div className="mt-4 space-y-5">
-            {/* Address search */}
-            <EnhancedInput
-              placeholder="Enter property address"
-              leftElement={<MapPin className="h-4 w-4 text-red-500" />}
-              rightElement={<Search className="h-4 w-4" />}
-              showLeftSeparator
-              showRightSeparator
-              containerClassName="h-12"
-              className="text-base"
-            />
+            {/* Address search (Google Places) */}
+            <div className="space-y-1">
+              <div className="relative">
+                <input
+                  ref={addressInputRef}
+                  type="text"
+                  placeholder="Enter property address"
+                  className="bg-muted/40 focus-visible:ring-primary h-12 w-full rounded-md border px-11 text-base outline-none focus-visible:ring-2"
+                  disabled={!mapsReady}
+                  aria-invalid={!!addressError}
+                />
+                <MapPin className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-red-500" />
+                <Search className="text-muted-foreground absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2" />
+              </div>
+              {addressError && (
+                <p className="text-xs text-red-500" role="alert">
+                  {addressError}
+                </p>
+              )}
+              {address && !addressError && (
+                <p className="text-muted-foreground text-xs">
+                  {buildLocationString(address)}
+                </p>
+              )}
+            </div>
             <div className="space-y-2">
               <div className="text-foreground text-sm font-medium">
                 Deal type
@@ -105,24 +181,24 @@ export default function PropertyListingInitialPage() {
         {/* Right map area */}
         <div className="col-span-12 lg:col-span-5">
           <div className="bg-muted/30 rounded-xl border p-1">
-            <div className="aspect-[16/10] overflow-hidden rounded-lg">
-              {/* Placeholder map image */}
-              <img
-                src={MapImage}
-                alt="Map placeholder"
-                className="h-full w-full object-cover"
-              />
+            <div className="aspect-[16/10] overflow-hidden rounded-lg lg:min-h-[500px] lg:w-full">
+              {mapsReady ? (
+                <PropertyMap lat={address?.latitude} lng={address?.longitude} />
+              ) : (
+                <div className="text-muted-foreground flex h-full w-full items-center justify-center text-sm">
+                  Loading map...
+                </div>
+              )}
             </div>
           </div>
         </div>
       </div>
       {/* Footer actions */}
       <div className="flex items-center justify-end gap-3">
-        <Button variant="secondary">Cancel</Button>
-
         <LoadingButton
           onClick={handleCreate}
           isLoading={isPropertyLoading}
+          disabled={!isValidAddress || isPropertyLoading}
           loadingText="Creating"
         >
           Continue
