@@ -71,9 +71,9 @@ export function FormInput<TFieldValues extends FieldValues>({
               <Textarea
                 {...props}
                 {...field}
+                rows={1}
                 ref={field.ref}
                 className={cn("w-full", className)}
-                rows={2}
                 value={field.value || ""}
               />
             ) : (

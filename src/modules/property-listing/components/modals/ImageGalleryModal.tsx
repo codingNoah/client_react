@@ -93,7 +93,7 @@ const SortableThumb: React.FC<{
           variant="ghost"
           size="icon"
           onClick={(e) => e.stopPropagation()}
-          className="pointer-events-auto absolute top-2 left-2 size-6 bg-white/50 shadow-sm backdrop-blur-sm transition hover:bg-white active:cursor-grabbing"
+          className="bg-card/50 hover:bg-card pointer-events-auto absolute top-2 left-2 size-6 shadow-sm backdrop-blur-sm transition active:cursor-grabbing"
           title="Drag to reorder"
           {...attributes}
           {...listeners}
@@ -105,7 +105,7 @@ const SortableThumb: React.FC<{
             variant="ghost"
             size="icon"
             onClick={(e) => onPin(e, index)}
-            className="pointer-events-auto absolute top-2 right-2 size-6 bg-white/50 shadow-sm backdrop-blur-sm transition hover:bg-white"
+            className="bg-card/50 hover:bg-card pointer-events-auto absolute top-2 right-2 size-6 shadow-sm backdrop-blur-sm transition"
             title="Make cover"
           >
             <Pin className="h-4 w-4" />
@@ -115,7 +115,7 @@ const SortableThumb: React.FC<{
           variant="ghost"
           size="icon"
           onClick={(e) => onDelete(e, index)}
-          className="pointer-events-auto absolute bottom-2 left-2 size-6 bg-white/50 shadow-sm backdrop-blur-sm transition hover:bg-white"
+          className="bg-card/50 hover:bg-card pointer-events-auto absolute bottom-2 left-2 size-6 shadow-sm backdrop-blur-sm transition"
           title="Delete"
         >
           <Trash2 className="h-4 w-4" />
@@ -124,7 +124,7 @@ const SortableThumb: React.FC<{
           variant="ghost"
           size="icon"
           onClick={(e) => onEdit(e, index)}
-          className="pointer-events-auto absolute right-2 bottom-2 size-6 bg-white/50 shadow-sm backdrop-blur-sm transition hover:bg-white"
+          className="bg-card/50 hover:bg-card pointer-events-auto absolute right-2 bottom-2 size-6 shadow-sm backdrop-blur-sm transition"
           title="Edit"
         >
           <Pencil className="h-4 w-4" />
@@ -248,7 +248,7 @@ export default function ImageGalleryModal({ open, onOpenChange }: Props) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         ref={dialogRef}
-        className={`flex max-h-screen w-full max-w-[1100px] flex-col overflow-hidden p-0 transition-shadow md:min-w-[90vw] lg:min-w-[70vw] ${dialogGlow}`}
+        className={`flex max-h-screen w-full max-w-[1100px] flex-col overflow-hidden p-0 transition-shadow md:min-w-[90vw] lg:min-w-[60vw] ${dialogGlow}`}
         onDragOver={handleDialogDragOver}
         onDragLeave={handleDialogDragLeave}
         onDrop={handleDialogDrop}
