@@ -158,6 +158,7 @@ export default function ReportSlide() {
           selectedElementIds={selectedElementIds}
           selectedSlide={selectedSlide}
           onElementUpdate={updateElement}
+          onElementDelete={deleteElement}
         />
       </div>
     </div>
