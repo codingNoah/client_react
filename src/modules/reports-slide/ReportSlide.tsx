@@ -22,7 +22,7 @@ export default function ReportSlide() {
     selectedElementIds,
     settings,
     addSlide,
-    // updateSlide,
+    updateSlide,
     deleteSlide,
     addElement,
     updateElement,
@@ -109,6 +109,8 @@ export default function ReportSlide() {
         slideWidth={stageSize.width}
         slideHeight={stageSize.height}
         onAddSlide={addSlide}
+        selectedSlide={selectedSlide}
+        onUpdateSlide={(id, updates) => updateSlide(id, updates)}
       />
 
       <div className="flex flex-1 overflow-hidden">
