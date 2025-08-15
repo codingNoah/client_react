@@ -474,7 +474,11 @@ export function EditorToolbar({
         <Button
           variant={isTextInsertionMode ? "default" : "ghost"}
           size="sm"
-          onClick={() => onTextInsertionModeChange(!isTextInsertionMode)}
+          onClick={() => {
+            console.log('🔘 EditorToolbar: Text button clicked, current mode:', isTextInsertionMode);
+            onTextInsertionModeChange(!isTextInsertionMode);
+            console.log('🔘 EditorToolbar: Text insertion mode changed to:', !isTextInsertionMode);
+          }}
           className="h-8 px-3"
         >
           <Type className="mr-2 h-4 w-4" />
