@@ -35,6 +35,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PropertyComps from "./components/PropertyComps";
 import { Notes } from "@/modules/property-listing/components/Notes";
 import { DealTypeControl } from "./components/DealTypeControl";
+import DemographicDashboard from "./components/DemographicDashboard";
 // removed unsupported `inspector/promises` import for browser compatibility
 // Modals will be opened via ModalHost using context
 export function PropertyListing() {
@@ -126,7 +127,12 @@ export function PropertyListing() {
               <Button variant="secondary">
                 <Route className="mr-2 h-4 w-4" /> Deal Tracker
               </Button>
-              <Button variant="secondary">
+              <Button
+                variant="secondary"
+                onClick={() =>
+                  _openModal("presentations", { propertyId: "demo" })
+                }
+              >
                 <Presentation className="mr-2 h-4 w-4" /> Presentations
               </Button>
               <Button>Publish</Button>
@@ -139,7 +145,7 @@ export function PropertyListing() {
       </Card>
       <div className="underwriting-bottom-section">
         <Card className="p-4">
-          <div className="flex h-[90vh] w-full items-start justify-center">
+          <div className="flex min-h-[90vh] w-full items-start justify-center">
             {(() => {
               const tabs = [
                 {
@@ -162,7 +168,7 @@ export function PropertyListing() {
                   value: "demographics",
                   label: "Demographics",
                   icon: <BarChart2 className="h-4 w-4" />,
-                  content: <>Demographics Content</>,
+                  content: <DemographicDashboard />,
                 },
                 {
                   value: "crm",

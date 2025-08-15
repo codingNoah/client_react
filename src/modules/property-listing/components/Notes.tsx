@@ -4,6 +4,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Edit, Save, Expand, MoreVertical, Plus } from "lucide-react"
 import { useState } from "react"
 import { formatTime } from "@/lib/utils"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 interface Note {
   id: string
@@ -94,6 +95,10 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
   const [notes, setNotes] = useState(() =>
     [...mockNotes].sort((a, b) => b.timestamp - a.timestamp),
   )
+
+  const isMobile = useIsMobile()
+
+
 
   const startEditing = (noteId: string, content: string) => {
     setEditingNoteId(noteId)
@@ -270,20 +275,23 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
       {/* Modal - Conditionally rendered on top */}
       {(mode === "modal" || open || isModalOpen) && (
         <Dialog open={open || isModalOpen} onOpenChange={onOpenChange || handleModalToggle}>
-          <DialogContent showCloseButton={false} className="min-w-[42vw] min-h-[84vh] bg-white p-4 dark:p-0  border-gray-200">
-            <div className="wrapper bg-[#F0F7C399] rounded-[1rem] p-[1.25rem]">
-                <DialogHeader className="border-b border-gray-200 pb-4">
+          <DialogContent
+            showCloseButton={isMobile ? true : false}
+            className="w-full max-w-[100vw] max-h-[100vh] md:max-h-[84vh] md:max-w-[42vw] h-[100vh] md:h-[84vh] bg-white p-0 sm:p-4 dark:p-0 border-gray-200"
+          >
+            <div className="wrapper bg-[#F0F7C399] rounded-[1rem] p-[1.25rem] h-full">
+              <DialogHeader className="border-b border-gray-200 pb-4">
                 <div className="flex items-center justify-between">
-                    <DialogTitle className="text-[1.25rem] font-semibold text-gray-800">Notes</DialogTitle>
-                    <div className="flex items-center gap-2">
+                  <DialogTitle className="text-[1.25rem] font-semibold text-gray-800">Notes</DialogTitle>
+                  <div className="flex items-center gap-2">
                     <Button variant="ghost" size="sm" className="p-1">
-                        <MoreVertical className="h-5 w-5 text-gray-600" />
+                      <MoreVertical className="h-5 w-5 text-gray-600" />
                     </Button>
-                    </div>
+                  </div>
                 </div>
-                </DialogHeader>
+              </DialogHeader>
 
-                <div className="px-0 py-4 h-full overflow-y-auto">{renderNotesList(true)}</div>
+              <div className="px-0 py-4 h-[90vh] md:h-[65vh] overflow-y-auto" style={{ scrollbarWidth: "none"}}>{renderNotesList(true)}</div>
             </div>
           </DialogContent>
         </Dialog>

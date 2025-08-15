@@ -2,20 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ExtendedComp } from "../../lib/propertyDetailType";
-import {
-  Home,
-  DollarSign,
-  User,
-  Info,
-  Bed,
-  Bath,
-  Square,
-  Calendar,
-  Car,
-  BarChart3,
-  MapPin,
-  PinIcon,
-} from "lucide-react";
+import { Home, DollarSign, User, Info, BarChart3, MapPin } from "lucide-react";
 import {
   CompPinIcon,
   HDBathIcon,
@@ -114,7 +101,7 @@ export function PropertyCard({
       : "border-0";
 
   return (
-    <Card className="h-full w-full max-w-[300px] min-w-[300px] overflow-hidden p-0">
+    <Card className="h-full w-full max-w-[24%] min-w-[24%] overflow-hidden p-0">
       {/* Property Image with Overlays */}
       <div className="relative bg-gradient-to-br from-purple-200 to-blue-200">
         <img
@@ -205,11 +192,7 @@ export function PropertyCard({
           />
           <PropertyMetric icon={HDBathIcon} value={baths} label="Baths" />
           <PropertyMetric icon={HDLotIcon} value={lotSize} label="lot" />
-          <PropertyMetric
-            icon={HDCarIcon}
-            value={carSpaces}
-            label="Car Attached"
-          />
+          <PropertyMetric icon={HDCarIcon} value={carSpaces} label="Cars" />
         </div>
 
         {/* Comparison Metrics */}

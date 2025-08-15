@@ -86,10 +86,14 @@ export function TransformableElement({
   const handleDragEnd = () => {
     if (elementRef.current) {
       const node = elementRef.current;
+      // If the node uses centered offsets (like image), convert back to top-left position
+      const hasCenteredOffset = (node.offsetX && node.offsetX() !== 0) || (node.offsetY && node.offsetY() !== 0);
+      const topLeftX = hasCenteredOffset ? node.x() - (node.width() / 2) : node.x();
+      const topLeftY = hasCenteredOffset ? node.y() - (node.height() / 2) : node.y();
       onUpdate({
         position: {
-          x: node.x(),
-          y: node.y(),
+          x: topLeftX,
+          y: topLeftY,
         },
       });
     }

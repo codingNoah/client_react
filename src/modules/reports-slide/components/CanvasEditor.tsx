@@ -1,12 +1,12 @@
-import React, { useRef, useCallback, useEffect, useState } from 'react';
-import { Stage, Layer, Rect, Text, Image as KonvaImage, Group } from 'react-konva';
+import { useRef, useCallback, useEffect, useState } from 'react';
+import { Stage, Layer, Rect, Group } from 'react-konva';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/components/theme-provider';
-import { Grid } from './Grid';
+// import { Grid } from './Grid';
 import { TransformableElement } from './TransformableElement';
 import { EditableTextElement } from './EditableTextElement';
 import { TextEditor } from './TextEditor';
-import type { Slide, SlideElement as SlideElementType, SlideSettings } from '../types/slideTypes';
+import type { Slide, SlideElement as SlideElementType } from '../types/slideTypes';
 import { v4 as uuidv4 } from 'uuid';
 
 interface CanvasEditorProps {
@@ -16,7 +16,6 @@ interface CanvasEditorProps {
   onElementUpdate: (id: string, updates: Partial<SlideElementType>) => void;
   onElementDelete: (elementId: string) => void;
   zoom: number;
-  settings: SlideSettings;
   containerSize: { width: number; height: number };
   isTextInsertionMode: boolean;
   onTextInsertionModeChange: (isActive: boolean) => void;
@@ -34,7 +33,6 @@ export function CanvasEditor({
   onElementUpdate,
   onElementDelete,
   zoom,
-  settings,
   containerSize,
   isTextInsertionMode,
   onTextInsertionModeChange,
@@ -51,6 +49,8 @@ export function CanvasEditor({
   const [baseScale, setBaseScale] = useState(1);
 
   const [editingElementId, setEditingElementId] = useState<string | null>(null);
+  // Track a newly inserted text element that should be auto-removed if left empty
+  const [pendingNewTextId, setPendingNewTextId] = useState<string | null>(null);
 
   // Calculate slide dimensions based on container size
   // Use 16:9 aspect ratio but scale appropriately for smaller screens
@@ -178,9 +178,18 @@ export function CanvasEditor({
 
 
   const handleStageClick = useCallback((e: any) => {
-    console.log('CanvasEditor: Stage clicked, target:', e.target);
+    console.log('🎯 CanvasEditor: Stage clicked, target:', e.target);
+    console.log('🎯 CanvasEditor: isTextInsertionMode:', isTextInsertionMode);
+    console.log('🎯 CanvasEditor: Event propagation stopped');
+    
+    // Stop event propagation to prevent multiple handlers
+    e.cancelBubble = true;
+    if (e.evt) {
+      e.evt.stopPropagation();
+    }
     
     if (isTextInsertionMode) {
+      console.log('📝 CanvasEditor: Creating new text element');
       // Convert screen coordinates to slide coordinates
       const stage = e.target.getStage();
       const stageRect = stage.container().getBoundingClientRect();
@@ -188,8 +197,10 @@ export function CanvasEditor({
       const mouseY = e.evt.clientY - stageRect.top;
       
       // Convert to slide coordinates
-      const slideX = (mouseX - (containerSize.width - slideWidth * baseScale * zoom) / 2) / (baseScale * zoom);
-      const slideY = (mouseY - (containerSize.height - slideHeight * baseScale * zoom) / 2) / (baseScale * zoom);
+      const contentOffsetX = (containerSize.width - slideWidth * baseScale * zoom) / 2;
+      const contentOffsetY = (containerSize.height - slideHeight * baseScale * zoom) / 2;
+      const slideX = (mouseX - contentOffsetX) / (baseScale * zoom);
+      const slideY = (mouseY - contentOffsetY) / (baseScale * zoom);
       
       // Calculate text element size (90% of slide width)
       const textWidth = slideWidth * 0.9;
@@ -199,7 +210,7 @@ export function CanvasEditor({
         id: uuidv4(),
         type: 'text',
         position: { x: slideX, y: slideY },
-        size: { width: textWidth / (baseScale * zoom), height: 50 }, // Convert back to slide coordinates
+        size: { width: textWidth, height: 50 },
         rotation: 0,
         zIndex: (slide?.elements.length || 0) + 1, // Use proper z-index
         locked: false,
@@ -217,15 +228,13 @@ export function CanvasEditor({
         },
       };
       
-      // Add the element and immediately start editing it
+      console.log('✨ CanvasEditor: Created text element:', newTextElement);
+      
+      // Add the element and select it, but do not auto-enter edit mode
       onAddElement(newTextElement);
       onTextInsertionModeChange(false);
-      
-      // Immediately start editing the newly created text element
-      // This makes it work like Google Slides - text field appears immediately
-      setTimeout(() => {
-        setEditingElementId(newTextElement.id);
-      }, 100); // Small delay to ensure element is added to the store
+      onElementSelect(newTextElement.id);
+      setPendingNewTextId(newTextElement.id);
     } else {
       // Check if we clicked on empty space (not on an element)
       const clickedOnElement = e.target.hasName && e.target.hasName();
@@ -242,15 +251,23 @@ export function CanvasEditor({
       // If clicked on empty space (stage or slide background), clear selection
       if (clickedOnStage || clickedOnSlide) {
         console.log('CanvasEditor: Clicked on empty space, clearing selection');
+        // If there is a pending new text element with no content, remove it
+        if (pendingNewTextId && slide) {
+          const pending = slide.elements.find(el => el.id === pendingNewTextId);
+          if (pending && pending.type === 'text' && (!pending.content || pending.content.trim().length === 0)) {
+            onElementDelete(pendingNewTextId);
+          }
+          setPendingNewTextId(null);
+        }
         onElementSelect(null);
-        // Also exit edit mode if we were editing
+        // If we were editing, end edit and delete empty element, if any
         if (editingElementId) {
-          console.log('CanvasEditor: Exiting edit mode due to click outside');
-          setEditingElementId(null);
+          console.log('CanvasEditor: Ending edit due to click outside');
+          handleTextEditCancel();
         }
       }
     }
-  }, [isTextInsertionMode, onElementSelect, onTextInsertionModeChange, containerSize, slideWidth, slideHeight, baseScale, zoom, theme, slide, onAddElement, editingElementId]);
+  }, [isTextInsertionMode, onElementSelect, onTextInsertionModeChange, containerSize, slideWidth, slideHeight, baseScale, zoom, theme, slide, onAddElement, editingElementId, pendingNewTextId, onElementDelete]);
 
 
 
@@ -264,9 +281,17 @@ export function CanvasEditor({
       console.log('CanvasEditor: Switching from editing element, exiting edit mode');
       setEditingElementId(null);
     }
+    // If a pending new text element exists and is empty, remove it when selecting another element
+    if (pendingNewTextId && slide && pendingNewTextId !== elementId) {
+      const pending = slide.elements.find(el => el.id === pendingNewTextId);
+      if (pending && pending.type === 'text' && (!pending.content || pending.content.trim().length === 0)) {
+        onElementDelete(pendingNewTextId);
+      }
+      setPendingNewTextId(null);
+    }
     
     onElementSelect(elementId);
-  }, [onElementSelect, editingElementId]);
+  }, [onElementSelect, editingElementId, pendingNewTextId, slide, onElementDelete]);
 
   const handleElementUpdate = useCallback((elementId: string, updates: Partial<SlideElementType>) => {
     onElementUpdate(elementId, updates);
@@ -282,6 +307,10 @@ export function CanvasEditor({
   const handleStartTextEdit = useCallback((elementId: string) => {
     console.log('CanvasEditor: Starting text edit for element:', elementId);
     setEditingElementId(elementId);
+    // If we start editing, clear the pending flag – save handler will delete if still empty
+    if (pendingNewTextId === elementId) {
+      setPendingNewTextId(null);
+    }
   }, []);
 
   const handleEndTextEdit = useCallback(() => {
@@ -290,17 +319,53 @@ export function CanvasEditor({
   }, []);
 
   const handleTextEditSave = useCallback((elementId: string, content: string) => {
-    onElementUpdate(elementId, { content });
-    setEditingElementId(null);
-    // Ensure the element remains selected so it can be edited again
-    if (!selectedElementIds.includes(elementId)) {
-      onElementSelect(elementId);
+    const trimmed = (content ?? '').trim();
+    if (trimmed.length === 0) {
+      // Remove empty text elements to avoid leftover placeholders
+      onElementDelete(elementId);
+    } else {
+      onElementUpdate(elementId, { content: trimmed });
+      // Ensure the element remains selected so it can be edited again
+      if (!selectedElementIds.includes(elementId)) {
+        onElementSelect(elementId);
+      }
     }
-  }, [onElementUpdate, onElementSelect, selectedElementIds]);
+    setEditingElementId(null);
+    if (pendingNewTextId === elementId) {
+      setPendingNewTextId(null);
+    }
+  }, [onElementDelete, onElementUpdate, onElementSelect, selectedElementIds, pendingNewTextId]);
 
   const handleTextEditCancel = useCallback(() => {
+    // If the current editing element is empty, delete it
+    if (editingElementId && slide) {
+      const el = slide.elements.find(e => e.id === editingElementId);
+      if (el && el.type === 'text') {
+        const content = (el.content ?? '').trim();
+        if (content.length === 0) {
+          onElementDelete(editingElementId);
+        }
+      }
+    }
     setEditingElementId(null);
-  }, []);
+    if (pendingNewTextId === editingElementId) {
+      setPendingNewTextId(null);
+    }
+  }, [editingElementId, slide, onElementDelete, pendingNewTextId]);
+
+  // Report mouse position relative to slide content for rulers
+  const handleStageMouseMove = useCallback((e: any) => {
+    if (!onMouseMove) return;
+    const stage = e.target.getStage();
+    const stageRect = stage.container().getBoundingClientRect();
+    const mouseX = e.evt.clientX - stageRect.left;
+    const mouseY = e.evt.clientY - stageRect.top;
+    const groupX = (containerSize.width - slideWidth * baseScale * zoom) / 2;
+    const groupY = (containerSize.height - slideHeight * baseScale * zoom) / 2;
+    const relX = mouseX - groupX;
+    const relY = mouseY - groupY;
+    onMouseMove({ x: relX, y: relY });
+  }, [onMouseMove, containerSize.width, containerSize.height, slideWidth, slideHeight, baseScale, zoom]);
 
   // Handle escape key to exit text insertion mode
   useEffect(() => {
@@ -337,6 +402,7 @@ export function CanvasEditor({
           width={containerSize.width}
           height={containerSize.height}
           onClick={handleStageClick}
+          onMouseMove={handleStageMouseMove}
           className={cn("shadow-lg", isTextInsertionMode && "cursor-crosshair")}
         >
           <Layer>
@@ -345,7 +411,6 @@ export function CanvasEditor({
               y={(containerSize.height - slideHeight * baseScale * zoom) / 2}
               scaleX={baseScale * zoom}
               scaleY={baseScale * zoom}
-              onClick={handleStageClick}
             >
               <Rect
                 name="slide-background"
@@ -354,7 +419,6 @@ export function CanvasEditor({
                 fill={slide.background.type === 'color' ? slide.background.value : '#ffffff'}
                 stroke="#e5e7eb"
                 strokeWidth={1}
-                onClick={handleStageClick}
               />
               
 
