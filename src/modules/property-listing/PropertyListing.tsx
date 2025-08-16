@@ -2,17 +2,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   BarChart2,
   Calculator,
   FileScan,
   FileText,
-  FrameIcon,
   Handshake,
   Home,
   HouseIcon,
@@ -21,7 +14,6 @@ import {
   Network,
   Presentation,
   Route,
-  MoreVertical,
 } from "lucide-react";
 
 import DocView from "@/assets/images/doc_view.svg?react";
@@ -34,12 +26,20 @@ import PropertyMemebers from "./components/PropertyMemebers";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PropertyComps from "./components/PropertyComps";
 import { Notes } from "@/modules/property-listing/components/Notes";
-import { DealTypeControl } from "./components/DealTypeControl";
 import DemographicDashboard from "./components/DemographicDashboard";
+import { useGetPropertyCoreForEditQuery } from "@/redux/api/property/propertyApi";
+import { PropertyListingSkeleton } from "./components/propListingSkalaton";
+import { PropertyMemberPermission } from "./components/PropertyMemberPermission";
 // removed unsupported `inspector/promises` import for browser compatibility
 // Modals will be opened via ModalHost using context
-export function PropertyListing() {
+export function PropertyListing({ propertyId }: { propertyId: string }) {
   const { openModal: _openModal } = usePageModal();
+  const { data: propertyData, isLoading: isLoadingPropertyData } =
+    useGetPropertyCoreForEditQuery(propertyId);
+  const propertyDataValue = propertyData?.data;
+  if (isLoadingPropertyData) {
+    return <PropertyListingSkeleton />;
+  }
   return (
     <div className="property-listing-page flex flex-col gap-4">
       <Card className="main-top-listing flex flex-col gap-4 border-none p-4 shadow-none lg:flex-row">
@@ -49,7 +49,7 @@ export function PropertyListing() {
               <div className="flex items-center gap-2">
                 <MapPin className="h-6 w-6 text-red-600" />
                 <span className="text-primary text-sm font-semibold">
-                  123 Main st. Springfield IL 54186
+                  {propertyDataValue?.location}
                 </span>
               </div>
               <div className="flex items-center gap-1">
@@ -93,7 +93,11 @@ export function PropertyListing() {
             />
           </div>
           <div className="shared-with-people">
-            <PropertyMemebers />
+            <PropertyMemebers
+              onSettings={() =>
+                _openModal("member-permission", { propertyId: "abc123" })
+              }
+            />
           </div>
           <div className="property-notes">
             <div className="flex h-73 w-full items-center justify-center overflow-hidden rounded-[1.25rem] bg-white">
@@ -213,7 +217,7 @@ export function PropertyListing() {
           <Button
             variant="ghost"
             className="flex h-full flex-col items-center justify-center gap-1 rounded-none text-xs font-medium"
-            onClick={() => console.log("Deal Structure")}
+            onClick={() => _openModal("deal-structure", { propertyId: "demo" })}
           >
             <Handshake className="h-5 w-5" />
             Deal Struc
@@ -221,7 +225,9 @@ export function PropertyListing() {
           <Button
             variant="ghost"
             className="flex h-full flex-col items-center justify-center gap-1 rounded-none text-xs font-medium"
-            onClick={() => console.log("Documents")}
+            onClick={() =>
+              _openModal("upload-documents", { propertyId: "demo" })
+            }
           >
             <FileText className="h-5 w-5" />
             Docs
@@ -229,7 +235,7 @@ export function PropertyListing() {
           <Button
             variant="ghost"
             className="flex h-full flex-col items-center justify-center gap-1 rounded-none text-xs font-medium"
-            onClick={() => console.log("Documents")}
+            onClick={() => _openModal("presentations", { propertyId: "demo" })}
           >
             <Presentation className="size-5" />
             Presentations

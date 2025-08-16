@@ -16,15 +16,17 @@ export type ModalId =
   | "deal-tracker"
   | "presentations"
   | "image-gallery"
-  | "upload-documents";
+  | "upload-documents"
+  | "member-permission"; // NEW: manage collaborator permissions
 
 export type ModalPayload = {
   "deal-structure": { propertyId: string };
   "property-detail": null;
   "deal-tracker": { propertyId: string };
-  "presentations": { propertyId: string };
+  presentations: { propertyId: string };
   "image-gallery": null;
   "upload-documents": { propertyId?: string } | null;
+  "member-permission": { propertyId?: string } | null; // optional property scope
 };
 
 type ActiveModal = { id: ModalId; payload?: unknown } | null;

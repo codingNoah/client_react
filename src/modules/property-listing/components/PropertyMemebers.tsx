@@ -9,6 +9,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import PersonSetting from "@/assets/images/setting_human.svg?react";
+import { usePageModal } from "../context/PropertyModalContext";
 
 type Member = {
   id: string | number;
