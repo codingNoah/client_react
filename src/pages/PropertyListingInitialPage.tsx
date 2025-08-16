@@ -53,8 +53,8 @@ export default function PropertyListingInitialPage() {
         return !!res.id || !!res.data?.id; // fallback
       },
       successMessage: "Property created",
-      onSuccess: (res: any) => {
-        const newId = res?.id || res?.data?.id;
+      onSuccess: (res) => {
+        const newId = res.data?.propertyID;
         if (newId) {
           navigate(`/properties/add/${newId}`);
         } else {

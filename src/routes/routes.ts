@@ -114,7 +114,7 @@ export const router = createBrowserRouter([
         ],
       },
       {
-        path: "/properties/add/:id",
+        path: "/properties/add/:propertyId",
         Component: PropertyListingPage,
       },
       {
