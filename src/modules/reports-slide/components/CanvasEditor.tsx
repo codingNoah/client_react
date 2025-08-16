@@ -374,12 +374,36 @@ export function CanvasEditor({
         if (isTextInsertionMode) {
         onTextInsertionModeChange(false);
         }
+        // If editing text, cancel editing
+        if (editingElementId) {
+          e.preventDefault();
+          handleTextEditCancel();
+        }
+      }
+
+      // Robust delete: Delete or Backspace removes selected elements when not editing
+      if ((e.key === 'Delete' || e.key === 'Backspace')) {
+        // Do not delete while editing text or typing in any input/textarea/contentEditable
+        const active = document.activeElement as HTMLElement | null;
+        const isFormField = !!active && (
+          active.tagName === 'INPUT' ||
+          active.tagName === 'TEXTAREA' ||
+          (active as any).isContentEditable
+        );
+        if (editingElementId || isFormField) {
+          return;
+        }
+        if (selectedElementIds && selectedElementIds.length > 0) {
+          e.preventDefault();
+          // Delete all selected elements
+          selectedElementIds.forEach(id => onElementDelete(id));
+        }
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isTextInsertionMode, onTextInsertionModeChange]);
+  }, [isTextInsertionMode, onTextInsertionModeChange, editingElementId, selectedElementIds, onElementDelete, handleTextEditCancel]);
 
   if (!slide) {
     return (
