@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { Group, Rect, Text, Transformer } from 'react-konva';
-import { useTheme } from '@/components/theme-provider';
+ 
 
 interface EditableTextElementProps {
   id: string;
@@ -40,13 +40,12 @@ export function EditableTextElement({
   isEditing,
   onSelect,
   onUpdate,
-  onDelete,
+  onDelete: _onDelete,
   onStartEdit,
-  onEndEdit,
-  slideWidth,
-  slideHeight,
+  onEndEdit: _onEndEdit,
+  slideWidth: _slideWidth,
+  slideHeight: _slideHeight,
 }: EditableTextElementProps) {
-  const theme = useTheme();
   const groupRef = useRef<any>(null);
   const transformerRef = useRef<any>(null);
   const textRef = useRef<any>(null);
@@ -93,6 +92,14 @@ export function EditableTextElement({
     }
   }, [rotation, isSelected]);
 
+  // Keep transformer in sync when bound geometry changes via props while selected
+  useEffect(() => {
+    if (transformerRef.current && groupRef.current && isSelected) {
+      transformerRef.current.nodes([groupRef.current]);
+      transformerRef.current.getLayer()?.batchDraw();
+    }
+  }, [size.width, size.height, position.x, position.y, isSelected]);
+
   // Force re-render when position changes to ensure text moves with group
   useEffect(() => {
     setForceRender(prev => prev + 1);
@@ -130,6 +137,12 @@ export function EditableTextElement({
       // Reset scale only, keep position and rotation
       node.scaleX(1);
       node.scaleY(1);
+
+      // Immediately refresh transformer to reflect new bounds post-scale reset
+      if (transformerRef.current && groupRef.current) {
+        transformerRef.current.nodes([groupRef.current]);
+        transformerRef.current.getLayer()?.batchDraw();
+      }
     }
   }, [onUpdate, size.width, size.height, id]);
 
@@ -218,6 +231,12 @@ export function EditableTextElement({
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
         onTransformEnd={handleTransform}
+        onTransform={() => {
+          // Keep transformer responsive during transform interactions
+          if (transformerRef.current) {
+            transformerRef.current.getLayer()?.batchDraw();
+          }
+        }}
         // Remove transform="" as it interferes with proper transform handling
         id={`text-group-${id}`}
       >
@@ -280,7 +299,6 @@ export function EditableTextElement({
           rotationSnaps={[0, 90, 180, 270]}
           rotationSnapTolerance={5}
           rotationAnchorOffset={24}
-          centeredScaling={true}
           anchorSize={8}
           anchorStroke="#3B82F6"
           anchorFill="#ffffff"
