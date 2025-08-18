@@ -470,7 +470,7 @@ export function EditableTextElement({
             return newBox;
           }}
           // Horizontal/vertical resize anchors; rotation via handle
-          enabledAnchors={['middle-left', 'middle-right', 'top-center', 'bottom-center']}
+          enabledAnchors={['middle-left', 'middle-right', 'top-center', 'bottom-center', 'top-left', 'top-right', 'bottom-left', 'bottom-right']}
           rotateEnabled={true}
           rotationSnaps={[0, 90, 180, 270]}
           rotationSnapTolerance={5}
