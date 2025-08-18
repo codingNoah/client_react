@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useTheme } from '@/components/theme-provider';
 import { cn } from '@/lib/utils';
 
 interface TextEditorProps {
@@ -44,7 +43,6 @@ export function TextEditor({
   onCancel,
   onUpdate,
 }: TextEditorProps) {
-  const theme = useTheme();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState(element.content || ''); // Use element content to preserve text
   const [isPositioned, setIsPositioned] = useState(false);
@@ -52,34 +50,19 @@ export function TextEditor({
   // Simple positioning function
   const positionTextarea = () => {
     if (!textareaRef.current || !stageRef.current) {
-      console.log('TextEditor: Cannot position - missing refs');
       return;
     }
 
     try {
-      console.log('TextEditor: Positioning textarea for element:', element.id);
-      console.log('TextEditor: Element properties:', {
-        position: element.position,
-        size: element.size,
-        rotation: element.rotation
-      });
-
     const stage = stageRef.current;
     const stageRect = stage.container().getBoundingClientRect();
-    
-      console.log('TextEditor: Stage rect:', stageRect);
-      console.log('TextEditor: Container size:', containerSize);
-      console.log('TextEditor: Slide dimensions:', { slideWidth, slideHeight });
-      console.log('TextEditor: Base scale and zoom:', { baseScale, zoom });
 
       // Calculate the group's position and scale
       const groupX = (containerSize.width - slideWidth * baseScale * zoom) / 2;
       const groupY = (containerSize.height - slideHeight * baseScale * zoom) / 2;
       const groupScaleX = baseScale * zoom;
       const groupScaleY = baseScale * zoom;
-      
-      console.log('TextEditor: Group position and scale:', { groupX, groupY, groupScaleX, groupScaleY });
-      
+
       // For rotated elements, we need to calculate the position differently
       // The element's position is its top-left corner in slide coordinates
       // We need to convert this to screen coordinates considering rotation
@@ -90,15 +73,17 @@ export function TextEditor({
       
       // Calculate dimensions
       const width = element.size.width * groupScaleX;
-      const height = element.size.height * groupScaleY;
-      
-      console.log('TextEditor: Screen position:', { screenX, screenY, width, height });
-      
+      let height = element.size.height * groupScaleY;
+
       // Apply position
       textareaRef.current.style.left = `${screenX}px`;
       textareaRef.current.style.top = `${screenY}px`;
       textareaRef.current.style.width = `${width}px`;
-      textareaRef.current.style.height = `${height}px`;
+      // Auto-fit height to content; grow only
+      textareaRef.current.style.height = 'auto';
+      const contentHeight = textareaRef.current.scrollHeight;
+      const finalHeight = Math.max(height, contentHeight);
+      textareaRef.current.style.height = `${finalHeight}px`;
       
       // Apply rotation to the textarea to match the element's rotation
       textareaRef.current.style.transform = `rotate(${element.rotation}deg)`;
@@ -108,10 +93,10 @@ export function TextEditor({
       textareaRef.current.style.display = 'block';
       textareaRef.current.style.visibility = 'visible';
       textareaRef.current.style.opacity = '1';
+      textareaRef.current.scrollTop = 0;
+      textareaRef.current.scrollLeft = 0;
       
-      console.log('TextEditor: Styles applied, setting isPositioned to true');
     setIsPositioned(true);
-      console.log('TextEditor: Successfully positioned');
       
       // Focus immediately after positioning
       if (textareaRef.current) {
@@ -122,7 +107,6 @@ export function TextEditor({
       }
       
     } catch (error) {
-      console.error('TextEditor: Positioning error:', error);
       // Don't set isPositioned to true on error - let it retry
     }
   };
@@ -138,13 +122,11 @@ export function TextEditor({
     }
   };
 
-  // Remove the retry mechanism - we don't need it
-  // setTimeout(() => {
-  //   if (!isPositioned) {
-  //     console.log('TextEditor: Retrying positioning');
-  //     positionTextarea();
-  //   }
-  // }, 100);
+  // Reposition on element/viewport changes and as content grows
+  useEffect(() => {
+    positionTextarea();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [element.position.x, element.position.y, element.size.width, element.size.height, element.rotation, containerSize.width, containerSize.height, baseScale, zoom, text]);
 
   // Handle keyboard events
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -174,35 +156,38 @@ export function TextEditor({
     }, 60);
   };
 
-  // Helper function to check if click is inside the resizer
-  const isClickInsideResizer = () => {
-    // For now, we'll use a simpler approach
-    // The blur event will handle most cases
-    return false;
-  };
-
-  // Helper function to get resizer bounds
-  const getResizerBounds = () => {
-    if (!textareaRef.current) return { left: 0, right: 0, top: 0, bottom: 0 };
-    
-    const rect = textareaRef.current.getBoundingClientRect();
-    return {
-      left: rect.left,
-      right: rect.right,
-      top: rect.top,
-      bottom: rect.bottom
-    };
-  };
+  // removed unused helpers
 
   // Handle text changes
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const newText = e.target.value;
     setText(newText);
-    
+    // Auto-grow textarea height to fit content
+    const area = e.target;
+    area.style.height = 'auto';
+    const nextContentHeight = area.scrollHeight;
+    area.style.height = `${nextContentHeight}px`;
+    area.scrollTop = 0;
+    area.scrollLeft = 0;
+
     // Update element content in real-time
     onUpdate({
       content: newText,
     });
+
+    // Propagate new height back to canvas so transformer expands
+    if (stageRef.current) {
+      const groupScaleY = baseScale * zoom;
+      const canvasHeight = Math.max(50, Math.ceil(nextContentHeight / groupScaleY));
+      if (Math.abs(canvasHeight - element.size.height) > 1) {
+        onUpdate({
+          size: {
+            width: element.size.width,
+            height: canvasHeight,
+          },
+        });
+      }
+    }
   };
 
   // Show loading state while positioning
@@ -237,6 +222,9 @@ export function TextEditor({
           pointerEvents: 'auto',
           userSelect: 'text',
           resize: 'none',
+          overflow: 'hidden',
+          whiteSpace: 'pre-wrap',
+          overflowWrap: 'break-word',
           // Remove all shadows and borders
           boxShadow: 'none',
           border: 'none',
@@ -281,6 +269,9 @@ export function TextEditor({
         pointerEvents: 'auto',
         userSelect: 'text',
         resize: 'none',
+        overflow: 'hidden',
+        whiteSpace: 'pre-wrap',
+        overflowWrap: 'break-word',
         // Remove all shadows and borders
         boxShadow: 'none',
         border: 'none',
