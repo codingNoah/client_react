@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
-import { Group, Rect, Text, Transformer } from 'react-konva';
+import { Group, Rect, Text, Transformer, Label, Tag } from 'react-konva';
  
 
 interface EditableTextElementProps {
@@ -52,6 +52,43 @@ export function EditableTextElement({
   const [forceRender, setForceRender] = useState(0);
   const isUpdatingRef = useRef(false);
   const isDraggingRef = useRef(false);
+
+  // Rotation indicator state
+  const ROTATION_ANCHOR_OFFSET = 24; // keep in sync with Transformer prop
+  const [rotationIndicator, setRotationIndicator] = useState<{ visible: boolean; x: number; y: number; angle: number }>({
+    visible: false,
+    x: 0,
+    y: 0,
+    angle: 0,
+  });
+
+  const updateRotationIndicator = useCallback(() => {
+    if (!groupRef.current) return;
+    const node = groupRef.current;
+
+    // Compute position slightly beyond the rotation handle along the top-center normal
+    const localPoint = {
+      x: (size.width || 0) / 2,
+      y: -(ROTATION_ANCHOR_OFFSET + 18),
+    };
+
+    const absolute = node.getAbsoluteTransform().point(localPoint);
+    const parent = node.getParent();
+    // Convert absolute point back into parent's coordinate space for sibling rendering
+    const parentPoint = parent
+      ? parent.getAbsoluteTransform().copy().invert().point(absolute)
+      : absolute;
+
+    const rawAngle = node.rotation();
+    const normAngle = ((rawAngle % 360) + 360) % 360; // 0..360
+
+    setRotationIndicator({
+      visible: true,
+      x: parentPoint.x,
+      y: parentPoint.y,
+      angle: normAngle,
+    });
+  }, [size.width]);
 
   // Reduce noisy logging
     
@@ -143,6 +180,9 @@ export function EditableTextElement({
         transformerRef.current.nodes([groupRef.current]);
         transformerRef.current.getLayer()?.batchDraw();
       }
+
+      // Hide rotation indicator after finishing transform
+      setRotationIndicator(prev => ({ ...prev, visible: false }));
     }
   }, [onUpdate, size.width, size.height, id]);
 
@@ -236,6 +276,8 @@ export function EditableTextElement({
           if (transformerRef.current) {
             transformerRef.current.getLayer()?.batchDraw();
           }
+          // Update rotation indicator live
+          updateRotationIndicator();
         }}
         // Remove transform="" as it interferes with proper transform handling
         id={`text-group-${id}`}
@@ -298,7 +340,7 @@ export function EditableTextElement({
           rotateEnabled={true}
           rotationSnaps={[0, 90, 180, 270]}
           rotationSnapTolerance={5}
-          rotationAnchorOffset={24}
+          rotationAnchorOffset={ROTATION_ANCHOR_OFFSET}
           anchorSize={8}
           anchorStroke="#3B82F6"
           anchorFill="#ffffff"
@@ -307,6 +349,27 @@ export function EditableTextElement({
           keepRatio={false}
           flipEnabled={false}
         />
+      )}
+
+      {/* Rotation angle indicator */}
+      {rotationIndicator.visible && isSelected && !isEditing && (
+        <Label x={rotationIndicator.x} y={rotationIndicator.y} listening={false}>
+          <Tag
+            fill="#111827"
+            stroke="#3B82F6"
+            strokeWidth={1}
+            cornerRadius={4}
+            shadowColor="rgba(0,0,0,0.2)"
+            shadowBlur={4}
+            shadowOffset={{ x: 0, y: 2 }}
+          />
+          <Text
+            text={`${rotationIndicator.angle.toFixed(1)}°`}
+            fill="#ffffff"
+            fontSize={12}
+            padding={6}
+          />
+        </Label>
       )}
     </React.Fragment>
   );
