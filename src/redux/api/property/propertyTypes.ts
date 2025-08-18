@@ -1,3 +1,5 @@
+import type { string } from "zod";
+
 export interface CorePropertyType {
   propertyID: string; // uuid, rangeKey, required
   userID: string; // hashKey, required
@@ -45,18 +47,20 @@ export interface AdditionalInfo {
 }
 
 export interface Interior {
-  appliances?: string;
+  appliances?: string[];
   basement?: string;
-  flooring?: string;
+  flooring?: string[];
 }
 
 export interface UtilityDetails {
-  cooling?: string;
-  heating?: string;
-  heatingFuel?: string;
+  cooling?: string[];
+  heating?: string[];
+  heatingFuel?: string[];
 }
 
 export interface Others {
-  indoorFeatures?: string;
-  exteriorMaterial?: string;
+  indoorFeatures?: string[];
+  exteriorMaterial?: string[];
+  roofAge?: string;
+  foundation?: string;
 }

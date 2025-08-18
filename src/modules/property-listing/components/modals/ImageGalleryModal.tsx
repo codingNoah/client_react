@@ -43,6 +43,23 @@ type Props = {
 
 type GalleryItem = { id: string; src: string };
 
+// Detect if the primary pointer is coarse (touch) so we can adapt UI (no hover)
+function useIsCoarsePointer() {
+  const [isCoarse, setIsCoarse] = React.useState<boolean>(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(hover: none), (pointer: coarse)").matches
+      : false,
+  );
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(hover: none), (pointer: coarse)");
+    const handler = (e: MediaQueryListEvent) => setIsCoarse(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
+  return isCoarse;
+}
+
 const genId = () => Math.random().toString(36).slice(2, 11);
 
 // Sortable Thumbnail component
@@ -53,7 +70,20 @@ const SortableThumb: React.FC<{
   onPin: (e: React.MouseEvent, index: number) => void;
   onDelete: (e: React.MouseEvent, index: number) => void;
   onEdit: (e: React.MouseEvent, index: number) => void;
-}> = ({ id, index, src, onPin, onDelete, onEdit }) => {
+  isActive: boolean;
+  setActive: (id: string | null) => void;
+  alwaysShowActions: boolean;
+}> = ({
+  id,
+  index,
+  src,
+  onPin,
+  onDelete,
+  onEdit,
+  isActive,
+  setActive,
+  alwaysShowActions,
+}) => {
   const {
     setNodeRef,
     attributes,
@@ -77,6 +107,13 @@ const SortableThumb: React.FC<{
         isCover ? "border-primary ring-primary/30 ring-2" : "border-transparent"
       } focus:outline-none`}
       style={style}
+      onClick={(e) => {
+        // Toggle active state on tap/click (esp. for touch devices)
+        e.stopPropagation();
+        setActive(isActive ? null : id);
+      }}
+      aria-pressed={isActive}
+      aria-label={`Image ${index + 1}${isCover ? " (cover)" : ""}`}
     >
       <img
         src={src}
@@ -88,7 +125,13 @@ const SortableThumb: React.FC<{
           <Check className="h-3.5 w-3.5" />
         </div>
       )}
-      <div className="pointer-events-none absolute inset-0 opacity-0 transition group-hover:opacity-100">
+      <div
+        className={`pointer-events-none absolute inset-0 transition ${
+          alwaysShowActions || isActive
+            ? "opacity-100"
+            : "opacity-0 group-hover:opacity-100"
+        }`}
+      >
         <Button
           variant="ghost"
           size="icon"
@@ -162,9 +205,30 @@ export default function ImageGalleryModal({ open, onOpenChange }: Props) {
   );
 
   const [items, setItems] = React.useState<GalleryItem[]>(() => initialImages);
+  const [activeId, setActiveId] = React.useState<string | null>(null);
   const [isDragOverDialog, setIsDragOverDialog] = React.useState(false);
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
   const dialogRef = React.useRef<HTMLDivElement | null>(null);
+  const isCoarse = useIsCoarsePointer();
+
+  // Close active overlay when clicking outside thumbnails
+  React.useEffect(() => {
+    if (!open) return;
+    const handler = (e: MouseEvent) => {
+      if (!dialogRef.current) return;
+      if (e.target instanceof Node && dialogRef.current.contains(e.target)) {
+        // If click lands on a button inside a thumbnail keep it
+        const btn = (e.target as HTMLElement).closest(
+          "button[data-thumb-root]",
+        );
+        if (!btn) setActiveId(null);
+      } else {
+        setActiveId(null);
+      }
+    };
+    document.addEventListener("click", handler);
+    return () => document.removeEventListener("click", handler);
+  }, [open]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -408,6 +472,11 @@ export default function ImageGalleryModal({ open, onOpenChange }: Props) {
                         onPin={handlePin}
                         onDelete={handleDelete}
                         onEdit={handleEdit}
+                        isActive={activeId === it.id}
+                        setActive={setActiveId}
+                        alwaysShowActions={isCoarse && activeId === it.id}
+                        // mark root for outside click logic
+                        data-thumb-root
                       />
                     ))}
                   </div>

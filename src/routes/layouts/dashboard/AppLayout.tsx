@@ -9,6 +9,7 @@ import MinimizedChatsBar from "@/modules/messaging/components/MinimizedChatsBar"
 import { useGetUserCoreQuery } from "@/redux/api/user/userApi";
 import { setUser } from "@/redux/api/auth/userSlice";
 import { useAppDispatch } from "@/redux/hook";
+import { Loader2Icon } from "lucide-react";
 
 function AppLayout() {
   const { isLoggedIn } = useAuth();
@@ -21,8 +22,11 @@ function AppLayout() {
     }
   }, [isLoggedIn, navigate]);
 
-  const { data: userCore, isFetching: isFetchingUserCore } =
-    useGetUserCoreQuery();
+  const {
+    data: userCore,
+    isLoading: isLoadingUserCore,
+    isFetching: isFetchingUserCore,
+  } = useGetUserCoreQuery();
   useEffect(() => {
     console.log("User core data fetched:", userCore);
     console.log("setting user in useEffect");
@@ -31,7 +35,7 @@ function AppLayout() {
     }
   }, [userCore]);
 
-  if (isFetchingUserCore) {
+  if (isLoadingUserCore) {
     return (
       <div className="flex h-dvh w-full items-center justify-center">
         <div className="text-lg">Loading user</div>
@@ -44,6 +48,12 @@ function AppLayout() {
   // If the user is not logged in, redirect to the login page
   return (
     <div className="bg-background flex h-dvh w-full flex-col">
+      {isFetchingUserCore && (
+        <div className="slide-in-from-top absolute top-6 left-1/2 z-510">
+          {/* spinner on the top center of the screen to show syncing */}
+          <Loader2Icon className="text-primary size-10 animate-spin" />
+        </div>
+      )}
       <TopNavBar />
       <div className="flex flex-1 md:gap-4">
         <div className="rounded-2xl py-1 pl-1 md:py-4 md:pl-4">
