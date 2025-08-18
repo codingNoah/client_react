@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
 import type { PropertyComparisonHeaderProps } from "../../lib/propertyDetailType";
+import { ViewToggle } from "../property-detail-forms/components/ViewToggle";
 
 export function PropertyComparisonHeader({
   title = "Comparable Properties",
@@ -14,7 +15,12 @@ export function PropertyComparisonHeader({
   loading,
   page,
   totalPages,
-}: PropertyComparisonHeaderProps) {
+  view,
+  onViewChange,
+}: PropertyComparisonHeaderProps & {
+  view: "grid" | "list";
+  onViewChange: (view: "grid" | "list") => void;
+}) {
   const isRefreshing = refreshStatus === "running";
 
   return (
@@ -43,6 +49,7 @@ export function PropertyComparisonHeader({
           />
           {isRefreshing ? "Refreshing…" : "Refresh Comps"}
         </Button>
+       
 
         {/* Pagination */}
         <div className="flex items-center gap-2">
@@ -71,6 +78,8 @@ export function PropertyComparisonHeader({
             >
               <ChevronRight className="h-4 w-4" />
             </Button>
+             {/* View Toggle */}
+            <ViewToggle value={view} onChange={onViewChange} />
           </div>
         </div>
       </div>

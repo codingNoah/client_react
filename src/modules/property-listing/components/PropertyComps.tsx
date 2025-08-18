@@ -15,6 +15,10 @@ import { TABS, MOCK_COMPS } from "../lib/propertyDetailData";
 import { PropertyComparisonHeader } from "./comps/CompHeader";
 import { PropertyCard } from "./comps/PropertyCard";
 import { SubjectPropertyCard } from "./comps/SubjectPropertyCard";
+import PropertyRow from "./comps/PropertyRow";
+import CompTableHeader from "./comps/CompTableHeader";
+import ZipCodeStats from "./comps/ZipCodeInfo";
+import SubjectPropertyRow from "./comps/SubjectPropertyRow";
 
 const api = {
   fetchSubjectBase: async (
@@ -98,7 +102,7 @@ const api = {
 /* =========================
    Component
 ========================= */
-const ITEMS_PER_PAGE_DEFAULT = 4;
+const ITEMS_PER_PAGE_DEFAULT = 10;
 const SUBJECT_ID = "subject-123"; // supply from store later
 
 const PropertyComps: React.FC = () => {
@@ -106,6 +110,7 @@ const PropertyComps: React.FC = () => {
   const [activeTab, setActiveTab] = React.useState<TabKey>("SoldComps");
   const [currentPage, setCurrentPage] = React.useState<number>(1);
   const [itemsPerPage] = React.useState<number>(ITEMS_PER_PAGE_DEFAULT);
+  const [view, setView] = React.useState<"grid" | "list">("grid");
 
   const [subjectProperty, setSubjectProperty] =
     React.useState<ExtendedComp | null>(null);
@@ -243,12 +248,17 @@ const PropertyComps: React.FC = () => {
     if (tab === activeTab) return;
     setActiveTab(tab);
     setCurrentPage(1);
+    // View state is now preserved when switching tabs
     // Optional: preload/peek status from backend here if you expose an endpoint
   };
 
   const handlePageChange = (nextPage: number) => {
     if (nextPage < 1) return;
     setCurrentPage(nextPage);
+  };
+
+  const handleViewChange = (newView: "grid" | "list") => {
+    setView(newView);
   };
 
   const handleRefreshComps = async () => {
@@ -262,7 +272,10 @@ const PropertyComps: React.FC = () => {
   };
 
   // Header/Controls (Refresh + Pagination + "Showing" text) props
-  const headerProps: PropertyComparisonHeaderProps = {
+  const headerProps: PropertyComparisonHeaderProps & {
+    view: "grid" | "list";
+    onViewChange: (view: "grid" | "list") => void;
+  } = {
     activeTab,
     onRefresh: handleRefreshComps,
     refreshStatus: compStatuses[activeTab] as RefreshStatus,
@@ -279,10 +292,12 @@ const PropertyComps: React.FC = () => {
         ? `Showing ${startIndex}–${endIndex} of ${totalCount}`
         : "No comps",
     totalPages,
+    view,
+    onViewChange: handleViewChange,
   };
 
   /* ---------- Render ---------- */
-  const mainContent = (
+  const renderGridView = () => (
     <div className="flex h-full min-h-0 w-full gap-4 p-3">
       {/* Subject Property Card */}
       <div className="flex w-[350px] flex-shrink-0 items-start justify-center p-2">
@@ -323,6 +338,63 @@ const PropertyComps: React.FC = () => {
       </div>
     </div>
   );
+
+  const renderListView = () => (
+    <div className="flex h-full min-h-0 w-full flex-col p-3">
+      {/* Header: Refresh + showing text + pagination + view toggle */}
+      <PropertyComparisonHeader {...headerProps} />
+      <CompTableHeader />
+      {/* Content */}
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        {loading ? (
+          <div className="text-muted-foreground flex h-full w-full items-center justify-center text-sm">
+            Loading comps…
+          </div>
+        ) : error ? (
+          <div className="flex h-full w-full items-center justify-center text-sm text-red-600">
+            {error}
+          </div>
+        ) : comps.length === 0 ? (
+          <div className="text-muted-foreground flex h-full w-full items-center justify-center text-sm">
+            No comps
+          </div>
+        ) : (
+          <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
+            {/* Subject Property Row */}
+            {subjectProperty && (
+              <div>                
+                <SubjectPropertyRow property={subjectProperty} />
+              </div>
+            )}
+            {/* Zip Code Stats */}
+            <ZipCodeStats />
+            {/* Comps Rows */}
+            <div className="overflow-y-auto max-h-[560px]">              
+              <div className="space-y-2 rounded-xl border border-gray-200 overflow-hidden">
+                {comps.map((c, idx) => (
+                  <PropertyRow 
+                    key={`${c.address}-${idx}`} 
+                    property={c} 
+                    rank={idx}
+                    backgroundColor={{
+                      light: idx % 2 === 0 ? 'bg-gray-50' : 'bg-white',
+                      dark: idx % 2 === 0 ? 'bg-gray-800' : 'bg-gray-900'
+                    }}
+                    borderColor={{
+                      light: idx % 2 === 0 ? 'border-gray-200' : 'border-gray-300',
+                      dark: idx % 2 === 0 ? 'border-gray-700' : 'border-gray-600'
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  const mainContent = view === "grid" ? renderGridView() : renderListView();
 
   const tabsForNav = React.useMemo(
     () =>

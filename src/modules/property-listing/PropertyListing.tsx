@@ -149,7 +149,7 @@ export function PropertyListing({ propertyId }: { propertyId: string }) {
       </Card>
       <div className="underwriting-bottom-section">
         <Card className="p-4">
-          <div className="flex min-h-[90vh] w-full items-start justify-center">
+          <div className="flex w-full items-start justify-center">
             {(() => {
               const tabs = [
                 {
