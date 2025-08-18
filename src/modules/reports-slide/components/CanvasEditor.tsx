@@ -501,6 +501,7 @@ export function CanvasEditor({
                       onDelete={() => handleElementDelete(element.id)}
                       slideWidth={slideWidth}
                       slideHeight={slideHeight}
+                      onLiveBoundsChange={(r) => setOverrideRect(r)}
                     />
                   );
                 })}

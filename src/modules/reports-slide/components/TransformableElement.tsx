@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { Group, Rect, Text, Image as KonvaImage, Line, Circle, RegularPolygon, Transformer } from 'react-konva';
 import type { SlideElement } from '../types/slideTypes';
 
@@ -10,6 +10,7 @@ interface TransformableElementProps {
   onDelete: () => void;
   slideWidth: number;
   slideHeight: number;
+  onLiveBoundsChange?: (rect: { x: number; y: number; width: number; height: number }) => void;
 }
 
 export function TransformableElement({
@@ -17,9 +18,9 @@ export function TransformableElement({
   isSelected,
   onSelect,
   onUpdate,
-  onDelete,
   slideWidth,
   slideHeight,
+  onLiveBoundsChange,
 }: TransformableElementProps) {
   const elementRef = useRef<any>(null);
   const transformerRef = useRef<any>(null);
@@ -66,10 +67,14 @@ export function TransformableElement({
       node.scaleX(1);
       node.scaleY(1);
 
+      // Convert from node's anchor (which may be centered via offset) to top-left
+      const topLeftX = node.x() - (node.offsetX ? node.offsetX() : 0);
+      const topLeftY = node.y() - (node.offsetY ? node.offsetY() : 0);
+
       onUpdate({
         position: {
-          x: node.x(),
-          y: node.y(),
+          x: topLeftX,
+          y: topLeftY,
         },
         size: {
           width: Math.max(5, node.width() * scaleX),
@@ -77,18 +82,40 @@ export function TransformableElement({
         },
         rotation: normalizedRotation,
       });
+
+      // Emit live bounds for toolbar follow
+      try {
+        if (onLiveBoundsChange) {
+          const parent = node.getParent();
+          const rect = node.getClientRect({ relativeTo: parent });
+          onLiveBoundsChange({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
+        }
+      } catch (_) {}
     }
   };
 
   const handleDragEnd = () => {
     if (elementRef.current) {
       const node = elementRef.current;
+      const topLeftX = node.x() - (node.offsetX ? node.offsetX() : 0);
+      const topLeftY = node.y() - (node.offsetY ? node.offsetY() : 0);
       onUpdate({
         position: {
-          x: node.x(),
-          y: node.y(),
+          x: topLeftX,
+          y: topLeftY,
         },
       });
+    }
+  };
+
+  const handleDragMove = () => {
+    if (elementRef.current && onLiveBoundsChange) {
+      try {
+        const node = elementRef.current;
+        const parent = node.getParent();
+        const rect = node.getClientRect({ relativeTo: parent });
+        onLiveBoundsChange({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
+      } catch (_) {}
     }
   };
 
@@ -103,7 +130,9 @@ export function TransformableElement({
       onClick: onSelect,
       onTap: onSelect,
       onTransformEnd: handleTransform,
+      onTransform: handleDragMove,
       onDragEnd: handleDragEnd,
+      onDragMove: handleDragMove,
     };
 
     switch (element.type) {
