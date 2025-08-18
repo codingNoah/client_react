@@ -17,7 +17,9 @@ interface RaceDistributionProps {
 export const RaceDistribution: React.FC<RaceDistributionProps> = ({ data }) => {
   const { theme } = useTheme();
   const isDarkMode = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const isLargeScreen = useMediaQuery('(min-width: 1024px)');
   const isMediumScreen = useMediaQuery('(min-width: 768px)');
+  const isSmallScreen = useMediaQuery('(min-width: 480px)');
   
   const themeClasses = {
     text: isDarkMode ? 'text-gray-100' : 'text-[#121521]',
@@ -31,6 +33,46 @@ export const RaceDistribution: React.FC<RaceDistributionProps> = ({ data }) => {
     tableRowHover: isDarkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-50',
   };
 
+  // Responsive font sizing
+  const getFontSizes = () => {
+    if (isLargeScreen) {
+      return {
+        title: 'text-2xl',        // 24px
+        legend: 'text-sm',        // 14px
+        tableHeader: 'text-xs',   // 12px
+        tableCell: 'text-xs',     // 12px
+        legendDot: 'w-4 h-4'      // 16px
+      };
+    } else if (isMediumScreen) {
+      return {
+        title: 'text-xl',         // 20px
+        legend: 'text-sm',        // 14px
+        tableHeader: 'text-xs',   // 12px
+        tableCell: 'text-xs',     // 12px
+        legendDot: 'w-3 h-3'      // 12px
+      };
+    } else if (isSmallScreen) {
+      return {
+        title: 'text-lg',         // 18px
+        legend: 'text-xs',        // 12px
+        tableHeader: 'text-xs',   // 12px
+        tableCell: 'text-xs',     // 12px
+        legendDot: 'w-3 h-3'      // 12px
+      };
+    } else {
+      // Mobile: Very small screens
+      return {
+        title: 'text-base',       // 16px
+        legend: 'text-xs',        // 12px
+        tableHeader: 'text-xs',   // 12px
+        tableCell: 'text-xs',     // 12px
+        legendDot: 'w-2.5 h-2.5'  // 10px
+      };
+    }
+  };
+
+  const fontSizes = getFontSizes();
+
   const raceChartData = getRaceChartData(data, isDarkMode);
   const raceChartOptions = getRaceChartOptions(isDarkMode);
   const raceColors = getSortedRaceColors(isDarkMode);
@@ -43,10 +85,10 @@ export const RaceDistribution: React.FC<RaceDistributionProps> = ({ data }) => {
       {sortedRaceData.map((item, index) => (
         <div key={index} className="flex items-center gap-2">
           <div 
-            className="w-3 h-3 rounded-full" 
+            className={`${fontSizes.legendDot} rounded-full`}
             style={{ backgroundColor: raceColors[index % raceColors.length] }}
           ></div>
-          <span className={`text-sm ${themeClasses.textSecondary}`}>
+          <span className={`${fontSizes.legend} ${themeClasses.textSecondary}`}>
             {item.race}: {formatNumber(item.population)}
           </span>
         </div>
@@ -59,19 +101,19 @@ export const RaceDistribution: React.FC<RaceDistributionProps> = ({ data }) => {
       <table className="w-full border-collapse">
         <thead>
           <tr>
-            <th className={`text-left py-2 px-3 text-[11px] font-semibold ${themeClasses.textSecondary} border-b ${themeClasses.tableHeaderBorder} ${themeClasses.tableHeaderBg}`}>Race</th>
-            <th className={`text-left py-2 px-3 text-[11px] font-semibold ${themeClasses.textSecondary} border-b ${themeClasses.tableHeaderBorder} ${themeClasses.tableHeaderBg}`}>Percentage</th>
-            <th className={`text-left py-2 px-3 text-[11px] font-semibold ${themeClasses.textSecondary} border-b ${themeClasses.tableHeaderBorder} ${themeClasses.tableHeaderBg}`}>Population</th>
+            <th className={`text-left py-2 px-3 ${fontSizes.tableHeader} font-semibold ${themeClasses.textSecondary} border-b ${themeClasses.tableHeaderBorder} ${themeClasses.tableHeaderBg}`}>Race</th>
+            <th className={`text-left py-2 px-3 ${fontSizes.tableHeader} font-semibold ${themeClasses.textSecondary} border-b ${themeClasses.tableHeaderBorder} ${themeClasses.tableHeaderBg}`}>Percentage</th>
+            <th className={`text-left py-2 px-3 ${fontSizes.tableHeader} font-semibold ${themeClasses.textSecondary} border-b ${themeClasses.tableHeaderBorder} ${themeClasses.tableHeaderBg}`}>Population</th>
           </tr>
         </thead>
         <tbody id="raceTableBody">
           {sortedRaceData.map((item, index) => (
             <tr key={index} className={`${themeClasses.tableRowHover} ${index % 2 === 1 ? themeClasses.tableRowBg : ''}`}>
-              <td className={`py-2 px-3 text-[11px] ${themeClasses.textMuted} border-b ${themeClasses.tableRowBorder} text-start`}>{item.race}</td>
-              <td className={`py-2 px-3 text-[11px] ${themeClasses.textMuted} border-b ${themeClasses.tableRowBorder} text-start`}>
+              <td className={`py-2 px-3 ${fontSizes.tableCell} ${themeClasses.textMuted} border-b ${themeClasses.tableRowBorder} text-start`}>{item.race}</td>
+              <td className={`py-2 px-3 ${fontSizes.tableCell} ${themeClasses.textMuted} border-b ${themeClasses.tableRowBorder} text-start`}>
                 {item.percentage.toFixed(1)}%
               </td>
-              <td className={`py-2 px-3 text-[11px] ${themeClasses.textMuted} border-b ${themeClasses.tableRowBorder} text-start`}>
+              <td className={`py-2 px-3 ${fontSizes.tableCell} ${themeClasses.textMuted} border-b ${themeClasses.tableRowBorder} text-start`}>
                 {formatNumber(item.population)}
               </td>
             </tr>
@@ -83,19 +125,35 @@ export const RaceDistribution: React.FC<RaceDistributionProps> = ({ data }) => {
 
   // Responsive layout configuration
   const getLayoutClasses = () => {
-    if (isMediumScreen) {
-      // Medium screens and up: Original horizontal layout
+    if (isLargeScreen) {
+      // Large screens: 2-column grid layout with table taking maximum space
       return {
         container: "grid grid-cols-2 gap-4",
-        topRow: "col-span-2 flex items-center",
+        topRow: "col-span-1 grid grid-cols-2 gap-4",
         chartSection: "col-span-1",
-        tableSection: "col-span-2"
+        tableSection: "col-span-1"
       };
-    } else {
-      // Small screens: 2-row layout
+    } else if (isMediumScreen) {
+      // Medium screens: 2-column grid layout
+      return {
+        container: "grid grid-cols-1 gap-4",
+        topRow: "col-span-1 grid grid-cols-2 gap-4",
+        chartSection: "col-span-1",
+        tableSection: "col-span-1"
+      };
+    } else if (isSmallScreen) {
+      // Small screens: 2-row layout with 2 columns in first row
       return {
         container: "flex flex-col gap-4",
         topRow: "grid grid-cols-2 gap-4 items-start",
+        chartSection: "flex justify-center relative w-full",
+        tableSection: "w-full"
+      };
+    } else {
+      // Mobile: Single column layout
+      return {
+        container: "flex flex-col gap-4",
+        topRow: "flex flex-col gap-4 items-center",
         chartSection: "flex justify-center relative w-full",
         tableSection: "w-full"
       };
@@ -106,10 +164,10 @@ export const RaceDistribution: React.FC<RaceDistributionProps> = ({ data }) => {
 
   return (
     <div id="raceContent" className={layout.container}>
-      {/* Top Row: Legend + Chart (2 columns on small screens, horizontal on medium+) */}
+      {/* Left Column: Legend + Chart (1 column on large screens, spans 2 on medium, responsive on small) */}
       <div className={layout.topRow}>
-        <div className="flex flex-col self-start gap-4">
-          <h2 className={`text-xl font-medium ${themeClasses.text} text-start`}>Population by Race</h2>
+        <div className="flex flex-col col-span-1 self-start gap-4">
+          <h2 className={`${fontSizes.title} font-medium ${themeClasses.text} text-start`}>Population by Race</h2>
           {renderRaceLegend()}
         </div>
         <div className={layout.chartSection}>
@@ -117,7 +175,7 @@ export const RaceDistribution: React.FC<RaceDistributionProps> = ({ data }) => {
         </div>
       </div>
       
-      {/* Bottom Row: Table (1 column on small screens, inline on medium+) */}
+      {/* Right Column: Table (spans 2 columns on large screens for maximum width) */}
       <div className={layout.tableSection}>
         {renderRaceTable()}
       </div>
