@@ -347,7 +347,7 @@ const PropertyComps: React.FC = () => {
       {/* Content */}
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         {loading ? (
-          <div className="text-muted-foreground flex h-full w-full items-center justify-center text-sm">
+          <div className="text-muted-foreground flex h-full min-h-500 w-full items-center justify-center text-sm">
             Loading comps…
           </div>
         ) : error ? (
