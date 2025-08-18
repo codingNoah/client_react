@@ -317,6 +317,8 @@ export function EditableTextElement({
 
   const hasContent = Boolean(content && content.trim().length > 0);
   const shouldShowPlaceholder = !hasContent && !isEditing;
+  // Ensure a compact visual width for placeholder-only state by limiting text width usage
+  const effectiveTextWidth = Math.max(120, Math.min(size.width - 16, 360));
 
 
   // Function to get the correct Konva fontStyle value
@@ -454,7 +456,7 @@ export function EditableTextElement({
           ref={textRef}
           x={8}
           y={8}
-          width={size.width - 16}
+          width={effectiveTextWidth}
           height={size.height - 16}
           text={shouldShowPlaceholder ? 'Click to edit' : (content || '')}
           fontSize={style.fontSize || 14}

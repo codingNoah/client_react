@@ -219,15 +219,20 @@ export function CanvasEditor({
       const slideX = (mouseX - contentOffsetX) / (baseScale * zoom);
       const slideY = (mouseY - contentOffsetY) / (baseScale * zoom);
       
-      // Calculate text element size (90% of slide width)
-      const textWidth = slideWidth * 0.9;
+      // Calculate compact initial text width sized for the placeholder "Click to edit"
+      const placeholder = 'Click to edit';
+      const baseFontSize = 16; // same as initial style below
+      const estimatedCharWidth = baseFontSize * 0.6; // rough average glyph width
+      const estimatedPlaceholderWidth = placeholder.length * estimatedCharWidth + 32; // + padding
+      // Clamp to a compact range and cap relative to slide size
+      const textWidth = Math.max(180, Math.min(estimatedPlaceholderWidth, Math.min(360, slideWidth * 0.25)));
       
       // Create a new text element with placeholder text at the clicked position
       const newTextElement: SlideElementType = {
         id: uuidv4(),
         type: 'text',
         position: { x: slideX, y: slideY },
-        size: { width: textWidth, height: 50 },
+        size: { width: textWidth, height: 44 },
         rotation: 0,
         zIndex: (slide?.elements.length || 0) + 1, // Use proper z-index
         locked: false,
