@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 
 export function PropertyListingSkeleton() {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-dvh bg-gray-50">
       {/* Header */}
       <div className="border-b bg-white px-4 py-3">
         <div className="mx-auto flex max-w-7xl items-center justify-between">
