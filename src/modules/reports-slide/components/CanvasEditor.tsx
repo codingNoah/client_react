@@ -134,6 +134,7 @@ export function CanvasEditor({
     slideHeight,
     baseScale,
     zoom,
+    alwaysAbove: true,
   });
 
   useEffect(() => {

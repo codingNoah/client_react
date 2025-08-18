@@ -10,6 +10,7 @@ interface UseElementToolbarPositionArgs {
   slideHeight: number;
   baseScale: number;
   zoom: number;
+  alwaysAbove?: boolean;
 }
 
 export function useElementToolbarPosition({
@@ -22,6 +23,7 @@ export function useElementToolbarPosition({
   slideHeight,
   baseScale,
   zoom,
+  alwaysAbove = true,
 }: UseElementToolbarPositionArgs) {
   const [position, setPosition] = useState<{ left: number; top: number }>({ left: -9999, top: -9999 });
 
@@ -57,13 +59,15 @@ export function useElementToolbarPosition({
       const localX = screenX - containerRect.left;
       const localY = screenY - containerRect.top;
 
-      // Prefer above, give extra clearance for rotation handle
+      // Prefer above, give extra clearance for rotation handle. If alwaysAbove is false, allow flip below.
       const offset = 12; // small gap from element edge
       const rotationClearance = 50; // room for rotation handle + margin
       const toolbarEstimatedHeight = 44;
       let top = localY - (toolbarEstimatedHeight + offset + rotationClearance);
-      if (top < 8) {
+      if (!alwaysAbove && top < 8) {
         top = localY + offset; // fallback below
+      } else {
+        top = Math.max(8, top);
       }
       const left = Math.min(containerSize.width - 8, Math.max(8, localX));
 
