@@ -93,7 +93,7 @@ export default function PropertyListingInitialPage() {
   }, [address, isValidAddress, dealType, creativeType, executeCreateProperty]);
 
   return (
-    <Card className="h-full flex-1 p-6">
+    <Card className="h-fit flex-1 p-6">
       {/* Top header row */}
 
       {/* Main grid */}

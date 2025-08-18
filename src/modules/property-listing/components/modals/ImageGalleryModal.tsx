@@ -248,7 +248,7 @@ export default function ImageGalleryModal({ open, onOpenChange }: Props) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         ref={dialogRef}
-        className={`flex max-h-screen w-full max-w-[1100px] flex-col overflow-hidden p-0 transition-shadow md:min-w-[90vw] lg:min-w-[60vw] ${dialogGlow}`}
+        className={`flex max-h-dvh w-full max-w-[1100px] flex-col overflow-hidden p-0 transition-shadow md:min-w-[90vw] lg:min-w-[60vw] ${dialogGlow}`}
         onDragOver={handleDialogDragOver}
         onDragLeave={handleDialogDragLeave}
         onDrop={handleDialogDrop}

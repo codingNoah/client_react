@@ -1,5 +1,5 @@
 import { useIsMobile } from "@/hooks/use-mobile";
-import  { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import TabNavigation from "@/components/shared/TabNavigation";
 import MessageList from "./MessageList";
 import ArrowExpand from "@/assets/images/arrow-expand.svg?react";
@@ -22,7 +22,6 @@ import {
 import StartThreadTypePopover from "./StartThreadTypePopover";
 import { mapChatSummaryToThread } from "@/lib/utils";
 import { useChatSummaries } from "@/hooks/useMessaging";
-
 
 interface MessagePopupProps {
   onClose?: () => void;
@@ -59,7 +58,6 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
     }
   };
 
- 
   const [activeTab, setActiveTab] = useState<"general" | "property">("general");
   const handleThreadClick = (thread: Thread) => {
     if (isMobile) {
@@ -190,7 +188,7 @@ export const InboxPanel: React.FC<MessagePopupProps> = () => {
         }`}
         style={{
           maxWidth: isMobile ? "100vw" : "25rem",
-          maxHeight: isMobile ? "100vh" : "53.3125rem",
+          maxHeight: isMobile ? "100dvh" : "53.3125rem",
         }}
       >
         <TabNavigation

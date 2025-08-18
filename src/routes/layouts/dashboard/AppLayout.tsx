@@ -33,7 +33,7 @@ function AppLayout() {
 
   if (isFetchingUserCore) {
     return (
-      <div className="flex h-screen w-full items-center justify-center">
+      <div className="flex h-dvh w-full items-center justify-center">
         <div className="text-lg">Loading user</div>
       </div>
     );
@@ -43,13 +43,13 @@ function AppLayout() {
 
   // If the user is not logged in, redirect to the login page
   return (
-    <div className="bg-background flex h-screen w-full flex-col">
+    <div className="bg-background flex h-dvh w-full flex-col">
       <TopNavBar />
       <div className="flex flex-1 md:gap-4">
         <div className="rounded-2xl py-1 pl-1 md:py-4 md:pl-4">
           <Sidebar />
         </div>
-        <div className="bg-background mt-4 mr-1 h-[calc(100vh-7rem)] flex-1 grow overflow-y-auto rounded-lg md:mr-4">
+        <div className="bg-background mt-4 mr-1 h-[calc(100dvh-5.2rem)] flex-1 grow overflow-y-auto rounded-lg md:mr-4 lg:h-[calc(100dvh-7rem)]">
           <Outlet />
         </div>
       </div>

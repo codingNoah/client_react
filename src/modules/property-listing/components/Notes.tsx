@@ -1,28 +1,33 @@
-import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Textarea } from "@/components/ui/textarea"
-import { Edit, Save, Expand, MoreVertical, Plus } from "lucide-react"
-import { useState } from "react"
-import { formatTime } from "@/lib/utils"
-import { useIsMobile } from "@/hooks/use-mobile"
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Edit, Save, Expand, MoreVertical, Plus } from "lucide-react";
+import { useState } from "react";
+import { formatTime } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface Note {
-  id: string
-  avatar: string
-  content: string
-  timestamp: number
-  author: string
+  id: string;
+  avatar: string;
+  content: string;
+  timestamp: number;
+  author: string;
 }
 
-const now = new Date()
-const nowMs = now.getTime()
-const hoursAgo = (h: number) => nowMs - h * 60 * 60 * 1000
-const daysAgo = (d: number) => nowMs - d * 24 * 60 * 60 * 1000
+const now = new Date();
+const nowMs = now.getTime();
+const hoursAgo = (h: number) => nowMs - h * 60 * 60 * 1000;
+const daysAgo = (d: number) => nowMs - d * 24 * 60 * 60 * 1000;
 const daysSinceWeekday = (weekdayIndex: number) => {
   // 0 = Sunday ... 6 = Saturday
-  const delta = (now.getDay() + 7 - weekdayIndex) % 7 || 7
-  return daysAgo(delta)
-}
+  const delta = (now.getDay() + 7 - weekdayIndex) % 7 || 7;
+  return daysAgo(delta);
+};
 
 const mockNotes: Note[] = [
   {
@@ -66,150 +71,168 @@ const mockNotes: Note[] = [
   {
     id: "6",
     avatar: "https://randomuser.me/api/portraits/women/36.jpg",
-    content: "The property appears to be in fair condition, with solid structure and decent curb appeal.",
+    content:
+      "The property appears to be in fair condition, with solid structure and decent curb appeal.",
     timestamp: new Date("7/12/2025").getTime(),
     author: "test_user",
   },
   {
     id: "7",
     avatar: "https://randomuser.me/api/portraits/men/41.jpg",
-    content: "exterior needs some attention to improve curb appeal and marketability.",
+    content:
+      "exterior needs some attention to improve curb appeal and marketability.",
     timestamp: new Date("6/21/2025").getTime(),
     author: "other_user",
   },
-]
+];
 
 // timestamps are numeric now (ms since epoch)
 
 interface NotesProps {
-  mode?: "inline" | "modal"
-  open?: boolean
-  onOpenChange?: (open: boolean) => void
+  mode?: "inline" | "modal";
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProps) {
-  const [editingNoteId, setEditingNoteId] = useState<string | null>(null)
-  const [editContent, setEditContent] = useState("")
-  const [isModalOpen, setIsModalOpen] = useState(false)
-  const [pendingNewId, setPendingNewId] = useState<string | null>(null)
+export function Notes({
+  mode = "inline",
+  open = false,
+  onOpenChange,
+}: NotesProps) {
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [editContent, setEditContent] = useState("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [pendingNewId, setPendingNewId] = useState<string | null>(null);
   const [notes, setNotes] = useState(() =>
     [...mockNotes].sort((a, b) => b.timestamp - a.timestamp),
-  )
+  );
 
-  const isMobile = useIsMobile()
-
-
+  const isMobile = useIsMobile();
 
   const startEditing = (noteId: string, content: string) => {
-    setEditingNoteId(noteId)
-    setEditContent(content)
-  }
+    setEditingNoteId(noteId);
+    setEditContent(content);
+  };
 
   const saveNote = (noteId: string) => {
     setNotes((prevNotes) => {
       const updatedNotes = prevNotes.map((note) =>
-        note.id === noteId ? { ...note, content: editContent, timestamp: Date.now() } : note,
-      )
-      return updatedNotes.sort((a, b) => b.timestamp - a.timestamp)
-    })
-    setEditingNoteId(null)
-    setEditContent("")
-    if (pendingNewId === noteId) setPendingNewId(null)
-  }
+        note.id === noteId
+          ? { ...note, content: editContent, timestamp: Date.now() }
+          : note,
+      );
+      return updatedNotes.sort((a, b) => b.timestamp - a.timestamp);
+    });
+    setEditingNoteId(null);
+    setEditContent("");
+    if (pendingNewId === noteId) setPendingNewId(null);
+  };
 
   const cancelEditing = () => {
-    if (pendingNewId && editingNoteId === pendingNewId && editContent.trim() === "") {
-      setNotes((prev) => prev.filter((n) => n.id !== pendingNewId))
-      setPendingNewId(null)
+    if (
+      pendingNewId &&
+      editingNoteId === pendingNewId &&
+      editContent.trim() === ""
+    ) {
+      setNotes((prev) => prev.filter((n) => n.id !== pendingNewId));
+      setPendingNewId(null);
     }
-    setEditingNoteId(null)
-    setEditContent("")
-  }
+    setEditingNoteId(null);
+    setEditContent("");
+  };
 
   const handleModalToggle = (open: boolean) => {
-    setIsModalOpen(open)
-    onOpenChange?.(open)
+    setIsModalOpen(open);
+    onOpenChange?.(open);
     if (!open && pendingNewId) {
-      const isEditingNew = editingNoteId === pendingNewId
-      const typed = editContent.trim()
+      const isEditingNew = editingNoteId === pendingNewId;
+      const typed = editContent.trim();
       setNotes((prev) => {
-        const pending = prev.find((n) => n.id === pendingNewId)
-        if (pending && pending.content.trim() === "" && (!isEditingNew || typed === "")) {
-          return prev.filter((n) => n.id !== pendingNewId)
+        const pending = prev.find((n) => n.id === pendingNewId);
+        if (
+          pending &&
+          pending.content.trim() === "" &&
+          (!isEditingNew || typed === "")
+        ) {
+          return prev.filter((n) => n.id !== pendingNewId);
         }
-        return prev
-      })
-      setPendingNewId(null)
-      setEditingNoteId(null)
-      setEditContent("")
+        return prev;
+      });
+      setPendingNewId(null);
+      setEditingNoteId(null);
+      setEditContent("");
     }
-  }
+  };
 
   const addNewNote = () => {
-    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const newNote: Note = {
       id,
       avatar: "https://randomuser.me/api/portraits/men/32.jpg",
       content: "",
       timestamp: Date.now(),
       author: "test_user",
-    }
-    setNotes((prev) => [newNote, ...prev])
-    setEditingNoteId(id)
-    setEditContent("")
-    setPendingNewId(id)
-    handleModalToggle(true)
-  }
+    };
+    setNotes((prev) => [newNote, ...prev]);
+    setEditingNoteId(id);
+    setEditContent("");
+    setPendingNewId(id);
+    handleModalToggle(true);
+  };
 
   const renderNotesList = (isModal = false) => {
-    const displayedNotes = isModal ? notes : notes.slice(0, 3)
+    const displayedNotes = isModal ? notes : notes.slice(0, 3);
 
     return (
       <div className="space-y-0">
         {displayedNotes.map((note, index) => (
           <div key={note.id}>
-            <div className="flex items-start gap-3 py-2 relative">
+            <div className="relative flex items-start gap-3 py-2">
               {/* Avatar */}
               <div className="flex-shrink-0">
                 <img
                   src={note.avatar || "/placeholder.svg"}
                   alt="User avatar"
-                  className="w-8 h-8 rounded-full object-cover"
+                  className="h-8 w-8 rounded-full object-cover"
                 />
               </div>
 
               {/* Content */}
-              <div className="flex-1 min-w-0">
+              <div className="min-w-0 flex-1">
                 {editingNoteId === note.id ? (
                   <Textarea
                     value={editContent}
                     onChange={(e) => setEditContent(e.target.value)}
-                    className="text-gray-700 text-sm leading-relaxed bg-[#F0F7C399] border-gray-300 resize-none min-h-[60px]"
+                    className="min-h-[60px] resize-none border-gray-300 bg-[#F0F7C399] text-sm leading-relaxed text-gray-700"
                     onKeyDown={(e) => {
                       if (e.key === "Escape") {
-                        cancelEditing()
+                        cancelEditing();
                       }
                     }}
                   />
                 ) : (
-                  <p className="text-gray-700 text-sm leading-relaxed">{note.content}</p>
+                  <p className="text-sm leading-relaxed text-gray-700">
+                    {note.content}
+                  </p>
                 )}
               </div>
 
               {/* Timestamp and Edit Button */}
-              <div className="flex-shrink-0 flex items-start gap-2">
-                <span className="text-xs text-gray-500 font-medium">{formatTime(note.timestamp)}</span>
+              <div className="flex flex-shrink-0 items-start gap-2">
+                <span className="text-xs font-medium text-gray-500">
+                  {formatTime(note.timestamp)}
+                </span>
 
                 {note.author === "test_user" && (
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="p-1 h-6 w-6 hover:bg-gray-200"
+                    className="h-6 w-6 p-1 hover:bg-gray-200"
                     onClick={() => {
                       if (editingNoteId === note.id) {
-                        saveNote(note.id)
+                        saveNote(note.id);
                       } else {
-                        startEditing(note.id, note.content)
+                        startEditing(note.id, note.content);
                       }
                     }}
                   >
@@ -224,26 +247,40 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
             </div>
 
             {/* Divider - don't show after last item */}
-            {index < displayedNotes.length - 1 && <div className="border-b border-gray-300" />}
+            {index < displayedNotes.length - 1 && (
+              <div className="border-b border-gray-300" />
+            )}
           </div>
         ))}
       </div>
-    )
-  }
+    );
+  };
 
   return (
     <>
       {/* Inline Notes - Always visible */}
-      <div className="w-full h-full bg-[#F0F7C399] rounded-[1.25rem]">
+      <div className="h-full w-full rounded-[1.25rem] bg-[#F0F7C399]">
         {/* Header */}
-        <div className="mx-4 mt-4 pb-2 border-b border-gray-200">
+        <div className="mx-4 mt-4 border-b border-gray-200 pb-2">
           <div className="flex items-center justify-between">
-            <h2 className="text-[1.25rem] font-semibold text-gray-800">Notes</h2>
+            <h2 className="text-[1.25rem] font-semibold text-gray-800">
+              Notes
+            </h2>
             <div className="flex items-center">
-              <Button variant="ghost" size="sm" className="p-1" onClick={() => handleModalToggle(true)}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="p-1"
+                onClick={() => handleModalToggle(true)}
+              >
                 <Expand className="h-5 w-5 text-gray-600" />
               </Button>
-              <Button variant="ghost" size="sm" className="p-1" onClick={addNewNote}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="p-1"
+                onClick={addNewNote}
+              >
                 <Plus className="h-5 w-5 text-gray-600" />
               </Button>
               <Button variant="ghost" size="sm" className="p-1">
@@ -254,11 +291,11 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
         </div>
 
         {/* Notes List */}
-        <div className="px-4 py-2 overflow-y-auto">
+        <div className="overflow-y-auto px-4 py-2">
           {renderNotesList(false)}
 
           {notes.length > 3 && (
-            <div className="text-center pt-4 border-t border-gray-300">
+            <div className="border-t border-gray-300 pt-4 text-center">
               <Button
                 variant="ghost"
                 size="sm"
@@ -274,15 +311,20 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
 
       {/* Modal - Conditionally rendered on top */}
       {(mode === "modal" || open || isModalOpen) && (
-        <Dialog open={open || isModalOpen} onOpenChange={onOpenChange || handleModalToggle}>
+        <Dialog
+          open={open || isModalOpen}
+          onOpenChange={onOpenChange || handleModalToggle}
+        >
           <DialogContent
             showCloseButton={isMobile ? true : false}
-            className="w-full max-w-[100vw] max-h-[100vh] md:max-h-[84vh] md:max-w-[42vw] h-[100vh] md:h-[84vh] bg-white p-0 sm:p-4 dark:p-0 border-gray-200"
+            className="h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] border-gray-200 bg-white p-0 sm:p-4 md:h-[84vh] md:max-h-[84vh] md:max-w-[42vw] dark:p-0"
           >
-            <div className="wrapper bg-[#F0F7C399] rounded-[1rem] p-[1.25rem] h-full">
+            <div className="wrapper h-full rounded-[1rem] bg-[#F0F7C399] p-[1.25rem]">
               <DialogHeader className="border-b border-gray-200 pb-4">
                 <div className="flex items-center justify-between">
-                  <DialogTitle className="text-[1.25rem] font-semibold text-gray-800">Notes</DialogTitle>
+                  <DialogTitle className="text-[1.25rem] font-semibold text-gray-800">
+                    Notes
+                  </DialogTitle>
                   <div className="flex items-center gap-2">
                     <Button variant="ghost" size="sm" className="p-1">
                       <MoreVertical className="h-5 w-5 text-gray-600" />
@@ -291,11 +333,16 @@ export function Notes({ mode = "inline", open = false, onOpenChange }: NotesProp
                 </div>
               </DialogHeader>
 
-              <div className="px-0 py-4 h-[90vh] md:h-[65vh] overflow-y-auto" style={{ scrollbarWidth: "none"}}>{renderNotesList(true)}</div>
+              <div
+                className="h-[90vh] overflow-y-auto px-0 py-4 md:h-[65vh]"
+                style={{ scrollbarWidth: "none" }}
+              >
+                {renderNotesList(true)}
+              </div>
             </div>
           </DialogContent>
         </Dialog>
       )}
     </>
-  )
+  );
 }

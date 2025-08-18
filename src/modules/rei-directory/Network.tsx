@@ -7,7 +7,7 @@ export default function Network() {
     useGetMyConnectionsQuery();
 
   return (
-    <div className="flex h-[calc(100vh-7rem)] flex-col gap-4 overflow-y-auto">
+    <div className="flex h-[calc(100dvh-5.2rem)] flex-col gap-4 overflow-y-auto lg:h-[calc(100dvh-7rem)]">
       <ReiHeader />
 
       {isLoadingConnections ? (
