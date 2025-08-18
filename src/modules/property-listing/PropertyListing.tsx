@@ -29,7 +29,6 @@ import { Notes } from "@/modules/property-listing/components/Notes";
 import DemographicDashboard from "./components/DemographicDashboard";
 import { useGetPropertyCoreForEditQuery } from "@/redux/api/property/propertyApi";
 import { PropertyListingSkeleton } from "./components/propListingSkalaton";
-import { PropertyMemberPermission } from "./components/PropertyMemberPermission";
 // removed unsupported `inspector/promises` import for browser compatibility
 // Modals will be opened via ModalHost using context
 export function PropertyListing({ propertyId }: { propertyId: string }) {
@@ -143,7 +142,7 @@ export function PropertyListing({ propertyId }: { propertyId: string }) {
             </div>
           </div>
           <div className="property-detail-data flex-1">
-            <PropertyDetail />
+            <PropertyDetail propertyCore={propertyDataValue || undefined} />
           </div>
         </div>
       </Card>

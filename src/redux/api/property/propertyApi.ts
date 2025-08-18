@@ -1,4 +1,3 @@
-import type { TExpertiseSchema } from "@/lib/schema/experticeSchema";
 import { baseApi } from "@/redux/api/baseApi"; // 1. Import the central API
 import type { ApiResponse } from "../type";
 import type { CorePropertyType } from "./propertyTypes";
@@ -36,9 +35,26 @@ export const PropertyApi = baseApi.injectEndpoints({
         url: `/core-property/${id}`,
         method: "GET",
       }),
+      providesTags: (_, __, id) => [{ type: "Property", id: `CORE_${id}` }],
+    }),
+    propertyCoreUpdate: builder.mutation<
+      ApiResponse<CorePropertyType>,
+      { data: Partial<CorePropertyType>; id: string }
+    >({
+      query: (arg) => ({
+        url: `/core-property/${arg.id}`,
+        method: "PATCH",
+        body: arg.data,
+      }),
+      invalidatesTags: (_, __, arg) => [
+        { type: "Property", id: `CORE_${arg.id}` },
+      ],
     }),
   }),
 });
 
-export const { useCreatePropertyMutation, useGetPropertyCoreForEditQuery } =
-  PropertyApi;
+export const {
+  useCreatePropertyMutation,
+  useGetPropertyCoreForEditQuery,
+  usePropertyCoreUpdateMutation,
+} = PropertyApi;

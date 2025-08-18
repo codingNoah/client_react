@@ -1,15 +1,66 @@
 import { z } from "zod";
 
+/*
+  NOTE: This schema has been restructured to more closely follow the shape of CorePropertyType
+  while only including the fields the form currently cares about. This allows the form values
+  to be sent directly (as a Partial<CorePropertyType>) without an extra mapping layer.
+
+  Included top-level fields (subset of CorePropertyType):
+    propertyType, yearBuilt, bedrooms, bathrooms, propertySize, lotSize
+
+  Nested objects now mirror CorePropertyType:
+    propertyDetails: { apn, hoaDues, hoaDuesFrequency, legalDescription, subdivisionName, waterType, wasteType, electricSupply }
+    additionalInfo: {
+      interior: { appliances, basement, flooring },
+      utilityDetails: { cooling, heating, heatingFuel },
+      others: { indoorFeatures, exteriorMaterial, roofAge, foundation }
+    }
+*/
+
+const interiorSchema = z.object({
+  appliances: z.array(z.string()).optional(),
+  basement: z.string().optional(),
+  flooring: z.array(z.string()).optional(),
+});
+
+const utilityDetailsSchema = z.object({
+  cooling: z.array(z.string()).optional(),
+  heating: z.array(z.string()).optional(),
+  heatingFuel: z.array(z.string()).optional(),
+});
+
+const othersSchema = z.object({
+  indoorFeatures: z.array(z.string()).optional(),
+  exteriorMaterial: z.array(z.string()).optional(),
+  roofAge: z.string().optional(),
+  foundation: z.string().optional(),
+});
+
+const additionalInfoSchema = z.object({
+  interior: interiorSchema.optional(),
+  utilityDetails: utilityDetailsSchema.optional(),
+  others: othersSchema.optional(),
+});
+
+const propertyDetailsSchema = z.object({
+  apn: z
+    .string({ required_error: "APN is required." })
+    .min(1, "APN is required."),
+  hoaDuesFrequency: z.string().optional(),
+  hoaDues: z.number().optional(),
+  legalDescription: z.string().optional(),
+  subdivisionName: z.string().optional(),
+  waterType: z.enum(["municipal", "well"]).optional(),
+  wasteType: z.enum(["sewer", "septic"]).optional(),
+  electricSupply: z.enum(["yes", "no"]).optional(),
+});
+
 export const propertyListingSchema = z.object({
-  // --- Property Details ---
+  // Core / simple primitives the UI currently edits
   propertyType: z.string({ required_error: "Property type is required." }),
   yearBuilt: z.string({ required_error: "Year built is required." }),
-
   bedrooms: z.string({ required_error: "Number of bedrooms is required." }),
   bathrooms: z.string({ required_error: "Number of bathrooms is required." }),
-
-  apn: z.string().min(1, "APN is required."),
-
   propertySize: z
     .number({ required_error: "Property size is required." })
     .positive("Size must be a positive number."),
@@ -17,35 +68,9 @@ export const propertyListingSchema = z.object({
     .number({ required_error: "Lot size is required." })
     .nonnegative("Lot size cannot be negative."),
 
-  hoaDues: z.number().optional(), // The dollar amount
-  hoaDuesFrequency: z.string().optional(), // e.g., Monthly, Annually
-
-  legalDescription: z.string().optional(),
-  subdivisionName: z.string().optional(),
-
-  // --- Additional Informations ---
-
-  // Interior
-  appliances: z.array(z.string()).optional(),
-  basement: z.string().optional(),
-  flooring: z.array(z.string()).optional(),
-
-  // Utility Details
-  cooling: z.array(z.string()).optional(),
-  heating: z.array(z.string()).optional(),
-  heatingFuel: z.array(z.string()).optional(),
-
-  // Others
-  indoorFeatures: z.array(z.string()).optional(),
-  exteriorMaterial: z.array(z.string()).optional(),
-
-  wasteType: z.string().optional(),
-  waterType: z.string().optional(),
-  electricSupply: z.string().optional(),
-
-  // Newly added fields to match UI
-  roofAge: z.string().optional(),
-  foundation: z.string().optional(),
+  // Nested objects mirroring CorePropertyType
+  propertyDetails: propertyDetailsSchema,
+  additionalInfo: additionalInfoSchema,
 });
 
 /* =========================

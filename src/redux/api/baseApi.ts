@@ -101,6 +101,6 @@ export const baseApi = createApi({
   // Use the enhanced base query with re-authentication logic
   baseQuery: baseQueryWithReauth,
   // Define global tag types for caching and invalidation
-  tagTypes: ["User", "Post", "Auth"],
+  tagTypes: ["User", "Post", "Auth", "Property", "Message"],
   endpoints: () => ({}),
 });

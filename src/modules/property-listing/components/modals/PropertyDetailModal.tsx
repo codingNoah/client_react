@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/dialog";
 import { useEffect } from "react";
 import { PropertyDetail } from "../PropertyDetail";
+import { useGetPropertyCoreForEditQuery } from "@/redux/api/property/propertyApi";
 
 // Adjust this import to your actual slice/endpoint names
 // Example assumes you have an RTK Query endpoint like: getDocuments({ propertyId })
@@ -32,6 +33,10 @@ export default function PropertyDetailModal({
   //       void trigger({ propertyId: payload.propertyId }, true);
   //     }
   //   }, [open, payload.propertyId, trigger]);
+  const { data: propertyData } = useGetPropertyCoreForEditQuery(
+    payload.propertyId,
+  );
+  const propertyDataValue = propertyData?.data;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -63,7 +68,7 @@ export default function PropertyDetailModal({
             </pre>
           </div>
         )} */}
-        <PropertyDetail isModal />
+        <PropertyDetail isModal propertyCore={propertyDataValue || undefined} />
       </DialogContent>
     </Dialog>
   );
