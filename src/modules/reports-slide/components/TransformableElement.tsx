@@ -1,5 +1,5 @@
-import React, { useRef, useEffect, useState } from 'react';
-import { Group, Rect, Text, Image as KonvaImage, Line, Circle, RegularPolygon, Transformer } from 'react-konva';
+import { useRef, useEffect, useState, useCallback } from 'react';
+import { Group, Rect, Text, Image as KonvaImage, Line, Circle, RegularPolygon, Transformer, Label, Tag } from 'react-konva';
 import type { SlideElement } from '../types/slideTypes';
 
 interface TransformableElementProps {
@@ -10,6 +10,8 @@ interface TransformableElementProps {
   onDelete: () => void;
   slideWidth: number;
   slideHeight: number;
+  onLiveBoundsChange?: (rect: { x: number; y: number; width: number; height: number }) => void;
+  onSnapRect?: (id: string, rect: { x: number; y: number; width: number; height: number }, opts?: { resizing?: boolean }) => { x: number; y: number; width: number; height: number } | undefined;
 }
 
 export function TransformableElement({
@@ -17,13 +19,21 @@ export function TransformableElement({
   isSelected,
   onSelect,
   onUpdate,
-  onDelete,
   slideWidth,
   slideHeight,
+  onLiveBoundsChange,
+  onSnapRect,
 }: TransformableElementProps) {
   const elementRef = useRef<any>(null);
   const transformerRef = useRef<any>(null);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
+  const ROTATION_ANCHOR_OFFSET = 24;
+  const [rotationIndicator, setRotationIndicator] = useState<{ visible: boolean; x: number; y: number; angle: number }>({
+    visible: false,
+    x: 0,
+    y: 0,
+    angle: 0,
+  });
 
   useEffect(() => {
     if (isSelected && elementRef.current) {
@@ -66,31 +76,108 @@ export function TransformableElement({
       node.scaleX(1);
       node.scaleY(1);
 
-      onUpdate({
-        position: {
-          x: node.x(),
-          y: node.y(),
-        },
-        size: {
-          width: Math.max(5, node.width() * scaleX),
-          height: Math.max(5, node.height() * scaleY),
-        },
-        rotation: normalizedRotation,
-      });
+      // Convert from node's anchor (which may be centered via offset) to top-left
+      const topLeftX = node.x() - (node.offsetX ? node.offsetX() : 0);
+      const topLeftY = node.y() - (node.offsetY ? node.offsetY() : 0);
+
+      let next = {
+        x: topLeftX,
+        y: topLeftY,
+        width: Math.max(5, node.width() * scaleX),
+        height: Math.max(5, node.height() * scaleY),
+      };
+      if (onSnapRect) {
+        const snapped = onSnapRect(element.id, next, { resizing: true });
+        if (snapped) {
+          next = snapped as any;
+          // emit guides via live bounds change API
+          if (onLiveBoundsChange && (('guideX' in (snapped as any)) || ('guideY' in (snapped as any)))) {
+            try {
+              onLiveBoundsChange({ x: (snapped as any).x, y: (snapped as any).y, width: (snapped as any).width, height: (snapped as any).height });
+            } catch (_) {}
+          }
+        }
+      }
+      onUpdate({ position: { x: next.x, y: next.y }, size: { width: next.width, height: next.height }, rotation: normalizedRotation });
+
+      // Emit live bounds for toolbar follow
+      try {
+        if (onLiveBoundsChange) {
+          const parent = node.getParent();
+          const rect = node.getClientRect({ relativeTo: parent });
+          onLiveBoundsChange({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
+        }
+      } catch (_) {}
     }
   };
 
   const handleDragEnd = () => {
     if (elementRef.current) {
       const node = elementRef.current;
-      onUpdate({
-        position: {
-          x: node.x(),
-          y: node.y(),
-        },
-      });
+      const topLeftX = node.x() - (node.offsetX ? node.offsetX() : 0);
+      const topLeftY = node.y() - (node.offsetY ? node.offsetY() : 0);
+      let next = { x: topLeftX, y: topLeftY, width: element.size.width, height: element.size.height };
+      if (onSnapRect) {
+        const snapped = onSnapRect(element.id, next);
+        if (snapped) next = snapped as any;
+      }
+      onUpdate({ position: { x: next.x, y: next.y } });
     }
   };
+
+  const handleDragMove = () => {
+    if (elementRef.current) {
+      try {
+        const node = elementRef.current;
+        const topLeftX = node.x() - (node.offsetX ? node.offsetX() : 0);
+        const topLeftY = node.y() - (node.offsetY ? node.offsetY() : 0);
+        if (onSnapRect) {
+          onSnapRect(element.id, { x: topLeftX, y: topLeftY, width: element.size.width, height: element.size.height }, {});
+        }
+        if (onLiveBoundsChange) {
+          const parent = node.getParent();
+          const rect = node.getClientRect({ relativeTo: parent });
+          onLiveBoundsChange({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
+        }
+      } catch (_) {}
+    }
+  };
+
+  const handleTransforming = () => {
+    if (elementRef.current) {
+      try {
+        const node = elementRef.current;
+        const scaleX = node.scaleX();
+        const scaleY = node.scaleY();
+        const next = {
+          x: node.x() - (node.offsetX ? node.offsetX() : 0),
+          y: node.y() - (node.offsetY ? node.offsetY() : 0),
+          width: Math.max(5, node.width() * scaleX),
+          height: Math.max(5, node.height() * scaleY),
+        };
+        if (onSnapRect) {
+          onSnapRect(element.id, next, { resizing: true });
+        }
+        updateRotationIndicator();
+      } catch (_) {}
+    }
+  };
+
+  const updateRotationIndicator = useCallback(() => {
+    if (!elementRef.current) return;
+    const node = elementRef.current;
+    const width = element.size.width || 0;
+    const localPoint = {
+      x: width / 2,
+      y: -(ROTATION_ANCHOR_OFFSET + 18),
+    };
+    const absolute = node.getAbsoluteTransform().point(localPoint);
+    const parent = node.getParent();
+    const parentPoint = parent ? parent.getAbsoluteTransform().copy().invert().point(absolute) : absolute;
+    const rawAngle = node.rotation();
+    const normAngle = ((rawAngle % 360) + 360) % 360;
+    setRotationIndicator({ visible: true, x: parentPoint.x, y: parentPoint.y, angle: normAngle });
+  }, [element.size.width]);
 
   const renderElement = () => {
     const commonProps = {
@@ -103,7 +190,9 @@ export function TransformableElement({
       onClick: onSelect,
       onTap: onSelect,
       onTransformEnd: handleTransform,
+      onTransform: handleTransforming,
       onDragEnd: handleDragEnd,
+      onDragMove: handleDragMove,
     };
 
     switch (element.type) {
@@ -292,6 +381,22 @@ export function TransformableElement({
           centeredScaling
           rotationAnchorOffset={24}
         />
+      )}
+
+      {/* Rotation angle indicator */}
+      {rotationIndicator.visible && isSelected && (
+        <Label x={rotationIndicator.x} y={rotationIndicator.y} listening={false}>
+          <Tag
+            fill="#111827"
+            stroke="#3B82F6"
+            strokeWidth={1}
+            cornerRadius={4}
+            shadowColor="rgba(0,0,0,0.2)"
+            shadowBlur={4}
+            shadowOffset={{ x: 0, y: 2 }}
+          />
+          <Text text={`${rotationIndicator.angle.toFixed(1)}°`} fill="#ffffff" fontSize={12} padding={6} />
+        </Label>
       )}
     </Group>
   );

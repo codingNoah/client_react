@@ -28,6 +28,7 @@ interface EditableTextElementProps {
   slideWidth: number;
   slideHeight: number;
   onLiveBoundsChange?: (rect: { x: number; y: number; width: number; height: number }) => void;
+  onSnapRect?: (id: string, rect: { x: number; y: number; width: number; height: number }, opts?: { resizing?: boolean }) => { x: number; y: number; width: number; height: number } | undefined;
 }
 
 export function EditableTextElement({
@@ -47,6 +48,7 @@ export function EditableTextElement({
   slideWidth: _slideWidth,
   slideHeight: _slideHeight,
   onLiveBoundsChange,
+  onSnapRect,
 }: EditableTextElementProps) {
   const groupRef = useRef<any>(null);
   const transformerRef = useRef<any>(null);
@@ -153,6 +155,22 @@ export function EditableTextElement({
 
   // Remove the problematic font update effect that was breaking the resizer
 
+  // Ensure toolbar has correct bounds immediately on mount/selection/geometry changes
+  useEffect(() => {
+    if (!onLiveBoundsChange || !groupRef.current) return;
+    if (!isSelected) return;
+    const node = groupRef.current;
+    // Defer to next frame to ensure Konva layout/transformer attachment is complete
+    const id = requestAnimationFrame(() => {
+      try {
+        const parent = node.getParent();
+        const rect = node.getClientRect({ relativeTo: parent });
+        onLiveBoundsChange({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
+      } catch (_) {}
+    });
+    return () => cancelAnimationFrame(id);
+  }, [onLiveBoundsChange, isSelected, position.x, position.y, size.width, size.height, rotation]);
+
   // Ensure container fits rendered text after font/width/content changes (prevents clipping)
   useEffect(() => {
     if (!textRef.current || isEditing) return;
@@ -238,10 +256,18 @@ export function EditableTextElement({
         lastBoxRef.current = { w: newWidth, h: newHeight };
       }
 
+      // Snap proposed rect
+      let next = { x: currentX, y: currentY, width: newWidth, height: newHeight };
+      if (onSnapRect) {
+        try {
+          const snapped = onSnapRect(id, next, { resizing: true });
+          if (snapped) next = snapped as any;
+        } catch (_) {}
+      }
       // Update the element with new properties
       onUpdate({
-        position: { x: currentX, y: currentY },
-        size: { width: newWidth, height: newHeight },
+        position: { x: next.x, y: next.y },
+        size: { width: next.width, height: next.height },
         rotation: currentRotation,
         style: {
           ...style,
@@ -268,14 +294,14 @@ export function EditableTextElement({
   const handleDragEnd = useCallback(() => {
     if (groupRef.current && !isUpdatingRef.current) {
       const node = groupRef.current;
-      const newPosition = {
-        x: node.x(),
-        y: node.y(),
-      };
-      
-      onUpdate({
-        position: newPosition,
-      });
+      let next = { x: node.x(), y: node.y(), width: size.width, height: size.height };
+      if (onSnapRect) {
+        try {
+          const snapped = onSnapRect(id, next);
+          if (snapped) next = snapped as any;
+        } catch (_) {}
+      }
+      onUpdate({ position: { x: next.x, y: next.y } });
     }
     
     // Keep drag state for a short time to prevent click events
@@ -315,8 +341,27 @@ export function EditableTextElement({
     isDraggingRef.current = true;
   }, []);
 
+  const handleDragMove = useCallback(() => {
+    if (!groupRef.current) return;
+    try {
+      const node = groupRef.current;
+      // Trigger snapping during drag so guides show for text elements
+      if (onSnapRect) {
+        onSnapRect(id, { x: node.x(), y: node.y(), width: size.width, height: size.height }, {});
+      }
+      // Keep toolbar position in sync too
+      if (onLiveBoundsChange) {
+        const parent = node.getParent();
+        const rect = node.getClientRect({ relativeTo: parent });
+        onLiveBoundsChange({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
+      }
+    } catch (_) {}
+  }, [onSnapRect, id, size.width, size.height, onLiveBoundsChange]);
+
   const hasContent = Boolean(content && content.trim().length > 0);
   const shouldShowPlaceholder = !hasContent && !isEditing;
+  // Ensure a compact visual width for placeholder-only state by limiting text width usage
+  const effectiveTextWidth = Math.max(120, Math.min(size.width - 16, 360));
 
 
   // Function to get the correct Konva fontStyle value
@@ -404,6 +449,7 @@ export function EditableTextElement({
         rotation={rotation} // Use the rotation prop value
         draggable={isSelected && !isEditing}
         onDragStart={handleDragStart}
+        onDragMove={handleDragMove}
         onDragEnd={handleDragEnd}
         onTransformEnd={handleTransform}
         onTransform={() => {
@@ -421,13 +467,12 @@ export function EditableTextElement({
               onLiveBoundsChange({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
             }
           } catch (_) {}
-        }}
-        onDragMove={() => {
+          // Trigger snapping pass for guides during transform
           try {
-            if (onLiveBoundsChange && groupRef.current) {
-              const parent = groupRef.current.getParent();
-              const rect = groupRef.current.getClientRect({ relativeTo: parent });
-              onLiveBoundsChange({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
+            if (onSnapRect && groupRef.current) {
+              const node = groupRef.current;
+              const next = { x: node.x(), y: node.y(), width: size.width, height: size.height };
+              onSnapRect(id, next, { resizing: true });
             }
           } catch (_) {}
         }}
@@ -454,7 +499,7 @@ export function EditableTextElement({
           ref={textRef}
           x={8}
           y={8}
-          width={size.width - 16}
+          width={effectiveTextWidth}
           height={size.height - 16}
           text={shouldShowPlaceholder ? 'Click to edit' : (content || '')}
           fontSize={style.fontSize || 14}
