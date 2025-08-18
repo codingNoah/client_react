@@ -153,6 +153,22 @@ export function EditableTextElement({
 
   // Remove the problematic font update effect that was breaking the resizer
 
+  // Ensure toolbar has correct bounds immediately on mount/selection/geometry changes
+  useEffect(() => {
+    if (!onLiveBoundsChange || !groupRef.current) return;
+    if (!isSelected) return;
+    const node = groupRef.current;
+    // Defer to next frame to ensure Konva layout/transformer attachment is complete
+    const id = requestAnimationFrame(() => {
+      try {
+        const parent = node.getParent();
+        const rect = node.getClientRect({ relativeTo: parent });
+        onLiveBoundsChange({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
+      } catch (_) {}
+    });
+    return () => cancelAnimationFrame(id);
+  }, [onLiveBoundsChange, isSelected, position.x, position.y, size.width, size.height, rotation]);
+
   // Ensure container fits rendered text after font/width/content changes (prevents clipping)
   useEffect(() => {
     if (!textRef.current || isEditing) return;
