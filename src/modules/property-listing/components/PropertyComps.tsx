@@ -16,10 +16,6 @@ import { PropertyComparisonHeader } from "./comps/CompHeader";
 import { PropertyCard } from "./comps/PropertyCard";
 import { SubjectPropertyCard } from "./comps/SubjectPropertyCard";
 
-/* =========================
-   API Facade
-========================= */
-
 const api = {
   fetchSubjectBase: async (
     subjectId: string,
@@ -34,7 +30,7 @@ const api = {
       beds: 4,
       baths: 3,
       sqft: 2400,
-      lotSize: "0.30 acres",
+      lotSize: "0.30",
       yearBuilt: 2005,
       carSpaces: 2,
       status: "Active",

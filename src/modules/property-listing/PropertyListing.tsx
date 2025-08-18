@@ -26,7 +26,7 @@ import PropertyMemebers from "./components/PropertyMemebers";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PropertyComps from "./components/PropertyComps";
 import { Notes } from "@/modules/property-listing/components/Notes";
-import DemographicDashboard from "./components/DemographicDashboard";
+import { DemographicDashboard } from "./components/demographic";
 import { useGetPropertyCoreForEditQuery } from "@/redux/api/property/propertyApi";
 import { PropertyListingSkeleton } from "./components/propListingSkalaton";
 import { PropertyMemberPermission } from "./components/PropertyMemberPermission";
@@ -172,7 +172,7 @@ export function PropertyListing({ propertyId }: { propertyId: string }) {
                   value: "demographics",
                   label: "Demographics",
                   icon: <BarChart2 className="h-4 w-4" />,
-                  content: <DemographicDashboard />,
+                  content: <DemographicDashboard  />,
                 },
                 {
                   value: "crm",
