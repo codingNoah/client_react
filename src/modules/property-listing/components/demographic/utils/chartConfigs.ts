@@ -1,3 +1,4 @@
+import { color } from "framer-motion";
 import type { ColorPalette, DemographicData } from "../types/demographic.types";
 
 // Theme-aware color schemes
@@ -332,7 +333,8 @@ export const getPopulationTrendsOptions = (isDarkMode: boolean) => {
           padding: 20,
           color: themeColors.textPrimary,
           font: {
-            size: 12
+            size: 12,
+            color: themeColors.textPrimary
           },
           generateLabels: function (chart: any) {
             return chart.data.datasets.map((ds: any) => ({
