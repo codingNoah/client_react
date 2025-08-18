@@ -1,5 +1,6 @@
 import { PropertyListingModalProvider } from "@/modules/property-listing/context/PropertyModalContext";
 import { PropertyListing } from "@/modules/property-listing/PropertyListing";
+import { PropertyDataProvider } from "@/modules/property-listing/context/PropertyDataContext";
 import { useParams } from "react-router";
 
 export default function PropertyListingPage() {
@@ -8,8 +9,10 @@ export default function PropertyListingPage() {
     return <div className="error">Property ID is required</div>;
   }
   return (
-    <PropertyListingModalProvider>
-      <PropertyListing propertyId={propertyId} />
-    </PropertyListingModalProvider>
+    <PropertyDataProvider propertyId={propertyId}>
+      <PropertyListingModalProvider>
+        <PropertyListing propertyId={propertyId} />
+      </PropertyListingModalProvider>
+    </PropertyDataProvider>
   );
 }

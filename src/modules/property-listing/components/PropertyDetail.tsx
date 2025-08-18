@@ -44,14 +44,10 @@ import { ChevronDown } from "lucide-react";
 import type { CorePropertyType } from "@/redux/api/property/propertyTypes";
 import { usePropertyCoreUpdateMutation } from "@/redux/api/property/propertyApi";
 import { LoadingButton } from "@/components/shared/LoadingButton";
+import { usePropertyData } from "../context/usePropertyData";
 
-export function PropertyDetail({
-  isModal,
-  propertyCore,
-}: {
-  isModal?: boolean;
-  propertyCore?: CorePropertyType;
-}) {
+export function PropertyDetail({ isModal }: { isModal?: boolean }) {
+  const { data: propertyCore } = usePropertyData();
   const { openModal } = usePageModal();
   const [updateProperty, { isLoading }] = usePropertyCoreUpdateMutation();
   const form = useForm<PropertyListingFormValues>({

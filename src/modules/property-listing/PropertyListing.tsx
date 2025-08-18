@@ -27,18 +27,19 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PropertyComps from "./components/PropertyComps";
 import { Notes } from "@/modules/property-listing/components/Notes";
 import DemographicDashboard from "./components/DemographicDashboard";
-import { useGetPropertyCoreForEditQuery } from "@/redux/api/property/propertyApi";
+import { usePropertyData } from "@/modules/property-listing/context/usePropertyData";
 import { PropertyListingSkeleton } from "./components/propListingSkalaton";
 // removed unsupported `inspector/promises` import for browser compatibility
 // Modals will be opened via ModalHost using context
-export function PropertyListing({ propertyId }: { propertyId: string }) {
+export function PropertyListing({
+  propertyId: _propertyId,
+}: {
+  propertyId: string;
+}) {
   const { openModal: _openModal } = usePageModal();
-  const { data: propertyData, isLoading: isLoadingPropertyData } =
-    useGetPropertyCoreForEditQuery(propertyId);
-  const propertyDataValue = propertyData?.data;
-  if (isLoadingPropertyData) {
-    return <PropertyListingSkeleton />;
-  }
+  const { data: propertyDataValue, isLoading: isLoadingPropertyData } =
+    usePropertyData();
+  if (isLoadingPropertyData) return <PropertyListingSkeleton />;
   return (
     <div className="property-listing-page flex flex-col gap-4">
       <Card className="main-top-listing flex flex-col gap-4 border-none p-4 shadow-none lg:flex-row">
@@ -48,7 +49,7 @@ export function PropertyListing({ propertyId }: { propertyId: string }) {
               <div className="flex items-center gap-2">
                 <MapPin className="h-6 w-6 text-red-600" />
                 <span className="text-primary text-sm font-semibold">
-                  {propertyDataValue?.location}
+                  {propertyDataValue?.location ?? ""}
                 </span>
               </div>
               <div className="flex items-center gap-1">
@@ -142,7 +143,7 @@ export function PropertyListing({ propertyId }: { propertyId: string }) {
             </div>
           </div>
           <div className="property-detail-data flex-1">
-            <PropertyDetail propertyCore={propertyDataValue || undefined} />
+            <PropertyDetail />
           </div>
         </div>
       </Card>
