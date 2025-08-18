@@ -31,7 +31,7 @@ import PropertyMemebers from "./components/PropertyMemebers";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PropertyComps from "./components/PropertyComps";
 import { Notes } from "@/modules/property-listing/components/Notes";
-import DemographicDashboard from "./components/DemographicDashboard";
+import { DemographicDashboard } from "./components/demographic";
 // removed unsupported `inspector/promises` import for browser compatibility
 // Modals will be opened via ModalHost using context
 export function PropertyListing() {
