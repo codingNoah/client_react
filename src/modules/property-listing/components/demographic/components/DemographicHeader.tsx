@@ -120,7 +120,7 @@ export const DemographicHeader: React.FC<DemographicHeaderProps> = ({ data }) =>
       {/* Charts Grid - Responsive columns based on screen size */}
       <div className={`grid ${getGridCols()} gap-4 flex-1`}>
         {/* Median Home Value */}
-        <div className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl border-1 border-solid p-2 px-4 ${themeClasses.text} font-normal ${isLargeScreen ? 'min-w-[290px]' : 'w-full'}`}>
+        <div className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl border-1 border-solid p-2 ${themeClasses.text} font-normal ${isLargeScreen ? '' : 'w-full'}`}>
           <div className={`font-medium ${fontSizes.cardTitle} mb-2 ${themeClasses.text}`}>Median Home Value</div>
           <div className="flex items-center self-start gap-4 justify-around">
             <div className={`${fontSizes.cardValue} ${themeClasses.text}`} id="medianHomeValue">
@@ -140,7 +140,7 @@ export const DemographicHeader: React.FC<DemographicHeaderProps> = ({ data }) =>
         </div>
 
         {/* Median Rent */}
-        <div className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl border-1 border-solid p-2 px-4 ${themeClasses.text} font-normal ${isLargeScreen ? 'min-w-[290px]' : 'w-full'}`}>
+        <div className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl border-1 border-solid p-2 ${themeClasses.text} font-normal ${isLargeScreen ? '' : 'w-full'}`}>
           <div className={`font-medium ${fontSizes.cardTitle} mb-2 ${themeClasses.text}`}>Median Rent</div>
           <div className="flex items-center" style={{ gap: '16px', justifyContent: 'space-around' }}>
             <div className={`${fontSizes.cardValue} ${themeClasses.text}`} id="rentValue">
@@ -160,7 +160,7 @@ export const DemographicHeader: React.FC<DemographicHeaderProps> = ({ data }) =>
         </div>
 
         {/* Income Distribution */}
-        <div className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl border-1 border-solid p-2 px-4 ${themeClasses.text} font-normal ${isLargeScreen ? 'min-w-[290px]' : 'w-full'}`}>
+        <div className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl border-1 border-solid p-2 ${themeClasses.text} font-normal ${isLargeScreen ? '' : 'w-full'}`}>
           <div className={`font-medium ${fontSizes.cardTitle} mb-2 ${themeClasses.text}`}>Income Distribution</div>
           <div className="h-[132px] relative">
             <Bar data={incomeChartData} options={incomeChartOptions} />
@@ -168,7 +168,7 @@ export const DemographicHeader: React.FC<DemographicHeaderProps> = ({ data }) =>
         </div>
 
         {/* Unemployment Rate */}
-        <div className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl border-1 border-solid p-2 px-4 ${themeClasses.text} font-normal ${isLargeScreen ? 'min-w-[290px]' : 'w-full'}`}>
+        <div className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl border-1 border-solid p-2 ${themeClasses.text} font-normal ${isLargeScreen ? '' : 'w-full'}`}>
           <h3 className={`font-medium ${fontSizes.cardTitle} mb-2 ${themeClasses.text}`}>Unemployment Rate</h3>
           <div className={`relative ${getUnemploymentChartSize()} mx-auto`}>
             <Doughnut data={unemploymentGaugeData} options={unemploymentGaugeOptions} />

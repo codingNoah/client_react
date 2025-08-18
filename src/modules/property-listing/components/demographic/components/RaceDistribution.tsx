@@ -37,16 +37,16 @@ export const RaceDistribution: React.FC<RaceDistributionProps> = ({ data }) => {
   const getFontSizes = () => {
     if (isLargeScreen) {
       return {
-        title: 'text-2xl',        // 24px
-        legend: 'text-sm',        // 14px
+        title: 'text-lg',        // 24px
+        legend: 'text-xs',        // 12px
         tableHeader: 'text-xs',   // 12px
         tableCell: 'text-xs',     // 12px
-        legendDot: 'w-4 h-4'      // 16px
+        legendDot: 'w-2 h-2'      // 16px
       };
     } else if (isMediumScreen) {
       return {
-        title: 'text-xl',         // 20px
-        legend: 'text-sm',        // 14px
+        title: 'text-lg',         // 20px
+        legend: 'text-xs',        // 14px
         tableHeader: 'text-xs',   // 12px
         tableCell: 'text-xs',     // 12px
         legendDot: 'w-3 h-3'      // 12px
