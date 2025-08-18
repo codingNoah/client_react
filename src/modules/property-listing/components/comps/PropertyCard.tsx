@@ -128,7 +128,7 @@ export function PropertyCard({
     activeTab === "SoldComps"
       ? source === "legacy"
         ? isDarkMode ? "bg-green-900" : "bg-green-50"
-        : isDarkMode ? "bg-blue-900" : "bg-blue-50"
+        : isDarkMode ? "bg-blue-500" : "bg-blue-50"
       : isDarkMode ? "bg-gray-700" : "bg-white";
   const priceTagBorder =
     activeTab === "SoldComps"
