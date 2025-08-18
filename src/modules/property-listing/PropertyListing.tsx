@@ -172,7 +172,7 @@ export function PropertyListing({ propertyId }: { propertyId: string }) {
                   value: "demographics",
                   label: "Demographics",
                   icon: <BarChart2 className="h-4 w-4" />,
-                  content: <DemographicDashboard />,
+                  content: <DemographicDashboard  />,
                 },
                 {
                   value: "crm",

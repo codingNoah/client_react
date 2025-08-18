@@ -40,7 +40,7 @@ export const DemographicHeader: React.FC<DemographicHeaderProps> = ({ data }) =>
   const unemploymentGaugeOptions = getUnemploymentGaugeOptions(isDarkMode);
 
   return (
-    <header className={`flex p-4 items-stretch rounded-2xl gap-4 ${themeClasses.cardBg} ${themeClasses.border}`}>
+    <header className={`flex p-4 items-stretch rounded-2xl border-1 border-solid gap-4 ${themeClasses.cardBg} ${themeClasses.border}`}>
       <div className="flex flex-col justify-between">
         <div className="flex flex-col gap-8">
           <p className={`text-2xl font-medium ${themeClasses.text}`}>Demographic Overview</p>
@@ -50,7 +50,7 @@ export const DemographicHeader: React.FC<DemographicHeaderProps> = ({ data }) =>
         </div>
       </div>
 
-      <div className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl  px-4 ${themeClasses.text} font-normal min-w-[290px] flex-1`}>
+      <div className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl border-1 border-solid p-2 px-4 ${themeClasses.text} font-normal min-w-[290px] flex-1`}>
         <div className={`font-medium text-base mb-2 ${themeClasses.text}`}>Median Home Value</div>
         <div className="flex items-center self-start gap-4 justify-around">
           <div className={`text-l ${themeClasses.text}`} id="medianHomeValue">
@@ -69,7 +69,7 @@ export const DemographicHeader: React.FC<DemographicHeaderProps> = ({ data }) =>
         </div>
       </div>
 
-      <div className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl  px-4 ${themeClasses.text} font-normal min-w-[290px] flex-1`}>
+      <div className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl border-1 border-solid p-2 px-4 ${themeClasses.text} font-normal min-w-[290px] flex-1`}>
         <div className={`font-medium text-base mb-2 ${themeClasses.text}`}>Median Rent</div>
         <div className="flex items-center" style={{ gap: '16px', justifyContent: 'space-around' }}>
           <div className={`text-l ${themeClasses.text}`} id="rentValue">
@@ -88,14 +88,14 @@ export const DemographicHeader: React.FC<DemographicHeaderProps> = ({ data }) =>
         </div>
       </div>
 
-      <div className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl  px-4 ${themeClasses.text} font-normal min-w-[290px] flex-1`}>
+      <div className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl border-1 border-solid p-2 px-4 ${themeClasses.text} font-normal min-w-[290px] flex-1`}>
         <div className={`font-medium text-base mb-2 ${themeClasses.text}`}>Income Distribution</div>
         <div className="h-[132px] relative">
           <Bar data={incomeChartData} options={incomeChartOptions} />
         </div>
       </div>
 
-      <div className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl  px-4 ${themeClasses.text} font-normal min-w-[290px] flex-1`}>
+      <div className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl border-1 border-solid p-2 px-4 ${themeClasses.text} font-normal min-w-[290px] flex-1`}>
         <h3 className={`font-medium text-base mb-2 ${themeClasses.text}`}>Unemployment Rate</h3>
         <div className="relative w-[200px] h-[120px] mx-auto">
           <Doughnut data={unemploymentGaugeData} options={unemploymentGaugeOptions} />

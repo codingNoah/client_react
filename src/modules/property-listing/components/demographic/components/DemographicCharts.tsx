@@ -23,7 +23,7 @@ export const DemographicCharts: React.FC<DemographicChartsProps> = ({ data }) =>
   const populationTrendsOptions = getPopulationTrendsOptions(isDarkMode);
 
   return (
-    <section className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl p-4`}>
+    <section className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl border-1 border-solid p-4`}>
       <div className="flex items-center relative">
         <div className={`text-xl font-normal ${themeClasses.textSecondary}`}>Population:</div>
         <div className={`text-3xl font-semibold ${themeClasses.text} ml-2`} id="totalPopulation">

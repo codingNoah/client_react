@@ -19,9 +19,11 @@ export const useDemographicData = () => {
       setShowErrors(false);
 
       // Use the imported data directly
-      setData(demographicData);
-      setShowSkeletons(false);
-      setShowContent(true);
+      setTimeout(() => {
+        setData(demographicData);
+        setShowSkeletons(false);
+        setShowContent(true);
+      }, 190);
     } catch (error) {
       console.error('Error loading demographic data:', error);
       setShowErrors(true);

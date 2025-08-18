@@ -54,7 +54,7 @@ const DemographicDashboard: React.FC = () => {
   };
 
   if (!data) {
-    return <div>Loading...</div>;
+    return <div className={`${themeClasses.background} ${themeClasses.text} flex items-center justify-center h-full`}>Loading...</div>;
   }
 
   return (
@@ -85,7 +85,7 @@ const DemographicDashboard: React.FC = () => {
             <DemographicCharts data={data} />
 
             {/* Race Distribution Section */}
-            <section className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl p-4 relative`}>
+            <section className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl border-1 border-solid p-4 relative`}>
               {showSkeletons ? (
                 <RaceLoadingSkeleton />
               ) : showErrors ? (
@@ -100,7 +100,7 @@ const DemographicDashboard: React.FC = () => {
           </div>
 
           {/* Population by Age Section */}
-          <section className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl p-4 relative flex-grow`}>
+          <section className={`${themeClasses.border} ${themeClasses.cardBg} rounded-2xl border-1 border-solid p-4 relative flex-grow`}>
             <h2 className={`text-xl font-medium ${themeClasses.text} text-start`}>Population by Age</h2>
 
             {showSkeletons ? (

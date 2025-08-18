@@ -9,23 +9,23 @@ export const getThemeColors = (isDarkMode: boolean) => ({
   warning: isDarkMode ? '#FBBF24' : '#FBBC05',
   male: isDarkMode ? '#7DD3FC' : '#5dade2',
   female: isDarkMode ? '#F472B6' : '#e91e63',
-  
+
   // Chart backgrounds and fills
   chartBackground: isDarkMode ? '#1F2937' : '#FFFFFF',
   gridColor: isDarkMode ? '#374151' : '#ECEDF3',
   textPrimary: isDarkMode ? '#F9FAFB' : '#121521',
   textSecondary: isDarkMode ? '#D1D5DB' : '#6c757d',
   textMuted: isDarkMode ? '#9CA3AF' : '#2c3e50',
-  
+
   // Chart fills with opacity
   fillOpacity: isDarkMode ? '0.2' : '0.1',
-  
+
   // Neutral colors
   neutral: isDarkMode ? '#f0f0f0' : '#f0f0f0',
   neutralLight: isDarkMode ? '#374151' : '#e0e0e0',
-  
+
   // Palette for multiple data series
-  palette: isDarkMode 
+  palette: isDarkMode
     ? ['#60A5FA', '#F87171', '#4ADE80', '#FBBF24', '#A78BFA', '#22D3EE', '#FB923C']
     : ['#4285F4', '#EA4335', '#34A853', '#FBBC05', '#9C27B0', '#00BCD4', '#FF9800']
 });
@@ -46,7 +46,7 @@ export const getColors = (isDarkMode: boolean): ColorPalette => {
 
 export const getSortedRaceColors = (isDarkMode: boolean) => [
   isDarkMode ? "#3B82F6" : "#0088FF",
-  isDarkMode ? "#06B6D4" : "#00C3D0", 
+  isDarkMode ? "#06B6D4" : "#00C3D0",
   isDarkMode ? "#10B981" : "#34C759",
   isDarkMode ? "#8B5CF6" : "#6155F5",
   isDarkMode ? "#0891B2" : "#00C8B3",
@@ -105,8 +105,8 @@ export const getUnemploymentGaugeData = (data: DemographicData | null, isDarkMod
   return {
     datasets: [{
       data: data ? [data.economic_data.unemployment.rate, 12 - data.economic_data.unemployment.rate] : [0, 12],
-      backgroundColor: data && data.economic_data.unemployment.rate >= 8 ? colors.secondary : 
-                     data && data.economic_data.unemployment.rate >= 4 ? colors.warning : colors.success,
+      backgroundColor: data && data.economic_data.unemployment.rate >= 8 ? colors.secondary :
+        data && data.economic_data.unemployment.rate >= 4 ? colors.warning : colors.success,
       borderWidth: 0,
       cutout: '80%',
       circumference: 180,
@@ -260,7 +260,7 @@ export const getPopulationTrendsData = (data: DemographicData | null, isDarkMode
   const colors = getColors(isDarkMode);
   const themeColors = getThemeColors(isDarkMode);
   const fillOpacity = themeColors.fillOpacity;
-  
+
   return {
     labels: data ? data.population_trends.years : [],
     datasets: [
@@ -331,6 +331,9 @@ export const getPopulationTrendsOptions = (isDarkMode: boolean) => {
           usePointStyle: true,
           padding: 20,
           color: themeColors.textPrimary,
+          font: {
+            size: 12
+          },
           generateLabels: function (chart: any) {
             return chart.data.datasets.map((ds: any) => ({
               text: ds.label,
