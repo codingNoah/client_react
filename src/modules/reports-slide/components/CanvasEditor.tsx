@@ -520,18 +520,33 @@ export function CanvasEditor({
 
         {/* Element toolbar overlay */}
         {selectedElement && (
-          <div
-            className="pointer-events-none absolute z-[60] -translate-x-1/2"
-            style={{ left: `${toolbarPos.left}px`, top: `${toolbarPos.top}px` }}
-          >
-            <ElementToolbar
-              element={selectedElement}
-              onUpdate={(updates) => handleElementUpdate(selectedElement.id, updates as any)}
-              onDuplicate={() => onAddElement({ ...selectedElement, id: uuidv4(), position: { x: selectedElement.position.x + 20, y: selectedElement.position.y + 20 } } as any)}
-              onDelete={() => handleElementDelete(selectedElement.id)}
-              onLockToggle={() => handleElementUpdate(selectedElement.id, { locked: !selectedElement.locked })}
-            />
-          </div>
+          toolbarPos.isPortaled ? (
+            <div
+              className="pointer-events-none fixed z-[70] -translate-x-1/2"
+              style={{ left: `${toolbarPos.left}px`, top: `${toolbarPos.top}px` }}
+            >
+              <ElementToolbar
+                element={selectedElement}
+                onUpdate={(updates) => handleElementUpdate(selectedElement.id, updates as any)}
+                onDuplicate={() => onAddElement({ ...selectedElement, id: uuidv4(), position: { x: selectedElement.position.x + 20, y: selectedElement.position.y + 20 } } as any)}
+                onDelete={() => handleElementDelete(selectedElement.id)}
+                onLockToggle={() => handleElementUpdate(selectedElement.id, { locked: !selectedElement.locked })}
+              />
+            </div>
+          ) : (
+            <div
+              className="pointer-events-none absolute z-[60] -translate-x-1/2"
+              style={{ left: `${toolbarPos.left}px`, top: `${toolbarPos.top}px` }}
+            >
+              <ElementToolbar
+                element={selectedElement}
+                onUpdate={(updates) => handleElementUpdate(selectedElement.id, updates as any)}
+                onDuplicate={() => onAddElement({ ...selectedElement, id: uuidv4(), position: { x: selectedElement.position.x + 20, y: selectedElement.position.y + 20 } } as any)}
+                onDelete={() => handleElementDelete(selectedElement.id)}
+                onLockToggle={() => handleElementUpdate(selectedElement.id, { locked: !selectedElement.locked })}
+              />
+            </div>
+          )
         )}
 
         {/* Text editor overlay */}
