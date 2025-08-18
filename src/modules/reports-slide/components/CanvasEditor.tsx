@@ -4,6 +4,8 @@ import { cn } from '@/lib/utils';
 import { useTheme } from '@/components/theme-provider';
 // import { Grid } from './Grid';
 import { TransformableElement } from './TransformableElement';
+import { ElementToolbar } from './ElementToolbar';
+import { useElementToolbarPosition } from '../hooks/useElementToolbarPosition';
 import { EditableTextElement } from './EditableTextElement';
 import { TextEditor } from './TextEditor';
 import type { Slide, SlideElement as SlideElementType } from '../types/slideTypes';
@@ -119,6 +121,20 @@ export function CanvasEditor({
   };
   
   const { width: slideWidth, height: slideHeight } = getSlideDimensions();
+  // Compute toolbar position for selected element (after we know slide dims)
+  const selectedElement = slide?.elements.find(e => selectedElementIds.includes(e.id)) || null;
+  const [overrideRect, setOverrideRect] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
+  const toolbarPos = useElementToolbarPosition({
+    element: selectedElement as any,
+    overrideRect,
+    stageRef,
+    containerRef,
+    containerSize,
+    slideWidth,
+    slideHeight,
+    baseScale,
+    zoom,
+  });
 
   useEffect(() => {
     if (containerSize.width > 0 && containerSize.height > 0) {
@@ -469,6 +485,7 @@ export function CanvasEditor({
                         onEndEdit={() => handleEndTextEdit()}
                         slideWidth={slideWidth}
                         slideHeight={slideHeight}
+                        onLiveBoundsChange={(r) => setOverrideRect(r)}
                       />
                     );
                   }
@@ -498,6 +515,22 @@ export function CanvasEditor({
 
         
 
+
+        {/* Element toolbar overlay */}
+        {selectedElement && (
+          <div
+            className="pointer-events-none absolute z-[60] -translate-x-1/2"
+            style={{ left: `${toolbarPos.left}px`, top: `${toolbarPos.top}px` }}
+          >
+            <ElementToolbar
+              element={selectedElement}
+              onUpdate={(updates) => handleElementUpdate(selectedElement.id, updates as any)}
+              onDuplicate={() => onAddElement({ ...selectedElement, id: uuidv4(), position: { x: selectedElement.position.x + 20, y: selectedElement.position.y + 20 } } as any)}
+              onDelete={() => handleElementDelete(selectedElement.id)}
+              onLockToggle={() => handleElementUpdate(selectedElement.id, { locked: !selectedElement.locked })}
+            />
+          </div>
+        )}
 
         {/* Text editor overlay */}
         {editingElementId && slide && (() => {
