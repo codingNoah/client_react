@@ -11,6 +11,7 @@ interface TransformableElementProps {
   slideWidth: number;
   slideHeight: number;
   onLiveBoundsChange?: (rect: { x: number; y: number; width: number; height: number }) => void;
+  onSnapRect?: (id: string, rect: { x: number; y: number; width: number; height: number }, opts?: { resizing?: boolean }) => { x: number; y: number; width: number; height: number } | undefined;
 }
 
 export function TransformableElement({
@@ -21,6 +22,7 @@ export function TransformableElement({
   slideWidth,
   slideHeight,
   onLiveBoundsChange,
+  onSnapRect,
 }: TransformableElementProps) {
   const elementRef = useRef<any>(null);
   const transformerRef = useRef<any>(null);
@@ -71,17 +73,25 @@ export function TransformableElement({
       const topLeftX = node.x() - (node.offsetX ? node.offsetX() : 0);
       const topLeftY = node.y() - (node.offsetY ? node.offsetY() : 0);
 
-      onUpdate({
-        position: {
-          x: topLeftX,
-          y: topLeftY,
-        },
-        size: {
-          width: Math.max(5, node.width() * scaleX),
-          height: Math.max(5, node.height() * scaleY),
-        },
-        rotation: normalizedRotation,
-      });
+      let next = {
+        x: topLeftX,
+        y: topLeftY,
+        width: Math.max(5, node.width() * scaleX),
+        height: Math.max(5, node.height() * scaleY),
+      };
+      if (onSnapRect) {
+        const snapped = onSnapRect(element.id, next, { resizing: true });
+        if (snapped) {
+          next = snapped as any;
+          // emit guides via live bounds change API
+          if (onLiveBoundsChange && (('guideX' in (snapped as any)) || ('guideY' in (snapped as any)))) {
+            try {
+              onLiveBoundsChange({ x: (snapped as any).x, y: (snapped as any).y, width: (snapped as any).width, height: (snapped as any).height });
+            } catch (_) {}
+          }
+        }
+      }
+      onUpdate({ position: { x: next.x, y: next.y }, size: { width: next.width, height: next.height }, rotation: normalizedRotation });
 
       // Emit live bounds for toolbar follow
       try {
@@ -99,22 +109,48 @@ export function TransformableElement({
       const node = elementRef.current;
       const topLeftX = node.x() - (node.offsetX ? node.offsetX() : 0);
       const topLeftY = node.y() - (node.offsetY ? node.offsetY() : 0);
-      onUpdate({
-        position: {
-          x: topLeftX,
-          y: topLeftY,
-        },
-      });
+      let next = { x: topLeftX, y: topLeftY, width: element.size.width, height: element.size.height };
+      if (onSnapRect) {
+        const snapped = onSnapRect(element.id, next);
+        if (snapped) next = snapped as any;
+      }
+      onUpdate({ position: { x: next.x, y: next.y } });
     }
   };
 
   const handleDragMove = () => {
-    if (elementRef.current && onLiveBoundsChange) {
+    if (elementRef.current) {
       try {
         const node = elementRef.current;
-        const parent = node.getParent();
-        const rect = node.getClientRect({ relativeTo: parent });
-        onLiveBoundsChange({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
+        const topLeftX = node.x() - (node.offsetX ? node.offsetX() : 0);
+        const topLeftY = node.y() - (node.offsetY ? node.offsetY() : 0);
+        if (onSnapRect) {
+          onSnapRect(element.id, { x: topLeftX, y: topLeftY, width: element.size.width, height: element.size.height }, {});
+        }
+        if (onLiveBoundsChange) {
+          const parent = node.getParent();
+          const rect = node.getClientRect({ relativeTo: parent });
+          onLiveBoundsChange({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
+        }
+      } catch (_) {}
+    }
+  };
+
+  const handleTransforming = () => {
+    if (elementRef.current) {
+      try {
+        const node = elementRef.current;
+        const scaleX = node.scaleX();
+        const scaleY = node.scaleY();
+        const next = {
+          x: node.x() - (node.offsetX ? node.offsetX() : 0),
+          y: node.y() - (node.offsetY ? node.offsetY() : 0),
+          width: Math.max(5, node.width() * scaleX),
+          height: Math.max(5, node.height() * scaleY),
+        };
+        if (onSnapRect) {
+          onSnapRect(element.id, next, { resizing: true });
+        }
       } catch (_) {}
     }
   };
@@ -130,7 +166,7 @@ export function TransformableElement({
       onClick: onSelect,
       onTap: onSelect,
       onTransformEnd: handleTransform,
-      onTransform: handleDragMove,
+      onTransform: handleTransforming,
       onDragEnd: handleDragEnd,
       onDragMove: handleDragMove,
     };

@@ -28,6 +28,7 @@ interface EditableTextElementProps {
   slideWidth: number;
   slideHeight: number;
   onLiveBoundsChange?: (rect: { x: number; y: number; width: number; height: number }) => void;
+  onSnapRect?: (id: string, rect: { x: number; y: number; width: number; height: number }, opts?: { resizing?: boolean }) => { x: number; y: number; width: number; height: number } | undefined;
 }
 
 export function EditableTextElement({
@@ -47,6 +48,7 @@ export function EditableTextElement({
   slideWidth: _slideWidth,
   slideHeight: _slideHeight,
   onLiveBoundsChange,
+  onSnapRect,
 }: EditableTextElementProps) {
   const groupRef = useRef<any>(null);
   const transformerRef = useRef<any>(null);
@@ -254,10 +256,18 @@ export function EditableTextElement({
         lastBoxRef.current = { w: newWidth, h: newHeight };
       }
 
+      // Snap proposed rect
+      let next = { x: currentX, y: currentY, width: newWidth, height: newHeight };
+      if (onSnapRect) {
+        try {
+          const snapped = onSnapRect(id, next, { resizing: true });
+          if (snapped) next = snapped as any;
+        } catch (_) {}
+      }
       // Update the element with new properties
       onUpdate({
-        position: { x: currentX, y: currentY },
-        size: { width: newWidth, height: newHeight },
+        position: { x: next.x, y: next.y },
+        size: { width: next.width, height: next.height },
         rotation: currentRotation,
         style: {
           ...style,
@@ -284,14 +294,14 @@ export function EditableTextElement({
   const handleDragEnd = useCallback(() => {
     if (groupRef.current && !isUpdatingRef.current) {
       const node = groupRef.current;
-      const newPosition = {
-        x: node.x(),
-        y: node.y(),
-      };
-      
-      onUpdate({
-        position: newPosition,
-      });
+      let next = { x: node.x(), y: node.y(), width: size.width, height: size.height };
+      if (onSnapRect) {
+        try {
+          const snapped = onSnapRect(id, next);
+          if (snapped) next = snapped as any;
+        } catch (_) {}
+      }
+      onUpdate({ position: { x: next.x, y: next.y } });
     }
     
     // Keep drag state for a short time to prevent click events
@@ -330,6 +340,23 @@ export function EditableTextElement({
   const handleDragStart = useCallback(() => {
     isDraggingRef.current = true;
   }, []);
+
+  const handleDragMove = useCallback(() => {
+    if (!groupRef.current) return;
+    try {
+      const node = groupRef.current;
+      // Trigger snapping during drag so guides show for text elements
+      if (onSnapRect) {
+        onSnapRect(id, { x: node.x(), y: node.y(), width: size.width, height: size.height }, {});
+      }
+      // Keep toolbar position in sync too
+      if (onLiveBoundsChange) {
+        const parent = node.getParent();
+        const rect = node.getClientRect({ relativeTo: parent });
+        onLiveBoundsChange({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
+      }
+    } catch (_) {}
+  }, [onSnapRect, id, size.width, size.height, onLiveBoundsChange]);
 
   const hasContent = Boolean(content && content.trim().length > 0);
   const shouldShowPlaceholder = !hasContent && !isEditing;
@@ -422,6 +449,7 @@ export function EditableTextElement({
         rotation={rotation} // Use the rotation prop value
         draggable={isSelected && !isEditing}
         onDragStart={handleDragStart}
+        onDragMove={handleDragMove}
         onDragEnd={handleDragEnd}
         onTransformEnd={handleTransform}
         onTransform={() => {
@@ -439,13 +467,12 @@ export function EditableTextElement({
               onLiveBoundsChange({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
             }
           } catch (_) {}
-        }}
-        onDragMove={() => {
+          // Trigger snapping pass for guides during transform
           try {
-            if (onLiveBoundsChange && groupRef.current) {
-              const parent = groupRef.current.getParent();
-              const rect = groupRef.current.getClientRect({ relativeTo: parent });
-              onLiveBoundsChange({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
+            if (onSnapRect && groupRef.current) {
+              const node = groupRef.current;
+              const next = { x: node.x(), y: node.y(), width: size.width, height: size.height };
+              onSnapRect(id, next, { resizing: true });
             }
           } catch (_) {}
         }}
