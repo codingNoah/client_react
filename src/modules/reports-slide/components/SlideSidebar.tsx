@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
@@ -17,9 +17,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Loader2 } from "lucide-react"; // loader icon
+
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/components/theme-provider';
-import type { Slide, SlideElement } from '../types/slideTypes';
+import type { Slide, SlideElement, ImageElement } from '../types/slideTypes';
+import html2canvas from "html2canvas";
+import jsPDF from "jspdf";
+// import { SlidePreviewModal } from './SlidePreviewModal';
+import { TemplatePreviewModal } from '@/modules/property-listing/components/TemplatePreviewModal';
 
 interface SlideSidebarProps {
   slides: Slide[];
@@ -29,7 +35,12 @@ interface SlideSidebarProps {
   onDeleteSlide: (slideId: string) => void;
   onDuplicateSlide?: (slideId: string) => void;
   onExportSlide?: (slideId: string) => void;
+  slideName:string;
 }
+
+
+
+
 
 export function SlideSidebar({
   slides,
@@ -39,10 +50,127 @@ export function SlideSidebar({
   onDeleteSlide,
   onDuplicateSlide,
   onExportSlide,
+  slideName,
 }: SlideSidebarProps) {
   const { theme } = useTheme();
-  const [isDragging, setIsDragging] = useState(false);
+  // const [isDragging, setIsDragging] = useState(false);
+  const [isExporting, setIsExporting] = useState(false); // loader state
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [templateSlides, setTemplateSlides] = useState<{ id: string; thumbnail: string; title: string }[]>([]);
 
+  async function exportAllSlidesToPDF(slides: Slide[]) {
+    console.log("Exporting slides", slides[0].id);
+    // return;
+    setIsExporting(true); // show loader
+
+    if (!slides.length) {
+      alert('No slides to export!');
+      return;
+    }
+ 
+  
+    const pdf = new jsPDF("landscape"); 
+    
+    // Create a hidden container for high-quality rendering
+    const exportContainer = document.createElement('div');
+    exportContainer.style.position = 'fixed';
+    exportContainer.style.top = '-9999px';
+    exportContainer.style.left = '-9999px';
+    exportContainer.style.width = '1920px';
+    exportContainer.style.height = '1080px';
+    exportContainer.style.zIndex = '9999';
+    exportContainer.style.backgroundColor = 'white';
+    document.body.appendChild(exportContainer);
+  
+    try {
+      for (let i = 0; i < slides.length; i++) {
+        const slide = slides[i];
+        exportContainer.innerHTML = '';
+        
+        // Create a high-quality slide render
+        const slideContainer = document.createElement('div');
+        slideContainer.style.width = '1920px';
+        slideContainer.style.height = '1080px';
+        slideContainer.style.position = 'relative';
+        slideContainer.style.backgroundColor = slide.background.type === 'color' 
+          ? slide.background.value 
+          : '#ffffff';
+        
+        // Render all elements
+        slide.elements.forEach(element => {
+          const elementDiv = document.createElement('div');
+          elementDiv.style.position = 'absolute';
+          elementDiv.style.left = `${element.position.x}px`;
+          elementDiv.style.top = `${element.position.y}px`;
+          elementDiv.style.width = `${element.size.width}px`;
+          elementDiv.style.height = `${element.size.height}px`;
+          elementDiv.style.transform = `rotate(${element.rotation}deg)`;
+          elementDiv.style.transformOrigin = 'center center';
+          
+          if (element.type === 'text') {
+            elementDiv.style.fontFamily = element.style?.fontFamily || 'Arial';
+            elementDiv.style.fontSize = `${element.style?.fontSize || 24}px`;
+            elementDiv.style.color = element.style?.color || '#000000';
+            elementDiv.style.fontWeight = element.style?.fontWeight || 'normal';
+            elementDiv.style.lineHeight = element.style?.lineHeight?.toString() || "1.2";
+            elementDiv.style.padding = '10px';
+            elementDiv.style.overflow = 'hidden';
+            elementDiv.style.whiteSpace = 'pre-wrap';
+            elementDiv.style.wordBreak = 'break-word';
+            elementDiv.textContent = element.content;
+            elementDiv.style.fontStyle = element.style?.fontStyle || 'normal';
+            elementDiv.style.textAlign = element.style?.textAlign || 'left';
+            elementDiv.style.textDecoration = element.style?.textDecoration || 'none';
+          } 
+          else if (element.type === 'image') {
+            const img = document.createElement('img');
+            img.src = (element as ImageElement).src || '';
+            img.alt = (element as ImageElement).alt || '';
+            img.style.width = '100%';
+            img.style.height = '100%';
+            img.style.objectFit = 'contain';
+            elementDiv.appendChild(img);
+          }
+          else if (element.type === 'shape') {
+            elementDiv.style.backgroundColor = '#dbeafe';
+            elementDiv.style.border = '1px solid #bfdbfe';
+            elementDiv.style.borderRadius = '4px';
+          }
+          
+          slideContainer.appendChild(elementDiv);
+        });
+        
+        exportContainer.appendChild(slideContainer);
+        
+        // Wait for images to load
+        await new Promise(resolve => setTimeout(resolve, 300));
+        
+        const canvas = await html2canvas(slideContainer, {
+          scale: 2,
+          useCORS: true,
+          logging: true
+        });
+        
+        const imgData = canvas.toDataURL("image/png");
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        
+        if (i > 0) pdf.addPage();
+        pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+      }
+      
+      pdf.save((slideName || "Untitled") + ".pdf");
+    } catch (error) {
+      console.error("Export failed:", error);
+      const message = error instanceof Error ? error.message : String(error);
+      alert(`Export failed: ${message}`);
+    } finally {
+      document.body.removeChild(exportContainer);
+      setIsExporting(false); // hide loader
+
+    }
+  }
+    
   const handleAddSlide = () => {
     const newSlide: Slide = {
       id: `slide-${Date.now()}`,
@@ -71,25 +199,45 @@ export function SlideSidebar({
   const handleDeleteSlide = (slideId: string) => {
     if (slides.length > 1) {
       onDeleteSlide(slideId);
-    }
-  };
+      }
+    };
 
   return (
     <div className={cn(
-      "flex w-80 flex-col border-r bg-sidebar h-full min-h-0",
-      theme === 'dark' ? 'border-border' : 'border-gray-200'
+      "flex w-80 flex-col bg-white border-r border-gray-200 h-full min-h-0 shadow-sm",
+      theme === 'dark' ? 'bg-gray-900 border-gray-700' : 'bg-white border-gray-200'
     )}>
+      {/* Header */}
+      <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gray-50 dark:bg-gray-800 dark:border-gray-700">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+            <span className="text-white text-sm font-semibold">S</span>
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Slides</h3>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{slides.length} slide{slides.length !== 1 ? 's' : ''}</p>
+          </div>
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-8 w-8 p-0 hover:bg-blue-50 dark:hover:bg-blue-900/20"
+          onClick={handleAddSlide}
+          title="Add new slide"
+        >
+          <Plus className="h-4 w-4 text-blue-600" />
+        </Button>
+      </div>
 
+      {/* Slides List */}
       <ScrollArea className="flex-1 min-h-0">
-        <div className="p-3 space-y-3">
+        <div className="p-3 space-y-2">
           {slides.map((slide, index) => (
             <SlideThumbnail
               key={slide.id}
               slide={slide}
               index={index}
               isSelected={index === selectedSlideIndex}
-              isFirst={index === 0}
-              isLast={index === slides.length - 1}
               onSelect={() => onSlideSelect(slide.id)}
               onDelete={() => handleDeleteSlide(slide.id)}
               onDuplicate={() => handleDuplicateSlide(slide.id)}
@@ -100,30 +248,107 @@ export function SlideSidebar({
         </div>
       </ScrollArea>
 
-      <div className="border-t p-3">
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span>{slides.length} slide{slides.length !== 1 ? 's' : ''}</span>
-          <div className="flex items-center gap-2">
+      {/* Footer */}
+      <div className="border-t border-gray-200 bg-gray-50 dark:bg-gray-800 dark:border-gray-700 p-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+            <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+            <span>Ready</span>
+          </div>
+          <div className="flex items-center gap-1">
             <Button
               variant="ghost"
               size="sm"
-              className="h-6 w-6 p-0"
+              className="h-7 w-7 p-0 hover:bg-gray-200 dark:hover:bg-gray-700"
               title="Preview"
+              onClick={async () => {
+                // Generate thumbnails for each slide using html2canvas similar to export, but smaller
+                const thumbnails: { id: string; thumbnail: string; title: string }[] = [];
+                const container = document.createElement('div');
+                container.style.position = 'fixed';
+                container.style.top = '-9999px';
+                container.style.left = '-9999px';
+                container.style.width = '1920px';
+                container.style.height = '1080px';
+                document.body.appendChild(container);
+                try {
+                  for (const slide of slides) {
+                    container.innerHTML = '';
+                    const slideDiv = document.createElement('div');
+                    slideDiv.style.width = '1920px';
+                    slideDiv.style.height = '1080px';
+                    slideDiv.style.position = 'relative';
+                    slideDiv.style.backgroundColor = slide.background.type === 'color' ? slide.background.value : '#ffffff';
+                    for (const element of slide.elements) {
+                      const elDiv = document.createElement('div');
+                      elDiv.style.position = 'absolute';
+                      elDiv.style.left = `${element.position.x}px`;
+                      elDiv.style.top = `${element.position.y}px`;
+                      elDiv.style.width = `${element.size.width}px`;
+                      elDiv.style.height = `${element.size.height}px`;
+                      elDiv.style.transform = `rotate(${element.rotation}deg)`;
+                      elDiv.style.transformOrigin = 'center center';
+                      if (element.type === 'text') {
+                        elDiv.style.fontFamily = (element as any).style?.fontFamily || 'Arial';
+                        elDiv.style.fontSize = `${(element as any).style?.fontSize || 24}px`;
+                        elDiv.style.color = (element as any).style?.color || '#000000';
+                        elDiv.style.fontWeight = (element as any).style?.fontWeight || 'normal';
+                        elDiv.style.lineHeight = ((element as any).style?.lineHeight ?? 1.2).toString();
+                        elDiv.style.padding = '10px';
+                        elDiv.style.whiteSpace = 'pre-wrap';
+                        elDiv.style.wordBreak = 'break-word';
+                        elDiv.textContent = (element as any).content || '';
+                        elDiv.style.fontStyle = (element as any).style?.fontStyle || 'normal';
+                        elDiv.style.textAlign = (element as any).style?.textAlign || 'left';
+                        elDiv.style.textDecoration = (element as any).style?.textDecoration || 'none';
+                      } else if (element.type === 'image') {
+                        const img = document.createElement('img');
+                        img.src = (element as any).src || '';
+                        img.alt = (element as any).alt || '';
+                        img.style.width = '100%';
+                        img.style.height = '100%';
+                        img.style.objectFit = 'contain';
+                        elDiv.appendChild(img);
+                      } else if (element.type === 'shape') {
+                        elDiv.style.backgroundColor = '#dbeafe';
+                        elDiv.style.border = '1px solid #bfdbfe';
+                        elDiv.style.borderRadius = '4px';
+                      }
+                      slideDiv.appendChild(elDiv);
+                    }
+                    container.appendChild(slideDiv);
+                    await new Promise(r => setTimeout(r, 50));
+                    const canvas = await html2canvas(slideDiv, { scale: 0.5, useCORS: true });
+                    const dataUrl = canvas.toDataURL('image/png');
+                    thumbnails.push({ id: slide.id, thumbnail: dataUrl, title: slide.title });
+                  }
+                } finally {
+                  document.body.removeChild(container);
+                }
+                setTemplateSlides(thumbnails);
+                setIsPreviewOpen(true);
+              }}
             >
               <Eye className="h-3 w-3" />
             </Button>
             <Button
               variant="ghost"
               size="sm"
-              className="h-6 w-6 p-0"
+              className="h-7 w-7 p-0 hover:bg-gray-200 dark:hover:bg-gray-700"
               title="Export"
-            >
+              onClick={() => exportAllSlidesToPDF(slides)}
+disabled={isExporting}
+          >
+            {isExporting ? (
+              <Loader2 className="h-3 w-3 animate-spin text-blue-600" />
+            ) : (
               <Download className="h-3 w-3" />
-            </Button>
+            )}
+          </Button>
             <Button
               variant="ghost"
               size="sm"
-              className="h-6 w-6 p-0"
+              className="h-7 w-7 p-0 hover:bg-gray-200 dark:hover:bg-gray-700"
               title="Share"
             >
               <Share2 className="h-3 w-3" />
@@ -131,26 +356,72 @@ export function SlideSidebar({
           </div>
         </div>
       </div>
+      
+      {/* Preview Modal using TemplatePreviewModal for consistent full-canvas preview */}
+      <TemplatePreviewModal
+        open={isPreviewOpen}
+        onOpenChange={setIsPreviewOpen}
+        templateId="reports-slide-preview"
+        slidesOverride={templateSlides}
+        titleOverride="Slides Preview"
+        hideActions
+      />
     </div>
   );
 }
 
 // Component to render a preview of the actual slide content
 function SlidePreview({ slide }: { slide: Slide }) {
-  const { theme } = useTheme();
-  
-  // Calculate scale to fit the entire slide within the preview area
-  // This ensures all content is visible, not just the top-left portion
-  const previewWidth = 128; // Thumbnail width
-  const previewHeight = 72; // Thumbnail height (16:9 aspect ratio)
-  
-  // Calculate scale to fit the entire slide within the preview
-  const scaleX = previewWidth / slide.size.width;  // 128 / 1920 = 0.067
-  const scaleY = previewHeight / slide.size.height; // 72 / 1080 = 0.067
-  const scale = Math.min(scaleX, scaleY); // Use the smaller scale to fit entirely
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const update = () => {
+      const rect = el.getBoundingClientRect();
+      setContainerSize({ width: rect.width, height: rect.height });
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    window.addEventListener('resize', update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
+  const rawScale = Math.min(
+    containerSize.width / slide.size.width || 0,
+    containerSize.height / slide.size.height || 0
+  );
+  // Nudge up slightly to avoid sub-pixel hairline gaps on right/bottom in some DPIs
+  const baseScale = Math.ceil(rawScale * 1000) / 1000;
+  const scale = baseScale * 64; 
+  const scaledWidth = slide.size.width * (baseScale || 0);
+  const scaledHeight = slide.size.height * (baseScale || 0);
+  const offsetX = Math.max(0, (containerSize.width - scaledWidth) / 2);
+  const offsetY = Math.max(0, (containerSize.height - scaledHeight) / 2);
   
   return (
-    <div className="w-full h-full relative overflow-hidden bg-white">
+    <div
+      ref={containerRef}
+      className="w-full h-full relative overflow-hidden"
+      style={{
+        backgroundColor: slide.background.type === 'color' ? slide.background.value : '#ffffff',
+        contain: 'strict'
+      }}
+    >
+      <div
+        className="absolute origin-top-left"
+        style={{
+          width: slide.size.width,
+          height: slide.size.height,
+          transform: `translate(${offsetX}px, ${offsetY}px) scale(${baseScale || 0})`,
+        }}
+      >
+
       {/* Background */}
       <div 
         className="absolute inset-0"
@@ -159,65 +430,124 @@ function SlidePreview({ slide }: { slide: Slide }) {
         }}
       />
       
+      {/* Grid Pattern for Empty Slides */}
+      {slide.elements.length === 0 && (
+        <div className="absolute inset-0 opacity-20">
+          <div className="w-full h-full" style={{
+            backgroundImage: `radial-gradient(circle at 1px 1px, #e5e7eb 1px, transparent 0)`,
+            backgroundSize: '20px 20px' // Larger grid for original scale
+          }} />
+        </div>
+      )}
+      
       {/* Render slide elements at their scaled positions and sizes */}
       {slide.elements.map((element) => (
         <SlideElementPreview 
           key={element.id} 
           element={element} 
           scale={scale}
+          
         />
       ))}
+    </div>
     </div>
   );
 }
 
 // Component to render individual slide elements in preview
 function SlideElementPreview({ element, scale }: { element: SlideElement, scale: number }) {
-  const { theme } = useTheme();
   
-  // With the simple scaling approach, elements keep their original positions and sizes
-  // The entire slide is scaled down, so we don't need to recalculate positions
   const elementStyle = {
     position: 'absolute' as const,
-    left: `${element.position.x * scale}px`,
-    top: `${element.position.y * scale}px`,
-    width: `${element.size.width * scale}px`,
-    height: `${element.size.height * scale}px`,
+    left: `${element.position.x}px`, // Use original positions
+    top: `${element.position.y}px`,
+    width: `${element.size.width}px`, // Use original sizes
+    height: `${element.size.height}px`,
     transform: `rotate(${element.rotation}deg)`,
     transformOrigin: 'center center',
   };
+  
 
   switch (element.type) {
     case 'text':
+      const originalFontSize = (element as any).style?.fontSize || 16;
+      const scaledFontSize = originalFontSize;
+      const minReadableFontSize = 8; // Minimum font size for readability
+      const thumbnailFontSize = Math.max(scaledFontSize, minReadableFontSize);
       return (
         <div
-          className="flex items-center justify-center text-sm font-medium text-gray-800 bg-blue-100 border border-blue-200 rounded p-1 overflow-hidden"
-          style={elementStyle}
+          style={{
+            ...elementStyle,
+            fontSize: `${thumbnailFontSize}px`,
+            fontFamily: (element as any).style?.fontFamily || 'Arial',
+            fontWeight: (element as any).style?.fontWeight || 'normal',
+            fontStyle: (element as any).style?.fontStyle || 'normal',
+            color: (element as any).style?.color || '#000000',
+            textAlign: (element as any).style?.textAlign || 'left',
+            textDecoration: (element as any).style?.textDecoration || 'none',
+            lineHeight: (element as any).style?.lineHeight || 1.2,
+            padding: `${Math.max(2, 4 * scale/64)}px`,
+            display: 'flex',
+            alignItems: (element as any).style?.textAlign === 'center' ? 'center' : 
+                      (element as any).style?.textAlign === 'right' ? 'flex-end' : 'flex-start',
+            justifyContent: (element as any).style?.textAlign === 'center' ? 'center' : 
+                           (element as any).style?.textAlign === 'right' ? 'flex-end' : 'flex-start',
+            // wordWrap: 'break-word',
+            overflow: 'hidden',
+            whiteSpace: 'nowrap'
+          }}
         >
-          {element.content ? (
-            <span className="truncate max-w-full leading-tight">
-              {element.content.length > 25 ? element.content.substring(0, 25) + '...' : element.content}
-            </span>
-          ) : (
-            <span className="text-gray-500">Text</span>
-          )}
+           <span style={{ 
+            maxWidth: '100%',
+            overflow: 'visible',
+            display: 'block',
+            whiteSpace: 'nowrap' // No line breaks, text stays on one line
+          }}>
+            {(element as any).content}
+          </span>
         </div>
       );
       
-    case 'image':
-      return (
-        <div
-          className="bg-gray-200 border border-gray-300 rounded flex items-center justify-center"
-          style={elementStyle}
-        >
-          <div className="text-lg">🖼️</div>
-        </div>
-      );
+      
+    case 'image':                                               
+    const imageElement = element as ImageElement;
+    // Ensure minimum visibility for images
+    const minImageSize = 16 * (scale / 64); // Adjust minimum based on actual scale
+    const adjustedWidth = Math.max(element.size.width, minImageSize);
+    const adjustedHeight = Math.max(element.size.height, minImageSize);
+    
+    return (
+      <div
+        className="bg-gray-100 border border-gray-200 rounded overflow-hidden shadow-sm"
+        style={{
+          ...elementStyle,
+          width: `${adjustedWidth}px`,
+          height: `${adjustedHeight}px`,
+        }}
+      >
+        {imageElement.src ? (
+          <img
+            src={imageElement.src}
+            alt={imageElement.alt || 'Image'}
+            className="w-full h-full object-cover"
+            onError={(e) => {
+              const target = e.target as HTMLImageElement;
+              target.style.display = 'none';
+              target.parentElement!.innerHTML = '<div class="w-full h-full flex items-center justify-center bg-gray-50 text-gray-400 text-lg">📷</div>';
+            }}
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-gray-50">
+            <div className="text-lg text-gray-400">📷</div>
+          </div>
+        )}
+      </div>
+    );
       
     case 'shape':
       return (
         <div
-          className="bg-blue-200 border border-blue-300 rounded"
+          className="bg-blue-100 border border-blue-200 rounded-sm shadow-sm"
           style={elementStyle}
         />
       );
@@ -231,8 +561,6 @@ interface SlideThumbnailProps {
   slide: Slide;
   index: number;
   isSelected: boolean;
-  isFirst: boolean;
-  isLast: boolean;
   canDelete: boolean;
   onSelect: () => void;
   onDelete: () => void;
@@ -244,32 +572,38 @@ function SlideThumbnail({
   slide,
   index,
   isSelected,
-  isFirst,
-  isLast,
   canDelete,
   onSelect,
   onDelete,
   onDuplicate,
   onExport,
 }: SlideThumbnailProps) {
-  const { theme } = useTheme();
+  // const { theme } = useTheme();
 
   return (
     <div className="flex items-start gap-3">
-      <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-muted text-sm font-medium text-muted-foreground mt-1">
+      {/* Slide Number on Left Side */}
+      <div className={cn(
+        "flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full text-sm font-medium transition-all",
+        isSelected
+          ? "bg-blue-600 text-white"
+          : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300"
+      )}>
         {index + 1}
       </div>
 
+      {/* Slide Content */}
       <div
         className={cn(
-          "group relative cursor-pointer rounded-lg border-2 transition-all hover:shadow-md flex-1",
+          "group relative cursor-pointer rounded-lg border-2 transition-all duration-200 hover:shadow-lg overflow-hidden",
           isSelected
-            ? "border-primary bg-primary/5"
-            : "border-transparent hover:border-border"
+            ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20 shadow-md"
+            : "border-transparent hover:border-gray-300 dark:hover:border-gray-600"
         )}
         onClick={onSelect}
       >
-        <div className="relative aspect-[16/9] w-full h-32 overflow-hidden rounded-md bg-white">
+        {/* Slide Preview */}
+        <div className="relative aspect-[16/9] h-32 overflow-hidden rounded-md">
           {slide.thumbnail ? (
             <img
               src={slide.thumbnail}
@@ -280,27 +614,33 @@ function SlideThumbnail({
             <SlidePreview slide={slide} />
           )}
 
-          <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/10" />
+          {/* Hover Overlay */}
+          <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/20" />
+          
+          {/* Selection Indicator */}
+          {isSelected && (
+            <div className="absolute inset-0 border-2 border-blue-500 rounded-md pointer-events-none" />
+          )}
         </div>
-
-        <div className="absolute -top-1 -right-1 z-10 opacity-0 transition-opacity group-hover:opacity-100">
+        {/* Action Menu */}
+        <div className="absolute top-2 right-2 z-10 opacity-0 transition-opacity group-hover:opacity-100">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="secondary"
                 size="sm"
-                className="h-6 w-6 p-0 shadow-sm"
+                className="h-7 w-7 p-0 shadow-lg bg-white/90 dark:bg-gray-800/90 hover:bg-white dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-600"
                 onClick={(e) => e.stopPropagation()}
               >
                 <MoreVertical className="h-3 w-3" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem onClick={onDuplicate}>
+              <DropdownMenuItem onClick={onDuplicate} className="cursor-pointer">
                 <Copy className="mr-2 h-4 w-4" />
                 Duplicate
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={onExport}>
+              <DropdownMenuItem onClick={onExport} className="cursor-pointer">
                 <Download className="mr-2 h-4 w-4" />
                 Export
               </DropdownMenuItem>
@@ -308,7 +648,7 @@ function SlideThumbnail({
               {canDelete && (
                 <DropdownMenuItem
                   onClick={onDelete}
-                  className="text-destructive focus:text-destructive"
+                  className="text-destructive focus:text-destructive cursor-pointer"
                 >
                   <Trash2 className="mr-2 h-4 w-4" />
                   Delete
@@ -317,8 +657,6 @@ function SlideThumbnail({
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-
-        
       </div>
     </div>
   );

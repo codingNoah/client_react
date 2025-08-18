@@ -1,0 +1,216 @@
+import { useEffect, useRef, useState } from "react"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { X, Undo2, ChevronLeft, ChevronRight } from "lucide-react"
+
+interface TemplatePreviewModalProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onBack?: () => void
+  templateId?: string
+  onGenerate?: (templateId: string) => void
+  // When provided, the modal will render these slides instead of mock data
+  slidesOverride?: TemplateSlide[]
+  titleOverride?: string
+  hideActions?: boolean
+}
+
+interface TemplateSlide {
+  id: string
+  thumbnail: string
+  title: string
+}
+
+interface TemplateData {
+  id: string
+  title: string
+  category: string
+  slides: TemplateSlide[]
+}
+
+export function TemplatePreviewModal({
+  open,
+  onOpenChange,
+  onBack,
+  templateId,
+  onGenerate,
+  slidesOverride,
+  titleOverride,
+  hideActions,
+}: TemplatePreviewModalProps) {
+  // Always start with the first slide as the main preview
+  const [selectedSlide, setSelectedSlide] = useState(0)
+
+  // Support external slides when provided, otherwise fall back to mock data
+  const templateData: TemplateData = slidesOverride && slidesOverride.length > 0
+    ? {
+        id: templateId || "custom-preview",
+        title: titleOverride || "Presentation Preview",
+        category: "Preview",
+        slides: slidesOverride,
+      }
+    : {
+        id: templateId || "acq-1",
+        title: "Acquisition Presentation",
+        category: "Acquisition",
+        slides: [
+          {
+            id: "slide-1",
+            thumbnail: "https://picsum.photos/600/400?random=1",
+            title: "Cover Slide",
+          },
+          {
+            id: "slide-2",
+            thumbnail: "https://picsum.photos/600/400?random=2",
+            title: "Property Details",
+          },
+          {
+            id: "slide-3",
+            thumbnail: "https://picsum.photos/600/400?random=3",
+            title: "Financial Analysis",
+          },
+          {
+            id: "slide-4",
+            thumbnail: "https://picsum.photos/600/400?random=4",
+            title: "Market Comparison",
+          },
+          {
+            id: "slide-5",
+            thumbnail: "https://picsum.photos/600/400?random=5",
+            title: "Investment Summary",
+          },
+          {
+            id: "slide-6",
+            thumbnail: "https://picsum.photos/600/400?random=6",
+            title: "Contact Information",
+          },
+        ],
+      }
+  const totalSlides = templateData.slides.length
+  const goPrev = () => setSelectedSlide((prev) => (prev - 1 + totalSlides) % totalSlides)
+  const goNext = () => setSelectedSlide((prev) => (prev + 1) % totalSlides)
+
+  const thumbButtonRefs = useRef<(HTMLButtonElement | null)[]>([])
+  useEffect(() => {
+    const el = thumbButtonRefs.current[selectedSlide]
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" })
+    }
+  }, [selectedSlide])
+
+  const handleGenerate = () => {
+    onGenerate?.(templateData.id)
+  }
+
+  const handleCancel = () => {
+    onOpenChange(false)
+  }
+
+  // Always show the selected slide as the main preview, default to the first slide
+  const mainSlide = templateData.slides[selectedSlide] || templateData.slides[0]
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent showCloseButton={false} className="min-w-[50vw] bg-card text-card-foreground max-w-6xl max-h-[90vh] overflow-auto p-0">
+        <DialogHeader className="px-6 py-4 border-b">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Button variant="ghost" size="icon" onClick={onBack}>
+                <Undo2 className="h-4 w-4" />
+              </Button>
+              <DialogTitle className="text-xl font-semibold">{templateData.category}</DialogTitle>
+            </div>
+            <Button variant="ghost" size="icon" onClick={() => onOpenChange(false)}>
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+        </DialogHeader>
+
+        <div className="flex-1 overflow-auto px-6 py-6">
+          <div className="space-y-6">
+            {/* Template Title */}
+            <div>
+              <h2 className="text-2xl font-semibold mb-2">{templateData.title}</h2>
+            </div>
+
+            {/* Main Preview - just show the selected slide image, default to slide 1 */}
+            <div className="relative bg-muted rounded-lg overflow-hidden flex items-center justify-center" style={{ minHeight: 360 }}>
+              <img
+                src={mainSlide?.thumbnail || "https://picsum.photos/600/400"}
+                alt={mainSlide?.title || "Slide Preview"}
+                className="object-cover w-full h-full max-h-[400px] max-w-[600px] mx-auto"
+                style={{ display: "block" }}
+              />
+              <div className="absolute bottom-4 right-4">
+                <Badge variant="secondary" className="bg-black text-white">
+                  {selectedSlide + 1} of {templateData.slides.length} Pages
+                </Badge>
+              </div>
+            </div>
+
+            {/* Slide Thumbnails Carousel */}
+            <div className="relative">
+              <ScrollArea className="w-full">
+                <div className="flex gap-4 pb-4">
+                  {templateData.slides.map((slide, index) => (
+                    <button
+                      key={slide.id}
+                      ref={(el) => {
+                        thumbButtonRefs.current[index] = el
+                      }}
+                      onClick={() => setSelectedSlide(index)}
+                      className={`flex-shrink-0 border-2 rounded-lg overflow-hidden transition-all ${
+                        selectedSlide === index ? "border-primary shadow-md" : "border-gray-200 hover:border-gray-300"
+                      }`}
+                    >
+                      <div className="w-32 h-24 bg-muted">
+                        <img
+                          src={slide.thumbnail || "https://picsum.photos/320/240"}
+                          alt={slide.title}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    </button>
+                  ))}
+
+                    <span
+                        role="button"
+                        tabIndex={0}
+                        className="absolute left-[-1rem] top-1/2 -translate-y-1/2 rounded-full bg-card text-border border border-border hover:bg-black/60 flex items-center justify-center cursor-pointer"
+                        onClick={goPrev}
+                        aria-label="Previous"
+                        
+                    >
+                        <ChevronLeft className="h-6 w-6" />
+                    </span>
+                    <span
+                        role="button"
+                        tabIndex={0}
+                        className="absolute right-[-1rem] top-1/2 -translate-y-1/2 rounded-full bg-card text-border border border-border hover:bg-black/60 flex items-center justify-center cursor-pointer"
+                        onClick={goNext}
+                        aria-label="Next"
+                    
+                    >
+                        <ChevronRight className="h-6 w-6" />
+                    </span>
+                </div>
+              </ScrollArea>
+            </div>
+
+            {/* Action Buttons */}
+            {!hideActions && (
+              <div className="flex justify-end gap-4 pt-6 border-t">
+                <Button variant="outline" onClick={handleCancel}>
+                  Cancel
+                </Button>
+                <Button onClick={handleGenerate}>Generate this Template</Button>
+              </div>
+            )}
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}

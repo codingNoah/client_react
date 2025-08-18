@@ -1,6 +1,7 @@
 import type { TExpertiseSchema } from "@/lib/schema/experticeSchema";
 import { baseApi } from "@/redux/api/baseApi"; // 1. Import the central API
 import type { ApiResponse } from "../type";
+import type { CorePropertyType } from "./propertyTypes";
 
 // Define the type for the property data
 type PropertyData = {
@@ -17,14 +18,27 @@ export const PropertyApi = baseApi.injectEndpoints({
   // 3. Define the endpoints for this slice
   endpoints: (builder) => ({
     // Create a new property listing
-    createProperty: builder.mutation<ApiResponse, PropertyData>({
+    createProperty: builder.mutation<
+      ApiResponse<CorePropertyType>,
+      PropertyData
+    >({
       query: (data) => ({
         url: "/core-property",
         method: "POST",
         body: data,
       }),
     }),
+    getPropertyCoreForEdit: builder.query<
+      ApiResponse<CorePropertyType>,
+      string
+    >({
+      query: (id) => ({
+        url: `/core-property/${id}`,
+        method: "GET",
+      }),
+    }),
   }),
 });
 
-export const { useCreatePropertyMutation } = PropertyApi;
+export const { useCreatePropertyMutation, useGetPropertyCoreForEditQuery } =
+  PropertyApi;

@@ -86,6 +86,8 @@ interface EditorToolbarProps {
   slideWidth: number;
   slideHeight: number;
   onAddSlide: (slide: Slide) => void; // Add this prop for creating new slides
+  selectedSlide?: Slide;
+  onUpdateSlide?: (id: string, updates: Partial<Slide>) => void;
 }
 
 export function EditorToolbar({
@@ -101,6 +103,8 @@ export function EditorToolbar({
   slideWidth,
   slideHeight,
   onAddSlide,
+  selectedSlide,
+  onUpdateSlide,
 }: EditorToolbarProps) {
   const { theme } = useTheme();
   const { undo, redo, history, copyToClipboard, clearClipboard, deleteElement } = useReportsStore();
@@ -373,6 +377,18 @@ export function EditorToolbar({
     input.click();
   };
 
+  // Slide background color handler
+  const handleBackgroundColorChange = (newColor: string) => {
+    if (!selectedSlide || !onUpdateSlide) return;
+    onUpdateSlide(selectedSlide.id, {
+      background: {
+        type: 'color',
+        value: newColor,
+      },
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
   return (
     <div className={cn(
       "flex h-12 items-center justify-start border-b bg-background px-4 gap-4",
@@ -474,7 +490,11 @@ export function EditorToolbar({
         <Button
           variant={isTextInsertionMode ? "default" : "ghost"}
           size="sm"
-          onClick={() => onTextInsertionModeChange(!isTextInsertionMode)}
+          onClick={() => {
+            console.log('🔘 EditorToolbar: Text button clicked, current mode:', isTextInsertionMode);
+            onTextInsertionModeChange(!isTextInsertionMode);
+            console.log('🔘 EditorToolbar: Text insertion mode changed to:', !isTextInsertionMode);
+          }}
           className="h-8 px-3"
         >
           <Type className="mr-2 h-4 w-4" />
@@ -503,6 +523,23 @@ export function EditorToolbar({
           <Plus className="mr-2 h-4 w-4" />
           New Slide
         </Button>
+      </div>
+
+      {/* Slide Background Section - Always Visible */}
+      <div className="flex items-center gap-2">
+        <Separator orientation="vertical" className="h-6" />
+        <span className="text-xs text-gray-600 font-medium">Background:</span>
+        <input
+          type="color"
+          value={
+            selectedSlide && selectedSlide.background?.type === 'color'
+              ? selectedSlide.background.value
+              : '#ffffff'
+          }
+          onChange={(e) => handleBackgroundColorChange(e.target.value)}
+          className="w-8 h-6 border border-gray-300 rounded cursor-pointer"
+          title="Slide Background Color"
+        />
       </div>
 
       {/* Text Formatting Section - Only Visible When Text is Selected */}

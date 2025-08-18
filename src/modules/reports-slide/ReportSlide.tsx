@@ -1,4 +1,4 @@
-import React, { useCallback, useState, useRef, useEffect } from 'react';
+import { useCallback, useState, useRef, useEffect } from 'react';
 import { useTheme } from '@/components/theme-provider';
 import { cn } from '@/lib/utils';
 import { SlideSidebar, EditorToolbar, CanvasEditor, RightToolbar, MenuBar, AppHeader, Rulers } from './components';
@@ -11,7 +11,7 @@ export default function ReportSlide() {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
-  const [baseScale, setBaseScale] = useState(1);
+  const [, setBaseScale] = useState(1);
   const [contentPosition, setContentPosition] = useState({ x: 0, y: 0, width: 0, height: 0 });
   const [isTextInsertionMode, setIsTextInsertionMode] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -82,13 +82,17 @@ export default function ReportSlide() {
       window.removeEventListener('resize', updateContainerSize);
     };
   }, [isCollapsed]); 
+  const [title, setTitle] = useState("Untitled Presentation");
+  console.log("titledata",title)
 
   return (
     <div className={cn(
       "flex h-full w-full flex-col bg-background",
       theme === 'dark' ? 'dark' : 'light'
     )}>
-      <AppHeader />
+      <AppHeader 
+      setTitle={setTitle}
+      title={title}/>
       
       <MenuBar />
       
@@ -105,6 +109,8 @@ export default function ReportSlide() {
         slideWidth={stageSize.width}
         slideHeight={stageSize.height}
         onAddSlide={addSlide}
+        selectedSlide={selectedSlide}
+        onUpdateSlide={(id, updates) => updateSlide(id, updates)}
       />
 
       <div className="flex flex-1 overflow-hidden">
@@ -114,6 +120,7 @@ export default function ReportSlide() {
           onSlideSelect={handleSlideSelect}
           onAddSlide={addSlide}
           onDeleteSlide={deleteSlide}
+          slideName={title}
         />
 
         <div className="relative flex flex-1 overflow-hidden">
@@ -137,7 +144,6 @@ export default function ReportSlide() {
               onElementUpdate={updateElement}
               onElementDelete={deleteElement}
               zoom={settings.zoom}
-              settings={settings}
               containerSize={containerSize}
               isTextInsertionMode={isTextInsertionMode}
               onTextInsertionModeChange={setIsTextInsertionMode}
@@ -154,6 +160,7 @@ export default function ReportSlide() {
           selectedElementIds={selectedElementIds}
           selectedSlide={selectedSlide}
           onElementUpdate={updateElement}
+          onElementDelete={deleteElement}
         />
       </div>
     </div>

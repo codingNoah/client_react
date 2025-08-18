@@ -13,16 +13,25 @@ const ImageGalleryModal = React.lazy(
   () =>
     import("@/modules/property-listing/components/modals/ImageGalleryModal"),
 );
-const DealStructureModal = React.lazy(
-  () =>
-    import("@/modules/property-listing/components/property-detail-forms/DealStructure").then(
-      (m) => ({ default: m.DealStructureModal }),
-    ),
+const PresentationModal = React.lazy(() =>
+  import("@/modules/property-listing/components/modals/PresentationModal").then(
+    (m) => ({ default: m.PresentationsModal }),
+  ),
 );
-const UploadDocumentsModal = React.lazy(
+const DealStructureModal = React.lazy(() =>
+  import(
+    "@/modules/property-listing/components/property-detail-forms/DealStructure"
+  ).then((m) => ({ default: m.DealStructureModal })),
+);
+const UploadDocumentsModal = React.lazy(() =>
+  import(
+    "@/modules/property-listing/components/property-detail-forms/UploadDocuments"
+  ).then((m) => ({ default: m.UploadDocumentsModal })),
+);
+const MemberPermissionModal = React.lazy(
   () =>
-    import("@/modules/property-listing/components/property-detail-forms/UploadDocuments").then(
-      (m) => ({ default: m.UploadDocumentsModal }),
+    import(
+      "@/modules/property-listing/components/modals/MemberPermissionModal"
     ),
 );
 export function ModalHost() {
@@ -53,6 +62,13 @@ export function ModalHost() {
         </Suspense>
       );
     }
+    case "presentations": {
+      return (
+        <Suspense fallback={null}>
+          <PresentationModal open onOpenChange={onOpenChange} />
+        </Suspense>
+      );
+    }
     case "deal-structure": {
       return (
         <Suspense fallback={null}>
@@ -64,6 +80,13 @@ export function ModalHost() {
       return (
         <Suspense fallback={null}>
           <UploadDocumentsModal open onOpenChange={onOpenChange} />
+        </Suspense>
+      );
+    }
+    case "member-permission": {
+      return (
+        <Suspense fallback={null}>
+          <MemberPermissionModal open onOpenChange={onOpenChange} />
         </Suspense>
       );
     }
