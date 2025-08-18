@@ -39,7 +39,7 @@ export function ElementToolbar({
   const handleFontSize = (delta: number) => {
     if (!isText) return;
     const current = (element as any).style.fontSize || 14;
-    const next = Math.max(8, Math.min(256, current + delta));
+    const next = Math.max(8, Math.min(256, Math.round(current) + delta));
     onUpdate({ style: { ...(element as any).style, fontSize: next } as any });
   };
 
@@ -70,7 +70,7 @@ export function ElementToolbar({
         <div className="flex items-center gap-1 rounded-lg border border-gray-200 px-2 py-1 text-xs dark:border-gray-700">
           <span className="text-gray-600 dark:text-gray-300">Size</span>
           <button className="rounded px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-800" onClick={() => handleFontSize(-2)}>-</button>
-          <span className="w-6 text-center">{(element as any).style.fontSize}</span>
+          <span className="w-6 text-center">{Math.round((element as any).style.fontSize)}</span>
           <button className="rounded px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-800" onClick={() => handleFontSize(+2)}>+</button>
         </div>
       )}

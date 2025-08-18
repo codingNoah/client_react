@@ -202,7 +202,7 @@ export function EditableTextElement({
       if (!isUpdatingRef.current) {
         baseFontSizeRef.current = style.fontSize || 14;
       }
-      let scaledFontSize = baseFontSizeRef.current;
+      let scaledFontSize = Math.round(baseFontSizeRef.current);
       let scaledLineHeight = baseLineHeight;
 
       // Propose new box
@@ -220,9 +220,9 @@ export function EditableTextElement({
       if (changedEnough) {
         // Grow only to fit available space; shrink proportionally with smoothing
         if (isExpanding) {
-          const targetFont = Math.min(MAX_FONT_SIZE, baseFontSizeRef.current * uniformExpand);
-          const fitted = fitFontToBox(newWidth, newHeight, baseFontSizeRef.current, targetFont);
-          scaledFontSize = Math.max(baseFontSizeRef.current, fitted);
+          const targetFont = Math.min(MAX_FONT_SIZE, Math.round(baseFontSizeRef.current * uniformExpand));
+          const fitted = fitFontToBox(newWidth, newHeight, Math.round(baseFontSizeRef.current), targetFont);
+          scaledFontSize = Math.max(Math.round(baseFontSizeRef.current), Math.round(fitted));
         } else {
           // Wrap first: check if current base font fits when text reflows
           const padding = 16;
@@ -231,8 +231,8 @@ export function EditableTextElement({
             scaledFontSize = baseFontSizeRef.current;
           } else {
             // If it still overflows after wrapping, shrink to the largest size that fits
-            const fitted = fitFontToBox(newWidth, newHeight, MIN_FONT_SIZE, baseFontSizeRef.current);
-            scaledFontSize = Math.max(MIN_FONT_SIZE, fitted);
+            const fitted = fitFontToBox(newWidth, newHeight, MIN_FONT_SIZE, Math.round(baseFontSizeRef.current));
+            scaledFontSize = Math.max(MIN_FONT_SIZE, Math.round(fitted));
           }
         }
         lastBoxRef.current = { w: newWidth, h: newHeight };
