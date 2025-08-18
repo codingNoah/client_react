@@ -1,5 +1,5 @@
-import { useRef, useEffect, useState } from 'react';
-import { Group, Rect, Text, Image as KonvaImage, Line, Circle, RegularPolygon, Transformer } from 'react-konva';
+import { useRef, useEffect, useState, useCallback } from 'react';
+import { Group, Rect, Text, Image as KonvaImage, Line, Circle, RegularPolygon, Transformer, Label, Tag } from 'react-konva';
 import type { SlideElement } from '../types/slideTypes';
 
 interface TransformableElementProps {
@@ -27,6 +27,13 @@ export function TransformableElement({
   const elementRef = useRef<any>(null);
   const transformerRef = useRef<any>(null);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
+  const ROTATION_ANCHOR_OFFSET = 24;
+  const [rotationIndicator, setRotationIndicator] = useState<{ visible: boolean; x: number; y: number; angle: number }>({
+    visible: false,
+    x: 0,
+    y: 0,
+    angle: 0,
+  });
 
   useEffect(() => {
     if (isSelected && elementRef.current) {
@@ -151,9 +158,26 @@ export function TransformableElement({
         if (onSnapRect) {
           onSnapRect(element.id, next, { resizing: true });
         }
+        updateRotationIndicator();
       } catch (_) {}
     }
   };
+
+  const updateRotationIndicator = useCallback(() => {
+    if (!elementRef.current) return;
+    const node = elementRef.current;
+    const width = element.size.width || 0;
+    const localPoint = {
+      x: width / 2,
+      y: -(ROTATION_ANCHOR_OFFSET + 18),
+    };
+    const absolute = node.getAbsoluteTransform().point(localPoint);
+    const parent = node.getParent();
+    const parentPoint = parent ? parent.getAbsoluteTransform().copy().invert().point(absolute) : absolute;
+    const rawAngle = node.rotation();
+    const normAngle = ((rawAngle % 360) + 360) % 360;
+    setRotationIndicator({ visible: true, x: parentPoint.x, y: parentPoint.y, angle: normAngle });
+  }, [element.size.width]);
 
   const renderElement = () => {
     const commonProps = {
@@ -357,6 +381,22 @@ export function TransformableElement({
           centeredScaling
           rotationAnchorOffset={24}
         />
+      )}
+
+      {/* Rotation angle indicator */}
+      {rotationIndicator.visible && isSelected && (
+        <Label x={rotationIndicator.x} y={rotationIndicator.y} listening={false}>
+          <Tag
+            fill="#111827"
+            stroke="#3B82F6"
+            strokeWidth={1}
+            cornerRadius={4}
+            shadowColor="rgba(0,0,0,0.2)"
+            shadowBlur={4}
+            shadowOffset={{ x: 0, y: 2 }}
+          />
+          <Text text={`${rotationIndicator.angle.toFixed(1)}°`} fill="#ffffff" fontSize={12} padding={6} />
+        </Label>
       )}
     </Group>
   );
