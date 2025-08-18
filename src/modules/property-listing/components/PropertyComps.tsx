@@ -16,10 +16,6 @@ import { PropertyComparisonHeader } from "./comps/CompHeader";
 import { PropertyCard } from "./comps/PropertyCard";
 import { SubjectPropertyCard } from "./comps/SubjectPropertyCard";
 
-/* =========================
-   API Facade
-========================= */
-
 const api = {
   fetchSubjectBase: async (
     subjectId: string,
