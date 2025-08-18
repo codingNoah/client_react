@@ -27,6 +27,7 @@ interface EditableTextElementProps {
   onEndEdit: () => void;
   slideWidth: number;
   slideHeight: number;
+  onLiveBoundsChange?: (rect: { x: number; y: number; width: number; height: number }) => void;
 }
 
 export function EditableTextElement({
@@ -45,6 +46,7 @@ export function EditableTextElement({
   onEndEdit: _onEndEdit,
   slideWidth: _slideWidth,
   slideHeight: _slideHeight,
+  onLiveBoundsChange,
 }: EditableTextElementProps) {
   const groupRef = useRef<any>(null);
   const transformerRef = useRef<any>(null);
@@ -411,6 +413,23 @@ export function EditableTextElement({
           }
           // Update rotation indicator live
           updateRotationIndicator();
+          // Report live bounds for toolbar positioning
+          try {
+            if (onLiveBoundsChange && groupRef.current) {
+              const parent = groupRef.current.getParent();
+              const rect = groupRef.current.getClientRect({ relativeTo: parent });
+              onLiveBoundsChange({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
+            }
+          } catch (_) {}
+        }}
+        onDragMove={() => {
+          try {
+            if (onLiveBoundsChange && groupRef.current) {
+              const parent = groupRef.current.getParent();
+              const rect = groupRef.current.getClientRect({ relativeTo: parent });
+              onLiveBoundsChange({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
+            }
+          } catch (_) {}
         }}
         // Remove transform="" as it interferes with proper transform handling
         id={`text-group-${id}`}
