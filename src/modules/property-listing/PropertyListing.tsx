@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 import {
   BarChart2,
@@ -37,6 +39,10 @@ export function PropertyListing({ propertyId }: { propertyId: string }) {
   const { data: propertyData, isLoading: isLoadingPropertyData } =
     useGetPropertyCoreForEditQuery(propertyId);
   const propertyDataValue = propertyData?.data;
+  
+  // Mobile detection for tabs
+  const isMobile = useMediaQuery('(max-width: 767px)');
+  
   if (isLoadingPropertyData) {
     return <PropertyListingSkeleton />;
   }
@@ -149,7 +155,7 @@ export function PropertyListing({ propertyId }: { propertyId: string }) {
       </Card>
       <div className="underwriting-bottom-section">
         <Card className="p-4">
-          <div className="flex min-h-[90vh] w-full items-start justify-center">
+          <div className="flex min-h-[50dvh] w-full items-start justify-center">
             {(() => {
               const tabs = [
                 {
@@ -183,29 +189,37 @@ export function PropertyListing({ propertyId }: { propertyId: string }) {
               ];
 
               return (
-                <Tabs defaultValue={tabs[0].value} className="h-full w-full">
-                  <TabsList className="flex w-full justify-start gap-6 border-0 border-b border-solid border-b-[hsl(218_26%_92%)] bg-transparent p-0">
+                <TooltipProvider>
+                  <Tabs defaultValue={tabs[0].value} className="h-full w-full p-0">
+                    <TabsList className="flex w-full justify-around gap-6 border-0 border-b border-solid border-b-[hsl(218_26%_92%)] bg-transparent p-0">
+                      {tabs.map((tab) => (
+                        <Tooltip key={tab.value}>
+                          <TooltipTrigger asChild>
+                            <TabsTrigger
+                              value={tab.value}
+                              className="flex max-w-fit items-center gap-2 rounded-none border-0 border-b-2 border-transparent bg-transparent px-0 pb-2 shadow-none hover:bg-transparent focus-visible:ring-0 data-[state=active]:border-blue-600 data-[state=active]:bg-transparent data-[state=active]:text-blue-600 data-[state=active]:!shadow-none"
+                            >
+                              {tab.icon}
+                              {!isMobile && tab.label}
+                            </TabsTrigger>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>{tab.label}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      ))}
+                    </TabsList>
                     {tabs.map((tab) => (
-                      <TabsTrigger
+                      <TabsContent
                         key={tab.value}
                         value={tab.value}
-                        className="flex max-w-fit items-center gap-2 rounded-none border-0 border-b-2 border-transparent bg-transparent px-0 pb-2 shadow-none hover:bg-transparent focus-visible:ring-0 data-[state=active]:border-blue-600 data-[state=active]:bg-transparent data-[state=active]:text-blue-600 data-[state=active]:!shadow-none"
+                        className="h-full -mx-4 -my-3"
                       >
-                        {tab.icon}
-                        {tab.label}
-                      </TabsTrigger>
+                        {tab.content}
+                      </TabsContent>
                     ))}
-                  </TabsList>
-                  {tabs.map((tab) => (
-                    <TabsContent
-                      key={tab.value}
-                      value={tab.value}
-                      className="h-full"
-                    >
-                      {tab.content}
-                    </TabsContent>
-                  ))}
-                </Tabs>
+                  </Tabs>
+                </TooltipProvider>
               );
             })()}
           </div>

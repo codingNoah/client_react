@@ -1,0 +1,348 @@
+import { useState } from "react"
+import { ChevronDown, Home, MapPin } from "lucide-react"
+import { useTheme } from "@/components/theme-provider"
+import { useMediaQuery } from "@/hooks/useMediaQuery"
+import CompPinIcon from "@/assets/icons/pin.svg?react"
+import ReiBedIcon from "@/assets/icons/bed.svg?react"
+import ReiBathIcon from "@/assets/icons/bath.svg?react"
+import ReiSqFtIcon from "@/assets/icons/sqft.svg?react"
+import ReiBuiltIcon from "@/assets/icons/year_built.svg?react"
+import ReiCarIcon from "@/assets/icons/car.svg?react"
+import ReiDollarIcon from "@/assets/icons/dollar.svg?react"
+import type { ExtendedComp } from "../../lib/propertyDetailType"
+
+interface PropertyRowProps {
+  property: ExtendedComp
+}
+
+export default function SubjectPropertyRow({ property }: PropertyRowProps) {
+  const [isExpanded, setIsExpanded] = useState(false)
+  const { theme } = useTheme();
+  const isDarkMode = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const isTablet = useMediaQuery('(max-width: 1023px)');
+  const isMobile = useMediaQuery('(max-width: 767px)');
+  
+  const themeClasses = {
+    cardBg: isDarkMode ? 'bg-blue-900/20' : 'bg-blue-50',
+    cardBorder: isDarkMode ? 'border-blue-600/40' : 'border-[#1179EC]',
+    text: isDarkMode ? 'text-gray-100' : 'text-gray-900',
+    textSecondary: isDarkMode ? 'text-gray-300' : 'text-gray-600',
+    textMuted: isDarkMode ? 'text-gray-400' : 'text-gray-500',
+    hoverBg: isDarkMode ? 'hover:bg-blue-900/30' : 'hover:bg-blue-100',
+    badgeBg: isDarkMode ? 'bg-blue-600' : 'bg-blue-500',
+    badgeText: isDarkMode ? 'text-white' : 'text-white',
+    iconColor: isDarkMode ? 'text-gray-300' : 'text-gray-600',
+    statusColors: {
+      Active: isDarkMode ? 'text-green-400' : 'text-green-600',
+      Sold: isDarkMode ? 'text-red-400' : 'text-red-600',
+      Pending: isDarkMode ? 'text-orange-400' : 'text-orange-600',
+    }
+  }
+
+  const getStatusColor = (status: string) => {
+    return themeClasses.statusColors[status as keyof typeof themeClasses.statusColors] || themeClasses.textSecondary
+  }
+
+  const formatPrice = (price: string) => {
+    const numericPrice = price.replace(/[^0-9]/g, '')
+    if (numericPrice) {
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }).format(parseInt(numericPrice))
+    }
+    return price
+  }
+
+  const formatNumber = (num: number) => {
+    return new Intl.NumberFormat("en-US").format(num)
+  }
+
+  // Mobile view layout
+  if (isMobile) {
+    return (
+      <div className={`${themeClasses.cardBg} ${themeClasses.cardBorder} border-2 rounded-lg shadow-sm mb-2 overflow-hidden`}>
+        {/* First Row: Rank, Image, Card Header */}
+        <div className="flex items-start p-4 gap-3 cursor-pointer" onClick={() => setIsExpanded(!isExpanded)}>
+          
+
+          {/* Image Column - Reduced size for mobile */}
+          <div className="flex-shrink-0">
+            <div className="w-16 h-12 relative">
+              <img
+                src={property.imageUrl || "/placeholder.svg"}
+                alt={property.address}
+                className="w-16 h-12 object-cover rounded"
+              />
+            </div>
+          </div>
+
+          {/* Card Header Column */}
+          <div className="flex-1 min-w-0">
+            {/* Top: Address */}
+            <div className={`font-semibold ${themeClasses.text} text-base truncate mb-2`}>
+              {property.address}
+            </div>
+            {/* Bottom: Status + Listing Price */}
+            <div className="flex items-center gap-3">
+              <div className={`px-2 py-1 rounded-full text-xs font-medium ${
+                property.status === 'Active' ? 'bg-green-100 text-green-800' :
+                property.status === 'Sold' ? 'bg-red-100 text-red-800' :
+                property.status === 'Pending' ? 'bg-orange-100 text-orange-800' :
+                'bg-gray-100 text-gray-800'
+              }`}>
+                {property.status}
+              </div>
+              <div className={`font-bold ${themeClasses.text} text-lg`}>
+                {formatPrice(property.price)}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Second Row: Main Content Grid */}
+        <div className="px-3 pb-3">
+          <div className="grid grid-cols-3 gap-2">
+            <div className="flex gap-1">
+              <ReiBedIcon className={`w-4 h-4 ${themeClasses.iconColor}`} />
+              <span className={`${themeClasses.textSecondary} text-xs`}>{property.beds} beds</span>
+            </div>
+            <div className="flex gap-1">
+              <ReiBathIcon className={`w-4 h-4 ${themeClasses.iconColor}`} />
+              <span className={`${themeClasses.textSecondary} text-xs`}>{property.baths} baths</span>
+            </div>
+            <div className="flex gap-1">
+              <ReiSqFtIcon className={`w-4 h-4 ${themeClasses.iconColor}`} />
+              <span className={`${themeClasses.textSecondary} text-xs`}>{formatNumber(property.sqft)} sqft</span>
+            </div>
+            <div className="flex gap-1">
+              <ReiBuiltIcon className={`w-4 h-4 ${themeClasses.iconColor}`} />
+              <span className={`${themeClasses.textSecondary} text-xs`}>{property.yearBuilt}</span>
+            </div>
+            <div className="flex gap-1">
+              <ReiCarIcon className={`w-4 h-4 ${themeClasses.iconColor}`} />
+              <span className={`${themeClasses.textSecondary} text-xs`}>{property.carSpaces} car</span>
+            </div>            
+            <div className="flex gap-1">
+              <ReiDollarIcon className={`w-4 h-4 ${themeClasses.iconColor}`} />
+              <span className={`${themeClasses.textSecondary} text-xs`}>{formatPrice(property.price)}</span>
+            </div>
+            <div className="flex gap-1 col-span-2">
+              <Home className={`w-4 h-4 ${themeClasses.iconColor}`} />
+              <span className={`${themeClasses.textSecondary} text-xs`}>Single Family</span>
+            </div>            
+          </div>
+        </div>
+
+        {/* Third Row: Centered Chevron */}
+        <div className="flex justify-center pb-3">
+          <ChevronDown
+            className={`w-5 h-5 ${themeClasses.textMuted} transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
+          />
+        </div>
+
+        {/* Expanded Content */}
+        <div
+          className={`transition-all duration-300 ease-in-out overflow-hidden ${
+            isExpanded ? "max-h-32 opacity-100" : "max-h-0 opacity-0"
+          }`}
+        >
+          <div className={`px-4 pb-4 pt-2 ${isDarkMode ? 'bg-gray-700' : 'bg-gray-50'} ${themeClasses.cardBorder} border-t`}>
+            <p className={`${themeClasses.textSecondary} text-sm`}>Details will go here...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Tablet view layout
+  if (isTablet) {
+    return (
+      <div className={`${themeClasses.cardBg} ${themeClasses.cardBorder} border-2 rounded-lg shadow-sm mb-2 overflow-hidden`}>
+        <div
+          className={`flex items-start p-4 cursor-pointer ${themeClasses.hoverBg} transition-colors gap-3`}
+          onClick={() => setIsExpanded(!isExpanded)}
+        >          
+
+          {/* Image Column - Larger size for subject property */}
+          <div className="flex-shrink-0">
+            <div className="w-24 h-18 relative">
+              <img
+                src={property.imageUrl || "/placeholder.svg"}
+                alt={property.address}
+                className="w-24 h-18 object-cover rounded"
+              />
+            </div>
+          </div>
+
+          {/* Main Content Column */}
+          <div className="flex-1 min-w-0">
+            {/* Top Row: Address, Status, and Price */}
+            <div className="flex justify-between items-start mb-3">
+              <div className={`font-semibold ${themeClasses.text} text-base truncate flex-1 mr-4`}>
+                {property.address}
+              </div>
+              <div className="flex items-center gap-4">
+                {/* Status Chip */}
+                <div className={`px-2 py-1 rounded-full text-xs font-medium ${
+                  property.status === 'Active' ? 'bg-green-100 text-green-800' :
+                  property.status === 'Sold' ? 'bg-red-100 text-red-800' :
+                  property.status === 'Pending' ? 'bg-orange-100 text-orange-800' :
+                  'bg-gray-100 text-gray-800'
+                }`}>
+                  {property.status}
+                </div>
+                {/* Listing Price */}
+                <div className={`font-bold ${themeClasses.text} text-lg flex-shrink-0`}>
+                  {formatPrice(property.price)}
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Row: Property Details */}
+            <div className="flex flex-wrap gap-x-4 gap-y-2">
+              <div className="flex items-center gap-2">
+                <ReiBedIcon className={`w-4 h-4 ${themeClasses.iconColor}`} />
+                <span className={`${themeClasses.textSecondary} text-sm`}>{property.beds} beds</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <ReiBathIcon className={`w-4 h-4 ${themeClasses.iconColor}`} />
+                <span className={`${themeClasses.textSecondary} text-sm`}>{property.baths} baths</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <ReiSqFtIcon className={`w-4 h-4 ${themeClasses.iconColor}`} />
+                <span className={`${themeClasses.textSecondary} text-sm`}>{formatNumber(property.sqft)} sqft</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <ReiBuiltIcon className={`w-4 h-4 ${themeClasses.iconColor}`} />
+                <span className={`${themeClasses.textSecondary} text-sm`}>{property.yearBuilt}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <ReiCarIcon className={`w-4 h-4 ${themeClasses.iconColor}`} />
+                <span className={`${themeClasses.textSecondary} text-sm`}>{property.carSpaces} car</span>
+              </div>
+              {/* <div className="flex items-center gap-2">
+                <span className="text-gray-500">📍</span>
+                <span className={`${themeClasses.textSecondary} text-sm`}>{property.distance}</span>
+              </div> */}
+              <div className="flex items-center gap-2">
+                <Home className={`w-4 h-4 ${themeClasses.iconColor}`} />
+                <span className={`${themeClasses.textSecondary} text-sm`}>Single Family</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <ReiDollarIcon className={`w-4 h-4 ${themeClasses.iconColor}`} />
+                <span className={`${themeClasses.textSecondary} text-sm`}>{formatPrice(property.price)} ARV</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Chevron Column */}
+          <div className="flex-shrink-0">
+            <ChevronDown
+              className={`w-5 h-5 ${themeClasses.textMuted} transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
+            />
+          </div>
+        </div>
+
+        {/* Expanded Content */}
+        <div
+          className={`transition-all duration-300 ease-in-out overflow-hidden ${
+            isExpanded ? "max-h-32 opacity-100" : "max-h-0 opacity-0"
+          }`}
+        >
+          <div className={`px-4 pb-4 pt-2 ${isDarkMode ? 'bg-gray-700' : 'bg-gray-50'} ${themeClasses.cardBorder} border-t`}>
+            <p className={`${themeClasses.textSecondary} text-sm`}>Details will go here...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Desktop view layout (existing code)
+  return (
+    <div className={`${themeClasses.cardBg} ${themeClasses.cardBorder} border-2 rounded-lg shadow-sm mb-2 overflow-hidden`}>
+      <div
+        className={`flex items-center p-4 cursor-pointer ${themeClasses.hoverBg} transition-colors min-w-0 gap-4`}
+        onClick={() => setIsExpanded(!isExpanded)}
+      >
+        {/* Property Image - Larger size for subject property */}
+        <div className="flex-1 relative">
+          <img
+            src={property.imageUrl || "/placeholder.svg"}
+            alt={property.address}
+            className="w-[107px] h-16 object-cover rounded"
+          />
+        </div>
+
+        {/* Address */}
+        <div className="flex-1 w-48 min-w-0">
+          <div className={`font-medium ${themeClasses.text} text-center text-sm`}>{property.address}</div>
+        </div>
+
+        {/* Status */}
+        <div className={`flex-1 flex-grow w-20 text-sm ${themeClasses.textSecondary} text-center`}>
+          {property.status}
+        </div>
+
+        {/* Property Type - made more prominent */}
+        <div className={`flex-1 flex-grow w-28 text-sm ${themeClasses.text} ${themeClasses.textSecondary} truncate text-center`}>Single Family</div>
+
+        {/* Bedrooms */}
+        <div className={`flex-1 flex-grow w-12 text-sm ${themeClasses.textSecondary} text-center`}>{property.beds}</div>
+
+        {/* Bathrooms */}
+        <div className={`flex-1 flex-grow w-12 text-sm ${themeClasses.textSecondary} text-center`}>{property.baths}</div>
+
+        {/* Square Footage */}
+        <div className={`flex-1 flex-grow w-16 text-sm ${themeClasses.textSecondary} text-center`}>
+          {formatNumber(property.sqft)}
+        </div>
+
+        {/* Lot Size */}
+        <div className={`flex-1 flex-grow w-16 text-sm ${themeClasses.textSecondary} text-center`}>
+          {property.lotSize}
+        </div>
+
+        {/* Year Built */}
+        <div className={`flex-1 flex-grow w-16 text-sm ${themeClasses.textSecondary} text-center`}>{property.yearBuilt}</div>
+
+        {/* Current Price */}
+        <div className={`flex-1 flex-grow w-24 text-sm ${themeClasses.textSecondary} text-center`}>
+          {formatPrice(property.price)}
+        </div>
+
+        {/* Original Price (if different) */}
+        <div className={`flex-1 w-24 text-sm ${themeClasses.textSecondary} text-center`}>
+          {formatPrice(property.price)}
+        </div>
+
+        {/* Distance */}        
+        <div className="flex-1 flex-grow">
+          <div className={`px-1 py-1 rounded-full ${themeClasses.cardBorder} border text-xs ${themeClasses.text}`}>
+            Subject Property            
+          </div>
+        </div>
+
+        {/* Subject Property Badge */}
+        <div className={`text-sm ${themeClasses.textSecondary} text-center flex justify-center`}>
+        <ChevronDown
+              className={`w-4 h-4 ${themeClasses.textMuted} transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
+            />
+        </div>
+      </div>
+
+      {/* Expanded Content */}
+      <div
+        className={`transition-all duration-300 ease-in-out overflow-hidden ${
+          isExpanded ? "max-h-32 opacity-100" : "max-h-0 opacity-0"
+        }`}
+      >
+        <div className={`px-4 pb-4 pt-2 ${isDarkMode ? 'bg-gray-700' : 'bg-gray-50'} ${themeClasses.cardBorder} border-t`}>
+          <p className={`${themeClasses.textSecondary} text-sm`}>Details will go here...</p>
+        </div>
+      </div>
+    </div>
+  );
+}
