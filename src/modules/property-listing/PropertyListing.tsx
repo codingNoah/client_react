@@ -191,7 +191,7 @@ export function PropertyListing({ propertyId }: { propertyId: string }) {
               return (
                 <TooltipProvider>
                   <Tabs defaultValue={tabs[0].value} className="h-full w-full p-0">
-                    <TabsList className="flex w-full justify-start gap-6 border-0 border-b border-solid border-b-[hsl(218_26%_92%)] bg-transparent p-0">
+                    <TabsList className="flex w-full justify-around gap-6 border-0 border-b border-solid border-b-[hsl(218_26%_92%)] bg-transparent p-0">
                       {tabs.map((tab) => (
                         <Tooltip key={tab.value}>
                           <TooltipTrigger asChild>
