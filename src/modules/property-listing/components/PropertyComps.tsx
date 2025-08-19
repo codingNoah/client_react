@@ -354,7 +354,7 @@ const PropertyComps: React.FC = () => {
   );
 
   const renderListView = () => (
-    <div className="flex h-full min-h-0 w-full flex-col p-3">
+    <div className="flex h-full min-h-0 w-full flex-col p-3 pt-0">
       {/* Header: Refresh + showing text + pagination + view toggle */}
       <PropertyComparisonHeader {...headerProps} />
       {!isTablet && <CompTableHeader />}
