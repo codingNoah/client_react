@@ -6,6 +6,7 @@ import { Outlet } from "react-router";
 import { useNavigate } from "react-router";
 import MessagingOverlay from "@/modules/messaging/components/MessagingOverlay";
 import MinimizedChatsBar from "@/modules/messaging/components/MinimizedChatsBar";
+
 import { useGetUserCoreQuery } from "@/redux/api/user/userApi";
 import { setUser } from "@/redux/api/auth/userSlice";
 import { useAppDispatch } from "@/redux/hook";
@@ -66,6 +67,8 @@ function AppLayout() {
       {/* Messaging overlay for chat windows and mobile chat modal */}
       <MessagingOverlay />
       <MinimizedChatsBar />
+      
+      
     </div>
   );
 }
