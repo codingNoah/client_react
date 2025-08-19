@@ -137,7 +137,7 @@ export default function PropertyRow({
         </div>
 
         {/* Second Row: Main Content Grid */}
-        <div className="px-3 pb-3">
+        <div className="px-3 pb-3" onClick={() => setIsExpanded(!isExpanded)}>
           <div className="grid grid-cols-3 gap-2">
             <div className="flex gap-1">
               <ReiBedIcon className={`w-4 h-4 ${themeClasses.iconColor}`} />
@@ -175,7 +175,7 @@ export default function PropertyRow({
         </div>
 
         {/* Third Row: Centered Chevron */}
-        <div className="flex justify-center pb-3">
+        <div className="flex justify-center pb-3" onClick={() => setIsExpanded(!isExpanded)}>
           <ChevronDown
             className={`w-5 h-5 ${themeClasses.textMuted} transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
           />

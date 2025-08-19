@@ -43,7 +43,7 @@ const ExpandableTabs = ({
   return (
     <div className={cn('w-full', maxWidth, className)}>
       <Tabs value={activeTab} onValueChange={handleTabChange} className='gap-4'>
-        <TabsList className='h-auto gap-2 rounded-xl p-1'>
+        <TabsList className='h-auto gap-2 rounded-xl p-1 w-full'>
           {tabs.map(({ icon: Icon, name, value }) => {
             const isActive = activeTab === value
 
@@ -77,7 +77,7 @@ const ExpandableTabs = ({
                     <AnimatePresence initial={false}>
                       {isActive && (
                         <motion.span
-                          className='font-medium max-sm:hidden'
+                          className='font-medium'
                           initial={{ opacity: 0, scaleX: 0.8 }}
                           animate={{ opacity: 1, scaleX: 1 }}
                           transition={{ duration: 0.25, ease: 'easeOut' }}
