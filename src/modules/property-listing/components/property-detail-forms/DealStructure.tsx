@@ -47,6 +47,7 @@ import { Calendar } from "@/components/ui/calendar";
 
 import { dealStructureSchema } from "@/modules/property-listing/lib/type";
 import { DealTypeControl } from "../DealTypeControl";
+import PropertyLocation from "../PropertyLocation";
 
 type DealStructureFormData = z.infer<typeof dealStructureSchema>;
 
@@ -156,34 +157,37 @@ export function DealStructureModal({
         showCloseButton={false}
         className="bg-card text-card-foreground max-h-[100dvh] min-h-[100dvh] w-[100vw] max-w-4xl overflow-y-auto p-4 sm:w-[90vw] sm:p-6 md:min-h-[73vh] lg:min-w-[51vw]"
       >
-        <DialogHeader className="mb-4 flex flex-col gap-3 space-y-0 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
-            <DialogTitle className="text-xl font-[500]">
-              Deal Structure
-            </DialogTitle>
-            <span className="text-muted-foreground flex items-center gap-1 text-sm">
-              <Dot className="h-4 w-4" />
-              Saved 2 Minutes Ago
-            </span>
+        <DialogHeader className="flex flex-col gap-1">
+          <div className="mb-4 flex flex-col gap-3 space-y-0 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-4">
+              <DialogTitle className="text-xl font-[500]">
+                Deal Structure
+              </DialogTitle>
+              <span className="text-muted-foreground flex items-center gap-1 text-sm">
+                <Dot className="h-4 w-4" />
+                Saved 2 Minutes Ago
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-[#2569F6] bg-[#E6F0FF] px-4 py-2 text-[#0066FF] hover:bg-blue-50"
+              >
+                <FileText className="h-5 w-5" />
+                Generate Contract
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-[#2569F6] bg-[#E6F0FF] px-4 py-2 text-[#0066FF] hover:bg-blue-50"
+              >
+                <Sparkles className="h-5 w-5" />
+                Acquisitions Report
+              </Button>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="border-[#2569F6] bg-[#E6F0FF] px-4 py-2 text-[#0066FF] hover:bg-blue-50"
-            >
-              <FileText className="h-5 w-5" />
-              Generate Contract
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="border-[#2569F6] bg-[#E6F0FF] px-4 py-2 text-[#0066FF] hover:bg-blue-50"
-            >
-              <Sparkles className="h-5 w-5" />
-              Acquisitions Report
-            </Button>
-          </div>
+          <PropertyLocation />
         </DialogHeader>
 
         <Form {...form}>

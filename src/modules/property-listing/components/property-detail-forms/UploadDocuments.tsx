@@ -20,6 +20,7 @@ import { DocumentListView } from "@/modules/property-listing/components/property
 import type { FileUpload } from "@/modules/property-listing/lib/type";
 import { documentTypesWithFiles } from "@/modules/property-listing/lib/data";
 import { generatePdfThumbnail } from "@/modules/property-listing/lib/pdfThumb";
+import PropertyLocation from "../PropertyLocation";
 
 const uploadSchema = z.object({
   customDocumentName: z.string().optional(),
@@ -147,13 +148,16 @@ export function UploadDocumentsModal({
         >
           <DialogHeader className="flex-shrink-0">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-2">
-                <DialogTitle className="text-xl font-semibold">
-                  {viewMode === "list" ? "Documents" : "Upload Documents"}
-                </DialogTitle>
-                <span className="text-sm text-gray-500">
-                  Saved 2 minutes Ago
-                </span>
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <DialogTitle className="text-xl font-semibold">
+                    {viewMode === "list" ? "Documents" : "Upload Documents"}
+                  </DialogTitle>
+                  <span className="text-sm text-gray-500">
+                    Saved 2 minutes Ago
+                  </span>
+                </div>
+                <PropertyLocation />
               </div>
               <ViewToggle value={viewMode} onChange={setViewMode} />
             </div>
