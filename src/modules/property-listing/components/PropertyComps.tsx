@@ -408,7 +408,7 @@ const PropertyComps: React.FC = () => {
     </div>
   );
 
-  const mainContent = view === "grid" ? renderGridView() : renderListView();
+  const mainContent = view === "grid" && !isTablet ? renderGridView() : renderListView();
 
   const tabsForNav = React.useMemo(
     () =>
