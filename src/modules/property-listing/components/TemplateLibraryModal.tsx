@@ -1,6 +1,6 @@
 import type React from "react"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -9,7 +9,8 @@ import { TemplatePreviewModal } from "@/modules/property-listing/components/Temp
 import { X, Undo2, FileText, Plus } from "lucide-react"
 import { CategoryCheckboxList, type CategoryItem } from "@/modules/property-listing/components/presentations/CategoryCheckboxList"
 import { TemplateGrid } from "@/modules/property-listing/components/presentations/TemplateGrid"
-import type { Template, Category as CatType } from "@/modules/property-listing/components/presentations/types"
+import type { Category as CatType } from "@/modules/property-listing/components/presentations/types"
+import { useFavoriteTemplateMutation, useListTemplatesQuery } from "@/redux/api/presentations/presentationsApi"
 
 interface TemplateLibraryModalProps {
   open: boolean
@@ -31,119 +32,31 @@ export function TemplateLibraryModal({ open, onOpenChange, onBack, onTemplateGen
     { id: "favorites", name: "Favorites", count: 5 },
   ]
 
-  const browseCategories: CatType[] = [
-    { id: "acquisition", name: "Acquisition Presentation", count: 3 },
-    { id: "dispo", name: "Dispo Presentation", count: 3 },
-    { id: "lending", name: "Lending Presentation", count: 2 },
-    { id: "preshop", name: "Pre-shop Presentation", count: 2 },
-  ]
+  const { data: templatesServer } = useListTemplatesQuery({ scope: selectedCategory === "my" ? "mine" : selectedCategory === "favorites" ? "mine" : "public" })
+  const [favoriteTemplate] = useFavoriteTemplateMutation()
+
+  const browseCategories: CatType[] = useMemo(() => {
+    const counts: Record<string, number> = {}
+    templatesServer?.forEach(t => {
+      const key = t.category || "uncategorized"
+      counts[key] = (counts[key] || 0) + 1
+    })
+    return Object.entries(counts).map(([id, count]) => ({ id, name: id.charAt(0).toUpperCase() + id.slice(1), count }))
+  }, [templatesServer])
 
   const [selectedBrowse, setSelectedBrowse] = useState<string[]>([])
 
-  const templates: Template[] = [
-    // Acquisition Presentations
-    {
-      id: "acq-1",
-      title: "Company Logo Acquisition",
-      category: "acquisition",
-      pages: 6,
-      thumbnail: "https://picsum.photos/180/120?random=1",
-      isFavorite: true,
-      isBookmarked: false,
-    },
-    {
-      id: "acq-2",
-      title: "Real Estate Acquisition",
-      category: "acquisition",
-      pages: 6,
-      thumbnail: "https://picsum.photos/180/120?random=2",
-      isFavorite: false,
-      isBookmarked: true,
-    },
-    {
-      id: "acq-3",
-      title: "Modern Real Estate",
-      category: "acquisition",
-      pages: 6,
-      thumbnail: "https://picsum.photos/180/120?random=3",
-      isFavorite: true,
-      isBookmarked: false,
-    },
-    {
-      id: "acq-4",
-      title: "Investing in Real Estate",
-      category: "acquisition",
-      pages: 6,
-      thumbnail: "https://picsum.photos/180/120?random=4",
-      isFavorite: false,
-      isBookmarked: true,
-    },
-    {
-      id: "acq-5",
-      title: "Investing in Property",
-      category: "acquisition",
-      pages: 6,
-      thumbnail: "https://picsum.photos/180/120?random=5",
+  const templates = useMemo(() => {
+    return (templatesServer || []).map(t => ({
+      id: t.id,
+      title: t.name,
+      category: t.category || "uncategorized",
+      pages: t.pageCount,
+      thumbnail: t.thumbnailUrl || "",
       isFavorite: false,
       isBookmarked: false,
-    },
-    // Dispo Presentations
-    {
-      id: "dispo-1",
-      title: "Real Estate Presentation",
-      category: "dispo",
-      pages: 6,
-      thumbnail: "https://picsum.photos/180/120?random=6",
-      isFavorite: true,
-      isBookmarked: false,
-    },
-    {
-      id: "dispo-2",
-      title: "Real Estate Listing Presentation",
-      category: "dispo",
-      pages: 6,
-      thumbnail: "https://picsum.photos/180/120?random=7",
-      isFavorite: false,
-      isBookmarked: true,
-    },
-    {
-      id: "dispo-3",
-      title: "Real Estate Modern Presentation",
-      category: "dispo",
-      pages: 6,
-      thumbnail: "https://picsum.photos/180/120?random=8",
-      isFavorite: true,
-      isBookmarked: false,
-    },
-    // Lending Presentations
-    {
-      id: "lending-1",
-      title: "Real Estate Discover Opportunities",
-      category: "lending",
-      pages: 6,
-      thumbnail: "https://picsum.photos/180/120?random=9",
-      isFavorite: false,
-      isBookmarked: true,
-    },
-    {
-      id: "lending-2",
-      title: "Real Estate Listing",
-      category: "lending",
-      pages: 6,
-      thumbnail: "https://picsum.photos/180/120?random=10",
-      isFavorite: false,
-      isBookmarked: true,
-    },
-    {
-      id: "lending-3",
-      title: "Luxury Apartment",
-      category: "lending",
-      pages: 6,
-      thumbnail: "https://picsum.photos/180/120?random=11",
-      isFavorite: true,
-      isBookmarked: false,
-    },
-  ]
+    }))
+  }, [templatesServer])
 
   const getFilteredTemplates = () => {
     if (selectedCategory === "all") return templates
@@ -170,10 +83,13 @@ export function TemplateLibraryModal({ open, onOpenChange, onBack, onTemplateGen
     setIsPreviewOpen(false)
   }
 
-  const toggleFavorite = (templateId: string, e: React.MouseEvent) => {
+  const toggleFavorite = async (templateId: string, e: React.MouseEvent) => {
     e.stopPropagation()
-    // Handle favorite toggle logic
-    console.log("Toggle favorite:", templateId)
+    try {
+      await favoriteTemplate(templateId).unwrap()
+    } catch (err) {
+      console.error("favorite failed", err)
+    }
   }
 
   const toggleBookmark = (templateId: string, e: React.MouseEvent) => {

@@ -2,11 +2,16 @@ import { Badge } from "@/components/ui/badge";
 import { Calendar, Download, Eye, FileText, MoreVertical, Share2, Trash } from "lucide-react";
 import type { PresentationItem } from "./presentationUtils";
 import { Separator } from "@radix-ui/react-separator";
+import { useNavigate } from "react-router";
 
 
 export function PresentationRow({ item }: { item: PresentationItem }) {
+  const navigate = useNavigate();
   return (
-    <div className="flex items-center gap-4 p-4 border border-border rounded-[0.5rem] hover:bg-muted/50 transition-colors group">
+    <div
+      onClick={() => navigate(`/reports?presentationId=${encodeURIComponent(item.id)}`)}
+      className="flex items-center gap-4 p-4 border border-border rounded-[0.5rem] hover:bg-muted/50 transition-colors group cursor-pointer"
+    >
       <img
         src={item.thumbnail}
         alt={item.title}

@@ -4,6 +4,9 @@ import type { Slide, SlideElement, ElementType, SlideSettings, ExportOptions } f
 
 export interface ReportsState {
     slides: Slide[];
+    // When editing a server presentation
+    presentationId?: string;
+    s3VersionId?: string;
     currentSlideIndex: number;
     selectedElementIds: string[];
     clipboard: SlideElement | null;
@@ -242,6 +245,19 @@ const reportsSlice = createSlice({
         resetReports: (state) => {
             return initialState;
         },
+
+        // Server integration helpers
+        loadFromServer: (state, action: PayloadAction<{ presentationId: string; s3VersionId: string; slides: Slide[] }>) => {
+            state.presentationId = action.payload.presentationId;
+            state.s3VersionId = action.payload.s3VersionId;
+            state.slides = action.payload.slides;
+            state.currentSlideIndex = 0;
+            state.history.past = [];
+            state.history.future = [];
+        },
+        setServerVersion: (state, action: PayloadAction<string>) => {
+            state.s3VersionId = action.payload;
+        },
     },
 });
 
@@ -266,6 +282,8 @@ export const {
     setLoading,
     setError,
     resetReports,
+    loadFromServer,
+    setServerVersion,
 } = reportsSlice.actions;
 
 export default reportsSlice.reducer; 
