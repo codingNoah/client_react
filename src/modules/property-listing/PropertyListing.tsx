@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 import {
@@ -32,6 +31,8 @@ import { DemographicDashboard } from "./components/demographic";
 import { useGetPropertyCoreForEditQuery } from "@/redux/api/property/propertyApi";
 import { PropertyListingSkeleton } from "./components/propListingSkalaton";
 import { PropertyMemberPermission } from "./components/PropertyMemberPermission";
+import ExpandableTabs, { type ExpandableTab } from "@/components/shared/ExpandableTabs";
+
 // removed unsupported `inspector/promises` import for browser compatibility
 // Modals will be opened via ModalHost using context
 export function PropertyListing({ propertyId }: { propertyId: string }) {
@@ -188,38 +189,70 @@ export function PropertyListing({ propertyId }: { propertyId: string }) {
                 },
               ];
 
+              // Convert tabs to ExpandableTab format for mobile
+              const expandableTabs: ExpandableTab[] = [
+                {
+                  name: "Comparables",
+                  value: "comparables",
+                  icon: Home,
+                  content: <PropertyComps />
+                },
+                {
+                  name: "Underwriting",
+                  value: "underwriting",
+                  icon: Calculator,
+                  content: <>Underwriting Content</>
+                },
+                {
+                  name: "Demographics",
+                  value: "demographics",
+                  icon: BarChart2,
+                  content: <DemographicDashboard />
+                },
+                {
+                  name: "CRM",
+                  value: "crm",
+                  icon: Network,
+                  content: <>CRM Content</>
+                }
+              ];
+
+              // Use ExpandableTabs for mobile, regular Tabs for desktop
+              if (isMobile) {
+                return (
+                  <ExpandableTabs
+                    tabs={expandableTabs}
+                    defaultValue={tabs[0].value}
+                    className="h-full w-full"
+                    maxWidth="w-full"
+                  />
+                );
+              }
+
               return (
-                <TooltipProvider>
-                  <Tabs defaultValue={tabs[0].value} className="h-full w-full p-0">
-                    <TabsList className="flex w-full justify-around gap-6 border-0 border-b border-solid border-b-[hsl(218_26%_92%)] bg-transparent p-0">
-                      {tabs.map((tab) => (
-                        <Tooltip key={tab.value}>
-                          <TooltipTrigger asChild>
-                            <TabsTrigger
-                              value={tab.value}
-                              className="flex max-w-fit items-center gap-2 rounded-none border-0 border-b-2 border-transparent bg-transparent px-0 pb-2 shadow-none hover:bg-transparent focus-visible:ring-0 data-[state=active]:border-blue-600 data-[state=active]:bg-transparent data-[state=active]:text-blue-600 data-[state=active]:!shadow-none"
-                            >
-                              {tab.icon}
-                              {!isMobile && tab.label}
-                            </TabsTrigger>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>{tab.label}</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      ))}
-                    </TabsList>
+                <Tabs defaultValue={tabs[0].value} className="h-full w-full p-0">
+                  <TabsList className="flex w-full justify-around gap-6 border-0 border-b border-solid border-b-[hsl(218_26%_92%)] bg-transparent p-0">
                     {tabs.map((tab) => (
-                      <TabsContent
+                      <TabsTrigger
                         key={tab.value}
                         value={tab.value}
-                        className="h-full -mx-4 -my-3"
+                        className="flex max-w-fit items-center gap-2 rounded-none border-0 border-b-2 border-transparent bg-transparent px-0 pb-2 shadow-none hover:bg-transparent focus-visible:ring-0 data-[state=active]:border-blue-600 data-[state=active]:bg-transparent data-[state=active]:text-blue-600 data-[state=active]:!shadow-none"
                       >
-                        {tab.content}
-                      </TabsContent>
+                        {tab.icon}
+                        {tab.label}
+                      </TabsTrigger>
                     ))}
-                  </Tabs>
-                </TooltipProvider>
+                  </TabsList>
+                  {tabs.map((tab) => (
+                    <TabsContent
+                      key={tab.value}
+                      value={tab.value}
+                      className="h-full -mx-4 -my-3"
+                    >
+                      {tab.content}
+                    </TabsContent>
+                  ))}
+                </Tabs>
               );
             })()}
           </div>
