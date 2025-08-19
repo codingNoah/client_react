@@ -1,5 +1,14 @@
 import React from "react";
 import TabNavigation from "@/components/shared/TabNavigation";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { ChevronDownIcon } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type {
   Comp,
   CompsResponse,
@@ -17,8 +26,9 @@ import { PropertyCard } from "./comps/PropertyCard";
 import { SubjectPropertyCard } from "./comps/SubjectPropertyCard";
 import PropertyRow from "./comps/PropertyRow";
 import CompTableHeader from "./comps/CompTableHeader";
-import ZipCodeStats from "./comps/ZipCodeInfo";
 import SubjectPropertyRow from "./comps/SubjectPropertyRow";
+import AvgStats from "./comps/AvgStats";
+import MobileTabDropdown from "./comps/MobileTabDropdown";
 
 const api = {
   fetchSubjectBase: async (
@@ -102,7 +112,7 @@ const api = {
 /* =========================
    Component
 ========================= */
-const ITEMS_PER_PAGE_DEFAULT = 10;
+const ITEMS_PER_PAGE_DEFAULT = 4;
 const SUBJECT_ID = "subject-123"; // supply from store later
 
 const PropertyComps: React.FC = () => {
@@ -111,6 +121,10 @@ const PropertyComps: React.FC = () => {
   const [currentPage, setCurrentPage] = React.useState<number>(1);
   const [itemsPerPage] = React.useState<number>(ITEMS_PER_PAGE_DEFAULT);
   const [view, setView] = React.useState<"grid" | "list">("grid");
+
+  // Media queries for responsive design
+  const isTablet = useMediaQuery('(max-width: 1023px)');
+  const isMobile = useMediaQuery('(max-width: 768px)');
 
   const [subjectProperty, setSubjectProperty] =
     React.useState<ExtendedComp | null>(null);
@@ -343,7 +357,7 @@ const PropertyComps: React.FC = () => {
     <div className="flex h-full min-h-0 w-full flex-col p-3">
       {/* Header: Refresh + showing text + pagination + view toggle */}
       <PropertyComparisonHeader {...headerProps} />
-      <CompTableHeader />
+      {!isTablet && <CompTableHeader />}
       {/* Content */}
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         {loading ? (
@@ -367,9 +381,9 @@ const PropertyComps: React.FC = () => {
               </div>
             )}
             {/* Zip Code Stats */}
-            <ZipCodeStats />
+            <AvgStats />
             {/* Comps Rows */}
-            <div className="overflow-y-auto max-h-[560px]">              
+            <div className="overflow-y-auto max-h-[560px] border-t-3 border-gray-200 rounded-xl">              
               <div className="space-y-2 rounded-xl border border-gray-200 overflow-hidden">
                 {comps.map((c, idx) => (
                   <PropertyRow 
@@ -405,6 +419,10 @@ const PropertyComps: React.FC = () => {
       })),
     [mainContent],
   );
+  // Render appropriate navigation based on screen size
+  if (isMobile) {
+    return <MobileTabDropdown activeTab={activeTab} handleTabChange={handleTabChange} mainContent={mainContent} />;
+  }
 
   return (
     <TabNavigation
