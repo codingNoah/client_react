@@ -1,14 +1,6 @@
 import React from "react";
 import TabNavigation from "@/components/shared/TabNavigation";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { ChevronDownIcon } from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import type {
   Comp,
   CompsResponse,
@@ -29,6 +21,7 @@ import CompTableHeader from "./comps/CompTableHeader";
 import SubjectPropertyRow from "./comps/SubjectPropertyRow";
 import AvgStats from "./comps/AvgStats";
 import MobileTabDropdown from "./comps/MobileTabDropdown";
+import ReportsButton from "./comps/ReportsButton";
 
 const api = {
   fetchSubjectBase: async (
@@ -121,6 +114,7 @@ const PropertyComps: React.FC = () => {
   const [currentPage, setCurrentPage] = React.useState<number>(1);
   const [itemsPerPage] = React.useState<number>(ITEMS_PER_PAGE_DEFAULT);
   const [view, setView] = React.useState<"grid" | "list">("grid");
+
 
   // Media queries for responsive design
   const isTablet = useMediaQuery('(max-width: 1023px)');
@@ -308,6 +302,7 @@ const PropertyComps: React.FC = () => {
     totalPages,
     view,
     onViewChange: handleViewChange,
+    subjectId: SUBJECT_ID,
   };
 
   /* ---------- Render ---------- */
@@ -376,19 +371,19 @@ const PropertyComps: React.FC = () => {
           <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
             {/* Subject Property Row */}
             {subjectProperty && (
-              <div>                
+              <div>
                 <SubjectPropertyRow property={subjectProperty} />
               </div>
             )}
             {/* Zip Code Stats */}
             <AvgStats />
             {/* Comps Rows */}
-            <div className="overflow-y-auto max-h-[560px] border-t-3 border-gray-200 rounded-xl">              
+            <div className="overflow-y-auto max-h-[560px] border-t-3 border-gray-200 rounded-xl">
               <div className="space-y-2 rounded-xl border border-gray-200 overflow-hidden">
                 {comps.map((c, idx) => (
-                  <PropertyRow 
-                    key={`${c.address}-${idx}`} 
-                    property={c} 
+                  <PropertyRow
+                    key={`${c.address}-${idx}`}
+                    property={c}
                     rank={idx}
                     backgroundColor={{
                       light: idx % 2 === 0 ? 'bg-gray-50' : 'bg-white',
@@ -421,7 +416,16 @@ const PropertyComps: React.FC = () => {
   );
   // Render appropriate navigation based on screen size
   if (isMobile) {
-    return <MobileTabDropdown activeTab={activeTab} handleTabChange={handleTabChange} mainContent={mainContent} />;
+    return (
+      <div className="flex flex-col h-full w-full">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
+          <MobileTabDropdown activeTab={activeTab} handleTabChange={handleTabChange} mainContent={mainContent} />
+        </div>
+        <div className="flex-1 overflow-hidden">
+          {mainContent}
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -429,7 +433,8 @@ const PropertyComps: React.FC = () => {
       tabs={tabsForNav}
       value={activeTab}
       onChange={(val) => handleTabChange(val as TabKey)}
-      className="flex h-full w-full"
+      className="flex h-full w-full flex-grow"
+      actions={<ReportsButton subjectId={SUBJECT_ID} />}
     />
   );
 };

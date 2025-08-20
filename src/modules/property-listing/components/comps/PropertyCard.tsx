@@ -138,7 +138,7 @@ export function PropertyCard({
       : "border-0";
 
   return (
-    <Card className={`h-full w-full max-w-[24%] min-w-[24%] overflow-hidden p-0 ${themeClasses.cardBg} ${themeClasses.cardBorder}`}>
+    <Card className={`h-full w-full overflow-hidden p-0 ${themeClasses.cardBg} ${themeClasses.cardBorder}`}>
       {/* Property Image with Overlays */}
       <div className="relative bg-gradient-to-br from-purple-200 to-blue-200">
         <img

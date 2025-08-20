@@ -23,33 +23,26 @@ const MobileTabDropdown = ({
   const activeTabObj = TABS.find(tab => tab.key === activeTab) || TABS[0];
 
   return (
-    <div className="flex h-full w-full flex-col">
-      <div className="flex items-center justify-between p-2 pt-3">
-        <div className="flex items-center gap-3 font-semibold">
-          {activeTabObj.label}
-        </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="icon">
-              <ChevronDown className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            {TABS.map((tab) => (
-              <DropdownMenuItem 
-                key={tab.key} 
-                onClick={() => handleTabChange(tab.key)}
-                className="cursor-pointer"
-              >
-                {tab.label}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-      <div className="flex-1 overflow-hidden">
-        {mainContent}
-      </div>
+    <div className="flex items-center gap-3 font-semibold justify-between w-full">
+      {activeTabObj.label}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" size="icon">
+            <ChevronDown className="h-4 w-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-56">
+          {TABS.map((tab) => (
+            <DropdownMenuItem 
+              key={tab.key} 
+              onClick={() => handleTabChange(tab.key)}
+              className="cursor-pointer"
+            >
+              {tab.label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 };

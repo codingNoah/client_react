@@ -89,6 +89,7 @@ export type Source =
   | "realtor"
   | "padsplit"
   | "affordablehousing"
+  | "airbnb"
   | "legacy";
 
 export interface Comp {
@@ -165,6 +166,7 @@ export type PropertyComparisonHeaderProps = {
   page: number;
   totalPages?: number;
   totalCount: number;
+  subjectId: string;
 };
 // We can infer the TypeScript type directly from the schema
 export type PropertyListingFormValues = z.infer<typeof propertyListingSchema>;
