@@ -25,6 +25,7 @@ import DraftProperties from "@/modules/properties-view/Pages/DraftProperties";
 import PropertyListingPage from "@/pages/PropertyListingPage";
 import PropertyListingInitialPage from "@/pages/PropertyListingInitialPage";
 import ReiSearchPage from "@/pages/ReiSearchPage";
+import NotificationPage from "@/modules/notifications/components/NotificationPage";
 
 export const router = createBrowserRouter([
   {
@@ -69,6 +70,10 @@ export const router = createBrowserRouter([
         path: "/",
         index: true,
         Component: DashboardPage,
+      },
+      {
+        path: "/notifications",
+        Component: NotificationPage,
       },
       {
         path: "/rei-directory",

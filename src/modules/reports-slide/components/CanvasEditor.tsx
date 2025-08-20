@@ -1,9 +1,12 @@
 import { useRef, useCallback, useEffect, useState } from 'react';
-import { Stage, Layer, Rect, Group } from 'react-konva';
+import { Stage, Layer, Rect, Group, Line } from 'react-konva';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/components/theme-provider';
 // import { Grid } from './Grid';
 import { TransformableElement } from './TransformableElement';
+import { ElementToolbar } from './ElementToolbar';
+import { useElementToolbarPosition } from '../hooks/useElementToolbarPosition';
+import { useSnapManager } from '../hooks/useSnapManager';
 import { EditableTextElement } from './EditableTextElement';
 import { TextEditor } from './TextEditor';
 import type { Slide, SlideElement as SlideElementType } from '../types/slideTypes';
@@ -119,6 +122,29 @@ export function CanvasEditor({
   };
   
   const { width: slideWidth, height: slideHeight } = getSlideDimensions();
+  // Snap manager for drag/resize snapping
+  const snapRect = useSnapManager(slide?.elements, { x: 0, y: 0, width: slideWidth, height: slideHeight }, 6, 20);
+  const [activeGuides, setActiveGuides] = useState<{ x?: number; y?: number } | null>(null);
+
+  // Clear guides when selection changes
+  useEffect(() => {
+    setActiveGuides(null);
+  }, [selectedElementIds.join(',')]);
+  // Compute toolbar position for selected element (after we know slide dims)
+  const selectedElement = slide?.elements.find(e => selectedElementIds.includes(e.id)) || null;
+  const [overrideRect, setOverrideRect] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
+  const toolbarPos = useElementToolbarPosition({
+    element: selectedElement as any,
+    overrideRect,
+    stageRef,
+    containerRef,
+    containerSize,
+    slideWidth,
+    slideHeight,
+    baseScale,
+    zoom,
+    alwaysAbove: true,
+  });
 
   useEffect(() => {
     if (containerSize.width > 0 && containerSize.height > 0) {
@@ -202,15 +228,20 @@ export function CanvasEditor({
       const slideX = (mouseX - contentOffsetX) / (baseScale * zoom);
       const slideY = (mouseY - contentOffsetY) / (baseScale * zoom);
       
-      // Calculate text element size (90% of slide width)
-      const textWidth = slideWidth * 0.9;
+      // Calculate compact initial text width sized for the placeholder "Click to edit"
+      const placeholder = 'Click to edit';
+      const baseFontSize = 16; // same as initial style below
+      const estimatedCharWidth = baseFontSize * 0.6; // rough average glyph width
+      const estimatedPlaceholderWidth = placeholder.length * estimatedCharWidth + 32; // + padding
+      // Clamp to a compact range and cap relative to slide size
+      const textWidth = Math.max(180, Math.min(estimatedPlaceholderWidth, Math.min(360, slideWidth * 0.25)));
       
       // Create a new text element with placeholder text at the clicked position
       const newTextElement: SlideElementType = {
         id: uuidv4(),
         type: 'text',
         position: { x: slideX, y: slideY },
-        size: { width: textWidth, height: 50 },
+        size: { width: textWidth, height: 44 },
         rotation: 0,
         zIndex: (slide?.elements.length || 0) + 1, // Use proper z-index
         locked: false,
@@ -374,12 +405,36 @@ export function CanvasEditor({
         if (isTextInsertionMode) {
         onTextInsertionModeChange(false);
         }
+        // If editing text, cancel editing
+        if (editingElementId) {
+          e.preventDefault();
+          handleTextEditCancel();
+        }
+      }
+
+      // Robust delete: Delete or Backspace removes selected elements when not editing
+      if ((e.key === 'Delete' || e.key === 'Backspace')) {
+        // Do not delete while editing text or typing in any input/textarea/contentEditable
+        const active = document.activeElement as HTMLElement | null;
+        const isFormField = !!active && (
+          active.tagName === 'INPUT' ||
+          active.tagName === 'TEXTAREA' ||
+          (active as any).isContentEditable
+        );
+        if (editingElementId || isFormField) {
+          return;
+        }
+        if (selectedElementIds && selectedElementIds.length > 0) {
+          e.preventDefault();
+          // Delete all selected elements
+          selectedElementIds.forEach(id => onElementDelete(id));
+        }
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isTextInsertionMode, onTextInsertionModeChange]);
+  }, [isTextInsertionMode, onTextInsertionModeChange, editingElementId, selectedElementIds, onElementDelete, handleTextEditCancel]);
 
   if (!slide) {
     return (
@@ -420,6 +475,13 @@ export function CanvasEditor({
                 stroke="#e5e7eb"
                 strokeWidth={1}
               />
+              {/* Active snap guides */}
+              {activeGuides?.x !== undefined && (
+                <Line points={[activeGuides.x, 0, activeGuides.x, slideHeight]} stroke="#3B82F6" dash={[4, 4]} strokeWidth={1} listening={false} />
+              )}
+              {activeGuides?.y !== undefined && (
+                <Line points={[0, activeGuides.y, slideWidth, activeGuides.y]} stroke="#3B82F6" dash={[4, 4]} strokeWidth={1} listening={false} />
+              )}
               
 
               {[...slide.elements]
@@ -445,6 +507,20 @@ export function CanvasEditor({
                         onEndEdit={() => handleEndTextEdit()}
                         slideWidth={slideWidth}
                         slideHeight={slideHeight}
+                        onLiveBoundsChange={(r) => setOverrideRect(r)}
+                        onSnapRect={(id, rect, opts) => {
+                          const res = snapRect(id, rect, opts);
+                          if (opts) {
+                            if (res.guideX !== undefined || res.guideY !== undefined) {
+                              setActiveGuides({ x: res.guideX, y: res.guideY });
+                            } else {
+                              setActiveGuides(null);
+                            }
+                          } else {
+                            setActiveGuides(null);
+                          }
+                          return res;
+                        }}
                       />
                     );
                   }
@@ -460,6 +536,20 @@ export function CanvasEditor({
                       onDelete={() => handleElementDelete(element.id)}
                       slideWidth={slideWidth}
                       slideHeight={slideHeight}
+                      onLiveBoundsChange={(r) => setOverrideRect(r)}
+                      onSnapRect={(id, rect, opts) => {
+                        const res = snapRect(id, rect, opts);
+                        if (opts) {
+                          if (res.guideX !== undefined || res.guideY !== undefined) {
+                            setActiveGuides({ x: res.guideX, y: res.guideY });
+                          } else {
+                            setActiveGuides(null);
+                          }
+                        } else {
+                          setActiveGuides(null);
+                        }
+                        return res;
+                      }}
                     />
                   );
                 })}
@@ -474,6 +564,37 @@ export function CanvasEditor({
 
         
 
+
+        {/* Element toolbar overlay */}
+        {selectedElement && (
+          toolbarPos.isPortaled ? (
+            <div
+              className="pointer-events-none fixed z-[70] -translate-x-1/2"
+              style={{ left: `${toolbarPos.left}px`, top: `${toolbarPos.top}px` }}
+            >
+              <ElementToolbar
+                element={selectedElement}
+                onUpdate={(updates) => handleElementUpdate(selectedElement.id, updates as any)}
+                onDuplicate={() => onAddElement({ ...selectedElement, id: uuidv4(), position: { x: selectedElement.position.x + 20, y: selectedElement.position.y + 20 } } as any)}
+                onDelete={() => handleElementDelete(selectedElement.id)}
+                onLockToggle={() => handleElementUpdate(selectedElement.id, { locked: !selectedElement.locked })}
+              />
+            </div>
+          ) : (
+            <div
+              className="pointer-events-none absolute z-[60] -translate-x-1/2"
+              style={{ left: `${toolbarPos.left}px`, top: `${toolbarPos.top}px` }}
+            >
+              <ElementToolbar
+                element={selectedElement}
+                onUpdate={(updates) => handleElementUpdate(selectedElement.id, updates as any)}
+                onDuplicate={() => onAddElement({ ...selectedElement, id: uuidv4(), position: { x: selectedElement.position.x + 20, y: selectedElement.position.y + 20 } } as any)}
+                onDelete={() => handleElementDelete(selectedElement.id)}
+                onLockToggle={() => handleElementUpdate(selectedElement.id, { locked: !selectedElement.locked })}
+              />
+            </div>
+          )
+        )}
 
         {/* Text editor overlay */}
         {editingElementId && slide && (() => {

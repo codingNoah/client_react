@@ -3,15 +3,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ExtendedComp } from "../../lib/propertyDetailType";
 import { Home, DollarSign, User, Info, BarChart3, MapPin } from "lucide-react";
-import {
-  CompPinIcon,
-  HDBathIcon,
-  HDBedIcon,
-  HDBuiltIcon,
-  HDCarIcon,
-  HDLotIcon,
-  HDSqFtIcon,
-} from "@/components/icons/CustomIcons";
+import { useTheme } from "@/components/theme-provider";
+import ReiBedIcon from "@/assets/icons/bed.svg?react";
+import ReiBathIcon from "@/assets/icons/bath.svg?react";
+import ReiSqFtIcon from "@/assets/icons/sqft.svg?react";
+import ReiLotIcon from "@/assets/icons/lot.svg?react";
+import ReiBuiltIcon from "@/assets/icons/year_built.svg?react";
+import ReiCarIcon from "@/assets/icons/car.svg?react";
+import CompPinIcon from "@/assets/icons/pin.svg?react";
 
 const PropertyMetric = ({
   icon: Icon,
@@ -21,17 +20,27 @@ const PropertyMetric = ({
   icon: any;
   value: string | number;
   label: string;
-}) => (
-  <div
-    className="text-muted-foreground flex items-center gap-1 truncate text-sm"
-    title={`${value} ${label}`}
-  >
-    <Icon className="h-4 w-4" />
-    <span>
-      {value} {label}
-    </span>
-  </div>
-);
+}) => {
+  const { theme } = useTheme();
+  const isDarkMode = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  
+  const themeClasses = {
+    text: isDarkMode ? 'text-gray-300' : 'text-muted-foreground',
+    iconColor: isDarkMode ? 'text-white' : 'text-gray-600',
+  };
+
+  return (
+    <div
+      className={`flex items-center gap-1 truncate text-sm ${themeClasses.text}`}
+      title={`${value} ${label}`}
+    >
+      <Icon className={`h-4 w-4 ${themeClasses.iconColor}`} />
+      <span>
+        {value} {label}
+      </span>
+    </div>
+  );
+};
 
 const ComparisonMetric = ({
   label,
@@ -43,27 +52,36 @@ const ComparisonMetric = ({
   amount: string;
   percentage: number;
   trend: "up" | "down";
-}) => (
-  <div className="flex items-center justify-between py-1">
-    <span className="text-muted-foreground text-sm">{label}:</span>
-    <div className="flex items-center gap-2">
-      {trend === "up" ? (
-        <span className="font-bold text-green-500">↑</span>
-      ) : (
-        <span className="font-bold text-red-500">↓</span>
-      )}
-      <span
-        className={`text-sm font-medium ${
-          trend === "up" && label === "Average sqft"
-            ? "text-green-600"
-            : "text-red-600"
-        }`}
-      >
-        {amount} ({percentage}%)
-      </span>
+}) => {
+  const { theme } = useTheme();
+  const isDarkMode = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  
+  const themeClasses = {
+    text: isDarkMode ? 'text-gray-300' : 'text-muted-foreground',
+  };
+
+  return (
+    <div className="flex items-center justify-between py-1">
+      <span className={`text-sm ${themeClasses.text}`}>{label}:</span>
+      <div className="flex items-center gap-2">
+        {trend === "up" ? (
+          <span className="font-bold text-green-500">↑</span>
+        ) : (
+          <span className="font-bold text-red-500">↓</span>
+        )}
+        <span
+          className={`text-sm font-medium ${
+            trend === "up" && label === "Average sqft"
+              ? "text-green-600"
+              : "text-red-600"
+          }`}
+        >
+          {amount} ({percentage}%)
+        </span>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export function PropertyCard({
   activeTab,
@@ -84,15 +102,34 @@ export function PropertyCard({
   distance,
   imageUrl = "https://images.unsplash.com/photo-1484154218962-a197022b5858?q=80&w=1600&auto=format&fit=crop",
 }: ExtendedComp) {
+  const { theme } = useTheme();
+  const isDarkMode = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  
+  const themeClasses = {
+    cardBg: isDarkMode ? 'bg-gray-800' : 'bg-white',
+    cardBorder: isDarkMode ? 'border-gray-700' : 'border-gray-200',
+    text: isDarkMode ? 'text-gray-100' : 'text-gray-900',
+    textSecondary: isDarkMode ? 'text-gray-300' : 'text-gray-600',
+    textMuted: isDarkMode ? 'text-gray-400' : 'text-gray-500',
+    border: isDarkMode ? 'border-gray-700' : 'border-gray-200',
+    badgeBg: isDarkMode ? 'bg-gray-700' : 'bg-gray-100',
+    badgeText: isDarkMode ? 'text-gray-200' : 'text-gray-700',
+    iconBg: isDarkMode ? 'bg-gray-700' : 'bg-white',
+    iconColor: isDarkMode ? 'text-white' : 'text-gray-600 stroke-gray-600',
+    iconColorSecondary: isDarkMode ? 'text-white' : 'text-gray-400',
+    mapBg: isDarkMode ? 'bg-gray-700' : 'bg-gray-100',
+    mapGradient: isDarkMode ? 'from-blue-800 to-green-800' : 'from-blue-100 to-green-100',
+  };
+
   imageUrl =
     "https://images.unsplash.com/photo-1484154218962-a197022b5858?q=80&w=1600&auto=format&fit=crop";
 
   const priceTagBg =
     activeTab === "SoldComps"
       ? source === "legacy"
-        ? "bg-green-50"
-        : "bg-blue-50"
-      : "bg-white";
+        ? isDarkMode ? "bg-green-900" : "bg-green-50"
+        : isDarkMode ? "bg-blue-500" : "bg-blue-50"
+      : isDarkMode ? "bg-gray-700" : "bg-white";
   const priceTagBorder =
     activeTab === "SoldComps"
       ? source === "legacy"
@@ -101,7 +138,7 @@ export function PropertyCard({
       : "border-0";
 
   return (
-    <Card className="h-full w-full max-w-[24%] min-w-[24%] overflow-hidden p-0">
+    <Card className={`h-full w-full max-w-[24%] min-w-[24%] overflow-hidden p-0 ${themeClasses.cardBg} ${themeClasses.cardBorder}`}>
       {/* Property Image with Overlays */}
       <div className="relative bg-gradient-to-br from-purple-200 to-blue-200">
         <img
@@ -115,18 +152,18 @@ export function PropertyCard({
           <div
             className={`rounded-lg px-1 py-0.5 ${priceTagBg} ${priceTagBorder}`}
           >
-            <span className="text-xs font-normal">{price}</span>
+            <span className={`text-xs font-normal ${isDarkMode ? 'text-gray-100' : 'text-gray-900'}`}>{price}</span>
           </div>
         </div>
 
         {/* Score and Pin Icon */}
         <div className="absolute top-2 right-2 flex items-center gap-1">
-          <div className="flex items-center gap-2 rounded-lg bg-white px-3 py-1">
-            <BarChart3 className="h-3 w-3" />
-            <span className="text-xs font-normal">{score}</span>
+          <div className={`flex items-center gap-2 rounded-lg ${themeClasses.iconBg} px-3 py-1`}>
+            <BarChart3 className={`h-3 w-3 ${themeClasses.iconColor}`} />
+            <span className={`text-xs font-normal ${themeClasses.text}`}>{score}</span>
           </div>
-          <div className="rounded-[6px] bg-white p-1">
-            <CompPinIcon className="h-4 w-4 text-[#141B34]" />
+          <div className={`rounded-[6px] ${themeClasses.iconBg} p-1`}>
+            <CompPinIcon className={`h-4 w-4 ${themeClasses.iconColor}`} />
           </div>
         </div>
 
@@ -134,7 +171,7 @@ export function PropertyCard({
         <div className="absolute bottom-2 left-2">
           <Badge
             variant="default"
-            className={` ${status === "Sold" ? "border border-red-500 bg-red-100 text-red-500" : ""} ${status === "Active" ? "border border-green-500 bg-green-100 text-green-500" : ""} ${status === "Pending" ? "border border-orange-500 bg-orange-100 text-orange-500" : ""} ${!["Sold", "Active", "Pending"].includes(status) ? "bg-white text-black" : ""} `}
+            className={`${status === "Sold" ? "border border-red-500 bg-red-100 text-red-500" : ""} ${status === "Active" ? "border border-green-500 bg-green-100 text-green-500" : ""} ${status === "Pending" ? "border border-orange-500 bg-orange-100 text-orange-500" : ""} ${!["Sold", "Active", "Pending"].includes(status) ? `${themeClasses.badgeBg} ${themeClasses.badgeText}` : ""} `}
           >
             {status}
           </Badge>
@@ -142,11 +179,11 @@ export function PropertyCard({
 
         {/* Map and App Icons */}
         <div className="absolute right-4 bottom-4 flex gap-2">
-          <div className="rounded-lg bg-white p-2">
-            <MapPin className="h-4 w-4 text-blue-600" />
+          <div className={`rounded-lg ${themeClasses.iconBg} p-2`}>
+            <MapPin className={`h-4 w-4 ${themeClasses.iconColor}`} />
           </div>
-          <div className="rounded-lg bg-white p-2">
-            <Home className="h-4 w-4 text-red-600" />
+          <div className={`rounded-lg ${themeClasses.iconBg} p-2`}>
+            <Home className={`h-4 w-4 ${themeClasses.iconColor}`} />
           </div>
         </div>
       </div>
@@ -154,11 +191,11 @@ export function PropertyCard({
       <CardContent className="p-0">
         {/* Address */}
         <div className="px-4 pb-2">
-          <h2 className="text-xl font-normal">{address}</h2>
+          <h2 className={`text-m font-normal ${themeClasses.text}`}>{address}</h2>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex border-b">
+        <div className={`flex border-b ${themeClasses.border}`}>
           <Button
             variant="ghost"
             size="sm"
@@ -178,25 +215,25 @@ export function PropertyCard({
         </div>
 
         {/* Property Details Grid */}
-        <div className="grid grid-cols-3 gap-2 border-b-1 border-gray-200 px-2 py-4">
-          <PropertyMetric icon={HDBedIcon} value={beds} label="Beds" />
+        <div className={`grid grid-cols-3 gap-2 border-b-1 ${themeClasses.border} px-2 py-4`}>
+          <PropertyMetric icon={ReiBedIcon} value={beds} label="Beds" />
           <PropertyMetric
-            icon={HDSqFtIcon}
+            icon={ReiSqFtIcon}
             value={`${sqft.toLocaleString()}`}
             label="sqft"
           />
           <PropertyMetric
-            icon={HDBuiltIcon}
+            icon={ReiBuiltIcon}
             value={`Built ${yearBuilt}`}
             label=""
           />
-          <PropertyMetric icon={HDBathIcon} value={baths} label="Baths" />
-          <PropertyMetric icon={HDLotIcon} value={lotSize} label="lot" />
-          <PropertyMetric icon={HDCarIcon} value={carSpaces} label="Cars" />
+          <PropertyMetric icon={ReiBathIcon} value={baths} label="Baths" />
+          <PropertyMetric icon={ReiLotIcon} value={lotSize} label="lot" />
+          <PropertyMetric icon={ReiCarIcon} value={carSpaces} label="Cars" />
         </div>
 
         {/* Comparison Metrics */}
-        <div className="border-b px-2 py-4">
+        <div className={`border-b ${themeClasses.border} px-2 py-4`}>
           <ComparisonMetric
             label="Average Price"
             amount={averagePrice.amount}
@@ -210,7 +247,7 @@ export function PropertyCard({
             trend={averageSqft.trend}
           />
           <div className="flex items-center justify-between py-1">
-            <span className="text-muted-foreground text-sm">Average Age:</span>
+            <span className={`text-sm ${themeClasses.textSecondary}`}>Average Age:</span>
             <div className="flex items-center gap-2">
               {averageAge.trend === "up" ? (
                 <span className="font-bold text-green-500">↑</span>
@@ -228,15 +265,15 @@ export function PropertyCard({
 
         {/* Map Section */}
         <div className="p-4">
-          <div className="relative h-32 overflow-hidden rounded-lg bg-gray-100">
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-100 to-green-100">
+          <div className={`relative h-32 overflow-hidden rounded-lg ${themeClasses.mapBg}`}>
+            <div className={`absolute inset-0 bg-gradient-to-br ${themeClasses.mapGradient}`}>
               {/* Simplified map representation */}
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transform">
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-600 text-sm font-bold text-white">
                   S
                 </div>
               </div>
-              <div className="absolute right-2 bottom-2 rounded bg-white px-2 py-1 text-xs font-medium">
+              <div className={`absolute right-2 bottom-2 rounded ${themeClasses.iconBg} px-2 py-1 text-xs font-medium ${themeClasses.text}`}>
                 Distance: {distance}
               </div>
             </div>

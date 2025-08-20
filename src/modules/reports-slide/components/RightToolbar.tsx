@@ -34,12 +34,14 @@ interface RightToolbarProps {
   selectedElementIds: string[];
   selectedSlide: Slide | undefined;
   onElementUpdate: (id: string, updates: Partial<SlideElement>) => void;
+  onElementDelete?: (id: string) => void;
 }
 
 export function RightToolbar({
   selectedElementIds,
   selectedSlide,
   onElementUpdate,
+  onElementDelete,
 }: RightToolbarProps) {
   const { theme } = useTheme();
   const selectedElement = selectedSlide?.elements.find(el => el.id === selectedElementIds[0]);
@@ -83,7 +85,16 @@ export function RightToolbar({
         <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
           <Edit3 className="h-4 w-4" />
         </Button>
-        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-8 w-8 p-0"
+          onClick={() => {
+            if (onElementDelete && selectedElement) {
+              onElementDelete(selectedElement.id);
+            }
+          }}
+        >
           <Trash2 className="h-4 w-4" />
         </Button>
         <Button variant="ghost" size="sm" className="h-8 w-8 p-0">

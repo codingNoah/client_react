@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 import {
   BarChart2,
@@ -26,10 +27,16 @@ import PropertyMemebers from "./components/PropertyMemebers";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PropertyComps from "./components/PropertyComps";
 import { Notes } from "@/modules/property-listing/components/Notes";
-import DemographicDashboard from "./components/DemographicDashboard";
+import { DemographicDashboard } from "./components/demographic";
+import { useGetPropertyCoreForEditQuery } from "@/redux/api/property/propertyApi";
 import { usePropertyData } from "@/modules/property-listing/context/usePropertyData";
+
 import { PropertyListingSkeleton } from "./components/propListingSkalaton";
 import { PropertyDocumentsProvider } from "./context/PropertyDocumentsContext";
+import ExpandableTabs, {
+  type ExpandableTab,
+} from "@/components/shared/ExpandableTabs";
+
 // removed unsupported `inspector/promises` import for browser compatibility
 // Modals will be opened via ModalHost using context
 export function PropertyListing({
@@ -40,6 +47,10 @@ export function PropertyListing({
   const { openModal: _openModal, active: activeModal } = usePageModal();
   const { data: propertyDataValue, isLoading: isLoadingPropertyData } =
     usePropertyData();
+
+  // Mobile detection for tabs
+  const isMobile = useMediaQuery("(max-width: 767px)");
+
   if (isLoadingPropertyData) return <PropertyListingSkeleton />;
   return (
     <div className="property-listing-page flex flex-col gap-4">
@@ -150,7 +161,7 @@ export function PropertyListing({
       </Card>
       <div className="underwriting-bottom-section">
         <Card className="p-4">
-          <div className="flex min-h-[90vh] w-full items-start justify-center">
+          <div className="flex min-h-[50dvh] w-full items-start justify-center">
             {(() => {
               const tabs = [
                 {
@@ -183,9 +194,52 @@ export function PropertyListing({
                 },
               ];
 
+              // Convert tabs to ExpandableTab format for mobile
+              const expandableTabs: ExpandableTab[] = [
+                {
+                  name: "Comparables",
+                  value: "comparables",
+                  icon: Home,
+                  content: <PropertyComps />,
+                },
+                {
+                  name: "Underwriting",
+                  value: "underwriting",
+                  icon: Calculator,
+                  content: <>Underwriting Content</>,
+                },
+                {
+                  name: "Demographics",
+                  value: "demographics",
+                  icon: BarChart2,
+                  content: <DemographicDashboard />,
+                },
+                {
+                  name: "CRM",
+                  value: "crm",
+                  icon: Network,
+                  content: <>CRM Content</>,
+                },
+              ];
+
+              // Use ExpandableTabs for mobile, regular Tabs for desktop
+              if (isMobile) {
+                return (
+                  <ExpandableTabs
+                    tabs={expandableTabs}
+                    defaultValue={tabs[0].value}
+                    className="h-full w-full"
+                    maxWidth="w-full"
+                  />
+                );
+              }
+
               return (
-                <Tabs defaultValue={tabs[0].value} className="h-full w-full">
-                  <TabsList className="flex w-full justify-start gap-6 border-0 border-b border-solid border-b-[hsl(218_26%_92%)] bg-transparent p-0">
+                <Tabs
+                  defaultValue={tabs[0].value}
+                  className="h-full w-full p-0"
+                >
+                  <TabsList className="flex w-full justify-around gap-6 border-0 border-b border-solid border-b-[hsl(218_26%_92%)] bg-transparent p-0">
                     {tabs.map((tab) => (
                       <TabsTrigger
                         key={tab.value}
@@ -201,7 +255,7 @@ export function PropertyListing({
                     <TabsContent
                       key={tab.value}
                       value={tab.value}
-                      className="h-full"
+                      className="-mx-4 -my-3 h-full"
                     >
                       {tab.content}
                     </TabsContent>

@@ -11,6 +11,10 @@ interface TemplatePreviewModalProps {
   onBack?: () => void
   templateId?: string
   onGenerate?: (templateId: string) => void
+  // When provided, the modal will render these slides instead of mock data
+  slidesOverride?: TemplateSlide[]
+  titleOverride?: string
+  hideActions?: boolean
 }
 
 interface TemplateSlide {
@@ -32,48 +36,58 @@ export function TemplatePreviewModal({
   onBack,
   templateId,
   onGenerate,
+  slidesOverride,
+  titleOverride,
+  hideActions,
 }: TemplatePreviewModalProps) {
   // Always start with the first slide as the main preview
   const [selectedSlide, setSelectedSlide] = useState(0)
 
-  // Mock template data - in real app this would be fetched based on templateId
-  const templateData: TemplateData = {
-    id: templateId || "acq-1",
-    title: "Acquisition Presentation",
-    category: "Acquisition",
-    slides: [
-      {
-        id: "slide-1",
-        thumbnail: "https://picsum.photos/600/400?random=1",
-        title: "Cover Slide",
-      },
-      {
-        id: "slide-2",
-        thumbnail: "https://picsum.photos/600/400?random=2",
-        title: "Property Details",
-      },
-      {
-        id: "slide-3",
-        thumbnail: "https://picsum.photos/600/400?random=3",
-        title: "Financial Analysis",
-      },
-      {
-        id: "slide-4",
-        thumbnail: "https://picsum.photos/600/400?random=4",
-        title: "Market Comparison",
-      },
-      {
-        id: "slide-5",
-        thumbnail: "https://picsum.photos/600/400?random=5",
-        title: "Investment Summary",
-      },
-      {
-        id: "slide-6",
-        thumbnail: "https://picsum.photos/600/400?random=6",
-        title: "Contact Information",
-      },
-    ],
-  }
+  // Support external slides when provided, otherwise fall back to mock data
+  const templateData: TemplateData = slidesOverride && slidesOverride.length > 0
+    ? {
+        id: templateId || "custom-preview",
+        title: titleOverride || "Presentation Preview",
+        category: "Preview",
+        slides: slidesOverride,
+      }
+    : {
+        id: templateId || "acq-1",
+        title: "Acquisition Presentation",
+        category: "Acquisition",
+        slides: [
+          {
+            id: "slide-1",
+            thumbnail: "https://picsum.photos/600/400?random=1",
+            title: "Cover Slide",
+          },
+          {
+            id: "slide-2",
+            thumbnail: "https://picsum.photos/600/400?random=2",
+            title: "Property Details",
+          },
+          {
+            id: "slide-3",
+            thumbnail: "https://picsum.photos/600/400?random=3",
+            title: "Financial Analysis",
+          },
+          {
+            id: "slide-4",
+            thumbnail: "https://picsum.photos/600/400?random=4",
+            title: "Market Comparison",
+          },
+          {
+            id: "slide-5",
+            thumbnail: "https://picsum.photos/600/400?random=5",
+            title: "Investment Summary",
+          },
+          {
+            id: "slide-6",
+            thumbnail: "https://picsum.photos/600/400?random=6",
+            title: "Contact Information",
+          },
+        ],
+      }
   const totalSlides = templateData.slides.length
   const goPrev = () => setSelectedSlide((prev) => (prev - 1 + totalSlides) % totalSlides)
   const goNext = () => setSelectedSlide((prev) => (prev + 1) % totalSlides)
@@ -106,7 +120,7 @@ export function TemplatePreviewModal({
               <Button variant="ghost" size="icon" onClick={onBack}>
                 <Undo2 className="h-4 w-4" />
               </Button>
-              <DialogTitle className="text-xl font-semibold">Presentation Template Preview</DialogTitle>
+              <DialogTitle className="text-xl font-semibold">{templateData.category}</DialogTitle>
             </div>
             <Button variant="ghost" size="icon" onClick={() => onOpenChange(false)}>
               <X className="h-4 w-4" />
@@ -186,12 +200,14 @@ export function TemplatePreviewModal({
             </div>
 
             {/* Action Buttons */}
-            <div className="flex justify-end gap-4 pt-6 border-t">
-              <Button variant="outline" onClick={handleCancel}>
-                Cancel
-              </Button>
-              <Button onClick={handleGenerate}>Generate this Template</Button>
-            </div>
+            {!hideActions && (
+              <div className="flex justify-end gap-4 pt-6 border-t">
+                <Button variant="outline" onClick={handleCancel}>
+                  Cancel
+                </Button>
+                <Button onClick={handleGenerate}>Generate this Template</Button>
+              </div>
+            )}
           </div>
         </div>
       </DialogContent>
