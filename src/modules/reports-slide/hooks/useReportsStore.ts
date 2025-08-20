@@ -21,6 +21,10 @@ import {
     setLoading,
     setError,
     resetReports,
+    bringForwardSelected,
+    sendBackwardSelected,
+    bringToFrontSelected,
+    sendToBackSelected,
 } from '@/redux/api/reports/reportsSlice';
 import type { Slide, SlideElement, SlideSettings, ExportOptions } from '../types/slideTypes';
 
@@ -48,6 +52,10 @@ export const useReportsStore = () => {
         // Selection actions
         setSelectedElements: (elementIds: string[]) => dispatch(setSelectedElements(elementIds)),
         clearSelection: () => dispatch(clearSelection()),
+        bringForwardSelected: () => dispatch(bringForwardSelected()),
+        sendBackwardSelected: () => dispatch(sendBackwardSelected()),
+        bringToFrontSelected: () => dispatch(bringToFrontSelected()),
+        sendToBackSelected: () => dispatch(sendToBackSelected()),
 
         // Clipboard actions
         copyToClipboard: (element: SlideElement) => dispatch(copyToClipboard(element)),

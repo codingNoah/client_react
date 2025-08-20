@@ -5,13 +5,16 @@ import type { SlideElement } from '../types/slideTypes';
 interface TransformableElementProps {
   element: SlideElement;
   isSelected: boolean;
-  onSelect: () => void;
+  onSelect: (e?: any) => void;
   onUpdate: (updates: Partial<SlideElement>) => void;
   onDelete: () => void;
   slideWidth: number;
   slideHeight: number;
   onLiveBoundsChange?: (rect: { x: number; y: number; width: number; height: number }) => void;
   onSnapRect?: (id: string, rect: { x: number; y: number; width: number; height: number }, opts?: { resizing?: boolean }) => { x: number; y: number; width: number; height: number } | undefined;
+  onDragStartCapture?: (id: string, x: number, y: number) => void;
+  onDragMoveCapture?: (id: string, x: number, y: number) => void;
+  onDragEndCapture?: (id: string, x: number, y: number) => void;
 }
 
 export function TransformableElement({
@@ -23,6 +26,9 @@ export function TransformableElement({
   slideHeight,
   onLiveBoundsChange,
   onSnapRect,
+  onDragStartCapture,
+  onDragMoveCapture,
+  onDragEndCapture,
 }: TransformableElementProps) {
   const elementRef = useRef<any>(null);
   const transformerRef = useRef<any>(null);
@@ -61,6 +67,15 @@ export function TransformableElement({
       normalized += 360;
     }
     return normalized;
+  };
+
+  const handleDragStart = () => {
+    if (elementRef.current && onDragStartCapture) {
+      const node = elementRef.current;
+      const x = node.x() - (node.offsetX ? node.offsetX() : 0);
+      const y = node.y() - (node.offsetY ? node.offsetY() : 0);
+      onDragStartCapture(element.id, x, y);
+    }
   };
 
   const handleTransform = () => {
@@ -116,6 +131,9 @@ export function TransformableElement({
       const node = elementRef.current;
       const topLeftX = node.x() - (node.offsetX ? node.offsetX() : 0);
       const topLeftY = node.y() - (node.offsetY ? node.offsetY() : 0);
+      if (onDragEndCapture) {
+        onDragEndCapture(element.id, topLeftX, topLeftY);
+      }
       let next = { x: topLeftX, y: topLeftY, width: element.size.width, height: element.size.height };
       if (onSnapRect) {
         const snapped = onSnapRect(element.id, next);
@@ -131,6 +149,9 @@ export function TransformableElement({
         const node = elementRef.current;
         const topLeftX = node.x() - (node.offsetX ? node.offsetX() : 0);
         const topLeftY = node.y() - (node.offsetY ? node.offsetY() : 0);
+        if (onDragMoveCapture) {
+          onDragMoveCapture(element.id, topLeftX, topLeftY);
+        }
         if (onSnapRect) {
           onSnapRect(element.id, { x: topLeftX, y: topLeftY, width: element.size.width, height: element.size.height }, {});
         }
@@ -191,6 +212,7 @@ export function TransformableElement({
       onTap: onSelect,
       onTransformEnd: handleTransform,
       onTransform: handleTransforming,
+      onDragStart: handleDragStart,
       onDragEnd: handleDragEnd,
       onDragMove: handleDragMove,
     };
@@ -247,6 +269,8 @@ export function TransformableElement({
             onClick={onSelect}
             onTap={onSelect}
             onTransformEnd={handleTransform}
+            onDragStart={handleDragStart}
+            onDragMove={handleDragMove}
             onDragEnd={handleDragEnd}
           />
         );

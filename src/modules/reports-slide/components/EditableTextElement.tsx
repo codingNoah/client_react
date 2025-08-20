@@ -20,7 +20,7 @@ interface EditableTextElementProps {
   };
   isSelected: boolean;
   isEditing: boolean;
-  onSelect: () => void;
+  onSelect: (e?: any) => void;
   onUpdate: (updates: any) => void;
   onDelete: () => void;
   onStartEdit: () => void;
@@ -316,7 +316,7 @@ export function EditableTextElement({
     e.evt.preventDefault();
     e.evt.stopPropagation();
     if (!isSelected) {
-      onSelect();
+      onSelect(e);
     } else if (!isEditing) {
       // Already selected: single click enters edit mode
       onStartEdit();

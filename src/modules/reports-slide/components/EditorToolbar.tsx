@@ -107,7 +107,7 @@ export function EditorToolbar({
   onUpdateSlide,
 }: EditorToolbarProps) {
   const { theme } = useTheme();
-  const { undo, redo, history, copyToClipboard, clearClipboard, deleteElement } = useReportsStore();
+  const { undo, redo, history, copyToClipboard, clearClipboard, deleteElement, bringForwardSelected, sendBackwardSelected, bringToFrontSelected, sendToBackSelected } = useReportsStore();
 
   const canUndo = history.past.length > 0;
   const canRedo = history.future.length > 0;
@@ -126,21 +126,9 @@ export function EditorToolbar({
       if (element.type === 'text' && 'style' in element) {
         const currentWeight = element.style.fontWeight;
         const newWeight = currentWeight === 'bold' ? 'normal' : 'bold';
-        console.log('Bold toggle:', { 
-          currentWeight, 
-          currentWeightType: typeof currentWeight,
-          currentWeightLength: currentWeight ? currentWeight.length : 0,
-          newWeight, 
-          newWeightType: typeof newWeight,
-          newWeightLength: newWeight ? newWeight.length : 0,
-          elementId: element.id 
-        });
-        
         const updatePayload = {
           style: { ...element.style, fontWeight: newWeight }
         };
-        console.log('Sending update to Redux:', updatePayload);
-        
         onElementUpdate(element.id, updatePayload);
       }
     }
@@ -208,7 +196,6 @@ export function EditorToolbar({
 
   // Function to normalize rotation to 0-360 range
   const normalizeRotation = (rotation: number): number => {
-    // Convert negative rotation to positive 0-360 range
     let normalized = rotation % 360;
     if (normalized < 0) {
       normalized += 360;
@@ -234,7 +221,6 @@ export function EditorToolbar({
     if (isImageSelected && selectedElements.length === 1) {
       const element = selectedElements[0];
       if (element.type === 'image') {
-        // Normalize the target rotation to 0-360 range
         const normalizedRotation = normalizeRotation(degrees);
         onElementUpdate(element.id, {
           rotation: normalizedRotation
@@ -247,7 +233,7 @@ export function EditorToolbar({
   const handleAddSlide = () => {
     const newSlide: Slide = {
       id: `slide-${Date.now()}`,
-      title: `Slide ${currentSlideIndex + 2}`, // +2 because we want the next slide number
+      title: `Slide ${currentSlideIndex + 2}`,
       elements: [],
       background: {
         type: 'color',
@@ -281,18 +267,14 @@ export function EditorToolbar({
 
     switch (type) {
       case 'text':
-        // Calculate text element size to take 90% of slide width
         const textWidth = slideWidth * 0.9;
-        const textHeight = Math.max(100, textWidth * 0.15); // Maintain aspect ratio for height
-        
-        // Center the text element on the slide
+        const textHeight = Math.max(100, textWidth * 0.15);
         const textX = (slideWidth - textWidth) / 2;
         const textY = (slideHeight - textHeight) / 2;
-        
         return {
           ...baseElement,
           type: 'text',
-          content: '', // Start with empty content
+          content: '',
           position: { x: textX, y: textY },
           size: { width: textWidth, height: textHeight },
           style: {
@@ -312,7 +294,6 @@ export function EditorToolbar({
           type: 'image',
           src: '',
           alt: 'Image',
-          // Better default positioning and sizing for images
           position: { x: 200, y: 150 },
           size: { width: 300, height: 200 },
           style: {
@@ -345,34 +326,25 @@ export function EditorToolbar({
   };
 
   const handleAddImage = () => {
-    // Create a file input element
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
     input.style.display = 'none';
-    
     input.onchange = (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
       if (file) {
         const reader = new FileReader();
         reader.onload = (event) => {
           const imageSrc = event.target?.result as string;
-          
-          // Create image element with the selected image
           const imageElement = createDefaultElement('image') as any;
           imageElement.src = imageSrc;
           imageElement.alt = file.name;
-          
-          // Add the image element to the slide
           onAddElement(imageElement);
         };
         reader.readAsDataURL(file);
       }
-      
-      // Clean up
       document.body.removeChild(input);
     };
-    
     document.body.appendChild(input);
     input.click();
   };
@@ -387,6 +359,59 @@ export function EditorToolbar({
       },
       updatedAt: new Date().toISOString(),
     });
+  };
+
+  // Add shapes by type
+  const handleAddShape = (shape: 'rectangle' | 'circle' | 'triangle' | 'line') => {
+    if (shape === 'line') {
+      const lineElement: SlideElement = {
+        id: `element-${Date.now()}`,
+        type: 'line',
+        position: { x: slideWidth * 0.25, y: slideHeight * 0.5 },
+        size: { width: 200, height: 4 },
+        rotation: 0,
+        zIndex: 1,
+        locked: false,
+        visible: true,
+        points: [0, 0, 200, 0],
+        style: {
+          fill: 'transparent',
+          stroke: '#111827',
+          strokeWidth: 4,
+          opacity: 1,
+          shadowColor: 'transparent',
+          shadowBlur: 0,
+          shadowOffsetX: 0,
+          shadowOffsetY: 0,
+        },
+        lineCap: 'round',
+        lineJoin: 'round',
+      } as any;
+      onAddElement(lineElement);
+      return;
+    }
+    const shapeElement: SlideElement = {
+      id: `element-${Date.now()}`,
+      type: 'shape',
+      shapeType: shape,
+      position: { x: slideWidth * 0.3, y: slideHeight * 0.3 },
+      size: { width: 200, height: 200 },
+      rotation: 0,
+      zIndex: 1,
+      locked: false,
+      visible: true,
+      style: {
+        fill: '#3b82f6',
+        stroke: '#1e40af',
+        strokeWidth: 2,
+        opacity: 1,
+        shadowColor: 'rgba(0,0,0,0.1)',
+        shadowBlur: 0,
+        shadowOffsetX: 0,
+        shadowOffsetY: 0,
+      },
+    } as any;
+    onAddElement(shapeElement);
   };
 
   return (
@@ -491,9 +516,7 @@ export function EditorToolbar({
           variant={isTextInsertionMode ? "default" : "ghost"}
           size="sm"
           onClick={() => {
-            console.log('🔘 EditorToolbar: Text button clicked, current mode:', isTextInsertionMode);
             onTextInsertionModeChange(!isTextInsertionMode);
-            console.log('🔘 EditorToolbar: Text insertion mode changed to:', !isTextInsertionMode);
           }}
           className="h-8 px-3"
         >
@@ -510,6 +533,30 @@ export function EditorToolbar({
           <Image className="mr-2 h-4 w-4" />
           Image
         </Button>
+
+        {/* Shapes */}
+        <Separator orientation="vertical" className="h-6" />
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="sm" className="h-8 px-3">
+              <Square className="mr-2 h-4 w-4" /> Shapes
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            <DropdownMenuItem onClick={() => handleAddShape('rectangle')} className="cursor-pointer">
+              <Square className="mr-2 h-4 w-4" /> Rectangle
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => handleAddShape('circle')} className="cursor-pointer">
+              <Circle className="mr-2 h-4 w-4" /> Circle
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => handleAddShape('triangle')} className="cursor-pointer">
+              <Triangle className="mr-2 h-4 w-4" /> Triangle
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => handleAddShape('line')} className="cursor-pointer">
+              <Minus className="mr-2 h-4 w-4" /> Line
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
 
         <Separator orientation="vertical" className="h-6" />
 
@@ -787,6 +834,21 @@ export function EditorToolbar({
           <Button variant="ghost" size="sm" className="h-8 px-3">
             Animate
           </Button>
+          <Separator orientation="vertical" className="h-6" />
+          {/* Arrange dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm" className="h-8 px-3">
+                <Layers className="mr-2 h-4 w-4" /> Arrange
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuItem onClick={bringToFrontSelected} className="cursor-pointer">Bring to front</DropdownMenuItem>
+              <DropdownMenuItem onClick={bringForwardSelected} className="cursor-pointer">Bring forward</DropdownMenuItem>
+              <DropdownMenuItem onClick={sendBackwardSelected} className="cursor-pointer">Send backward</DropdownMenuItem>
+              <DropdownMenuItem onClick={sendToBackSelected} className="cursor-pointer">Send to back</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       )}
     </div>
