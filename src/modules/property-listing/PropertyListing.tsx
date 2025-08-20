@@ -29,6 +29,7 @@ import { Notes } from "@/modules/property-listing/components/Notes";
 import DemographicDashboard from "./components/DemographicDashboard";
 import { usePropertyData } from "@/modules/property-listing/context/usePropertyData";
 import { PropertyListingSkeleton } from "./components/propListingSkalaton";
+import { PropertyDocumentsProvider } from "./context/PropertyDocumentsContext";
 // removed unsupported `inspector/promises` import for browser compatibility
 // Modals will be opened via ModalHost using context
 export function PropertyListing({
@@ -36,7 +37,7 @@ export function PropertyListing({
 }: {
   propertyId: string;
 }) {
-  const { openModal: _openModal } = usePageModal();
+  const { openModal: _openModal, active: activeModal } = usePageModal();
   const { data: propertyDataValue, isLoading: isLoadingPropertyData } =
     usePropertyData();
   if (isLoadingPropertyData) return <PropertyListingSkeleton />;
@@ -268,7 +269,12 @@ export function PropertyListing({
           </DropdownMenu> */}
         </div>
       </div>
-      <ModalHost />
+      <PropertyDocumentsProvider
+        propertyId={_propertyId}
+        open={activeModal?.id == "upload-documents"}
+      >
+        <ModalHost />
+      </PropertyDocumentsProvider>
     </div>
   );
 }
