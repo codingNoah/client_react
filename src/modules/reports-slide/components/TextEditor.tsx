@@ -44,6 +44,7 @@ export function TextEditor({
   onUpdate,
 }: TextEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null);
+  const hasAutoFocusedRef = useRef(false);
   const [isPositioned, setIsPositioned] = useState(false);
   const initialText = useMemo(() => element.content || '', [element.content]);
 
@@ -54,6 +55,24 @@ export function TextEditor({
     pendingFrame.current = requestAnimationFrame(() => {
       pendingFrame.current = null;
       fn();
+    });
+  };
+
+  const focusCaretAtEndOnce = () => {
+    if (hasAutoFocusedRef.current) return;
+    hasAutoFocusedRef.current = true;
+    // Ensure styles/position are applied before focusing
+    requestAnimationFrame(() => {
+      const el = editorRef.current;
+      if (!el) return;
+      el.focus();
+      const sel = window.getSelection();
+      if (!sel) return;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      range.collapse(false);
+      sel.removeAllRanges();
+      sel.addRange(range);
     });
   };
 
@@ -83,33 +102,27 @@ export function TextEditor({
       el.style.visibility = 'visible';
       el.style.opacity = '1';
       setIsPositioned(true);
-      // Focus with caret at end once
-      setTimeout(() => {
-        if (!el) return;
-        el.focus();
-        const sel = window.getSelection();
-        if (sel) {
-          const range = document.createRange();
-          range.selectNodeContents(el);
-          range.collapse(false);
-          sel.removeAllRanges();
-          sel.addRange(range);
-        }
-      }, 0);
+      focusCaretAtEndOnce();
     } catch (_) {}
   };
 
-  const handleRef = (node: HTMLDivElement | null) => {
-    if (!node) return;
-    editorRef.current = node;
-    editorRef.current.textContent = initialText; // set once
-    positionEditor();
-  };
+  // Use a stable ref to avoid React calling function refs on every render
+  // Initial content is set via effects to avoid resetting caret on rerenders
 
   useEffect(() => {
     positionEditor();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [element.position.x, element.position.y, element.size.width, element.size.height, element.rotation, containerSize.width, containerSize.height, baseScale, zoom]);
+
+  // Reset auto-focus state when editing a different element
+  useEffect(() => {
+    hasAutoFocusedRef.current = false;
+    setIsPositioned(false);
+    // Ensure the editor shows the latest content when switching elements
+    if (editorRef.current) {
+      editorRef.current.textContent = initialText;
+    }
+  }, [element.id]);
 
   const syncSizeBackToCanvas = (nextScrollHeight: number) => {
     const scale = baseScale * zoom;
@@ -119,17 +132,16 @@ export function TextEditor({
     }
   };
 
-  const handleBeforeInput = () => {
-    // Let browser mutate content, then sync on next frame
+  const handleInput = () => {
+    // After browser applies the change, read and sync
     schedule(() => {
-      if (!editorRef.current) return;
-      const newText = editorRef.current.innerText; // plain text
-      // Update element content
+      const el = editorRef.current;
+      if (!el) return;
+      const newText = el.innerText;
       onUpdate({ content: newText });
-      // Autosize with padding considered
-      editorRef.current.style.height = 'auto';
-      const nextHeight = editorRef.current.scrollHeight;
-      editorRef.current.style.height = `${nextHeight}px`;
+      el.style.height = 'auto';
+      const nextHeight = el.scrollHeight;
+      el.style.height = `${nextHeight}px`;
       syncSizeBackToCanvas(nextHeight);
     });
   };
@@ -141,6 +153,15 @@ export function TextEditor({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    // Ensure backspace/delete are handled by the editor and not by global shortcuts
+    if (e.key === 'Backspace' || e.key === 'Delete') {
+      e.stopPropagation();
+    }
+    // If Home/End keys are used, don't fight caret placement
+    if (e.key === 'Home' || e.key === 'End' || e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      // Do not auto-move caret on navigation keys
+      hasAutoFocusedRef.current = true;
+    }
     if (e.key === 'Escape') {
       e.preventDefault();
       onCancel();
@@ -175,12 +196,32 @@ export function TextEditor({
     };
   }, []);
 
+  // Prevent Konva stage from stealing pointer events while editing
+  useEffect(() => {
+    const el = editorRef.current;
+    if (!el) return;
+    const handleMouseDown = (e: MouseEvent) => {
+      e.stopPropagation();
+    };
+    el.addEventListener('mousedown', handleMouseDown);
+    return () => {
+      el.removeEventListener('mousedown', handleMouseDown);
+    };
+  }, [editorRef.current]);
+
   const editable = (
     <div
-      ref={handleRef}
+      ref={node => {
+        if (!node) return;
+        if (editorRef.current === node) return;
+        editorRef.current = node;
+        // Set initial content once per mount
+        editorRef.current.textContent = initialText;
+        positionEditor();
+      }}
       contentEditable
       suppressContentEditableWarning
-      onBeforeInput={handleBeforeInput}
+      onInput={handleInput}
       onKeyDown={handleKeyDown}
       onPaste={handlePaste}
       className={cn(

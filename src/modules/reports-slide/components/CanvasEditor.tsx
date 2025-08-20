@@ -471,13 +471,14 @@ export function CanvasEditor({
       // Robust delete: Delete or Backspace removes selected elements when not editing
       if ((e.key === 'Delete' || e.key === 'Backspace')) {
         // Do not delete while editing text or typing in any input/textarea/contentEditable
+        const target = e.target as HTMLElement | null;
         const active = document.activeElement as HTMLElement | null;
-        const isFormField = !!active && (
-          active.tagName === 'INPUT' ||
-          active.tagName === 'TEXTAREA' ||
-          (active as any).isContentEditable
+        const isFormField = (node: HTMLElement | null) => !!node && (
+          node.tagName === 'INPUT' ||
+          node.tagName === 'TEXTAREA' ||
+          (node as any).isContentEditable === true
         );
-        if (editingElementId || isFormField) {
+        if (editingElementId || isFormField(target) || isFormField(active)) {
           return;
         }
         if (selectedElementIds && selectedElementIds.length > 0) {
