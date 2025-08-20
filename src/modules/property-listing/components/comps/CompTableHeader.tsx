@@ -26,6 +26,7 @@ interface PropertyTableHeaderProps {
       { label: "Listing Price", width: "flex-1 min-w-0" },
       { label: "ARV", width: "flex-1 min-w-0" },
       { label: "Distance", width: "flex-1 min-w-0" },
+      { label: "Map", width: "flex-1 min-w-0" },
       { label: "", width: "flex-grow-0 min-w-4" },
     ]
   

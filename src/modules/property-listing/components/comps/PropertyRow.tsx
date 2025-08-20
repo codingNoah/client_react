@@ -10,6 +10,7 @@ import ReiBuiltIcon from "@/assets/icons/year_built.svg?react"
 import ReiCarIcon from "@/assets/icons/car.svg?react"
 import ReiDollarIcon from "@/assets/icons/dollar.svg?react"
 import type { ExtendedComp } from "../../lib/propertyDetailType"
+import { MapModal } from "./MapModal"
 
 interface PropertyRowProps {
   property: ExtendedComp
@@ -31,6 +32,7 @@ export default function PropertyRow({
   backgroundColor 
 }: PropertyRowProps) {
   const [isExpanded, setIsExpanded] = useState(false)
+  const [isMapModalOpen, setIsMapModalOpen] = useState(false)
   const { theme } = useTheme();
   const isDarkMode = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   const isTablet = useMediaQuery('(max-width: 1023px)');
@@ -58,7 +60,9 @@ export default function PropertyRow({
       Sold: isDarkMode ? 'text-red-400' : 'text-red-600',
       Pending: isDarkMode ? 'text-orange-400' : 'text-orange-600',
     },
-    iconColor: isDarkMode ? 'text-gray-300' : 'text-gray-600'
+    iconColor: isDarkMode ? 'text-gray-300' : 'text-gray-600',
+    iconBg: isDarkMode ? 'bg-blue-600' : 'bg-blue-500',
+    iconText: isDarkMode ? 'text-white' : 'text-white',
   }
 
   const getStatusColor = (status: string) => {
@@ -174,10 +178,21 @@ export default function PropertyRow({
           </div>
         </div>
 
-        {/* Third Row: Centered Chevron */}
-        <div className="flex justify-center pb-3" onClick={() => setIsExpanded(!isExpanded)}>
+        {/* Third Row: Map Button and Chevron */}
+        <div className="flex items-center justify-between px-3 pb-3">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsMapModalOpen(true);
+            }}
+            className={`flex items-center gap-2 px-3 py-2 rounded-lg ${themeClasses.iconBg} ${themeClasses.iconText} hover:opacity-80 transition-opacity`}
+          >
+            <MapPin className="w-4 h-4" />
+            <span className="text-xs">View Map</span>
+          </button>
           <ChevronDown
             className={`w-5 h-5 ${themeClasses.textMuted} transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
+            onClick={() => setIsExpanded(!isExpanded)}
           />
         </div>
 
@@ -227,7 +242,7 @@ export default function PropertyRow({
           </div>
 
           {/* Main Content Column */}
-          <div className="flex-1 min-w-0">
+          <div className="flex-1 min-w-0 relative">
             {/* Top Row: Address, Status, and Price */}
             <div className="flex justify-between items-start mb-3">
               <div className={`font-semibold ${themeClasses.text} text-base truncate flex-1 mr-4`}>
@@ -280,6 +295,19 @@ export default function PropertyRow({
                 <ReiDollarIcon className={`w-4 h-4 ${themeClasses.iconColor}`} />
                 <span className={`${themeClasses.textSecondary} text-sm`}>{formatPrice(property.price)} ARV</span>
               </div>
+            </div>
+            {/* Map Button - Bottom Right */}
+            <div className="flex justify-end absolute bottom-0 -right-8">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsMapModalOpen(true);
+                }}
+                className={`flex items-center gap-2 px-2 py-1 rounded-lg ${themeClasses.iconBg} ${themeClasses.iconText} hover:opacity-80 transition-opacity`}
+              >
+                <MapPin className="w-3 h-3" />
+                <span className="text-xs">View Map</span>
+              </button>
             </div>
           </div>
 
@@ -381,6 +409,20 @@ export default function PropertyRow({
         {/* Distance */}
         <div className={`flex-1 min-w-0 text-sm ${themeClasses.textSecondary} text-center`}>{property.distance}</div>
 
+        {/* Map Button */}
+        <div className="min-w-0 flex justify-center">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsMapModalOpen(true);
+            }}
+            className={`flex items-center gap-1 px-2 py-1 rounded ${themeClasses.iconBg} ${themeClasses.iconText} hover:opacity-80 transition-opacity`}
+            title="View Map"
+          >
+            <MapPin className="w-3 h-3" />
+          </button>
+        </div>
+
         {/* Chevron */}
         <div className="min-w-0 flex justify-center">
           <ChevronDown
@@ -399,6 +441,13 @@ export default function PropertyRow({
           <p className={`${themeClasses.textSecondary} text-sm`}>Details will go here...</p>
         </div>
       </div>
+
+      {/* Map Modal */}
+      <MapModal
+        isOpen={isMapModalOpen}
+        onClose={() => setIsMapModalOpen(false)}
+        property={property}
+      />
     </div>
   )
 }
