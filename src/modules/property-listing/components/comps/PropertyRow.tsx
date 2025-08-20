@@ -10,7 +10,6 @@ import ReiBuiltIcon from "@/assets/icons/year_built.svg?react"
 import ReiCarIcon from "@/assets/icons/car.svg?react"
 import ReiDollarIcon from "@/assets/icons/dollar.svg?react"
 import type { ExtendedComp } from "../../lib/propertyDetailType"
-import { MapModal } from "./MapModal"
 
 interface PropertyRowProps {
   property: ExtendedComp
@@ -32,7 +31,6 @@ export default function PropertyRow({
   backgroundColor 
 }: PropertyRowProps) {
   const [isExpanded, setIsExpanded] = useState(false)
-  const [isMapModalOpen, setIsMapModalOpen] = useState(false)
   const { theme } = useTheme();
   const isDarkMode = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   const isTablet = useMediaQuery('(max-width: 1023px)');
@@ -183,7 +181,7 @@ export default function PropertyRow({
           <button
             onClick={(e) => {
               e.stopPropagation();
-              setIsMapModalOpen(true);
+              console.log('Map button clicked - modal will open here');
             }}
             className={`flex items-center gap-2 px-3 py-2 rounded-lg ${themeClasses.iconBg} ${themeClasses.iconText} hover:opacity-80 transition-opacity`}
           >
@@ -301,7 +299,7 @@ export default function PropertyRow({
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  setIsMapModalOpen(true);
+                  console.log('Map button clicked - modal will open here');
                 }}
                 className={`flex items-center gap-2 px-2 py-1 rounded-lg ${themeClasses.iconBg} ${themeClasses.iconText} hover:opacity-80 transition-opacity`}
               >
@@ -409,20 +407,6 @@ export default function PropertyRow({
         {/* Distance */}
         <div className={`flex-1 min-w-0 text-sm ${themeClasses.textSecondary} text-center`}>{property.distance}</div>
 
-        {/* Map Button */}
-        <div className="min-w-0 flex justify-center">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsMapModalOpen(true);
-            }}
-            className={`flex items-center gap-1 px-2 py-1 rounded ${themeClasses.iconBg} ${themeClasses.iconText} hover:opacity-80 transition-opacity`}
-            title="View Map"
-          >
-            <MapPin className="w-3 h-3" />
-          </button>
-        </div>
-
         {/* Chevron */}
         <div className="min-w-0 flex justify-center">
           <ChevronDown
@@ -442,12 +426,7 @@ export default function PropertyRow({
         </div>
       </div>
 
-      {/* Map Modal */}
-      <MapModal
-        isOpen={isMapModalOpen}
-        onClose={() => setIsMapModalOpen(false)}
-        property={property}
-      />
+
     </div>
   )
 }

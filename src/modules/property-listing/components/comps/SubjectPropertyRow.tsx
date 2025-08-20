@@ -2,7 +2,6 @@ import { useState } from "react"
 import { ChevronDown, Home, MapPin } from "lucide-react"
 import { useTheme } from "@/components/theme-provider"
 import { useMediaQuery } from "@/hooks/useMediaQuery"
-import CompPinIcon from "@/assets/icons/pin.svg?react"
 import ReiBedIcon from "@/assets/icons/bed.svg?react"
 import ReiBathIcon from "@/assets/icons/bath.svg?react"
 import ReiSqFtIcon from "@/assets/icons/sqft.svg?react"
@@ -10,7 +9,6 @@ import ReiBuiltIcon from "@/assets/icons/year_built.svg?react"
 import ReiCarIcon from "@/assets/icons/car.svg?react"
 import ReiDollarIcon from "@/assets/icons/dollar.svg?react"
 import type { ExtendedComp } from "../../lib/propertyDetailType"
-import { MapModal } from "./MapModal"
 
 interface PropertyRowProps {
   property: ExtendedComp
@@ -18,7 +16,6 @@ interface PropertyRowProps {
 
 export default function SubjectPropertyRow({ property }: PropertyRowProps) {
   const [isExpanded, setIsExpanded] = useState(false)
-  const [isMapModalOpen, setIsMapModalOpen] = useState(false)
   const { theme } = useTheme();
   const isDarkMode = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   const isTablet = useMediaQuery('(max-width: 1023px)');
@@ -142,7 +139,7 @@ export default function SubjectPropertyRow({ property }: PropertyRowProps) {
           <button
             onClick={(e) => {
               e.stopPropagation();
-              setIsMapModalOpen(true);
+              console.log('Map button clicked - modal will open here');
             }}
             className={`flex items-center gap-2 px-3 py-2 rounded-lg ${themeClasses.badgeBg} ${themeClasses.badgeText} hover:opacity-80 transition-opacity`}
           >
@@ -251,7 +248,7 @@ export default function SubjectPropertyRow({ property }: PropertyRowProps) {
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  setIsMapModalOpen(true);
+                  console.log('Map button clicked - modal will open here');
                 }}
                 className={`flex items-center gap-2 px-2 py-1 rounded-lg ${themeClasses.badgeBg} ${themeClasses.badgeText} hover:opacity-80 transition-opacity`}
               >
@@ -349,21 +346,6 @@ export default function SubjectPropertyRow({ property }: PropertyRowProps) {
           </div>
         </div>
 
-        {/* Map Button */}
-        <div className="flex-1 flex-grow">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsMapModalOpen(true);
-            }}
-            className={`flex items-center justify-center gap-1 px-2 py-1 rounded ${themeClasses.badgeBg} ${themeClasses.badgeText} hover:opacity-80 transition-opacity`}
-            title="View Map"
-          >
-            <MapPin className="w-3 h-3" />
-            <span className="text-xs">Map</span>
-          </button>
-        </div>
-
         {/* Subject Property Badge */}
         <div className={`text-sm ${themeClasses.textSecondary} text-center flex justify-center`}>
           <ChevronDown
@@ -382,12 +364,7 @@ export default function SubjectPropertyRow({ property }: PropertyRowProps) {
         </div>
       </div>
 
-      {/* Map Modal */}
-      <MapModal
-        isOpen={isMapModalOpen}
-        onClose={() => setIsMapModalOpen(false)}
-        property={property}
-      />
+
     </div>
   );
 }
