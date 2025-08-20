@@ -45,126 +45,13 @@ export default function ReportSlide() {
   const { data: contentMeta } = useGetPresentationContentUrlQuery(presentationId!, { skip: !presentationId });
   const dispatch = useAppDispatch();
 
-  // Normalize server slides to editor shape
-  const normalizeSlides = (serverSlides: any[]): Slide[] => {
-    const defaultSlideSize = { width: 1920, height: 1080 };
-    return (serverSlides || []).map((s: any, idx: number) => {
-      const elements: SlideElement[] = (s?.elements || []).map((el: any, i: number) => {
-        const base = {
-          id: String(el.id ?? `el-${idx}-${i}`),
-          position: {
-            x: Number(el?.position?.x ?? 0),
-            y: Number(el?.position?.y ?? 0),
-          },
-          size: {
-            width: Number(el?.size?.width ?? 100),
-            height: Number(el?.size?.height ?? 40),
-          },
-          rotation: Number(el?.rotation ?? 0),
-          zIndex: Number(el?.zIndex ?? (i + 1)),
-          locked: Boolean(el?.locked ?? false),
-          visible: el?.visible ?? true,
-        };
-
-        if (el?.type === 'text') {
-          const weight = el?.style?.fontWeight;
-          const fontWeight = typeof weight === 'number' ? (weight >= 700 ? 'bold' : 'normal') : (weight || 'normal');
-          return {
-            ...base,
-            type: 'text',
-            content: String(el?.content ?? ''),
-            style: {
-              fontSize: Number(el?.style?.fontSize ?? 16),
-              fontFamily: String(el?.style?.fontFamily ?? 'Arial'),
-              fontWeight,
-              fontStyle: String(el?.style?.fontStyle ?? 'normal'),
-              textDecoration: String(el?.style?.textDecoration ?? 'none'),
-              color: String(el?.style?.color ?? '#000000'),
-              textAlign: (el?.style?.textAlign ?? 'left') as any,
-              lineHeight: Number(el?.style?.lineHeight ?? 1.2),
-            },
-          } as SlideElement;
-        }
-
-        if (el?.type === 'image') {
-          return {
-            ...base,
-            type: 'image',
-            src: String(el?.content ?? ''),
-            alt: String(el?.alt ?? 'Image'),
-            style: {
-              opacity: Number(el?.style?.opacity ?? 1),
-              brightness: Number(el?.style?.brightness ?? 1),
-              contrast: Number(el?.style?.contrast ?? 1),
-              saturation: Number(el?.style?.saturation ?? 1),
-              blur: Number(el?.style?.blur ?? 0),
-            },
-          } as SlideElement;
-        }
-
-        // Map rect -> shape
-        if (el?.type === 'rect') {
-          return {
-            ...base,
-            type: 'shape',
-            shapeType: 'rectangle',
-            style: {
-              fill: String(el?.style?.fill ?? '#3b82f6'),
-              stroke: String(el?.style?.stroke ?? '#1e40af'),
-              strokeWidth: Number(el?.style?.strokeWidth ?? 0),
-              opacity: Number(el?.style?.opacity ?? 1),
-              shadowColor: String(el?.style?.shadowColor ?? 'transparent'),
-              shadowBlur: Number(el?.style?.shadowBlur ?? 0),
-              shadowOffsetX: Number(el?.style?.shadowOffsetX ?? 0),
-              shadowOffsetY: Number(el?.style?.shadowOffsetY ?? 0),
-            },
-          } as SlideElement;
-        }
-
-        // Fallback – treat unknown as text to avoid crashes
-        return {
-          ...base,
-          type: 'text',
-          content: String(el?.content ?? ''),
-          style: {
-            fontSize: 16,
-            fontFamily: 'Arial',
-            fontWeight: 'normal',
-            fontStyle: 'normal',
-            textDecoration: 'none',
-            color: '#000000',
-            textAlign: 'left',
-            lineHeight: 1.2,
-          },
-        } as SlideElement;
-      });
-
-      return {
-        id: String(s?.id ?? `slide-${idx + 1}`),
-        title: String(s?.title ?? `Slide ${idx + 1}`),
-        elements,
-        background: {
-          type: (s?.background?.type ?? 'color') as any,
-          value: String(s?.background?.value ?? '#ffffff'),
-        },
-        size: {
-          width: Number(s?.size?.width ?? defaultSlideSize.width),
-          height: Number(s?.size?.height ?? defaultSlideSize.height),
-        },
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      } as Slide;
-    });
-  };
-
   useEffect(() => {
     const fetchAndLoad = async () => {
       if (presentationId && contentMeta?.url) {
         const res = await fetch(contentMeta.url);
         const json = await res.json();
         const slidesFromServer = (json?.slides || []) as any[];
-        const normalized = normalizeSlides(slidesFromServer);
-        dispatch(loadFromServer({ presentationId, s3VersionId: contentMeta.s3VersionId, slides: normalized }));
+        dispatch(loadFromServer({ presentationId, s3VersionId: contentMeta.s3VersionId, slides: slidesFromServer }));
       }
     };
     fetchAndLoad();

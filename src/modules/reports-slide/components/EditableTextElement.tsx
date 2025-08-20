@@ -360,8 +360,8 @@ export function EditableTextElement({
 
   const hasContent = Boolean(content && content.trim().length > 0);
   const shouldShowPlaceholder = !hasContent && !isEditing;
-  // Ensure a compact visual width for placeholder-only state by limiting text width usage
-  const effectiveTextWidth = Math.max(120, Math.min(size.width - 16, 360));
+  // Ensure width matches overlay and canvas box model (8px padding on each side)
+  const effectiveTextWidth = Math.max(1, size.width - 16);
 
 
   // Function to get the correct Konva fontStyle value
