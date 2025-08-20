@@ -56,8 +56,9 @@ export function EditableTextElement({
   const [forceRender, setForceRender] = useState(0);
   const isUpdatingRef = useRef(false);
   const isDraggingRef = useRef(false);
-  const baseFontSizeRef = useRef<number>(style.fontSize || 14);
-  const lastBoxRef = useRef<{ w: number; h: number }>({ w: size.width, h: size.height });
+  const transformStartFontSizeRef = useRef<number>(style.fontSize || 14);
+  // Keep around in case future logic needs hysteresis; currently unused
+  // const lastBoxRef = useRef<{ w: number; h: number }>({ w: size.width, h: size.height });
 
   // Rotation indicator state
   const ROTATION_ANCHOR_OFFSET = 24; // keep in sync with Transformer prop
@@ -171,125 +172,83 @@ export function EditableTextElement({
     return () => cancelAnimationFrame(id);
   }, [onLiveBoundsChange, isSelected, position.x, position.y, size.width, size.height, rotation]);
 
-  // Ensure container fits rendered text after font/width/content changes (prevents clipping)
+  // Expand height to avoid clipping if text overflows, but never shrink automatically
   useEffect(() => {
     if (!textRef.current || isEditing) return;
     try {
       const rect = textRef.current.getClientRect({ skipTransform: true });
-      const desiredHeight = Math.max(50, Math.ceil(rect.height) + 16);
-      const heightChanged = Math.abs(desiredHeight - size.height) > 1;
-      if (heightChanged && !isUpdatingRef.current) {
+      const neededHeight = Math.max(50, Math.ceil(rect.height) + 16);
+      if (neededHeight - size.height > 1 && !isUpdatingRef.current) {
         isUpdatingRef.current = true;
-        onUpdate({
-          size: {
-            width: size.width,
-            height: desiredHeight,
-          },
-        });
-        setTimeout(() => {
-          isUpdatingRef.current = false;
-        }, 0);
+        onUpdate({ size: { width: size.width, height: neededHeight } });
+        setTimeout(() => { isUpdatingRef.current = false; }, 0);
       }
-    } catch (_) {
-      // ignore measurement errors
-    }
-  }, [content, style.fontSize, style.fontFamily, style.fontStyle, style.fontWeight, style.lineHeight, style.textDecoration, style.textAlign, size.width, size.height, isEditing, onUpdate]);
+    } catch (_) {}
+  }, [content, style.fontSize, style.fontFamily, style.fontStyle, style.fontWeight, style.lineHeight, style.textAlign, size.width, size.height, isEditing, onUpdate]);
 
   const handleTransform = useCallback(() => {
-    if (groupRef.current) {
-      const node = groupRef.current;
-      
-      // Get the current transform values
-      const currentScaleX = node.scaleX();
-      const currentScaleY = node.scaleY();
-      const currentRotation = node.rotation();
-      const currentX = node.x();
-      const currentY = node.y();
+    if (!groupRef.current) return;
+    const node = groupRef.current;
 
-      // Calculate new dimensions based on scale and scale font with smoothing
-      const isExpanding = currentScaleX > 1 || currentScaleY > 1;
-      const baseLineHeight = style.lineHeight || 1.2;
+    const currentScaleX = node.scaleX();
+    const currentScaleY = node.scaleY();
+    const currentRotation = node.rotation();
+    const currentX = node.x();
+    const currentY = node.y();
 
-      // Smoothed scale: ease changes and clamp to avoid big jumps
-      const rawUniformExpand = Math.max(currentScaleX, currentScaleY);
-      const smooth = (s: number) => 1 + (s - 1) * 0.5; // 50% responsiveness
-      const uniformExpand = smooth(rawUniformExpand);
-      // shrink is handled via wrap-first measurement; no explicit uniformShrink needed
+    // Compute new width/height purely from scale; do not change font size/line height
+    const { minWidth, minHeight } = getMinimumBoxSize();
+    const newWidth = Math.max(minWidth, size.width * currentScaleX);
+    const newHeight = Math.max(minHeight, size.height * currentScaleY);
 
-      // Track baseline font size from when the interaction started
-      if (!isUpdatingRef.current) {
-        baseFontSizeRef.current = style.fontSize || 14;
-      }
-      let scaledFontSize = Math.round(baseFontSizeRef.current);
-      let scaledLineHeight = baseLineHeight;
-
-      // Propose new box
-      const proposedWidth = size.width * currentScaleX;
-      const proposedHeight = size.height * currentScaleY;
-      const newWidth = Math.max(20, proposedWidth);
-      const newHeight = Math.max(20, proposedHeight);
-
-      // Hysteresis: avoid tiny oscillations causing jumps
-      const last = lastBoxRef.current;
-      const widthDelta = Math.abs(newWidth - last.w);
-      const heightDelta = Math.abs(newHeight - last.h);
-      const changedEnough = widthDelta > 0.5 || heightDelta > 0.5;
-
-      if (changedEnough) {
-        // Grow only to fit available space; shrink proportionally with smoothing
-        if (isExpanding) {
-          const targetFont = Math.min(MAX_FONT_SIZE, Math.round(baseFontSizeRef.current * uniformExpand));
-          const fitted = fitFontToBox(newWidth, newHeight, Math.round(baseFontSizeRef.current), targetFont);
-          scaledFontSize = Math.max(Math.round(baseFontSizeRef.current), Math.round(fitted));
-        } else {
-          // Wrap first: check if current base font fits when text reflows
-          const padding = 16;
-          const fitsAtBase = measureTextHeightForFont(baseFontSizeRef.current, Math.max(1, newWidth - padding)) <= Math.max(1, newHeight - padding);
-          if (fitsAtBase) {
-            scaledFontSize = baseFontSizeRef.current;
-          } else {
-            // If it still overflows after wrapping, shrink to the largest size that fits
-            const fitted = fitFontToBox(newWidth, newHeight, MIN_FONT_SIZE, Math.round(baseFontSizeRef.current));
-            scaledFontSize = Math.max(MIN_FONT_SIZE, Math.round(fitted));
-          }
-        }
-        lastBoxRef.current = { w: newWidth, h: newHeight };
-      }
-
-      // Snap proposed rect
-      let next = { x: currentX, y: currentY, width: newWidth, height: newHeight };
-      if (onSnapRect) {
-        try {
-          const snapped = onSnapRect(id, next, { resizing: true });
-          if (snapped) next = snapped as any;
-        } catch (_) {}
-      }
-      // Update the element with new properties
-      onUpdate({
-        position: { x: next.x, y: next.y },
-        size: { width: next.width, height: next.height },
-        rotation: currentRotation,
-        style: {
-          ...style,
-          fontSize: scaledFontSize,
-          lineHeight: scaledLineHeight,
-        },
-      });
-
-      // Reset scale only, keep position and rotation
-      node.scaleX(1);
-      node.scaleY(1);
-
-      // Immediately refresh transformer to reflect new bounds post-scale reset
-      if (transformerRef.current && groupRef.current) {
-        transformerRef.current.nodes([groupRef.current]);
-        transformerRef.current.getLayer()?.batchDraw();
-      }
-
-      // Hide rotation indicator after finishing transform
-      setRotationIndicator(prev => ({ ...prev, visible: false }));
+    // If transforming from a corner, proportionally scale font size (decrease when shrinking, increase when expanding)
+    let nextFontSize: number | undefined = undefined;
+    const activeAnchor = transformerRef.current?.getActiveAnchor?.();
+    const isCornerAnchor = activeAnchor && (
+      activeAnchor === 'top-left' ||
+      activeAnchor === 'top-right' ||
+      activeAnchor === 'bottom-left' ||
+      activeAnchor === 'bottom-right'
+    );
+    if (isCornerAnchor) {
+      const uniformScale = Math.min(Math.abs(currentScaleX), Math.abs(currentScaleY));
+      const baseFontSize = transformStartFontSizeRef.current || (style.fontSize || 14);
+      const scaled = Math.round(baseFontSize * uniformScale);
+      // Clamp to sensible range
+      nextFontSize = Math.max(8, Math.min(256, scaled));
     }
-  }, [onUpdate, size.width, size.height, id, style]);
+
+    // Optional snapping
+    let next = { x: currentX, y: currentY, width: newWidth, height: newHeight };
+    if (onSnapRect) {
+      try {
+        const snapped = onSnapRect(id, next, { resizing: true });
+        if (snapped) next = snapped as any;
+      } catch (_) {}
+    }
+
+    // Apply new geometry only
+    const update: any = {
+      position: { x: next.x, y: next.y },
+      size: { width: next.width, height: next.height },
+      rotation: currentRotation,
+    };
+    if (nextFontSize !== undefined) {
+      update.style = { ...style, fontSize: nextFontSize };
+    }
+    onUpdate(update);
+
+    // Reset node scale so future transforms are relative to new box
+    node.scaleX(1);
+    node.scaleY(1);
+
+    if (transformerRef.current && groupRef.current) {
+      transformerRef.current.nodes([groupRef.current]);
+      transformerRef.current.getLayer()?.batchDraw();
+    }
+
+    setRotationIndicator(prev => ({ ...prev, visible: false }));
+  }, [onUpdate, size.width, size.height, id, onSnapRect, style]);
 
   const handleDragEnd = useCallback(() => {
     if (groupRef.current && !isUpdatingRef.current) {
@@ -358,6 +317,11 @@ export function EditableTextElement({
     } catch (_) {}
   }, [onSnapRect, id, size.width, size.height, onLiveBoundsChange]);
 
+  const handleTransformStart = useCallback(() => {
+    // Capture baseline font size at the start of the transform gesture
+    transformStartFontSizeRef.current = style.fontSize || 14;
+  }, [style.fontSize]);
+
   const hasContent = Boolean(content && content.trim().length > 0);
   const shouldShowPlaceholder = !hasContent && !isEditing;
   // Ensure width matches overlay and canvas box model (8px padding on each side)
@@ -384,61 +348,22 @@ export function EditableTextElement({
     return fontStyle.trim();
   };
 
-  // Font scaling constraints
-  const MIN_FONT_SIZE = 8;
-  const MAX_FONT_SIZE = 256;
+  // Removed font scaling constraints; resizing only changes box size
 
   // Compute a dynamic minimum size so the text cannot disappear entirely
   const getMinimumBoxSize = useCallback(() => {
+    // Derive a safer vertical minimum from current text style so text never becomes invisible
     const padding = 16; // matches x/y offsets used for Text
-    const lineHeightMultiplier = style.lineHeight || 1.2;
     const baseFontSize = style.fontSize || 14;
+    const lineHeightMultiplier = style.lineHeight || 1.2;
     const singleLineHeight = Math.ceil(baseFontSize * lineHeightMultiplier);
     const minHeight = Math.max(50, singleLineHeight + padding);
-    // Ensure at least a reasonable width for a few characters plus padding
+    // Reasonable minimum width for a few characters plus padding
     const minWidth = Math.max(50, Math.ceil(baseFontSize * 2) + padding);
     return { minWidth, minHeight };
   }, [style.fontSize, style.lineHeight]);
 
-  // Measure text height for a given font size within a given width
-  const measureTextHeightForFont = useCallback((fontSize: number, width: number) => {
-    if (!textRef.current) return 0;
-    try {
-      const temp = textRef.current.clone({
-        fontSize,
-        width,
-        lineHeight: style.lineHeight || 1.2,
-        opacity: 0,
-        listening: false,
-      });
-      const rect = temp.getClientRect({ skipTransform: true });
-      temp.destroy();
-      return rect.height;
-    } catch (_) {
-      return 0;
-    }
-  }, [style.lineHeight]);
-
-  // Find the largest font size in [startFont, targetFont] that fits the box (binary search)
-  const fitFontToBox = useCallback((newWidth: number, newHeight: number, startFont: number, targetFont: number) => {
-    const padding = 16;
-    const widthAvail = Math.max(1, newWidth - padding);
-    const heightAvail = Math.max(1, newHeight - padding);
-    let low = Math.max(MIN_FONT_SIZE, startFont);
-    let high = Math.max(low, Math.min(MAX_FONT_SIZE, targetFont));
-    let best = low;
-    for (let i = 0; i < 6; i += 1) {
-      const mid = (low + high) / 2;
-      const h = measureTextHeightForFont(mid, widthAvail);
-      if (h <= heightAvail) {
-        best = mid;
-        low = mid + 0.5;
-      } else {
-        high = mid - 0.5;
-      }
-    }
-    return best;
-  }, [measureTextHeightForFont]);
+  // Removed font-fit helpers: width/height scaling no longer adjusts text size
 
   return (
     <React.Fragment>
@@ -526,6 +451,7 @@ export function EditableTextElement({
       {isSelected && (
         <Transformer
           ref={transformerRef}
+          onTransformStart={handleTransformStart}
           boundBoxFunc={(oldBox, newBox) => {
             const { minWidth, minHeight } = getMinimumBoxSize();
             if (newBox.width < minWidth || newBox.height < minHeight) {
