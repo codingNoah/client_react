@@ -338,7 +338,7 @@ export default function PropertyRow({
 
         {/* Address Column */}
         <div className="flex-1 min-w-0">
-          <div className={`font-medium ${themeClasses.text} text-sm truncate text-center`}>{property.address}</div>
+          <div className={`font-medium ${themeClasses.text} text-sm text-center`}>{property.address}</div>
         </div>
 
         {/* Status */}
