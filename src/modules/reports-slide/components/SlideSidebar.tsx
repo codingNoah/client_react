@@ -392,15 +392,9 @@ function SlidePreview({ slide }: { slide: Slide }) {
     };
   }, []);
 
-  const rawScale = Math.min(
-    containerSize.width / slide.size.width || 0,
-    containerSize.height / slide.size.height || 0
-  );
+  const rawScale = containerSize.width / slide.size.width || 0
+    
   const baseScale = rawScale;
-  const scaledWidth = slide.size.width * (baseScale || 0);
-  const scaledHeight = slide.size.height * (baseScale || 0);
-  const offsetX = Math.max(0, Math.round((containerSize.width - scaledWidth) / 2));
-  const offsetY = Math.max(0, Math.round((containerSize.height - scaledHeight) / 2));
   
   return (
     <div
@@ -413,9 +407,9 @@ function SlidePreview({ slide }: { slide: Slide }) {
       <div
         className="absolute origin-top-left overflow-hidden"
         style={{
-          width: slide.size.width,
-          height: slide.size.height,
-          transform: `translate(${offsetX}px, ${offsetY}px) scale(${baseScale || 0})`,
+          width: 1920,
+          height: 1080,
+          transform: `scale(${baseScale || 0})`,
           clipPath: 'inset(0 0 0 0)'
         }}
       >
