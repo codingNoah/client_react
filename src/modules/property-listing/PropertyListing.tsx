@@ -36,6 +36,7 @@ import { PropertyDocumentsProvider } from "./context/PropertyDocumentsContext";
 import ExpandableTabs, {
   type ExpandableTab,
 } from "@/components/shared/ExpandableTabs";
+import PublishPreviewModal from "./components/publish-preview/PublishPreviewModal";
 
 // removed unsupported `inspector/promises` import for browser compatibility
 // Modals will be opened via ModalHost using context
@@ -119,6 +120,8 @@ export function PropertyListing({
         </div>
 
         <div className="property-detail-right-side flex flex-[63%] flex-col gap-4">
+          <PublishPreviewModal />
+
           <div className="property-action-buttons hidden items-center justify-between lg:flex">
             <span className="text-muted-foreground text-sm">
               Saved 2 Minutes Ago
