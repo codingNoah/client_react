@@ -56,6 +56,7 @@ export function SlideSidebar({
   // const [isDragging, setIsDragging] = useState(false);
   const [isExporting, setIsExporting] = useState(false); // loader state
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [isGeneratingPreview, setIsGeneratingPreview] = useState(false); // preview loader state
   const [templateSlides, setTemplateSlides] = useState<{ id: string; thumbnail: string; title: string }[]>([]);
 
   async function exportAllSlidesToPDF(slides: Slide[]) {
@@ -256,89 +257,102 @@ export function SlideSidebar({
             <span>Ready</span>
           </div>
           <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-7 w-7 p-0 hover:bg-gray-200 dark:hover:bg-gray-700"
-              title="Preview"
-              onClick={async () => {
-                // Generate thumbnails for each slide using html2canvas similar to export, but smaller
-                const thumbnails: { id: string; thumbnail: string; title: string }[] = [];
-                const container = document.createElement('div');
-                container.style.position = 'fixed';
-                container.style.top = '-9999px';
-                container.style.left = '-9999px';
-                container.style.width = '1920px';
-                container.style.height = '1080px';
-                document.body.appendChild(container);
+                         <Button
+               variant="ghost"
+               size="sm"
+               className="h-7 w-7 p-0 hover:bg-gray-200 dark:hover:bg-gray-700"
+               title="Preview"
+               disabled={isGeneratingPreview || isExporting}
+               onClick={async () => {
+                setIsGeneratingPreview(true); // Show loader
                 try {
-                  for (const slide of slides) {
-                    container.innerHTML = '';
-                    const slideDiv = document.createElement('div');
-                    slideDiv.style.width = '1920px';
-                    slideDiv.style.height = '1080px';
-                    slideDiv.style.position = 'relative';
-                    slideDiv.style.backgroundColor = slide.background.type === 'color' ? slide.background.value : '#ffffff';
-                    for (const element of slide.elements) {
-                      const elDiv = document.createElement('div');
-                      elDiv.style.position = 'absolute';
-                      elDiv.style.left = `${element.position.x}px`;
-                      elDiv.style.top = `${element.position.y}px`;
-                      elDiv.style.width = `${element.size.width}px`;
-                      elDiv.style.height = `${element.size.height}px`;
-                      elDiv.style.transform = `rotate(${element.rotation}deg)`;
-                      elDiv.style.transformOrigin = 'center center';
-                      if (element.type === 'text') {
-                        elDiv.style.fontFamily = (element as any).style?.fontFamily || 'Arial';
-                        elDiv.style.fontSize = `${(element as any).style?.fontSize || 24}px`;
-                        elDiv.style.color = (element as any).style?.color || '#000000';
-                        elDiv.style.fontWeight = (element as any).style?.fontWeight || 'normal';
-                        elDiv.style.lineHeight = ((element as any).style?.lineHeight ?? 1.2).toString();
-                        elDiv.style.padding = '10px';
-                        elDiv.style.whiteSpace = 'pre-wrap';
-                        elDiv.style.wordBreak = 'break-word';
-                        elDiv.textContent = (element as any).content || '';
-                        elDiv.style.fontStyle = (element as any).style?.fontStyle || 'normal';
-                        elDiv.style.textAlign = (element as any).style?.textAlign || 'left';
-                        elDiv.style.textDecoration = (element as any).style?.textDecoration || 'none';
-                      } else if (element.type === 'image') {
-                        const img = document.createElement('img');
-                        img.src = (element as any).src || '';
-                        img.alt = (element as any).alt || '';
-                        img.style.width = '100%';
-                        img.style.height = '100%';
-                        img.style.objectFit = 'contain';
-                        elDiv.appendChild(img);
-                      } else if (element.type === 'shape') {
-                        elDiv.style.backgroundColor = '#dbeafe';
-                        elDiv.style.border = '1px solid #bfdbfe';
-                        elDiv.style.borderRadius = '4px';
+                  // Generate thumbnails for each slide using html2canvas similar to export, but smaller
+                  const thumbnails: { id: string; thumbnail: string; title: string }[] = [];
+                  const container = document.createElement('div');
+                  container.style.position = 'fixed';
+                  container.style.top = '-9999px';
+                  container.style.left = '-9999px';
+                  container.style.width = '1920px';
+                  container.style.height = '1080px';
+                  document.body.appendChild(container);
+                  try {
+                    for (const slide of slides) {
+                      container.innerHTML = '';
+                      const slideDiv = document.createElement('div');
+                      slideDiv.style.width = '1920px';
+                      slideDiv.style.height = '1080px';
+                      slideDiv.style.position = 'relative';
+                      slideDiv.style.backgroundColor = slide.background.type === 'color' ? slide.background.value : '#ffffff';
+                      for (const element of slide.elements) {
+                        const elDiv = document.createElement('div');
+                        elDiv.style.position = 'absolute';
+                        elDiv.style.left = `${element.position.x}px`;
+                        elDiv.style.top = `${element.position.y}px`;
+                        elDiv.style.width = `${element.size.width}px`;
+                        elDiv.style.height = `${element.size.height}px`;
+                        elDiv.style.transform = `rotate(${element.rotation}deg)`;
+                        elDiv.style.transformOrigin = 'center center';
+                        if (element.type === 'text') {
+                          elDiv.style.fontFamily = (element as any).style?.fontFamily || 'Arial';
+                          elDiv.style.fontSize = `${(element as any).style?.fontSize || 24}px`;
+                          elDiv.style.color = (element as any).style?.color || '#000000';
+                          elDiv.style.fontWeight = (element as any).style?.fontWeight || 'normal';
+                          elDiv.style.lineHeight = ((element as any).style?.lineHeight ?? 1.2).toString();
+                          elDiv.style.padding = '10px';
+                          elDiv.style.whiteSpace = 'pre-wrap';
+                          elDiv.style.wordBreak = 'break-word';
+                          elDiv.textContent = (element as any).content || '';
+                          elDiv.style.fontStyle = (element as any).style?.fontStyle || 'normal';
+                          elDiv.style.textAlign = (element as any).style?.textAlign || 'left';
+                          elDiv.style.textDecoration = (element as any).style?.textDecoration || 'none';
+                        } else if (element.type === 'image') {
+                          const img = document.createElement('img');
+                          img.src = (element as any).src || '';
+                          img.alt = (element as any).alt || '';
+                          img.style.width = '100%';
+                          img.style.height = '100%';
+                          img.style.objectFit = 'contain';
+                          elDiv.appendChild(img);
+                        } else if (element.type === 'shape') {
+                          elDiv.style.backgroundColor = '#dbeafe';
+                          elDiv.style.border = '1px solid #bfdbfe';
+                          elDiv.style.borderRadius = '4px';
+                        }
+                        slideDiv.appendChild(elDiv);
                       }
-                      slideDiv.appendChild(elDiv);
+                      container.appendChild(slideDiv);
+                      await new Promise(r => setTimeout(r, 50));
+                      const canvas = await html2canvas(slideDiv, { scale: 1, useCORS: true });
+                      const dataUrl = canvas.toDataURL('image/png');
+                      thumbnails.push({ id: slide.id, thumbnail: dataUrl, title: slide.title });
                     }
-                    container.appendChild(slideDiv);
-                    await new Promise(r => setTimeout(r, 50));
-                    const canvas = await html2canvas(slideDiv, { scale: 1, useCORS: true });
-                    const dataUrl = canvas.toDataURL('image/png');
-                    thumbnails.push({ id: slide.id, thumbnail: dataUrl, title: slide.title });
+                  } finally {
+                    document.body.removeChild(container);
                   }
+                  setTemplateSlides(thumbnails);
+                  setIsPreviewOpen(true);
+                } catch (error) {
+                  console.error('Preview generation failed:', error);
+                  alert('Failed to generate preview. Please try again.');
                 } finally {
-                  document.body.removeChild(container);
+                  setIsGeneratingPreview(false); // Hide loader
                 }
-                setTemplateSlides(thumbnails);
-                setIsPreviewOpen(true);
               }}
-            >
-              <Eye className="h-3 w-3" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-7 w-7 p-0 hover:bg-gray-200 dark:hover:bg-gray-700"
-              title="Export"
-              onClick={() => exportAllSlidesToPDF(slides)}
-disabled={isExporting}
-          >
+                         >
+               {isGeneratingPreview ? (
+                 <Loader2 className="h-3 w-3 animate-spin text-blue-600" />
+               ) : (
+                 <Eye className="h-3 w-3" />
+               )}
+             </Button>
+                         <Button
+               variant="ghost"
+               size="sm"
+               className="h-7 w-7 p-0 hover:bg-gray-200 dark:hover:bg-gray-700"
+               title="Export"
+               onClick={() => exportAllSlidesToPDF(slides)}
+               disabled={isExporting || isGeneratingPreview}
+           >
             {isExporting ? (
               <Loader2 className="h-3 w-3 animate-spin text-blue-600" />
             ) : (
