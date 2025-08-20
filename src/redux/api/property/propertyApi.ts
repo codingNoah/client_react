@@ -1,6 +1,6 @@
 import { baseApi } from "@/redux/api/baseApi"; // 1. Import the central API
 import type { ApiResponse } from "../type";
-import type { CorePropertyType } from "./propertyTypes";
+import type { CorePropertyType, PropertyDocuments } from "./propertyTypes";
 
 // Define the type for the property data
 type PropertyData = {
@@ -50,6 +50,31 @@ export const PropertyApi = baseApi.injectEndpoints({
         { type: "Property", id: `CORE_${arg.id}` },
       ],
     }),
+    propertyDocumentUpload: builder.mutation<
+      ApiResponse<PropertyDocuments>,
+      { data: Partial<PropertyDocuments>; id: string }
+    >({
+      query: (arg) => ({
+        url: `/property-document/${arg.id}`,
+        method: "PATCH",
+        body: arg.data,
+      }),
+      invalidatesTags: (_, __, { id }) => [
+        { type: "Property", id: `DOCUMENT_${id}` },
+      ],
+    }),
+
+    getPropertyDocuments: builder.query<ApiResponse<PropertyDocuments>, string>(
+      {
+        query: (id) => ({
+          url: `/property-document/${id}`,
+          method: "GET",
+        }),
+        providesTags: (_, __, id) => [
+          { type: "Property", id: `DOCUMENT_${id}` },
+        ],
+      },
+    ),
   }),
 });
 
@@ -57,4 +82,6 @@ export const {
   useCreatePropertyMutation,
   useGetPropertyCoreForEditQuery,
   usePropertyCoreUpdateMutation,
+  useGetPropertyDocumentsQuery,
+  usePropertyDocumentUploadMutation,
 } = PropertyApi;

@@ -1,5 +1,3 @@
-import type { string } from "zod";
-
 export interface CorePropertyType {
   propertyID: string; // uuid, rangeKey, required
   userID: string; // hashKey, required
@@ -63,4 +61,27 @@ export interface Others {
   exteriorMaterial?: string[];
   roofAge?: string;
   foundation?: string;
+}
+
+export interface PropertyDocuments {
+  mortgageStatement: DocumentStructure[];
+  additionalContract: DocumentStructure[];
+  additionalLiens: DocumentStructure[];
+  addendums: DocumentStructure[];
+  amendments: DocumentStructure[];
+  hoaAndCcr: DocumentStructure[];
+  insurance: DocumentStructure[];
+  jvAgreement: DocumentStructure[];
+  sellerDisclosures: DocumentStructure[];
+  inspectionReport: DocumentStructure[];
+  countyTaxStatement: DocumentStructure[];
+  nonDisclosureAgreement: DocumentStructure[];
+  solar: DocumentStructure[];
+  customDocuments: (DocumentStructure & { key: string; label: string })[];
+}
+
+export interface DocumentStructure {
+  name?: string;
+  url?: string;
+  s3_key: string;
 }

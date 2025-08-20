@@ -9,6 +9,115 @@ import type {
 } from "./types";
 
 /**
+ * =============================================================================
+ * USE COMPONENT UPLOAD – CONSUMER USAGE MANUAL (HOW TO USE IT)
+ * =============================================================================
+ * This section is a practical guide for developers integrating this hook.
+ * It focuses on WHAT to call & WHEN – not internal mechanics.
+ *
+ * 1. PREREQUISITES
+ *    - Call `configureUploader({...})` ONCE at app startup (already done in main.tsx).
+ *    - Always provide: `module` (upload domain) and `entityId` (what the file belongs to).
+ *    - Ensure auth token present if presign endpoint requires it.
+ *    - Pre-process (compress/resize) BEFORE passing File if needed; hook does not transform.
+ *
+ * 2. GET THE HOOK
+ *    const up = useComponentUpload();
+ *
+ * 3. PUBLIC API (up.*)
+ *    - items: Array of entries { fileId, file, status, progress, result, error, cancel() }
+ *    - addFiles({ files, module, entityId }): Queue files (status = 'idle')
+ *    - startAll(): Start all idle files
+ *    - startFile(fileId): Start just one idle file
+ *    - uploadFileNow(init): Start single immediately (skip queue)
+ *    - batchUploadNow(inits): Start many immediately (no concurrency limiting)
+ *    - cancelFile(fileId): Cancel one in-flight upload
+ *    - cancelAll(): Cancel all uploading/idle (done & error are left untouched)
+ *    - removeFile(fileId): Remove a finished/failed/cancelled entry from UI
+ *    - reset(): Clear EVERYTHING (use on modal close or context change)
+ *    - overallPercent: Average percent of all started uploads (0 if none started)
+ *    - activeCount: Count of items with status 'idle' or 'uploading'
+ *    - hasError: Boolean – any item ended in error?
+ *
+ * 4. STATUS MEANINGS
+ *    idle       – Added, not started yet
+ *    uploading  – In progress
+ *    done       – Success (see result.s3Key / result.url)
+ *    error      – Failed (see error.message)
+ *    cancelled  – User or external cancel
+ *
+ * 5. COMMON PATTERNS
+ *    A) Queue → Start Later:
+ *       up.addFiles({ files, module: 'PROPERTY_IMAGES', entityId })
+ *       show list (idle) → user clicks 'Upload All' → up.startAll()
+ *
+ *    B) Immediate Single:
+ *       up.uploadFileNow({ file, module: 'USER_PROFILE_PHOTO', entityId: userId })
+ *
+ *    C) Individual Start Buttons:
+ *       For each idle item render: <button onClick={() => up.startFile(it.fileId)}>Start</button>
+ *
+ *    D) Immediate Batch:
+ *       up.batchUploadNow(files.map(f => ({ file: f, module: 'DOCS', entityId: dealId })))
+ *
+ * 6. CHOOSING WHICH FUNCTION
+ *    - Need queue UX → addFiles + startAll/startFile
+ *    - Fire instantly (one) → uploadFileNow
+ *    - Fire instantly (many) → batchUploadNow
+ *    - User abort one → cancelFile
+ *    - Abort everything → cancelAll
+ *    - Remove row after done/error/cancel → removeFile
+ *    - Clear entire session → reset
+ *
+ * 7. RESULTS
+ *    After status === 'done': item.result.s3Key is the canonical stored key.
+ *    If `buildPublicUrl` was configured: item.result.url may be populated.
+ *
+ * 8. ERROR SURFACING
+ *    Watch for items with status 'error' & display item.error?.message (toast/snackbar).
+ *
+ * 9. CLEANUP STRATEGY
+ *    - Use reset() when closing a modal but component instance stays mounted.
+ *    - Use removeFile() to let the user dismiss individual completed entries.
+ *
+ * 10. ID SWAP NOTE
+ *    Queued items get a temporary fileId that is replaced once started. Do NOT
+ *    persist pre-start IDs externally. Always read from the current `items` array.
+ *
+ * 11. PREVIEWS
+ *    If you create object URLs: URL.createObjectURL(file) at add time, remember to
+ *    revoke them on remove/reset: URL.revokeObjectURL(...). The hook does not manage this.
+ *
+ * 12. AGGREGATE PROGRESS BAR
+ *    Use overallPercent. If no started uploads → 0.
+ *
+ * 13. VALIDATION FAILURES
+ *    Mime/size validation occurs when starting (not at add). A failed start will
+ *    mark the item as error (or throw if you wrap start logic). Surface the message.
+ *
+ * 14. TROUBLESHOOT QUICK TABLE
+ *    - "Uploader not configured" → ensure configureUploader() executed before render.
+ *    - All errors early → presign failing / auth issue.
+ *    - Progress stuck → network / CORS / expired presigned URL.
+ *    - result.url undefined → supply buildPublicUrl in configureUploader.
+ *
+ * 15. MINIMAL TEMPLATE
+ *    const up = useComponentUpload();
+ *    <input multiple type="file" onChange={e => up.addFiles({ files: [...e.target.files||[]], module: 'PROPERTY_IMAGES', entityId })} />
+ *    <button onClick={up.startAll}>Upload All</button>
+ *    {up.items.map(i => <div key={i.fileId}>{i.file.name} {i.status} {i.progress?.percent||0}%</div>)}
+ *
+ * 16. DO / DON'T
+ *    DO: reset on context change; surface errors; track done items; control removal.
+ *    DON'T: rely on pre-start fileIds; expect auto-retry; forget to remove stale items.
+ *
+ * 17. EXTENSIONS (FUTURE)
+ *    Possible add-ons: concurrency limiter, retry logic, global aggregation layer, pause/resume.
+ *
+ * Keep this manual focused: it’s intentionally free from internal implementation details.
+ */
+
+/**
  * Public representation of a single file's upload state for consumption in UI.
  */
 export interface ComponentUploadItem {
