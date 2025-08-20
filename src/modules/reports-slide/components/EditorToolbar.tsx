@@ -1,4 +1,3 @@
-import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import {
@@ -511,7 +510,7 @@ export function EditorToolbar({
       </div>
 
       {/* Add Elements Section - Always Visible */}
-      <div className="flex items-center gap-1">
+      {/* <div className="flex items-center gap-1">
         <Button
           variant={isTextInsertionMode ? "default" : "ghost"}
           size="sm"
@@ -534,7 +533,7 @@ export function EditorToolbar({
           Image
         </Button>
 
-        {/* Shapes */}
+       
         <Separator orientation="vertical" className="h-6" />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -570,7 +569,7 @@ export function EditorToolbar({
           <Plus className="mr-2 h-4 w-4" />
           New Slide
         </Button>
-      </div>
+      </div> */}
 
       {/* Slide Background Section - Always Visible */}
       <div className="flex items-center gap-2">

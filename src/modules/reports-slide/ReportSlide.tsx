@@ -8,7 +8,7 @@ import { useGetPresentationContentUrlQuery } from '@/redux/api/presentations/pre
 import { useSearchParams } from 'react-router';
 import { useAppDispatch } from '@/redux/hook';
 import { loadFromServer } from '@/redux/api/reports/reportsSlice';
-import type { Slide, SlideElement } from './types/slideTypes';
+//
 
 export default function ReportSlide() {
   const { theme } = useTheme();
@@ -117,7 +117,75 @@ export default function ReportSlide() {
       setTitle={setTitle}
       title={title}/>
       
-      <MenuBar />
+      <MenuBar
+        onInsertText={() => setIsTextInsertionMode(true)}
+        onInsertImage={() => {
+          const clickInput = () => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.style.display = 'none';
+            input.onchange = (e) => {
+              const file = (e.target as HTMLInputElement).files?.[0];
+              if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                  const imageSrc = event.target?.result as string;
+                  const el = {
+                    id: `element-${Date.now()}`,
+                    type: 'image',
+                    position: { x: stageSize.width * 0.2, y: stageSize.height * 0.2 },
+                    size: { width: 300, height: 200 },
+                    rotation: 0,
+                    zIndex: 1,
+                    locked: false,
+                    visible: true,
+                    src: imageSrc,
+                    alt: file.name,
+                    style: { opacity: 1, brightness: 1, contrast: 1, saturation: 1, blur: 0 },
+                  } as any;
+                  addElement(el);
+                };
+                reader.readAsDataURL(file);
+              }
+              document.body.removeChild(input);
+            };
+            document.body.appendChild(input);
+            input.click();
+          };
+          clickInput();
+        }}
+        onInsertShape={(shape) => {
+          if (shape === 'line') {
+            addElement({
+              id: `element-${Date.now()}`,
+              type: 'line',
+              position: { x: stageSize.width * 0.25, y: stageSize.height * 0.5 },
+              size: { width: 200, height: 4 },
+              rotation: 0,
+              zIndex: 1,
+              locked: false,
+              visible: true,
+              points: [0, 0, 200, 0],
+              style: { fill: 'transparent', stroke: '#111827', strokeWidth: 4 },
+            } as any);
+            return;
+          }
+          const base = {
+            id: `element-${Date.now()}`,
+            type: 'shape',
+            position: { x: stageSize.width * 0.3, y: stageSize.height * 0.3 },
+            size: { width: 200, height: 120 },
+            rotation: 0,
+            zIndex: 1,
+            locked: false,
+            visible: true,
+            shapeType: shape,
+            style: { fill: '#3b82f6', stroke: '#1e40af', strokeWidth: 2, opacity: 1 },
+          } as any;
+          addElement(base);
+        }}
+      />
       
       <EditorToolbar
         selectedElementIds={selectedElementIds}
