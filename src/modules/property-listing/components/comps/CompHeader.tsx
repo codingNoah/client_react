@@ -3,6 +3,7 @@ import { RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
 import type { PropertyComparisonHeaderProps } from "../../lib/propertyDetailType";
 import { ViewToggle } from "../property-detail-forms/components/ViewToggle";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import ReportsButton from "./ReportsButton";
 
 export function PropertyComparisonHeader({
   title = "Comparable Properties",
@@ -18,6 +19,7 @@ export function PropertyComparisonHeader({
   totalPages,
   view,
   onViewChange,
+  subjectId,
 }: PropertyComparisonHeaderProps & {
   view: "grid" | "list";
   onViewChange: (view: "grid" | "list") => void;
@@ -31,19 +33,23 @@ export function PropertyComparisonHeader({
       <div className="flex justify-center w-full">
         {/* Refresh button */}
         {isMobile && (
-          <Button
-            variant="outline"
-            size="sm"
-            className="flex items-center gap-2 rounded-[8px] border-0 bg-[#E6F0FF] text-[#1179EC] shadow-none hover:bg-blue-50"
-            onClick={onRefresh}
-            disabled={isRefreshing}
-            title={`Status: ${refreshStatus}`}
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
-            />
-            {isRefreshing ? "Refreshing…" : "Refresh Comps"}
-          </Button>
+          <div className="flex items-center gap-2 justify-between w-full py-2">
+            <ReportsButton subjectId={subjectId} />
+
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex items-center gap-2 rounded-[8px] border-0 bg-[#E6F0FF] text-[#1179EC] shadow-none hover:bg-blue-50"
+              onClick={onRefresh}
+              disabled={isRefreshing}
+              title={`Status: ${refreshStatus}`}
+            >
+              <RefreshCw
+                className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
+              />
+              {isRefreshing ? "Refreshing…" : "Refresh Comps"}
+            </Button>
+          </div>
         )}
       </div>
       <div className="flex h-[50px] w-full items-center justify-between">
