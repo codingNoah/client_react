@@ -140,8 +140,8 @@ export function TemplatePreviewModal({
               <img
                 src={mainSlide?.thumbnail || "https://picsum.photos/600/400"}
                 alt={mainSlide?.title || "Slide Preview"}
-                className="object-cover w-full h-full max-h-[400px] max-w-[600px] mx-auto"
-                style={{ display: "block" }}
+                className="object-contain"
+                style={{ display: "block", maxWidth: "100%", maxHeight: "100%" }}
               />
               <div className="absolute bottom-4 right-4">
                 <Badge variant="secondary" className="bg-black text-white">
@@ -169,7 +169,7 @@ export function TemplatePreviewModal({
                         <img
                           src={slide.thumbnail || "https://picsum.photos/320/240"}
                           alt={slide.title}
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-contain"
                         />
                       </div>
                     </button>

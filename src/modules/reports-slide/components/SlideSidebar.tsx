@@ -318,7 +318,7 @@ export function SlideSidebar({
                     }
                     container.appendChild(slideDiv);
                     await new Promise(r => setTimeout(r, 50));
-                    const canvas = await html2canvas(slideDiv, { scale: 0.5, useCORS: true });
+                    const canvas = await html2canvas(slideDiv, { scale: 1, useCORS: true });
                     const dataUrl = canvas.toDataURL('image/png');
                     thumbnails.push({ id: slide.id, thumbnail: dataUrl, title: slide.title });
                   }
