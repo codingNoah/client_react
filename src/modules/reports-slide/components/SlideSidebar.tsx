@@ -70,7 +70,7 @@ export function SlideSidebar({
     }
  
   
-    const pdf = new jsPDF("landscape"); 
+    const pdf = new jsPDF("landscape", "mm", "a4"); // Specify units and page size for better control
     
     // Create a hidden container for high-quality rendering
     const exportContainer = document.createElement('div');
@@ -143,21 +143,24 @@ export function SlideSidebar({
         
         exportContainer.appendChild(slideContainer);
         
-        // Wait for images to load
-        await new Promise(resolve => setTimeout(resolve, 300));
+        // Wait for images to load (reduced wait time)
+        await new Promise(resolve => setTimeout(resolve, 100));
         
         const canvas = await html2canvas(slideContainer, {
-          scale: 2,
+          scale: 1, // Reduced from 2 to 1 for smaller file size
           useCORS: true,
-          logging: true
+          logging: false, // Disabled logging to reduce overhead
+          allowTaint: true, // Allow tainted canvas for better performance
+          backgroundColor: slide.background.type === 'color' ? slide.background.value : '#ffffff'
         });
         
-        const imgData = canvas.toDataURL("image/png");
+        // Use JPEG instead of PNG for much smaller file size
+        const imgData = canvas.toDataURL("image/jpeg", 0.85); // 85% quality for good balance
         const pdfWidth = pdf.internal.pageSize.getWidth();
         const pdfHeight = pdf.internal.pageSize.getHeight();
         
         if (i > 0) pdf.addPage();
-        pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+        pdf.addImage(imgData, "JPEG", 0, 0, pdfWidth, pdfHeight);
       }
       
       pdf.save((slideName || "Untitled") + ".pdf");
