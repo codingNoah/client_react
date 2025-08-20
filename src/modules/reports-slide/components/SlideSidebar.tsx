@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
+import { Stage, Layer, Rect as KRect, Group as KGroup, Text as KText, Image as KImage } from 'react-konva';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { 
@@ -396,29 +397,27 @@ function SlidePreview({ slide }: { slide: Slide }) {
     containerSize.width / slide.size.width || 0,
     containerSize.height / slide.size.height || 0
   );
-  // Nudge up slightly to avoid sub-pixel hairline gaps on right/bottom in some DPIs
-  const baseScale = Math.ceil(rawScale * 1000) / 1000;
-  const scale = baseScale * 64; 
+  const baseScale = rawScale;
   const scaledWidth = slide.size.width * (baseScale || 0);
   const scaledHeight = slide.size.height * (baseScale || 0);
-  const offsetX = Math.max(0, (containerSize.width - scaledWidth) / 2);
-  const offsetY = Math.max(0, (containerSize.height - scaledHeight) / 2);
+  const offsetX = Math.max(0, Math.round((containerSize.width - scaledWidth) / 2));
+  const offsetY = Math.max(0, Math.round((containerSize.height - scaledHeight) / 2));
   
   return (
     <div
       ref={containerRef}
       className="w-full h-full relative overflow-hidden"
       style={{
-        backgroundColor: slide.background.type === 'color' ? slide.background.value : '#ffffff',
         contain: 'strict'
       }}
     >
       <div
-        className="absolute origin-top-left"
+        className="absolute origin-top-left overflow-hidden"
         style={{
           width: slide.size.width,
           height: slide.size.height,
           transform: `translate(${offsetX}px, ${offsetY}px) scale(${baseScale || 0})`,
+          clipPath: 'inset(0 0 0 0)'
         }}
       >
 
@@ -441,14 +440,24 @@ function SlidePreview({ slide }: { slide: Slide }) {
       )}
       
       {/* Render slide elements at their scaled positions and sizes */}
-      {slide.elements.map((element) => (
-        <SlideElementPreview 
-          key={element.id} 
-          element={element} 
-          scale={scale}
-          
-        />
-      ))}
+      {[...slide.elements]
+        .sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0))
+        .filter(element => {
+          // Only render elements that are at least partially within the slide boundaries
+          const elementRight = element.position.x + element.size.width;
+          const elementBottom = element.position.y + element.size.height;
+          return element.position.x < slide.size.width && 
+                 element.position.y < slide.size.height && 
+                 elementRight > 0 && 
+                 elementBottom > 0;
+        })
+        .map((element) => (
+          <SlideElementPreview 
+            key={element.id} 
+            element={element} 
+            scale={baseScale}
+          />
+        ))}
     </div>
     </div>
   );
@@ -465,46 +474,48 @@ function SlideElementPreview({ element, scale }: { element: SlideElement, scale:
     height: `${element.size.height}px`,
     transform: `rotate(${element.rotation}deg)`,
     transformOrigin: 'center center',
+    overflow: 'hidden' as const,
+    boxSizing: 'content-box' as const,
   };
   
 
   switch (element.type) {
     case 'text':
-      const originalFontSize = (element as any).style?.fontSize || 16;
-      const scaledFontSize = originalFontSize;
-      const minReadableFontSize = 8; // Minimum font size for readability
-      const thumbnailFontSize = Math.max(scaledFontSize, minReadableFontSize);
+      const textStyle = (element as any).style || {};
+      const fontSize = textStyle.fontSize || 16;
+      const lineHeight = textStyle.lineHeight || 1.2;
+      const padding = 8; // matches EditableTextElement x/y
+      // Mirror EditableTextElement's effective width constraint
+      const effectiveTextWidth = Math.max(120, Math.min((element.size.width - padding * 2), 360));
       return (
         <div
           style={{
             ...elementStyle,
-            fontSize: `${thumbnailFontSize}px`,
-            fontFamily: (element as any).style?.fontFamily || 'Arial',
-            fontWeight: (element as any).style?.fontWeight || 'normal',
-            fontStyle: (element as any).style?.fontStyle || 'normal',
-            color: (element as any).style?.color || '#000000',
-            textAlign: (element as any).style?.textAlign || 'left',
-            textDecoration: (element as any).style?.textDecoration || 'none',
-            lineHeight: (element as any).style?.lineHeight || 1.2,
-            padding: `${Math.max(2, 4 * scale/64)}px`,
-            display: 'flex',
-            alignItems: (element as any).style?.textAlign === 'center' ? 'center' : 
-                      (element as any).style?.textAlign === 'right' ? 'flex-end' : 'flex-start',
-            justifyContent: (element as any).style?.textAlign === 'center' ? 'center' : 
-                           (element as any).style?.textAlign === 'right' ? 'flex-end' : 'flex-start',
-            // wordWrap: 'break-word',
-            overflow: 'hidden',
-            whiteSpace: 'nowrap'
+            fontFamily: textStyle.fontFamily || 'Arial',
+            color: textStyle.color || '#000000',
+            textAlign: textStyle.textAlign || 'left',
+            textDecoration: textStyle.textDecoration || 'none',
+            fontWeight: textStyle.fontWeight || 'normal',
+            fontStyle: textStyle.fontStyle || 'normal',
           }}
         >
-           <span style={{ 
-            maxWidth: '100%',
-            overflow: 'visible',
-            display: 'block',
-            whiteSpace: 'nowrap' // No line breaks, text stays on one line
-          }}>
-            {(element as any).content}
-          </span>
+          <div
+            style={{
+              position: 'absolute',
+              left: `${padding}px`,
+              top: `${padding}px`,
+              width: `${effectiveTextWidth}px`,
+              height: `${Math.max(1, element.size.height - padding * 2)}px`,
+              fontSize: `${fontSize}px`,
+              lineHeight: lineHeight,
+              whiteSpace: 'pre-wrap',
+              wordBreak: 'break-word',
+              overflow: 'hidden',
+              boxSizing: 'content-box',
+            }}
+          >
+            {(element as any).content || ''}
+          </div>
         </div>
       );
       

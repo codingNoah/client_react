@@ -227,11 +227,6 @@ export function TransformableElement({
             stroke={isSelected ? '#3b82f6' : 'transparent'}
             strokeWidth={isSelected ? 2 : 0}
             opacity={element.style.opacity}
-            // Ensure image rotates around its center
-            offsetX={element.size.width / 2}
-            offsetY={element.size.height / 2}
-            x={element.position.x + element.size.width / 2}
-            y={element.position.y + element.size.height / 2}
           />
         );
 
