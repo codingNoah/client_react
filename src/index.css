@@ -91,6 +91,47 @@
   --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
 }
 
+/* Custom scrollbar styles for modals */
+.modal-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(220 8% 46%) hsl(0 0% 96%);
+}
+
+.modal-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.modal-scrollbar::-webkit-scrollbar-track {
+  background: hsl(0 0% 96%);
+  border-radius: 4px;
+}
+
+.modal-scrollbar::-webkit-scrollbar-thumb {
+  background: hsl(220 8% 46%);
+  border-radius: 4px;
+}
+
+.modal-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: hsl(220 8% 36%);
+}
+
+/* Dark theme scrollbar */
+.dark .modal-scrollbar {
+  scrollbar-color: hsl(220 8% 66%) hsl(219 29% 15%);
+}
+
+.dark .modal-scrollbar::-webkit-scrollbar-track {
+  background: hsl(219 29% 15%);
+}
+
+.dark .modal-scrollbar::-webkit-scrollbar-thumb {
+  background: hsl(220 8% 66%);
+}
+
+.dark .modal-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: hsl(220 8% 76%);
+}
+
 .dark {
   --background: hsl(219 29% 15%);
   --foreground: hsl(218 26% 92%);

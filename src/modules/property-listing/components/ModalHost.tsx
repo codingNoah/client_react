@@ -34,6 +34,12 @@ const MemberPermissionModal = React.lazy(
       "@/modules/property-listing/components/modals/MemberPermissionModal"
     ),
 );
+const ReportDataReviewModal = React.lazy(
+  () =>
+    import(
+      "@/modules/property-listing/components/modals/ReportDataReviewModal"
+    ),
+);
 export function ModalHost() {
   const { active, closeModal } = usePageModal();
   if (!active) return null;
@@ -87,6 +93,13 @@ export function ModalHost() {
       return (
         <Suspense fallback={null}>
           <MemberPermissionModal open onOpenChange={onOpenChange} />
+        </Suspense>
+      );
+    }
+    case "report-data-review": {
+      return (
+        <Suspense fallback={null}>
+          <ReportDataReviewModal open onOpenChange={onOpenChange} />
         </Suspense>
       );
     }
