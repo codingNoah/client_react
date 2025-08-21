@@ -212,7 +212,7 @@ export function SlideSidebar({
       theme === 'dark' ? 'bg-gray-900 border-gray-700' : 'bg-white border-gray-200'
     )}>
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gray-50 dark:bg-gray-800 dark:border-gray-700">
+      {/* <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gray-50 dark:bg-gray-800 dark:border-gray-700">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
             <span className="text-white text-sm font-semibold">S</span>
@@ -231,7 +231,7 @@ export function SlideSidebar({
         >
           <Plus className="h-4 w-4 text-blue-600" />
         </Button>
-      </div>
+      </div> */}
 
       {/* Slides List */}
       <ScrollArea className="flex-1 min-h-0">

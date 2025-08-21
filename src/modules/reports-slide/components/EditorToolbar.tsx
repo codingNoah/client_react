@@ -432,6 +432,8 @@ export function EditorToolbar({
           variant="ghost"
           size="sm"
           className="h-8 w-8 p-0"
+          onClick={handleAddSlide} 
+          title="Add New Slide"
         >
           <Plus className="h-4 w-4" />
         </Button>
