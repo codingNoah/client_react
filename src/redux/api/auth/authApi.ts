@@ -25,7 +25,7 @@ export interface ResendCodeRequest {
 export const authApi = createApi({
   reducerPath: "authApi",
   baseQuery: fetchBaseQuery({
-    baseUrl: "https://tpssqbt48j.execute-api.us-east-2.amazonaws.com/dev/",
+    baseUrl: import.meta.env.VITE_API_BASE_URL,
   }),
   endpoints: (builder) => ({
     signup: builder.mutation<ApiResponse, SignupRequest>({

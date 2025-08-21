@@ -4,6 +4,27 @@
 @import "tailwind-scrollbar-hide/v4";
 @custom-variant dark (&:is(.dark *));
 
+/* Button click flash (opacity pulse) */
+@keyframes btn-click-flash {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+  /* 40% {
+    opacity: 0.6;
+  }
+  65% {
+    opacity: 0.45;
+  } */
+  100% {
+    opacity: 1;
+  }
+}
+.btn-click-flash {
+  animation: btn-click-flash 280ms ease-out;
+}
 :root {
   --background: hsl(0 0% 97%);
   --foreground: hsl(234 22% 29%);
@@ -46,8 +67,8 @@
   --custom-hsl-233: hsl(233, 60%, 97%);
 
   /* Notes surface */
-  --notes: #F0F7C399;
-  --form-gray: #F2F2F799;
+  --notes: #f0f7c399;
+  --form-gray: #f2f2f799;
   --notes-foreground: var(--foreground);
 
   --font-sans: Inter, sans-serif;
@@ -68,6 +89,47 @@
   --shadow-xl:
     0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 8px 10px -1px hsl(0 0% 0% / 0.1);
   --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
+}
+
+/* Custom scrollbar styles for modals */
+.modal-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(220 8% 46%) hsl(0 0% 96%);
+}
+
+.modal-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.modal-scrollbar::-webkit-scrollbar-track {
+  background: hsl(0 0% 96%);
+  border-radius: 4px;
+}
+
+.modal-scrollbar::-webkit-scrollbar-thumb {
+  background: hsl(220 8% 46%);
+  border-radius: 4px;
+}
+
+.modal-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: hsl(220 8% 36%);
+}
+
+/* Dark theme scrollbar */
+.dark .modal-scrollbar {
+  scrollbar-color: hsl(220 8% 66%) hsl(219 29% 15%);
+}
+
+.dark .modal-scrollbar::-webkit-scrollbar-track {
+  background: hsl(219 29% 15%);
+}
+
+.dark .modal-scrollbar::-webkit-scrollbar-thumb {
+  background: hsl(220 8% 66%);
+}
+
+.dark .modal-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: hsl(220 8% 76%);
 }
 
 .dark {
@@ -112,7 +174,7 @@
   --custom-hsl-233: hsl(230, 18%, 35%);
 
   /* Notes surface (dark) */
-  --notes: #F0F7C399;
+  --notes: #f0f7c399;
   --form-gray: hsla(240, 4%, 12%, 0.2);
   --notes-foreground: var(--foreground);
 
@@ -180,7 +242,6 @@
   --color-notes: var(--notes);
   --color-notes-foreground: var(--notes-foreground);
   --color-form-gray: var(--form-gray);
-
 
   /* Unchanged Font, Radius, and Shadow Variables */
   --font-sans: var(--font-sans);

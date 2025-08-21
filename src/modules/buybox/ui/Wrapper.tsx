@@ -26,7 +26,7 @@ export function Wrapper() {
         <SheetHeader>
           <BuyBoxHeader />
         </SheetHeader>
-        <ScrollArea className="max-h-[calc(100vh-14.4rem)] sm:max-h-[calc(100vh-16.4rem)]">
+        <ScrollArea className="max-h-[calc(100dvh-14.4rem)] sm:max-h-[calc(100dvh-16.4rem)]">
           <div className="px-4">
             {currentStep === 1 ? (
               <BuyerForm />

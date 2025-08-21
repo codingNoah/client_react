@@ -155,7 +155,7 @@ export function Sidebar() {
         />
         <div
           className={cn(
-            "bg-card flex h-screen w-56 flex-col justify-between transition-transform duration-300 ease-in-out",
+            "bg-card flex h-dvh w-56 flex-col justify-between transition-transform duration-300 ease-in-out",
             isMobileSidebarOpen ? "translate-x-0" : "-translate-x-full",
           )}
         >
@@ -168,7 +168,7 @@ export function Sidebar() {
   return (
     <div
       className={cn(
-        "bg-card flex h-[calc(100vh-7rem)] flex-col justify-between rounded-lg transition-all duration-300 ease-in-out",
+        "bg-card flex h-[calc(100dvh-5.2rem)] flex-col justify-between rounded-lg transition-all duration-300 ease-in-out lg:h-[calc(100dvh-7rem)]",
         isCollapsed ? "w-[88px]" : "w-56",
       )}
     >

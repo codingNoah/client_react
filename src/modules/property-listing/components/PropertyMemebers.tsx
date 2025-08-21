@@ -8,6 +8,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import PersonSetting from "@/assets/images/setting_human.svg?react";
+import { usePageModal } from "../context/PropertyModalContext";
 
 type Member = {
   id: string | number;
@@ -81,7 +83,7 @@ export default function PropertyMemebers({
                 onClick={onSettings}
                 className="ml-3 h-10 w-10 text-blue-600 hover:text-blue-700"
               >
-                <Settings className="h-6 w-6" />
+                <PersonSetting className="size-6" />
                 <span className="sr-only">Settings</span>
               </Button>
             </TooltipTrigger>

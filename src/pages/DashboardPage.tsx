@@ -1,16 +1,12 @@
 import { Card } from "@/components/ui/card";
-import { Wrapper } from "@/modules/buybox/ui/Wrapper";
-import DefaultPropertyCard from "@/modules/properties-view/components/DefaultPropertyCard";
-import PropertyBaseCard from "@/modules/properties-view/components/PropertyBaseCard";
-import { PropertyViewLayout } from "@/modules/properties-view/PropertyViewLayout";
+import UploadExperiments from "@/experiments/uploads/UploadExperiments";
 
 function DashboardPage() {
   return (
-    <Card className="bg-card flex h-full w-full items-center justify-center">
-      Dashboard
-      <Wrapper />
-      <DefaultPropertyCard />
-    </Card>
+    <div className="h-full w-full space-y-6 overflow-y-auto p-4">
+      <Card className="bg-card p-4">Dashboard</Card>
+      <UploadExperiments entityId="demo-entity" />
+    </div>
   );
 }
 

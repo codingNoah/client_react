@@ -68,7 +68,7 @@ export function FormSelect<TFieldValues extends FieldValues>({
                 <SelectValue placeholder={placeholder} />
               </SelectTrigger>
             </FormControl>
-            <SelectContent>
+            <SelectContent className="max-h-72">
               {options.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
                   {option.label}

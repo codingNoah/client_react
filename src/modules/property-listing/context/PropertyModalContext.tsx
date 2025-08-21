@@ -16,15 +16,19 @@ export type ModalId =
   | "deal-tracker"
   | "presentations"
   | "image-gallery"
-  | "upload-documents";
+  | "upload-documents"
+  | "member-permission"
+  | "report-data-review"; // NEW: report data review modal
 
 export type ModalPayload = {
   "deal-structure": { propertyId: string };
   "property-detail": null;
   "deal-tracker": { propertyId: string };
-  "presentations": { propertyId: string };
+  presentations: { propertyId: string };
   "image-gallery": null;
   "upload-documents": { propertyId?: string } | null;
+  "member-permission": { propertyId?: string } | null; // optional property scope
+  "report-data-review": { propertyId?: string } | null; // optional property scope
 };
 
 type ActiveModal = { id: ModalId; payload?: unknown } | null;

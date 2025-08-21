@@ -233,7 +233,7 @@ export const NotificationSettings = () => {
               <div></div>
             </div>
           </div>
-          <div className="max-h-[calc(100vh-23.9rem)] overflow-y-auto lg:max-h-[calc(100vh-27.5rem)]">
+          <div className="max-h-[calc(100dvh-23.9rem)] overflow-y-auto lg:max-h-[calc(100dvh-27.5rem)]">
             {notificationUIData.map((categoryUI) => {
               const sectionKey = categoryUI.key as TNotificationSectionKey;
               // For each category, we derive its specific state from the global state.
