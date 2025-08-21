@@ -56,6 +56,7 @@ export function SlideSidebar({
   // const [isDragging, setIsDragging] = useState(false);
   const [isExporting, setIsExporting] = useState(false); // loader state
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [isGeneratingPreview, setIsGeneratingPreview] = useState(false); // preview loader state
   const [templateSlides, setTemplateSlides] = useState<{ id: string; thumbnail: string; title: string }[]>([]);
 
   async function exportAllSlidesToPDF(slides: Slide[]) {
@@ -69,7 +70,7 @@ export function SlideSidebar({
     }
  
   
-    const pdf = new jsPDF("landscape"); 
+    const pdf = new jsPDF("landscape", "mm", "a4"); // Specify units and page size for better control
     
     // Create a hidden container for high-quality rendering
     const exportContainer = document.createElement('div');
@@ -142,21 +143,24 @@ export function SlideSidebar({
         
         exportContainer.appendChild(slideContainer);
         
-        // Wait for images to load
-        await new Promise(resolve => setTimeout(resolve, 300));
+        // Wait for images to load (reduced wait time)
+        await new Promise(resolve => setTimeout(resolve, 100));
         
         const canvas = await html2canvas(slideContainer, {
-          scale: 2,
+          scale: 1, // Reduced from 2 to 1 for smaller file size
           useCORS: true,
-          logging: true
+          logging: false, // Disabled logging to reduce overhead
+          allowTaint: true, // Allow tainted canvas for better performance
+          backgroundColor: slide.background.type === 'color' ? slide.background.value : '#ffffff'
         });
         
-        const imgData = canvas.toDataURL("image/png");
+        // Use JPEG instead of PNG for much smaller file size
+        const imgData = canvas.toDataURL("image/jpeg", 0.85); // 85% quality for good balance
         const pdfWidth = pdf.internal.pageSize.getWidth();
         const pdfHeight = pdf.internal.pageSize.getHeight();
         
         if (i > 0) pdf.addPage();
-        pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+        pdf.addImage(imgData, "JPEG", 0, 0, pdfWidth, pdfHeight);
       }
       
       pdf.save((slideName || "Untitled") + ".pdf");
@@ -256,89 +260,102 @@ export function SlideSidebar({
             <span>Ready</span>
           </div>
           <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-7 w-7 p-0 hover:bg-gray-200 dark:hover:bg-gray-700"
-              title="Preview"
-              onClick={async () => {
-                // Generate thumbnails for each slide using html2canvas similar to export, but smaller
-                const thumbnails: { id: string; thumbnail: string; title: string }[] = [];
-                const container = document.createElement('div');
-                container.style.position = 'fixed';
-                container.style.top = '-9999px';
-                container.style.left = '-9999px';
-                container.style.width = '1920px';
-                container.style.height = '1080px';
-                document.body.appendChild(container);
+                         <Button
+               variant="ghost"
+               size="sm"
+               className="h-7 w-7 p-0 hover:bg-gray-200 dark:hover:bg-gray-700"
+               title="Preview"
+               disabled={isGeneratingPreview || isExporting}
+               onClick={async () => {
+                setIsGeneratingPreview(true); // Show loader
                 try {
-                  for (const slide of slides) {
-                    container.innerHTML = '';
-                    const slideDiv = document.createElement('div');
-                    slideDiv.style.width = '1920px';
-                    slideDiv.style.height = '1080px';
-                    slideDiv.style.position = 'relative';
-                    slideDiv.style.backgroundColor = slide.background.type === 'color' ? slide.background.value : '#ffffff';
-                    for (const element of slide.elements) {
-                      const elDiv = document.createElement('div');
-                      elDiv.style.position = 'absolute';
-                      elDiv.style.left = `${element.position.x}px`;
-                      elDiv.style.top = `${element.position.y}px`;
-                      elDiv.style.width = `${element.size.width}px`;
-                      elDiv.style.height = `${element.size.height}px`;
-                      elDiv.style.transform = `rotate(${element.rotation}deg)`;
-                      elDiv.style.transformOrigin = 'center center';
-                      if (element.type === 'text') {
-                        elDiv.style.fontFamily = (element as any).style?.fontFamily || 'Arial';
-                        elDiv.style.fontSize = `${(element as any).style?.fontSize || 24}px`;
-                        elDiv.style.color = (element as any).style?.color || '#000000';
-                        elDiv.style.fontWeight = (element as any).style?.fontWeight || 'normal';
-                        elDiv.style.lineHeight = ((element as any).style?.lineHeight ?? 1.2).toString();
-                        elDiv.style.padding = '10px';
-                        elDiv.style.whiteSpace = 'pre-wrap';
-                        elDiv.style.wordBreak = 'break-word';
-                        elDiv.textContent = (element as any).content || '';
-                        elDiv.style.fontStyle = (element as any).style?.fontStyle || 'normal';
-                        elDiv.style.textAlign = (element as any).style?.textAlign || 'left';
-                        elDiv.style.textDecoration = (element as any).style?.textDecoration || 'none';
-                      } else if (element.type === 'image') {
-                        const img = document.createElement('img');
-                        img.src = (element as any).src || '';
-                        img.alt = (element as any).alt || '';
-                        img.style.width = '100%';
-                        img.style.height = '100%';
-                        img.style.objectFit = 'contain';
-                        elDiv.appendChild(img);
-                      } else if (element.type === 'shape') {
-                        elDiv.style.backgroundColor = '#dbeafe';
-                        elDiv.style.border = '1px solid #bfdbfe';
-                        elDiv.style.borderRadius = '4px';
+                  // Generate thumbnails for each slide using html2canvas similar to export, but smaller
+                  const thumbnails: { id: string; thumbnail: string; title: string }[] = [];
+                  const container = document.createElement('div');
+                  container.style.position = 'fixed';
+                  container.style.top = '-9999px';
+                  container.style.left = '-9999px';
+                  container.style.width = '1920px';
+                  container.style.height = '1080px';
+                  document.body.appendChild(container);
+                  try {
+                    for (const slide of slides) {
+                      container.innerHTML = '';
+                      const slideDiv = document.createElement('div');
+                      slideDiv.style.width = '1920px';
+                      slideDiv.style.height = '1080px';
+                      slideDiv.style.position = 'relative';
+                      slideDiv.style.backgroundColor = slide.background.type === 'color' ? slide.background.value : '#ffffff';
+                      for (const element of slide.elements) {
+                        const elDiv = document.createElement('div');
+                        elDiv.style.position = 'absolute';
+                        elDiv.style.left = `${element.position.x}px`;
+                        elDiv.style.top = `${element.position.y}px`;
+                        elDiv.style.width = `${element.size.width}px`;
+                        elDiv.style.height = `${element.size.height}px`;
+                        elDiv.style.transform = `rotate(${element.rotation}deg)`;
+                        elDiv.style.transformOrigin = 'center center';
+                        if (element.type === 'text') {
+                          elDiv.style.fontFamily = (element as any).style?.fontFamily || 'Arial';
+                          elDiv.style.fontSize = `${(element as any).style?.fontSize || 24}px`;
+                          elDiv.style.color = (element as any).style?.color || '#000000';
+                          elDiv.style.fontWeight = (element as any).style?.fontWeight || 'normal';
+                          elDiv.style.lineHeight = ((element as any).style?.lineHeight ?? 1.2).toString();
+                          elDiv.style.padding = '10px';
+                          elDiv.style.whiteSpace = 'pre-wrap';
+                          elDiv.style.wordBreak = 'break-word';
+                          elDiv.textContent = (element as any).content || '';
+                          elDiv.style.fontStyle = (element as any).style?.fontStyle || 'normal';
+                          elDiv.style.textAlign = (element as any).style?.textAlign || 'left';
+                          elDiv.style.textDecoration = (element as any).style?.textDecoration || 'none';
+                        } else if (element.type === 'image') {
+                          const img = document.createElement('img');
+                          img.src = (element as any).src || '';
+                          img.alt = (element as any).alt || '';
+                          img.style.width = '100%';
+                          img.style.height = '100%';
+                          img.style.objectFit = 'contain';
+                          elDiv.appendChild(img);
+                        } else if (element.type === 'shape') {
+                          elDiv.style.backgroundColor = '#dbeafe';
+                          elDiv.style.border = '1px solid #bfdbfe';
+                          elDiv.style.borderRadius = '4px';
+                        }
+                        slideDiv.appendChild(elDiv);
                       }
-                      slideDiv.appendChild(elDiv);
+                      container.appendChild(slideDiv);
+                      await new Promise(r => setTimeout(r, 50));
+                      const canvas = await html2canvas(slideDiv, { scale: 1, useCORS: true });
+                      const dataUrl = canvas.toDataURL('image/png');
+                      thumbnails.push({ id: slide.id, thumbnail: dataUrl, title: slide.title });
                     }
-                    container.appendChild(slideDiv);
-                    await new Promise(r => setTimeout(r, 50));
-                    const canvas = await html2canvas(slideDiv, { scale: 0.5, useCORS: true });
-                    const dataUrl = canvas.toDataURL('image/png');
-                    thumbnails.push({ id: slide.id, thumbnail: dataUrl, title: slide.title });
+                  } finally {
+                    document.body.removeChild(container);
                   }
+                  setTemplateSlides(thumbnails);
+                  setIsPreviewOpen(true);
+                } catch (error) {
+                  console.error('Preview generation failed:', error);
+                  alert('Failed to generate preview. Please try again.');
                 } finally {
-                  document.body.removeChild(container);
+                  setIsGeneratingPreview(false); // Hide loader
                 }
-                setTemplateSlides(thumbnails);
-                setIsPreviewOpen(true);
               }}
-            >
-              <Eye className="h-3 w-3" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-7 w-7 p-0 hover:bg-gray-200 dark:hover:bg-gray-700"
-              title="Export"
-              onClick={() => exportAllSlidesToPDF(slides)}
-disabled={isExporting}
-          >
+                         >
+               {isGeneratingPreview ? (
+                 <Loader2 className="h-3 w-3 animate-spin text-blue-600" />
+               ) : (
+                 <Eye className="h-3 w-3" />
+               )}
+             </Button>
+                         <Button
+               variant="ghost"
+               size="sm"
+               className="h-7 w-7 p-0 hover:bg-gray-200 dark:hover:bg-gray-700"
+               title="Export"
+               onClick={() => exportAllSlidesToPDF(slides)}
+               disabled={isExporting || isGeneratingPreview}
+           >
             {isExporting ? (
               <Loader2 className="h-3 w-3 animate-spin text-blue-600" />
             ) : (
@@ -392,33 +409,25 @@ function SlidePreview({ slide }: { slide: Slide }) {
     };
   }, []);
 
-  const rawScale = Math.min(
-    containerSize.width / slide.size.width || 0,
-    containerSize.height / slide.size.height || 0
-  );
-  // Nudge up slightly to avoid sub-pixel hairline gaps on right/bottom in some DPIs
-  const baseScale = Math.ceil(rawScale * 1000) / 1000;
-  const scale = baseScale * 64; 
-  const scaledWidth = slide.size.width * (baseScale || 0);
-  const scaledHeight = slide.size.height * (baseScale || 0);
-  const offsetX = Math.max(0, (containerSize.width - scaledWidth) / 2);
-  const offsetY = Math.max(0, (containerSize.height - scaledHeight) / 2);
+  const rawScale = containerSize.width / slide.size.width || 0
+    
+  const baseScale = rawScale * 1.8;
   
   return (
     <div
       ref={containerRef}
       className="w-full h-full relative overflow-hidden"
       style={{
-        backgroundColor: slide.background.type === 'color' ? slide.background.value : '#ffffff',
         contain: 'strict'
       }}
     >
       <div
-        className="absolute origin-top-left"
+        className="absolute origin-top-left overflow-hidden"
         style={{
-          width: slide.size.width,
-          height: slide.size.height,
-          transform: `translate(${offsetX}px, ${offsetY}px) scale(${baseScale || 0})`,
+          width: 1920,
+          height: 1080,
+          transform: `scale(${baseScale || 0})`,
+          clipPath: 'inset(0 0 0 0)'
         }}
       >
 
@@ -441,14 +450,24 @@ function SlidePreview({ slide }: { slide: Slide }) {
       )}
       
       {/* Render slide elements at their scaled positions and sizes */}
-      {slide.elements.map((element) => (
-        <SlideElementPreview 
-          key={element.id} 
-          element={element} 
-          scale={scale}
-          
-        />
-      ))}
+      {[...slide.elements]
+        .sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0))
+        .filter(element => {
+          // Only render elements that are at least partially within the slide boundaries
+          const elementRight = element.position.x + element.size.width;
+          const elementBottom = element.position.y + element.size.height;
+          return element.position.x < slide.size.width && 
+                 element.position.y < slide.size.height && 
+                 elementRight > 0 && 
+                 elementBottom > 0;
+        })
+        .map((element) => (
+          <SlideElementPreview 
+            key={element.id} 
+            element={element} 
+            scale={baseScale}
+          />
+        ))}
     </div>
     </div>
   );
@@ -465,46 +484,48 @@ function SlideElementPreview({ element, scale }: { element: SlideElement, scale:
     height: `${element.size.height}px`,
     transform: `rotate(${element.rotation}deg)`,
     transformOrigin: 'center center',
+    overflow: 'hidden' as const,
+    boxSizing: 'content-box' as const,
   };
   
 
   switch (element.type) {
     case 'text':
-      const originalFontSize = (element as any).style?.fontSize || 16;
-      const scaledFontSize = originalFontSize;
-      const minReadableFontSize = 8; // Minimum font size for readability
-      const thumbnailFontSize = Math.max(scaledFontSize, minReadableFontSize);
+      const textStyle = (element as any).style || {};
+      const fontSize = textStyle.fontSize || 16;
+      const lineHeight = textStyle.lineHeight || 1.2;
+      const padding = 8; // matches EditableTextElement x/y
+      // Mirror EditableTextElement's effective width constraint
+      const effectiveTextWidth = Math.max(120, Math.min((element.size.width - padding * 2), 360));
       return (
         <div
           style={{
             ...elementStyle,
-            fontSize: `${thumbnailFontSize}px`,
-            fontFamily: (element as any).style?.fontFamily || 'Arial',
-            fontWeight: (element as any).style?.fontWeight || 'normal',
-            fontStyle: (element as any).style?.fontStyle || 'normal',
-            color: (element as any).style?.color || '#000000',
-            textAlign: (element as any).style?.textAlign || 'left',
-            textDecoration: (element as any).style?.textDecoration || 'none',
-            lineHeight: (element as any).style?.lineHeight || 1.2,
-            padding: `${Math.max(2, 4 * scale/64)}px`,
-            display: 'flex',
-            alignItems: (element as any).style?.textAlign === 'center' ? 'center' : 
-                      (element as any).style?.textAlign === 'right' ? 'flex-end' : 'flex-start',
-            justifyContent: (element as any).style?.textAlign === 'center' ? 'center' : 
-                           (element as any).style?.textAlign === 'right' ? 'flex-end' : 'flex-start',
-            // wordWrap: 'break-word',
-            overflow: 'hidden',
-            whiteSpace: 'nowrap'
+            fontFamily: textStyle.fontFamily || 'Arial',
+            color: textStyle.color || '#000000',
+            textAlign: textStyle.textAlign || 'left',
+            textDecoration: textStyle.textDecoration || 'none',
+            fontWeight: textStyle.fontWeight || 'normal',
+            fontStyle: textStyle.fontStyle || 'normal',
           }}
         >
-           <span style={{ 
-            maxWidth: '100%',
-            overflow: 'visible',
-            display: 'block',
-            whiteSpace: 'nowrap' // No line breaks, text stays on one line
-          }}>
-            {(element as any).content}
-          </span>
+          <div
+            style={{
+              position: 'absolute',
+              left: `${padding}px`,
+              top: `${padding}px`,
+              width: `${effectiveTextWidth}px`,
+              height: `${Math.max(1, element.size.height - padding * 2)}px`,
+              fontSize: `${fontSize}px`,
+              lineHeight: lineHeight,
+              whiteSpace: 'pre-wrap',
+              wordBreak: 'break-word',
+              overflow: 'hidden',
+              boxSizing: 'content-box',
+            }}
+          >
+            {(element as any).content || ''}
+          </div>
         </div>
       );
       

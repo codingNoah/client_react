@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
@@ -12,11 +12,12 @@ import { TemplateLibraryModal } from "@/modules/property-listing/components/Temp
 import { PresentationHeader } from "@/modules/property-listing/components/presentations/PresentationHeader"
 import { PresentationList } from "@/modules/property-listing/components/presentations/PresentationList"
 import { getRandomImageUrl, type PresentationItem } from "@/modules/property-listing/components/presentations/presentationUtils"
+import { useCreatePresentationMutation, useListPresentationsQuery } from "@/redux/api/presentations/presentationsApi"
 import TemplatePreview  from "@/assets/images/templates_preview.svg"
 import PresentationIcon from "@/assets/images/presentation_icon.svg?react"
 import BlankPresentation from "@/assets/images/blank_presentation.svg?react"
 
-import { Plus } from "lucide-react"
+// import { Plus } from "lucide-react"
 
 const presentationSchema = z.object({
   name: z.string().min(1, "Presentation name is required"),
@@ -34,28 +35,19 @@ interface PresentationsModalProps {
 export function PresentationsModal({ open, onOpenChange }: PresentationsModalProps) {
   const [activeTab, setActiveTab] = useState("generated")
   const [isTemplateLibraryOpen, setIsTemplateLibraryOpen] = useState(false)
-  const [presentations, setPresentations] = useState<PresentationItem[]>([
-    {
-      id: "1",
-      title: "123 Main St. Acquisitions Presentation",
-      type: "Acquisitions Presentation",
-      pages: 4,
-      created: "Jul 21, 2025",
-      updated: "Jul 21, 2025",
-      views: 0,
-      thumbnail: getRandomImageUrl(120, 80, "presentation-1"),
-    },
-    {
-      id: "2",
-      title: "123 Main St. Acquisitions Presentation",
-      type: "Lender Presentation",
-      pages: 7,
-      created: "Jul 21, 2025",
-      updated: "Jul 21, 2025",
-      views: 3,
-      thumbnail: getRandomImageUrl(120, 80, "presentation-2"),
-    },
-  ])
+  const { data: serverPresentations } = useListPresentationsQuery()
+  const presentations = useMemo<PresentationItem[]>(() => {
+    return (serverPresentations || []).map(p => ({
+      id: p.id,
+      title: p.name,
+      type: p.sourceTemplateId ? "Template Presentation" : "Custom Presentation",
+      pages: 1,
+      created: new Date(p.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+      updated: new Date(p.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+      views: p.viewCount || 0,
+      thumbnail: p.thumbnailUrl || getRandomImageUrl(120, 80, p.id),
+    }))
+  }, [serverPresentations])
 
   const form = useForm<z.infer<typeof presentationSchema>>({
     resolver: zodResolver(presentationSchema),
@@ -77,22 +69,10 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
     },
   ]
 
-  const onSubmit = (values: z.infer<typeof presentationSchema>) => {
-    const now = Date.now()
-    const newPresentation: PresentationItem = {
-      id: `blank-${now}`,
-      title: values.name,
-      type: "Custom Presentation",
-      pages: 1,
-      created: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
-      updated: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
-      views: 0,
-      thumbnail: getRandomImageUrl(120, 80, `custom-${now}`),
-    }
-
-    setPresentations((prev) => [newPresentation, ...prev])
+  const [createPresentation] = useCreatePresentationMutation()
+  const onSubmit = async (values: z.infer<typeof presentationSchema>) => {
+    await createPresentation({ name: values.name }).unwrap()
     form.reset()
-    console.log("Created blank presentation:", values)
   }
 
   const handleTemplateLibrary = () => {
@@ -103,38 +83,10 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
     setIsTemplateLibraryOpen(false)
   }
 
-  const handleTemplateGenerate = (templateId: string) => {
-    // Create new presentation from selected template
-    const templateNames: Record<string, string> = {
-      "acq-1": "Company Logo Acquisition",
-      "acq-2": "Real Estate Acquisition",
-      "acq-3": "Modern Real Estate",
-      "acq-4": "Investing in Real Estate",
-      "acq-5": "Investing in Property",
-      "dispo-1": "Real Estate Presentation",
-      "dispo-2": "Real Estate Listing Presentation",
-      "dispo-3": "Real Estate Modern Presentation",
-      "lending-1": "Real Estate Discover Opportunities",
-      "lending-2": "Real Estate Listing",
-      "lending-3": "Luxury Apartment",
-    }
-
-    const now = Date.now()
-    const newPresentation: PresentationItem = {
-      id: `template-${templateId}-${now}`,
-      title: `123 Main St. ${templateNames[templateId] || "Template"} Presentation`,
-      type: templateNames[templateId] || "Template Presentation",
-      pages: 6,
-      created: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
-      updated: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
-      views: 0,
-      thumbnail: getRandomImageUrl(120, 80, `template-${templateId}-${now}`),
-    }
-
-    setPresentations((prev) => [newPresentation, ...prev])
+  const handleTemplateGenerate = async (templateId: string) => {
+    await createPresentation({ name: "Generated Presentation", sourceTemplateId: templateId }).unwrap()
     setIsTemplateLibraryOpen(false)
-    setActiveTab("generated") 
-    console.log("Generated presentation from template:", templateId)
+    setActiveTab("generated")
   }
 
   return (

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 
@@ -43,216 +43,191 @@ export function TextEditor({
   onCancel,
   onUpdate,
 }: TextEditorProps) {
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const [text, setText] = useState(element.content || ''); // Use element content to preserve text
+  const editorRef = useRef<HTMLDivElement>(null);
+  const hasAutoFocusedRef = useRef(false);
   const [isPositioned, setIsPositioned] = useState(false);
+  const initialText = useMemo(() => element.content || '', [element.content]);
 
-  // Simple positioning function
-  const positionTextarea = () => {
-    if (!textareaRef.current || !stageRef.current) {
-      return;
-    }
+  // rAF throttle for canvas updates
+  const pendingFrame = useRef<number | null>(null);
+  const schedule = (fn: () => void) => {
+    if (pendingFrame.current != null) return;
+    pendingFrame.current = requestAnimationFrame(() => {
+      pendingFrame.current = null;
+      fn();
+    });
+  };
 
+  const focusCaretAtEndOnce = () => {
+    if (hasAutoFocusedRef.current) return;
+    hasAutoFocusedRef.current = true;
+    // Ensure styles/position are applied before focusing
+    requestAnimationFrame(() => {
+      const el = editorRef.current;
+      if (!el) return;
+      el.focus();
+      const sel = window.getSelection();
+      if (!sel) return;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      range.collapse(false);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  };
+
+  const positionEditor = () => {
+    if (!editorRef.current || !stageRef.current) return;
     try {
-    const stage = stageRef.current;
-    const stageRect = stage.container().getBoundingClientRect();
-
-      // Calculate the group's position and scale
+      const stage = stageRef.current;
+      const stageRect = stage.container().getBoundingClientRect();
       const groupX = (containerSize.width - slideWidth * baseScale * zoom) / 2;
       const groupY = (containerSize.height - slideHeight * baseScale * zoom) / 2;
-      const groupScaleX = baseScale * zoom;
-      const groupScaleY = baseScale * zoom;
+      const scale = baseScale * zoom;
+      const screenX = stageRect.left + groupX + (element.position.x * scale);
+      const screenY = stageRect.top + groupY + (element.position.y * scale);
+      const width = element.size.width * scale;
+      const minHeight = element.size.height * scale;
 
-      // For rotated elements, we need to calculate the position differently
-      // The element's position is its top-left corner in slide coordinates
-      // We need to convert this to screen coordinates considering rotation
-      
-      // Convert element position to screen coordinates
-      const screenX = stageRect.left + groupX + (element.position.x * groupScaleX);
-      const screenY = stageRect.top + groupY + (element.position.y * groupScaleY);
-      
-      // Calculate dimensions
-      const width = element.size.width * groupScaleX;
-      let height = element.size.height * groupScaleY;
-
-      // Apply position
-      textareaRef.current.style.left = `${screenX}px`;
-      textareaRef.current.style.top = `${screenY}px`;
-      textareaRef.current.style.width = `${width}px`;
-      // Auto-fit height to content; grow only
-      textareaRef.current.style.height = 'auto';
-      const contentHeight = textareaRef.current.scrollHeight;
-      const finalHeight = Math.max(height, contentHeight);
-      textareaRef.current.style.height = `${finalHeight}px`;
-      
-      // Apply rotation to the textarea to match the element's rotation
-      textareaRef.current.style.transform = `rotate(${element.rotation}deg)`;
-      textareaRef.current.style.transformOrigin = 'top left'; // Use top-left to match element positioning
-      
-      // Make visible
-      textareaRef.current.style.display = 'block';
-      textareaRef.current.style.visibility = 'visible';
-      textareaRef.current.style.opacity = '1';
-      textareaRef.current.scrollTop = 0;
-      textareaRef.current.scrollLeft = 0;
-      
-    setIsPositioned(true);
-      
-      // Focus immediately after positioning
-      if (textareaRef.current) {
-        textareaRef.current.focus();
-        // Place cursor at the end of text instead of selecting all text
-        const length = textareaRef.current.value.length;
-        textareaRef.current.setSelectionRange(length, length);
-      }
-      
-    } catch (error) {
-      // Don't set isPositioned to true on error - let it retry
-    }
+      const el = editorRef.current;
+      el.style.left = `${screenX}px`;
+      el.style.top = `${screenY}px`;
+      el.style.width = `${width}px`;
+      el.style.height = 'auto';
+      const contentHeight = Math.max(minHeight, el.scrollHeight);
+      el.style.height = `${contentHeight}px`;
+      el.style.transform = `rotate(${element.rotation}deg)`;
+      el.style.transformOrigin = 'top left';
+      el.style.display = 'block';
+      el.style.visibility = 'visible';
+      el.style.opacity = '1';
+      setIsPositioned(true);
+      focusCaretAtEndOnce();
+    } catch (_) {}
   };
 
-  // Handle ref assignment
-  const handleRef = (element: HTMLTextAreaElement | null) => {
-    if (element) {
-      textareaRef.current = element;
-      console.log('TextEditor: Textarea ref assigned');
-      
-      // Position immediately without delay
-      positionTextarea();
-    }
-  };
+  // Use a stable ref to avoid React calling function refs on every render
+  // Initial content is set via effects to avoid resetting caret on rerenders
 
-  // Reposition on element/viewport changes and as content grows
   useEffect(() => {
-    positionTextarea();
+    positionEditor();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [element.position.x, element.position.y, element.size.width, element.size.height, element.rotation, containerSize.width, containerSize.height, baseScale, zoom, text]);
+  }, [element.position.x, element.position.y, element.size.width, element.size.height, element.rotation, containerSize.width, containerSize.height, baseScale, zoom]);
 
-  // Handle keyboard events
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  // Reset auto-focus state when editing a different element
+  useEffect(() => {
+    hasAutoFocusedRef.current = false;
+    setIsPositioned(false);
+    // Ensure the editor shows the latest content when switching elements
+    if (editorRef.current) {
+      editorRef.current.textContent = initialText;
+    }
+  }, [element.id]);
+
+  const syncSizeBackToCanvas = (nextScrollHeight: number) => {
+    const scale = baseScale * zoom;
+    const canvasHeight = Math.max(50, Math.ceil(nextScrollHeight / scale));
+    if (Math.abs(canvasHeight - element.size.height) > 1) {
+      onUpdate({ size: { width: element.size.width, height: canvasHeight } });
+    }
+  };
+
+  const handleInput = () => {
+    // After browser applies the change, read and sync
+    schedule(() => {
+      const el = editorRef.current;
+      if (!el) return;
+      const newText = el.innerText;
+      onUpdate({ content: newText });
+      el.style.height = 'auto';
+      const nextHeight = el.scrollHeight;
+      el.style.height = `${nextHeight}px`;
+      syncSizeBackToCanvas(nextHeight);
+    });
+  };
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const t = e.clipboardData.getData('text/plain');
+    document.execCommand('insertText', false, t);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    // Ensure backspace/delete are handled by the editor and not by global shortcuts
+    if (e.key === 'Backspace' || e.key === 'Delete') {
+      e.stopPropagation();
+    }
+    // If Home/End keys are used, don't fight caret placement
+    if (e.key === 'Home' || e.key === 'End' || e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      // Do not auto-move caret on navigation keys
+      hasAutoFocusedRef.current = true;
+    }
     if (e.key === 'Escape') {
       e.preventDefault();
       onCancel();
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      onSave(editorRef.current?.innerText || '');
+      return;
+    }
+    if (e.ctrlKey || e.metaKey) {
+      if (e.key === '=' || e.key === '+') {
+        e.preventDefault();
+        const next = Math.min(256, (element.style.fontSize || 14) + 1);
+        onUpdate({ style: { ...element.style, fontSize: next } });
+        schedule(positionEditor);
+        return;
+      }
+      if (e.key === '-') {
+        e.preventDefault();
+        const next = Math.max(8, (element.style.fontSize || 14) - 1);
+        onUpdate({ style: { ...element.style, fontSize: next } });
+        schedule(positionEditor);
+        return;
+      }
     }
   };
 
-  // Save on click outside
   useEffect(() => {
-    const handleDocumentClick = (e: MouseEvent) => {
-      if (textareaRef.current && !textareaRef.current.contains(e.target as Node)) {
-        onSave(text);
-      }
+    return () => {
+      if (pendingFrame.current != null) cancelAnimationFrame(pendingFrame.current);
     };
-    document.addEventListener('mousedown', handleDocumentClick);
-    return () => document.removeEventListener('mousedown', handleDocumentClick);
-  }, [text, onSave]);
+  }, []);
 
-  // Handle blur - save content only when clicking outside the resizer
-  const handleBlur = () => {
-    setTimeout(() => {
-      if (document.activeElement !== textareaRef.current) {
-        onSave(text);
-      }
-    }, 60);
-  };
+  // Prevent Konva stage from stealing pointer events while editing
+  useEffect(() => {
+    const el = editorRef.current;
+    if (!el) return;
+    const handleMouseDown = (e: MouseEvent) => {
+      e.stopPropagation();
+    };
+    el.addEventListener('mousedown', handleMouseDown);
+    return () => {
+      el.removeEventListener('mousedown', handleMouseDown);
+    };
+  }, [editorRef.current]);
 
-  // removed unused helpers
-
-  // Handle text changes
-  const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const newText = e.target.value;
-    setText(newText);
-    // Auto-grow textarea height to fit content
-    const area = e.target;
-    area.style.height = 'auto';
-    const nextContentHeight = area.scrollHeight;
-    area.style.height = `${nextContentHeight}px`;
-    area.scrollTop = 0;
-    area.scrollLeft = 0;
-
-    // Update element content in real-time
-    onUpdate({
-      content: newText,
-    });
-
-    // Propagate new height back to canvas so transformer expands
-    if (stageRef.current) {
-      const groupScaleY = baseScale * zoom;
-      const canvasHeight = Math.max(50, Math.ceil(nextContentHeight / groupScaleY));
-      if (Math.abs(canvasHeight - element.size.height) > 1) {
-        onUpdate({
-          size: {
-            width: element.size.width,
-            height: canvasHeight,
-          },
-        });
-      }
-    }
-  };
-
-  // Show loading state while positioning
-  if (!isPositioned) {
-    // Don't show any debug overlay - just render the textarea immediately
-    // This ensures the user sees the text field right away
-    return createPortal(
-      <textarea
-        ref={handleRef}
-        value={text}
-        onChange={handleChange}
-        onKeyDown={handleKeyDown}
-        onBlur={handleBlur}
-        className={cn(
-          "fixed z-[9999] p-2 outline-none",
-          "bg-transparent text-black",
-          "font-sans leading-relaxed",
-          "cursor-text resize-none"
-        )}
-        style={{
-          fontFamily: element.style.fontFamily || 'Arial, sans-serif',
-          fontSize: `${element.style.fontSize || 14}px`,
-          fontWeight: element.style.fontWeight || 'normal',
-          color: element.style.color || '#000000',
-          textAlign: (element.style.textAlign as 'left' | 'center' | 'right' | 'justify') || 'left',
-          lineHeight: element.style.lineHeight || 1.2,
-          fontStyle: element.style.fontStyle || 'normal',
-          textDecoration: element.style.textDecoration || 'none',
-          transformOrigin: 'top left', // Use top-left to match element positioning
-          position: 'fixed',
-          zIndex: 9999,
-          pointerEvents: 'auto',
-          userSelect: 'text',
-          resize: 'none',
-          overflow: 'hidden',
-          whiteSpace: 'pre-wrap',
-          overflowWrap: 'break-word',
-          // Remove all shadows and borders
-          boxShadow: 'none',
-          border: 'none',
-          outline: 'none',
-          // Apply rotation to match the element
-          transform: `rotate(${element.rotation}deg)`,
-        }}
-        placeholder=""
-        autoFocus={true}
-        tabIndex={0}
-      />,
-      document.body
-    );
-  }
-
-  // Render the actual textarea
-  return createPortal(
-    <textarea
-      ref={handleRef}
-      value={text}
-      onChange={handleChange}
+  const editable = (
+    <div
+      ref={node => {
+        if (!node) return;
+        if (editorRef.current === node) return;
+        editorRef.current = node;
+        // Set initial content once per mount
+        editorRef.current.textContent = initialText;
+        positionEditor();
+      }}
+      contentEditable
+      suppressContentEditableWarning
+      onInput={handleInput}
       onKeyDown={handleKeyDown}
-      onBlur={handleBlur}
+      onPaste={handlePaste}
       className={cn(
-        "fixed z-[9999] p-2 outline-none",
-        "bg-transparent text-black",
-        "font-sans leading-relaxed",
-        "cursor-text resize-none"
+        'fixed z-[10000] outline-none',
+        'bg-transparent text-black',
+        'cursor-text'
       )}
       style={{
         fontFamily: element.style.fontFamily || 'Arial, sans-serif',
@@ -263,25 +238,29 @@ export function TextEditor({
         lineHeight: element.style.lineHeight || 1.2,
         fontStyle: element.style.fontStyle || 'normal',
         textDecoration: element.style.textDecoration || 'none',
-        transformOrigin: 'top left', // Use top-left to match element positioning
+        transformOrigin: 'top left',
         position: 'fixed',
-        zIndex: 9999,
+        zIndex: 10000,
         pointerEvents: 'auto',
         userSelect: 'text',
-        resize: 'none',
-        overflow: 'hidden',
         whiteSpace: 'pre-wrap',
         overflowWrap: 'break-word',
-        // Remove all shadows and borders
+        wordBreak: 'break-word',
         boxShadow: 'none',
         border: 'none',
         outline: 'none',
+        padding: '8px',
+        boxSizing: 'content-box',
+        background: 'transparent',
       }}
-      placeholder=""
-      autoFocus={false}
-      tabIndex={0}
-    />,
-    document.body
+      draggable={false}
+      spellCheck={false}
+      aria-multiline={true}
+      role="textbox"
+    />
   );
+
+  if (!isPositioned) return createPortal(editable, document.body);
+  return createPortal(editable, document.body);
 }
 

@@ -84,8 +84,23 @@ export function ElementToolbar({
 
       <button title="Duplicate" className="rounded px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-800" onClick={onDuplicate}>⎘</button>
       <button title="Lock/Unlock" className="rounded px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-800" onClick={onLockToggle}>{element.locked ? '🔒' : '🔓'}</button>
-      {onBringForward && <button title="Bring forward" className="rounded px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-800" onClick={onBringForward}>⬆︎</button>}
-      {onSendBackward && <button title="Send backward" className="rounded px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-800" onClick={onSendBackward}>⬇︎</button>}
+
+      {(onBringForward || onSendBackward) && (
+        <div className="relative">
+          <details className="group">
+            <summary className="list-none rounded px-2 py-1 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800">Arrange ▾</summary>
+            <div className="absolute right-0 mt-1 min-w-[140px] rounded-md border bg-white p-1 text-sm shadow dark:border-gray-700 dark:bg-gray-900">
+              {onBringForward && (
+                <button className="w-full text-left rounded px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-800" onClick={onBringForward}>Bring forward</button>
+              )}
+              {onSendBackward && (
+                <button className="w-full text-left rounded px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-800" onClick={onSendBackward}>Send backward</button>
+              )}
+            </div>
+          </details>
+        </div>
+      )}
+
       <button title="Delete" className="rounded px-2 py-1 hover:bg-red-50 dark:hover:bg-red-900/20" onClick={onDelete}>🗑</button>
     </div>
   );

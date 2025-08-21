@@ -11,6 +11,8 @@ import { EditableTextElement } from './EditableTextElement';
 import { TextEditor } from './TextEditor';
 import type { Slide, SlideElement as SlideElementType } from '../types/slideTypes';
 import { v4 as uuidv4 } from 'uuid';
+import { useReportsStore } from '../hooks/useReportsStore';
+
 
 interface CanvasEditorProps {
   slide: Slide | undefined;
@@ -46,6 +48,7 @@ export function CanvasEditor({
   onContentPositionChange,
 }: CanvasEditorProps) {
   const { theme } = useTheme();
+  const { setSelectedElements, selectedElementIds: selectedIds } = useReportsStore();
   const stageRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
@@ -54,6 +57,8 @@ export function CanvasEditor({
   const [editingElementId, setEditingElementId] = useState<string | null>(null);
   // Track a newly inserted text element that should be auto-removed if left empty
   const [pendingNewTextId, setPendingNewTextId] = useState<string | null>(null);
+  const [marqueeStart, setMarqueeStart] = useState<{ x: number; y: number } | null>(null);
+  const [marqueeRect, setMarqueeRect] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
 
   // Calculate slide dimensions based on container size
   // Use 16:9 aspect ratio but scale appropriately for smaller screens
@@ -290,6 +295,7 @@ export function CanvasEditor({
           }
           setPendingNewTextId(null);
         }
+        setSelectedElements([]);
         onElementSelect(null);
         // If we were editing, end edit and delete empty element, if any
         if (editingElementId) {
@@ -298,13 +304,13 @@ export function CanvasEditor({
         }
       }
     }
-  }, [isTextInsertionMode, onElementSelect, onTextInsertionModeChange, containerSize, slideWidth, slideHeight, baseScale, zoom, theme, slide, onAddElement, editingElementId, pendingNewTextId, onElementDelete]);
+  }, [isTextInsertionMode, onElementSelect, onTextInsertionModeChange, containerSize, slideWidth, slideHeight, baseScale, zoom, theme, slide, onAddElement, editingElementId, pendingNewTextId, onElementDelete, setSelectedElements]);
 
 
 
 
 
-  const handleElementSelect = useCallback((elementId: string) => {
+  const handleElementSelect = useCallback((elementId: string, multi?: boolean) => {
     console.log('CanvasEditor: Element selected:', elementId);
     
     // If we're currently editing a different element, exit edit mode first
@@ -321,8 +327,14 @@ export function CanvasEditor({
       setPendingNewTextId(null);
     }
     
-    onElementSelect(elementId);
-  }, [onElementSelect, editingElementId, pendingNewTextId, slide, onElementDelete]);
+    if (multi) {
+      const exists = selectedIds.includes(elementId);
+      const next = exists ? selectedIds.filter(id => id !== elementId) : [...selectedIds, elementId];
+      setSelectedElements(next);
+    } else {
+      setSelectedElements([elementId]);
+    }
+  }, [editingElementId, pendingNewTextId, slide, onElementDelete, selectedIds, setSelectedElements]);
 
   const handleElementUpdate = useCallback((elementId: string, updates: Partial<SlideElementType>) => {
     onElementUpdate(elementId, updates);
@@ -396,7 +408,51 @@ export function CanvasEditor({
     const relX = mouseX - groupX;
     const relY = mouseY - groupY;
     onMouseMove({ x: relX, y: relY });
-  }, [onMouseMove, containerSize.width, containerSize.height, slideWidth, slideHeight, baseScale, zoom]);
+    if (marqueeStart) {
+      const contentOffsetX = (containerSize.width - slideWidth * baseScale * zoom) / 2;
+      const contentOffsetY = (containerSize.height - slideHeight * baseScale * zoom) / 2;
+      const slideX = (mouseX - contentOffsetX) / (baseScale * zoom);
+      const slideY = (mouseY - contentOffsetY) / (baseScale * zoom);
+      const x = Math.min(slideX, marqueeStart.x);
+      const y = Math.min(slideY, marqueeStart.y);
+      const width = Math.abs(slideX - marqueeStart.x);
+      const height = Math.abs(slideY - marqueeStart.y);
+      setMarqueeRect({ x, y, width, height });
+    }
+  }, [onMouseMove, containerSize.width, containerSize.height, slideWidth, slideHeight, baseScale, zoom, marqueeStart]);
+
+  const handleStageMouseDown = useCallback((e: any) => {
+    const isBackground = e.target === e.target.getStage() || (e.target.hasName && e.target.hasName('slide-background'));
+    if (!isBackground) return;
+    const stage = e.target.getStage();
+    const stageRect = stage.container().getBoundingClientRect();
+    const mouseX = e.evt.clientX - stageRect.left;
+    const mouseY = e.evt.clientY - stageRect.top;
+    const contentOffsetX = (containerSize.width - slideWidth * baseScale * zoom) / 2;
+    const contentOffsetY = (containerSize.height - slideHeight * baseScale * zoom) / 2;
+    const slideX = (mouseX - contentOffsetX) / (baseScale * zoom);
+    const slideY = (mouseY - contentOffsetY) / (baseScale * zoom);
+    setMarqueeStart({ x: slideX, y: slideY });
+    setMarqueeRect({ x: slideX, y: slideY, width: 0, height: 0 });
+  }, [containerSize.width, containerSize.height, slideWidth, slideHeight, baseScale, zoom]);
+
+  const handleStageMouseUp = useCallback(() => {
+    if (!marqueeStart || !marqueeRect || !slide) return;
+    const selected = slide.elements.filter(el => {
+      const ex = el.position.x;
+      const ey = el.position.y;
+      const ew = el.size.width;
+      const eh = el.size.height;
+      const mx = marqueeRect.x;
+      const my = marqueeRect.y;
+      const mw = marqueeRect.width;
+      const mh = marqueeRect.height;
+      return ex < mx + mw && ex + ew > mx && ey < my + mh && ey + eh > my;
+    }).map(el => el.id);
+    setSelectedElements(selected);
+    setMarqueeStart(null);
+    setMarqueeRect(null);
+  }, [marqueeStart, marqueeRect, slide, setSelectedElements]);
 
   // Handle escape key to exit text insertion mode
   useEffect(() => {
@@ -415,13 +471,14 @@ export function CanvasEditor({
       // Robust delete: Delete or Backspace removes selected elements when not editing
       if ((e.key === 'Delete' || e.key === 'Backspace')) {
         // Do not delete while editing text or typing in any input/textarea/contentEditable
+        const target = e.target as HTMLElement | null;
         const active = document.activeElement as HTMLElement | null;
-        const isFormField = !!active && (
-          active.tagName === 'INPUT' ||
-          active.tagName === 'TEXTAREA' ||
-          (active as any).isContentEditable
+        const isFormField = (node: HTMLElement | null) => !!node && (
+          node.tagName === 'INPUT' ||
+          node.tagName === 'TEXTAREA' ||
+          (node as any).isContentEditable === true
         );
-        if (editingElementId || isFormField) {
+        if (editingElementId || isFormField(target) || isFormField(active)) {
           return;
         }
         if (selectedElementIds && selectedElementIds.length > 0) {
@@ -457,7 +514,9 @@ export function CanvasEditor({
           width={containerSize.width}
           height={containerSize.height}
           onClick={handleStageClick}
+          onMouseDown={handleStageMouseDown}
           onMouseMove={handleStageMouseMove}
+          onMouseUp={handleStageMouseUp}
           className={cn("shadow-lg", isTextInsertionMode && "cursor-crosshair")}
         >
           <Layer>
@@ -498,9 +557,9 @@ export function CanvasEditor({
                         content={element.content}
                         rotation={element.rotation}
                         style={element.style}
-                        isSelected={selectedElementIds.includes(element.id)}
+                        isSelected={selectedIds.includes(element.id)}
                         isEditing={editingElementId === element.id}
-                        onSelect={() => handleElementSelect(element.id)}
+                        onSelect={(evt) => handleElementSelect(element.id, !!(evt?.evt?.shiftKey || evt?.evt?.ctrlKey))}
                         onUpdate={(updates) => handleElementUpdate(element.id, updates)}
                         onDelete={() => handleElementDelete(element.id)}
                         onStartEdit={() => handleStartTextEdit(element.id)}
@@ -521,7 +580,7 @@ export function CanvasEditor({
                           }
                           return res;
                         }}
-                      />
+                       />
                     );
                   }
                   
@@ -530,8 +589,8 @@ export function CanvasEditor({
                     <TransformableElement
                       key={element.id}
                       element={element}
-                      isSelected={selectedElementIds.includes(element.id)}
-                      onSelect={() => handleElementSelect(element.id)}
+                      isSelected={selectedIds.includes(element.id)}
+                      onSelect={(evt) => handleElementSelect(element.id, !!(evt?.evt?.shiftKey || evt?.evt?.ctrlKey))}
                       onUpdate={(updates) => handleElementUpdate(element.id, updates)}
                       onDelete={() => handleElementDelete(element.id)}
                       slideWidth={slideWidth}
@@ -550,9 +609,50 @@ export function CanvasEditor({
                         }
                         return res;
                       }}
+                      onDragStartCapture={(id: string, x: number, y: number)=>{
+                        if (!slide) return;
+                        const ids = selectedIds.includes(id) ? selectedIds : [id];
+                        (window as any).__multiDragBaseline = ids.reduce((acc: Record<string,{x:number;y:number}>, eid) => {
+                          const el = slide.elements.find(e => e.id===eid);
+                          if (el) acc[eid] = { x: el.position.x, y: el.position.y };
+                          return acc;
+                        }, {});
+                        (window as any).__multiDragOrigin = { x, y };
+                        setSelectedElements(ids);
+                      }}
+                      onDragMoveCapture={(id: string, x: number, y: number)=>{
+                        const baseline = (window as any).__multiDragBaseline;
+                        const origin = (window as any).__multiDragOrigin;
+                        if (!baseline || !origin || !slide) return;
+                        const dx = x - origin.x;
+                        const dy = y - origin.y;
+                        selectedIds.forEach((eid: string) => {
+                          if (eid === id) return;
+                          const base = baseline[eid];
+                          if (!base) return;
+                          onElementUpdate(eid, { position: { x: base.x + dx, y: base.y + dy } as any });
+                        });
+                      }}
+                      onDragEndCapture={()=>{
+                        (window as any).__multiDragBaseline = undefined;
+                        (window as any).__multiDragOrigin = undefined;
+                      }}
                     />
                   );
                 })}
+              {marqueeRect && (
+                <Rect
+                  x={marqueeRect.x}
+                  y={marqueeRect.y}
+                  width={marqueeRect.width}
+                  height={marqueeRect.height}
+                  fill="rgba(59,130,246,0.1)"
+                  stroke="#3B82F6"
+                  strokeWidth={1}
+                  dash={[4, 4]}
+                  listening={false}
+                />
+              )}
             </Group>
           </Layer>
         </Stage>
