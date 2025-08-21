@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -17,12 +17,13 @@ import { DocumentsPreviewModal } from "@/modules/property-listing/components/pro
 import { SingleDocumentViewModal } from "@/modules/property-listing/components/property-detail-forms/components/SingleDocumentViewModal";
 import { UploadDropzoneDialog } from "@/modules/property-listing/components/property-detail-forms/components/UploadDropzoneDialog";
 import { DocumentListView } from "@/modules/property-listing/components/property-detail-forms/components/DocumentListView";
-import { documentTypesWithFiles } from "@/modules/property-listing/lib/data";
 import {
   documentTypeLabels,
   type DocumentTypeKey,
 } from "@/modules/property-listing/lib/type";
 import PropertyLocation from "../PropertyLocation";
+import { usePropertyData } from "../../context/usePropertyData";
+import { usePropertyDocumentsContext } from "../../context/PropertyDocumentsContext";
 
 const uploadSchema = z.object({
   customDocumentName: z.string().optional(),
@@ -46,9 +47,8 @@ export function UploadDocumentsModal({
   const [showUploadDialog, setShowUploadDialog] =
     useState<DocumentTypeKey | null>(null);
   // store multiple previews per document type
-  const [previews, setPreviews] = useState<Record<DocumentTypeKey, string[]>>(
-    {} as Record<DocumentTypeKey, string[]>,
-  );
+  // Legacy local previews state will be phased out; we keep only for custom docs placeholder.
+  // Legacy previews removed; context supplies data.
   const [previewModalType, setPreviewModalType] =
     useState<DocumentTypeKey | null>(null);
   const [fullViewUrl, setFullViewUrl] = useState<string | null>(null);
@@ -56,6 +56,8 @@ export function UploadDocumentsModal({
   const form = useForm<UploadFormData>({
     resolver: zodResolver(uploadSchema),
   });
+
+  const { data: propertyData } = usePropertyData();
 
   // Legacy simulateUpload removed; uploads now handled inside UploadDropzoneDialog.
 
@@ -65,6 +67,31 @@ export function UploadDocumentsModal({
     console.log("Form data:", data);
     onOpenChange(false);
   };
+
+  const {
+    // fetching, loading available if needed later
+    startFetching,
+    categories: documentCategories,
+    generateFilePreview,
+    refetch,
+  } = usePropertyDocumentsContext();
+
+  // Build a quick map for counts and primary preview (image only) from context categories
+  const categoriesMap = documentCategories.reduce(
+    (acc, cat) => {
+      acc[cat.key] = cat;
+      return acc;
+    },
+    {} as Record<DocumentTypeKey, (typeof documentCategories)[number]>,
+  );
+
+  console.log("Document categories:", documentCategories);
+
+  useEffect(() => {
+    if (open) {
+      startFetching();
+    }
+  }, [open, startFetching]);
 
   return (
     <>
@@ -110,19 +137,21 @@ export function UploadDocumentsModal({
               {viewMode === "list" ? (
                 <>
                   <DocumentListView
-                    items={
-                      Object.keys(documentTypesWithFiles) as DocumentTypeKey[]
-                    }
-                    previewsMap={previews}
+                    items={documentCategories.map((c) => c.key)}
+                    previewsMap={documentCategories.reduce(
+                      (acc, c) => {
+                        acc[c.key] = c.files.map(
+                          (f: any) =>
+                            f.thumbnailUrl || f.url || f.previewUrl || "",
+                        );
+                        return acc;
+                      },
+                      {} as Record<DocumentTypeKey, string[]>,
+                    )}
                     onUpload={(t) => setShowUploadDialog(t as DocumentTypeKey)}
                     onPreview={(t) => setPreviewModalType(t as DocumentTypeKey)}
-                    onDeleteFirst={(t) => {
-                      const first = (previews[t] || [])[0];
-                      if (first) URL.revokeObjectURL(first);
-                      setPreviews((p) => {
-                        const remaining = (p[t] || []).slice(1);
-                        return { ...p, [t]: remaining };
-                      });
+                    onDeleteFirst={() => {
+                      /* delete deferred */
                     }}
                   />
                   <div className="flex justify-center rounded-[0.5rem] border-2 border-dashed border-[#D3D3DE]">
@@ -138,26 +167,24 @@ export function UploadDocumentsModal({
                 </>
               ) : (
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                  {(
-                    Object.keys(documentTypesWithFiles) as DocumentTypeKey[]
-                  ).map((key) => (
-                    <DocumentCard
-                      key={key}
-                      title={documentTypeLabels[key]}
-                      onUpload={() => setShowUploadDialog(key)}
-                      previewUrl={(previews[key] || [])[0]}
-                      count={(previews[key] || []).length}
-                      onPreview={() => setPreviewModalType(key)}
-                      onDelete={() => {
-                        const first = (previews[key] || [])[0];
-                        if (first) URL.revokeObjectURL(first);
-                        setPreviews((p) => {
-                          const remaining = (p[key] || []).slice(1);
-                          return { ...p, [key]: remaining };
-                        });
-                      }}
-                    />
-                  ))}
+                  {documentCategories.map((cat) => {
+                    const first: any = cat.files[0];
+                    const preview =
+                      first?.thumbnailUrl || first?.url || first?.previewUrl;
+                    return (
+                      <DocumentCard
+                        key={cat.key}
+                        title={cat.label}
+                        onUpload={() => setShowUploadDialog(cat.key)}
+                        previewUrl={preview || null}
+                        count={cat.count}
+                        onPreview={() => setPreviewModalType(cat.key)}
+                        onDelete={() => {
+                          /* delete deferred */
+                        }}
+                      />
+                    );
+                  })}
                   <DocumentCard
                     title="Custom Documents"
                     isCustom
@@ -220,15 +247,11 @@ export function UploadDocumentsModal({
           documentTypeLabel={documentTypeLabels[showUploadDialog]}
           documentTypeKey={showUploadDialog}
           onOpenChange={() => setShowUploadDialog(null)}
-          onSaved={(files) => {
-            // Integrate basic preview population for compatibility (first file only) until full fetch logic exists
-            if (files.length) {
-              // We cannot derive actual preview (needs image/pdf); keep existing simulation fallback
-              setPreviews((p) => ({
-                ...p,
-                [showUploadDialog]: [...(p[showUploadDialog] || []), ""],
-              }));
-            }
+          entityId={propertyData?.propertyID}
+          module="PROPERTY_DOCUMENT"
+          onSaved={() => {
+            // After upload success, refetch to get updated documents
+            refetch();
           }}
         />
       )}
@@ -238,18 +261,21 @@ export function UploadDocumentsModal({
           open={!!previewModalType}
           onOpenChange={() => setPreviewModalType(null)}
           documentType={documentTypeLabels[previewModalType]}
-          previews={previews[previewModalType] || []}
+          previews={
+            categoriesMap[previewModalType]?.files.map(
+              (f: any) => f.thumbnailUrl || f.url || f.previewUrl || "",
+            ) || []
+          }
           onView={(idx) => {
-            const url = (previews[previewModalType] || [])[idx] || null;
-            setFullViewUrl(url);
+            const file = categoriesMap[previewModalType]?.files[idx];
+            if (file) {
+              generateFilePreview(file).then((meta) => {
+                setFullViewUrl(meta.originalUrl || meta.url || null);
+              });
+            }
           }}
-          onDelete={(idx) => {
-            const list = previews[previewModalType] || [];
-            const toRemove = list[idx];
-            if (toRemove) URL.revokeObjectURL(toRemove);
-            const next = [...list];
-            next.splice(idx, 1);
-            setPreviews((p) => ({ ...p, [previewModalType]: next }));
+          onDelete={() => {
+            /* deferred */
           }}
         />
       )}

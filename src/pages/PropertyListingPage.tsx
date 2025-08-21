@@ -2,6 +2,7 @@ import { PropertyListingModalProvider } from "@/modules/property-listing/context
 import { PropertyListing } from "@/modules/property-listing/PropertyListing";
 import { PropertyDataProvider } from "@/modules/property-listing/context/PropertyDataContext";
 import { useParams } from "react-router";
+import { PropertyDocumentsProvider } from "@/modules/property-listing/context/PropertyDocumentsContext";
 
 export default function PropertyListingPage() {
   const { propertyId } = useParams<{ propertyId: string }>();
@@ -10,9 +11,11 @@ export default function PropertyListingPage() {
   }
   return (
     <PropertyDataProvider propertyId={propertyId}>
-      <PropertyListingModalProvider>
-        <PropertyListing propertyId={propertyId} />
-      </PropertyListingModalProvider>
+      <PropertyDocumentsProvider propertyId={propertyId}>
+        <PropertyListingModalProvider>
+          <PropertyListing propertyId={propertyId} />
+        </PropertyListingModalProvider>
+      </PropertyDocumentsProvider>
     </PropertyDataProvider>
   );
 }

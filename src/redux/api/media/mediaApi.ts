@@ -45,7 +45,7 @@ export const mediaApi = baseApi.injectEndpoints({
       GetObjectRequest
     >({
       query: (body) => ({
-        url: "/media/object",
+        url: "/media/download-url",
         method: "POST",
         body,
       }),
