@@ -20,7 +20,7 @@ import {
 } from "@/modules/property-listing/lib/type";
 
 // Preview meta kinds we currently differentiate.
-export type PreviewKind = "image" | "pdf" | "generic";
+export type PreviewKind = "image" | "video" | "pdf" | "document" | "generic";
 
 export interface ResolvedPreviewMeta {
   s3_key: string;
@@ -91,11 +91,50 @@ const ORDERED_KEYS: DocumentTypeKey[] = [
 ];
 
 // Simple classifier for preview kind.
-function classifyKind(urlOrName?: string): PreviewKind {
-  if (!urlOrName) return "generic";
-  const lower = urlOrName.toLowerCase();
-  if (/(\.png|\.jpe?g|\.webp|\.gif|\.avif)$/.test(lower)) return "image";
-  if (/\.pdf$/.test(lower)) return "pdf";
+
+// 2. Create a clean, maintainable mapping of kinds to their file extensions.
+// This makes it easy to add more formats in the future.
+const fileTypeMappings: Record<Exclude<PreviewKind, "generic">, RegExp> = {
+  image: /(\.png|\.jpe?g|\.webp|\.gif|\.svg|\.avif)$/i,
+  video: /(\.mp4|\.mov|\.webm|\.mkv|\.avi)$/i,
+  pdf: /\.pdf$/i,
+  document: /(\.doc|\.docx)$/i, // Specifically for Microsoft Word
+};
+
+/**
+ * Classifies a file type based on its URL or name.
+ * It is robust against URL query parameters and handles images, videos, PDFs, and Word documents.
+ *
+ * @param urlOrName - The full URL or simple filename to classify.
+ * @returns The classification of the file (e.g., "image", "pdf", "document").
+ */
+export function classifyKind(urlOrName?: string): PreviewKind {
+  // Return 'generic' for empty or nullish input.
+  if (!urlOrName) {
+    return "generic";
+  }
+
+  let cleanPath: string;
+
+  try {
+    // 3. Use the URL constructor for the most reliable parsing.
+    // It automatically removes query strings (?) and hash fragments (#).
+    cleanPath = new URL(urlOrName, "http://dummybase.com").pathname;
+  } catch (error) {
+    // If the constructor fails, it's not a full URL.
+    // Fall back to using the original string for simple filenames like "my_report.docx".
+    cleanPath = urlOrName;
+  }
+
+  // 4. Iterate through the mappings to find a match.
+  for (const kind in fileTypeMappings) {
+    const regex = fileTypeMappings[kind as keyof typeof fileTypeMappings];
+    if (regex.test(cleanPath)) {
+      return kind as PreviewKind;
+    }
+  }
+
+  // If no specific type matches, it's generic.
   return "generic";
 }
 

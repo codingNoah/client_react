@@ -13,8 +13,6 @@ import {
   PINNED_LONG_TERM_RENTAL,
   PINNED_AFFORDABLE_HOUSING,
 } from "@/modules/property-listing/lib/propertyDetailData";
-import React from "react";
-import { PropertyDetail } from "../PropertyDetail";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { DealStructurePreview } from "./DealStructurePreview";
