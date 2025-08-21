@@ -6,6 +6,7 @@ import React, {
   useCallback,
   useState,
   useEffect,
+  useRef,
 } from "react";
 import { useGetPropertyDocumentsQuery } from "@/redux/api/property/propertyApi";
 import { useGetObjectMutation } from "@/redux/api/media/mediaApi";
@@ -42,6 +43,7 @@ export interface DocumentCategoryView {
     expiresIn?: number; // seconds until expiry
     kind?: PreviewKind; // classified kind after enrichment
     thumbnailUrl?: string; // only for first PDF (generated image)
+    url?: string; // ensure url always present after enrichment for UI fallbacks
   })[];
   count: number;
   primaryPreview?: {
@@ -215,83 +217,130 @@ export const PropertyDocumentsProvider: React.FC<ProviderProps> = ({
   // Real object retrieval via mediaApi
   const [fetchObject] = useGetObjectMutation();
 
-  // Enrich ALL files immediately after documents are fetched & activated.
+  // Cache signed URL lookups across refetches: s3_key -> { previewUrl, downloadUrl, expiresAt }
+  const urlCacheRef = useRef<
+    Record<
+      string,
+      { previewUrl: string; downloadUrl?: string; expiresAt: number }
+    >
+  >({});
+
+  // Removed concurrency limiting per requirement; will fetch all presigned URLs in parallel.
+
+  // Enrich ALL files with concurrency + caching after documents are fetched & activated.
   useEffect(() => {
     let cancelled = false;
     if (!activated || !data?.data) return;
     (async () => {
       setEnriching(true);
       const baseCats = normalizeDocuments(data.data as any);
-      // Provide immediate base categories (no URLs yet) so UI can render counts while enrichment continues.
-      setCategories(baseCats);
-      // For each file missing a url, fetch preview & download URLs
-      const enrichedCats: DocumentCategoryView[] = [];
+      // Show base categories immediately (avoid empty flicker).
+      setCategories((prev) => (prev.length ? prev : baseCats));
+
+      // Collect all files needing resolution.
+      interface PendingFileRef {
+        file: DocumentStructure;
+        catKey: DocumentTypeKey;
+        index: number;
+      }
+      const pending: PendingFileRef[] = [];
+      const now = Date.now();
       for (const cat of baseCats) {
-        const enrichedFiles: DocumentCategoryView["files"] = [];
-        for (let idx = 0; idx < cat.files.length; idx++) {
-          const f = cat.files[idx];
-          let previewUrl = f.url; // existing direct if any
-          let downloadUrl: string | undefined;
-          let expiresIn: number | undefined;
-          if (!previewUrl && f.s3_key) {
-            try {
-              const resp = await fetchObject({ s3_key: f.s3_key }).unwrap();
-              const payload = resp.data;
-              if (payload) {
-                previewUrl = payload.preview_url;
-                downloadUrl = payload.download_url;
-                expiresIn = payload.expires_in;
-              }
-            } catch {
-              // Leave as is; could add error marker later
+        cat.files.forEach((f, idx) => {
+          if (!f.s3_key) return;
+          const cache = urlCacheRef.current[f.s3_key];
+          if (cache && cache.expiresAt > now) return; // still valid
+          pending.push({ file: f, catKey: cat.key, index: idx });
+        });
+      }
+
+      // Fetch all signed URLs in parallel (no concurrency limit)
+      await Promise.all(
+        pending.map(async (ref) => {
+          if (cancelled) return;
+          try {
+            const resp = await fetchObject({
+              s3_key: ref.file.s3_key!,
+            }).unwrap();
+            const payload = resp.data;
+            if (payload) {
+              urlCacheRef.current[ref.file.s3_key!] = {
+                previewUrl: payload.preview_url,
+                downloadUrl: payload.download_url,
+                expiresAt: Date.now() + (payload.expires_in || 300) * 1000,
+              };
             }
+          } catch {
+            // ignore individual failures
           }
+        }),
+      );
+
+      if (cancelled) return;
+      // Build enriched categories using cache & classification.
+      const enrichedCats: DocumentCategoryView[] = baseCats.map((cat) => {
+        const enrichedFiles = cat.files.map((f) => {
+          const cache = f.s3_key ? urlCacheRef.current[f.s3_key] : undefined;
+          const previewUrl = cache?.previewUrl || f.url;
+          const downloadUrl = cache?.downloadUrl;
           const kind = classifyKind(previewUrl || f.name);
-          enrichedFiles.push({
+          return {
             ...f,
             previewUrl,
             downloadUrl,
-            expiresIn,
+            expiresIn: cache
+              ? Math.max(0, (cache.expiresAt - Date.now()) / 1000)
+              : undefined,
             kind,
-          });
+            url: previewUrl, // default url -> preview
+          };
+        });
+
+        // First-file PDF thumbnail generation (done synchronously per category for simplicity)
+        const first = enrichedFiles[0];
+        if (first && first.kind === "pdf" && first.previewUrl) {
+          // We'll kick off thumbnail generation but not block other categories; wrap in IIFE
+          (async () => {
+            try {
+              const blobResp = await fetch(first.previewUrl!);
+              const blob = await blobResp.blob();
+              const fileObj = new File(
+                [blob],
+                first.name || `${first.s3_key || "file"}.pdf`,
+                { type: blob.type || "application/pdf" },
+              );
+              const thumb = await generatePdfThumbnail(fileObj, 320);
+              if (!cancelled) {
+                setCategories((current) =>
+                  current.map((c) => {
+                    if (c.key !== cat.key) return c;
+                    const nf = [...c.files];
+                    const target = {
+                      ...nf[0],
+                      thumbnailUrl: thumb,
+                      url: thumb,
+                    };
+                    nf[0] = target;
+                    return {
+                      ...c,
+                      files: nf,
+                      primaryPreview: {
+                        kind: target.kind || "pdf",
+                        url: target.thumbnailUrl || target.url,
+                        s3_key: target.s3_key,
+                        name: target.name,
+                      },
+                    };
+                  }),
+                );
+              }
+            } catch {
+              /* ignore */
+            }
+          })();
         }
-        // Generate thumbnail ONLY for first PDF
-        const firstFile = enrichedFiles[0];
-        if (firstFile && firstFile.kind === "pdf" && firstFile.previewUrl) {
-          try {
-            const blobResp = await fetch(firstFile.previewUrl);
-            const blob = await blobResp.blob();
-            const fileObj = new File(
-              [blob],
-              firstFile.name || `${firstFile.s3_key || "file"}.pdf`,
-              { type: blob.type || "application/pdf" },
-            );
-            const thumb = await generatePdfThumbnail(fileObj, 320);
-            firstFile.thumbnailUrl = thumb;
-            // Set url to thumbnail for primary preview usage
-            firstFile.url = thumb;
-          } catch {
-            // ignore thumbnail errors
-          }
-        } else if (
-          firstFile &&
-          firstFile.kind === "image" &&
-          firstFile.previewUrl
-        ) {
-          // For images set url to preview directly
-          firstFile.url = firstFile.previewUrl;
-        } else if (firstFile && firstFile.previewUrl) {
-          // Generic or non-first PDF fallback: keep previewUrl as url for potential direct use
-          firstFile.url = firstFile.previewUrl;
-        }
-        // For non-first files, ensure url at least points to previewUrl if available (no thumbnail generation)
-        for (let i = 1; i < enrichedFiles.length; i++) {
-          const ef = enrichedFiles[i];
-          if (!ef.url && ef.previewUrl) {
-            ef.url = ef.previewUrl;
-          }
-        }
-        enrichedCats.push({
+
+        return {
           key: cat.key,
           label: cat.label,
           files: enrichedFiles,
@@ -307,10 +356,11 @@ export const PropertyDocumentsProvider: React.FC<ProviderProps> = ({
                 name: enrichedFiles[0].name,
               }
             : undefined,
-        });
-      }
-      if (!cancelled) setCategories(enrichedCats);
-      if (!cancelled) setEnriching(false);
+        };
+      });
+
+      setCategories(enrichedCats);
+      setEnriching(false);
     })();
     return () => {
       cancelled = true;
