@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ViewToggle } from "@/modules/property-listing/components/property-detail-forms/components/ViewToggle";
+import { Skeleton } from "@/components/ui/skeleton";
 import { DocumentCard } from "@/modules/property-listing/components/property-detail-forms/components/DocumentCard";
 import { DocumentsPreviewModal } from "@/modules/property-listing/components/property-detail-forms/components/DocumentsPreviewModal";
 import { SingleDocumentViewModal } from "@/modules/property-listing/components/property-detail-forms/components/SingleDocumentViewModal";
@@ -69,11 +70,12 @@ export function UploadDocumentsModal({
   };
 
   const {
-    // fetching, loading available if needed later
     startFetching,
     categories: documentCategories,
     generateFilePreview,
     refetch,
+    loading: docsLoading,
+    fetching: docsFetching,
   } = usePropertyDocumentsContext();
 
   // Build a quick map for counts and primary preview (image only) from context categories
@@ -129,12 +131,52 @@ export function UploadDocumentsModal({
             </div>
           </DialogHeader>
 
-          <div className="flex-1 overflow-y-auto py-4">
+          <div className="relative flex-1 overflow-y-auto py-4">
+            {docsFetching && !docsLoading && (
+              <div className="bg-background/40 pointer-events-none absolute inset-0 z-20 flex items-start justify-center backdrop-blur-[2px]">
+                <div className="bg-card/90 ring-border mt-8 inline-flex items-center gap-3 rounded-full px-5 py-2 text-sm font-medium shadow-md ring-1">
+                  <span className="relative flex h-4 w-4">
+                    <span className="bg-primary/30 absolute inline-flex h-full w-full animate-ping rounded-full" />
+                    <span className="border-primary relative inline-flex h-4 w-4 animate-spin rounded-full border-2 border-t-transparent" />
+                  </span>
+                  Syncing documents...
+                </div>
+              </div>
+            )}
             <form
               onSubmit={form.handleSubmit(handleSubmit)}
               className="space-y-6"
             >
-              {viewMode === "list" ? (
+              {docsLoading ? (
+                viewMode === "list" ? (
+                  <div className="space-y-3">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                      <div
+                        key={i}
+                        className="grid grid-cols-3 items-center gap-4 rounded-md border p-3"
+                      >
+                        <Skeleton className="h-4 w-40" />
+                        <div className="col-span-2 flex items-center gap-3">
+                          <Skeleton className="h-9 w-9 rounded-md" />
+                          <Skeleton className="h-6 w-56 rounded-full" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                      <div
+                        key={i}
+                        className="relative flex h-24 flex-col justify-between rounded-lg border p-4"
+                      >
+                        <Skeleton className="h-4 w-32" />
+                        <Skeleton className="h-10 w-full" />
+                      </div>
+                    ))}
+                  </div>
+                )
+              ) : viewMode === "list" ? (
                 <>
                   <DocumentListView
                     items={documentCategories.map((c) => c.key)}

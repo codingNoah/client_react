@@ -120,7 +120,7 @@ export function classifyKind(urlOrName?: string): PreviewKind {
     // 3. Use the URL constructor for the most reliable parsing.
     // It automatically removes query strings (?) and hash fragments (#).
     cleanPath = new URL(urlOrName, "http://dummybase.com").pathname;
-  } catch (error) {
+  } catch (_error) {
     // If the constructor fails, it's not a full URL.
     // Fall back to using the original string for simple filenames like "my_report.docx".
     cleanPath = urlOrName;
@@ -198,6 +198,7 @@ export const PropertyDocumentsProvider: React.FC<ProviderProps> = ({
     refetch: rtkRefetch,
   } = queryState;
   const firstLoad = activated && !data && isLoading;
+  const [enriching, setEnriching] = useState(false);
 
   // PDF thumbnail cache removed (thumbnails generated only for first PDF and stored inline).
 
@@ -219,7 +220,10 @@ export const PropertyDocumentsProvider: React.FC<ProviderProps> = ({
     let cancelled = false;
     if (!activated || !data?.data) return;
     (async () => {
+      setEnriching(true);
       const baseCats = normalizeDocuments(data.data as any);
+      // Provide immediate base categories (no URLs yet) so UI can render counts while enrichment continues.
+      setCategories(baseCats);
       // For each file missing a url, fetch preview & download URLs
       const enrichedCats: DocumentCategoryView[] = [];
       for (const cat of baseCats) {
@@ -306,6 +310,7 @@ export const PropertyDocumentsProvider: React.FC<ProviderProps> = ({
         });
       }
       if (!cancelled) setCategories(enrichedCats);
+      if (!cancelled) setEnriching(false);
     })();
     return () => {
       cancelled = true;
@@ -341,8 +346,8 @@ export const PropertyDocumentsProvider: React.FC<ProviderProps> = ({
 
   const value: PropertyDocumentsContextValue = {
     categories,
-    loading: firstLoad,
-    fetching: activated ? isFetching : false,
+    loading: firstLoad, // keep skeleton only for initial network fetch
+    fetching: activated ? isFetching || enriching : false, // includes enrichment
     refetch: () => {
       rtkRefetch();
     },
