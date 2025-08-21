@@ -6,7 +6,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
-import { ChevronDown, Pencil } from "lucide-react";
+import { ChevronDown, ChevronRight, Pencil } from "lucide-react";
 import React from "react";
 
 interface PreviewSectionContainerProps {
@@ -36,12 +36,12 @@ export default function PreviewSectionContainer({
       className="rounded-lg border"
     >
       <CollapsibleTrigger className="w-full">
-        <div className="flex cursor-pointer items-center justify-between p-4">
+        <div className="hover:bg-secondary flex cursor-pointer items-center justify-between p-3 px-4">
           <div className="flex items-center gap-2">
-            <ChevronDown
+            <ChevronRight
               className={cn(
                 "h-5 w-5 transform transition-transform duration-300",
-                isOpen ? "rotate-180" : "",
+                isOpen ? "rotate-90" : "",
               )}
             />
             <h2 className="text-lg font-semibold">{title}</h2>
@@ -53,7 +53,7 @@ export default function PreviewSectionContainer({
         </div>
       </CollapsibleTrigger>
       <CollapsibleContent className="data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down overflow-hidden">
-        <div className="px-4 pb-4">{children}</div>
+        <div className="p-4">{children}</div>
       </CollapsibleContent>
     </Collapsible>
   );

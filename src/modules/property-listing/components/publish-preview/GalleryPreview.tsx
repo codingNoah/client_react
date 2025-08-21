@@ -47,8 +47,8 @@ export default function GalleryPreview() {
                 />
               </div>
               {i === 0 && (
-                <div className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
-                  {["G", "Z", "2", "R", "R"].map((ic) => (
+                <div className="pointer-events-none absolute right-2 bottom-3 flex gap-2">
+                  {["G", "Z", "2", "R"].map((ic) => (
                     <span
                       key={ic}
                       className="flex h-8 w-8 items-center justify-center rounded-md bg-white/90 text-xs font-semibold text-gray-800 shadow backdrop-blur"
