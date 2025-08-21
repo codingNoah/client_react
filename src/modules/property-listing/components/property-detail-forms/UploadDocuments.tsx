@@ -17,9 +17,12 @@ import { DocumentsPreviewModal } from "@/modules/property-listing/components/pro
 import { SingleDocumentViewModal } from "@/modules/property-listing/components/property-detail-forms/components/SingleDocumentViewModal";
 import { UploadDropzoneDialog } from "@/modules/property-listing/components/property-detail-forms/components/UploadDropzoneDialog";
 import { DocumentListView } from "@/modules/property-listing/components/property-detail-forms/components/DocumentListView";
-import type { FileUpload } from "@/modules/property-listing/lib/type";
 import { documentTypesWithFiles } from "@/modules/property-listing/lib/data";
-import { generatePdfThumbnail } from "@/modules/property-listing/lib/pdfThumb";
+import {
+  documentTypeLabels,
+  type DocumentTypeKey,
+} from "@/modules/property-listing/lib/type";
+import PropertyLocation from "../PropertyLocation";
 
 const uploadSchema = z.object({
   customDocumentName: z.string().optional(),
@@ -39,89 +42,26 @@ export function UploadDocumentsModal({
   onOpenChange,
 }: UploadDocumentsModalProps) {
   const [viewMode, setViewMode] = useState<"list" | "grid">("grid");
-  const [uploadingFiles, setUploadingFiles] = useState<
-    Record<string, FileUpload>
-  >({});
   const [showCustomInput, setShowCustomInput] = useState(false);
-  const [showUploadDialog, setShowUploadDialog] = useState<string | null>(null);
+  const [showUploadDialog, setShowUploadDialog] =
+    useState<DocumentTypeKey | null>(null);
   // store multiple previews per document type
-  const [previews, setPreviews] = useState<Record<string, string[]>>({});
-  const [previewModalType, setPreviewModalType] = useState<string | null>(null);
+  const [previews, setPreviews] = useState<Record<DocumentTypeKey, string[]>>(
+    {} as Record<DocumentTypeKey, string[]>,
+  );
+  const [previewModalType, setPreviewModalType] =
+    useState<DocumentTypeKey | null>(null);
   const [fullViewUrl, setFullViewUrl] = useState<string | null>(null);
 
   const form = useForm<UploadFormData>({
     resolver: zodResolver(uploadSchema),
   });
 
-  const simulateUpload = (documentType: string, file: File) => {
-    const uploadId = `${documentType}-${Date.now()}`;
+  // Legacy simulateUpload removed; uploads now handled inside UploadDropzoneDialog.
 
-    setUploadingFiles((prev) => ({
-      ...prev,
-      [uploadId]: {
-        file,
-        progress: 0,
-        status: "uploading",
-        id: uploadId,
-      },
-    }));
-
-    const interval = setInterval(() => {
-      setUploadingFiles((prev) => {
-        const current = prev[uploadId];
-        if (!current) return prev;
-
-        const newProgress = Math.min(
-          current.progress + Math.random() * 30,
-          100,
-        );
-
-        if (newProgress >= 100) {
-          clearInterval(interval);
-          return {
-            ...prev,
-            [uploadId]: {
-              ...current,
-              progress: 100,
-              status: "complete",
-            },
-          };
-        }
-
-        return {
-          ...prev,
-          [uploadId]: {
-            ...current,
-            progress: newProgress,
-          },
-        };
-      });
-    }, 500);
-  };
-
-  const handleFileUpload = async (documentType: string, file: File) => {
-    simulateUpload(documentType, file);
-    // create a preview URL (for images/pdf first page if supported by browser)
-    const isImage = file.type.startsWith("image/");
-    let thumbUrl = "";
-    if (isImage) {
-      thumbUrl = URL.createObjectURL(file);
-    } else if (file.type === "application/pdf") {
-      try {
-        thumbUrl = await generatePdfThumbnail(file);
-      } catch (err) {
-        console.error("Failed generating PDF thumbnail", err);
-        thumbUrl = ""; // fallback
-      }
-    }
-    setPreviews((p) => ({
-      ...p,
-      [documentType]: [...(p[documentType] || []), thumbUrl],
-    }));
-  };
+  // File upload handling moved into self-contained UploadDropzoneDialog.
 
   const handleSubmit = (data: UploadFormData) => {
-    console.log("Uploaded files:", uploadingFiles);
     console.log("Form data:", data);
     onOpenChange(false);
   };
@@ -147,13 +87,16 @@ export function UploadDocumentsModal({
         >
           <DialogHeader className="flex-shrink-0">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-2">
-                <DialogTitle className="text-xl font-semibold">
-                  {viewMode === "list" ? "Documents" : "Upload Documents"}
-                </DialogTitle>
-                <span className="text-sm text-gray-500">
-                  Saved 2 minutes Ago
-                </span>
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <DialogTitle className="text-xl font-semibold">
+                    {viewMode === "list" ? "Documents" : "Upload Documents"}
+                  </DialogTitle>
+                  <span className="text-sm text-gray-500">
+                    Saved 2 minutes Ago
+                  </span>
+                </div>
+                <PropertyLocation />
               </div>
               <ViewToggle value={viewMode} onChange={setViewMode} />
             </div>
@@ -167,10 +110,12 @@ export function UploadDocumentsModal({
               {viewMode === "list" ? (
                 <>
                   <DocumentListView
-                    items={documentTypesWithFiles}
+                    items={
+                      Object.keys(documentTypesWithFiles) as DocumentTypeKey[]
+                    }
                     previewsMap={previews}
-                    onUpload={(t) => setShowUploadDialog(t)}
-                    onPreview={(t) => setPreviewModalType(t)}
+                    onUpload={(t) => setShowUploadDialog(t as DocumentTypeKey)}
+                    onPreview={(t) => setPreviewModalType(t as DocumentTypeKey)}
                     onDeleteFirst={(t) => {
                       const first = (previews[t] || [])[0];
                       if (first) URL.revokeObjectURL(first);
@@ -193,20 +138,22 @@ export function UploadDocumentsModal({
                 </>
               ) : (
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                  {documentTypesWithFiles.map((docType, index) => (
+                  {(
+                    Object.keys(documentTypesWithFiles) as DocumentTypeKey[]
+                  ).map((key) => (
                     <DocumentCard
-                      key={`${docType.type}-${index}`}
-                      title={docType.type}
-                      onUpload={() => setShowUploadDialog(docType.type)}
-                      previewUrl={(previews[docType.type] || [])[0]}
-                      count={(previews[docType.type] || []).length}
-                      onPreview={() => setPreviewModalType(docType.type)}
+                      key={key}
+                      title={documentTypeLabels[key]}
+                      onUpload={() => setShowUploadDialog(key)}
+                      previewUrl={(previews[key] || [])[0]}
+                      count={(previews[key] || []).length}
+                      onPreview={() => setPreviewModalType(key)}
                       onDelete={() => {
-                        const first = (previews[docType.type] || [])[0];
+                        const first = (previews[key] || [])[0];
                         if (first) URL.revokeObjectURL(first);
                         setPreviews((p) => {
-                          const remaining = (p[docType.type] || []).slice(1);
-                          return { ...p, [docType.type]: remaining };
+                          const remaining = (p[key] || []).slice(1);
+                          return { ...p, [key]: remaining };
                         });
                       }}
                     />
@@ -270,9 +217,19 @@ export function UploadDocumentsModal({
       {showUploadDialog && (
         <UploadDropzoneDialog
           open={!!showUploadDialog}
-          documentType={showUploadDialog}
+          documentTypeLabel={documentTypeLabels[showUploadDialog]}
+          documentTypeKey={showUploadDialog}
           onOpenChange={() => setShowUploadDialog(null)}
-          onDone={(file) => handleFileUpload(showUploadDialog, file)}
+          onSaved={(files) => {
+            // Integrate basic preview population for compatibility (first file only) until full fetch logic exists
+            if (files.length) {
+              // We cannot derive actual preview (needs image/pdf); keep existing simulation fallback
+              setPreviews((p) => ({
+                ...p,
+                [showUploadDialog]: [...(p[showUploadDialog] || []), ""],
+              }));
+            }
+          }}
         />
       )}
 
@@ -280,7 +237,7 @@ export function UploadDocumentsModal({
         <DocumentsPreviewModal
           open={!!previewModalType}
           onOpenChange={() => setPreviewModalType(null)}
-          documentType={previewModalType}
+          documentType={documentTypeLabels[previewModalType]}
           previews={previews[previewModalType] || []}
           onView={(idx) => {
             const url = (previews[previewModalType] || [])[idx] || null;
@@ -301,7 +258,10 @@ export function UploadDocumentsModal({
         <SingleDocumentViewModal
           open={!!fullViewUrl}
           onOpenChange={() => setFullViewUrl(null)}
-          title={previewModalType || "Document"}
+          title={
+            (previewModalType && documentTypeLabels[previewModalType]) ||
+            "Document"
+          }
           url={fullViewUrl}
         />
       )}

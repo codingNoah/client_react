@@ -12,13 +12,11 @@ import {
   APPLIANCE_OPTIONS,
   BASEMENT_OPTIONS,
   BED_BATH_OPTIONS,
-  COOLING_OPTIONS,
   ELECTRIC_SUPPLY_OPTIONS,
   EXTERIOR_MATERIAL_OPTIONS,
   FOUNDATION_OPTIONS,
   FLOORING_OPTIONS,
   HEATING_FUEL_OPTIONS,
-  HEATING_OPTIONS,
   HOA_FREQUENCY_OPTIONS,
   INDOOR_FEATURES_OPTIONS,
   PROPERTY_TYPE_OPTIONS,
@@ -27,6 +25,8 @@ import {
   WATER_TYPE_OPTIONS,
   YEAR_BUILT_OPTIONS,
   BATHS_OPTIONS,
+  COOLING_OPTIONS,
+  HEATING_OPTIONS,
 } from "@/modules/property-listing/lib/propertyDetailData";
 
 import { Form } from "@/components/ui/form";
@@ -41,37 +41,56 @@ import { usePageModal } from "../context/PropertyModalContext";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { ChevronDown } from "lucide-react";
+import type { CorePropertyType } from "@/redux/api/property/propertyTypes";
+import { usePropertyCoreUpdateMutation } from "@/redux/api/property/propertyApi";
+import { LoadingButton } from "@/components/shared/LoadingButton";
+import { usePropertyData } from "../context/usePropertyData";
 
 export function PropertyDetail({ isModal }: { isModal?: boolean }) {
+  const { data: propertyCore } = usePropertyData();
   const { openModal } = usePageModal();
+  const [updateProperty, { isLoading }] = usePropertyCoreUpdateMutation();
   const form = useForm<PropertyListingFormValues>({
     resolver: zodResolver(propertyListingSchema),
+    shouldUnregister: true, // ensures removed (old) fields are purged
     defaultValues: {
-      // Initialize all fields to avoid uncontrolled component warnings
-      propertyType: undefined,
-      yearBuilt: undefined,
-      bedrooms: undefined,
-      bathrooms: undefined,
-      apn: "",
-      propertySize: undefined,
-      lotSize: undefined,
-      hoaDues: undefined,
-      hoaDuesFrequency: undefined,
-      legalDescription: "",
-      subdivisionName: "",
-      appliances: [],
-      basement: undefined,
-      flooring: [],
-      cooling: [],
-      heating: [],
-      heatingFuel: [],
-      indoorFeatures: [],
-      exteriorMaterial: [],
-      roofAge: undefined,
-      foundation: undefined,
-      electricSupply: "yes",
-      wasteType: "septic",
-      waterType: "municipal",
+      propertyType: propertyCore?.propertyType ?? "",
+      propertySize: propertyCore?.propertySize,
+      lotSize: propertyCore?.lotSize,
+      yearBuilt: propertyCore?.yearBuilt ?? "",
+      bedrooms: propertyCore?.bedrooms ?? "",
+      bathrooms: propertyCore?.bathrooms ?? "",
+      propertyDetails: {
+        apn: propertyCore?.propertyDetails?.apn ?? "",
+        hoaDues: propertyCore?.propertyDetails?.hoaDues,
+        hoaDuesFrequency: propertyCore?.propertyDetails?.hoaDuesFrequency,
+        legalDescription: propertyCore?.propertyDetails?.legalDescription,
+        subdivisionName: propertyCore?.propertyDetails?.subdivisionName,
+        electricSupply: propertyCore?.propertyDetails?.electricSupply ?? "yes",
+        wasteType: propertyCore?.propertyDetails?.wasteType ?? "septic",
+        waterType: propertyCore?.propertyDetails?.waterType ?? "municipal",
+      },
+      additionalInfo: {
+        interior: {
+          appliances: propertyCore?.additionalInfo?.interior?.appliances ?? [],
+          basement: propertyCore?.additionalInfo?.interior?.basement,
+          flooring: propertyCore?.additionalInfo?.interior?.flooring ?? [],
+        },
+        utilityDetails: {
+          cooling: propertyCore?.additionalInfo?.utilityDetails?.cooling ?? [],
+          heating: propertyCore?.additionalInfo?.utilityDetails?.heating ?? [],
+          heatingFuel:
+            propertyCore?.additionalInfo?.utilityDetails?.heatingFuel ?? [],
+        },
+        others: {
+          indoorFeatures:
+            propertyCore?.additionalInfo?.others?.indoorFeatures ?? [],
+          exteriorMaterial:
+            propertyCore?.additionalInfo?.others?.exteriorMaterial ?? [],
+          roofAge: propertyCore?.additionalInfo?.others?.roofAge,
+          foundation: propertyCore?.additionalInfo?.others?.foundation,
+        },
+      },
     },
   });
 
@@ -79,6 +98,48 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const [showDetails, setShowDetails] = useState(true);
   const [showAdditional, setShowAdditional] = useState(true);
+
+  const handleSubmit = async () => {
+    const raw = form.getValues();
+    // Pick only schema-defined keys (defensive in case stale fields linger)
+    const {
+      propertyType,
+      yearBuilt,
+      bedrooms,
+      bathrooms,
+      propertySize,
+      lotSize,
+      propertyDetails,
+      additionalInfo,
+    } = raw;
+
+    const payload: Partial<CorePropertyType> = {
+      propertyType,
+      yearBuilt,
+      bedrooms,
+      bathrooms,
+      propertySize,
+      lotSize,
+      propertyDetails: propertyDetails ?? {},
+      additionalInfo: {
+        interior: additionalInfo?.interior ?? {},
+        utilityDetails: additionalInfo?.utilityDetails ?? {},
+        others: additionalInfo?.others ?? {},
+      },
+    };
+
+    console.log("Property Core Payload:", payload);
+
+    const result = await updateProperty({
+      data: payload,
+      id: propertyCore?.propertyID ?? "",
+    });
+    if (result.error) {
+      console.error("Failed to update property:", result.error);
+    } else {
+      console.log("Property updated successfully:", result.data);
+    }
+  };
 
   // When switching to mobile/tablet, collapse by default. On desktop always expand.
   useEffect(() => {
@@ -207,7 +268,7 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
                   <div className="col-span-4 lg:col-span-2">
                     <FormInput
                       control={form.control}
-                      name="apn"
+                      name="propertyDetails.apn"
                       label="APN"
                       inputType="text"
                       placeholder="Enter APN"
@@ -233,14 +294,14 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
                 <div className="grid grid-cols-2 gap-4">
                   <FormInput
                     control={form.control}
-                    name="hoaDues"
+                    name="propertyDetails.hoaDues"
                     label="HOA Dues"
                     inputType="currency"
                     placeholder="$"
                   />
                   <FormSelect
                     control={form.control}
-                    name="hoaDuesFrequency"
+                    name="propertyDetails.hoaDuesFrequency"
                     label="HOA Frequency"
                     options={HOA_FREQUENCY_OPTIONS}
                     placeholder="Select"
@@ -248,14 +309,14 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
                 </div>
                 <FormInput
                   control={form.control}
-                  name="legalDescription"
+                  name="propertyDetails.legalDescription"
                   label="Legal Description"
                   inputType="textarea"
                   placeholder="Enter legal description"
                 />
                 <FormInput
                   control={form.control}
-                  name="subdivisionName"
+                  name="propertyDetails.subdivisionName"
                   label="Subdivision Name"
                   inputType="textarea"
                   placeholder="Enter subdivision name"
@@ -263,19 +324,19 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <FormAnimatedToggle
                     control={form.control}
-                    name="wasteType"
+                    name="propertyDetails.wasteType"
                     options={WASTE_TYPE_OPTIONS}
                     label="Waste Type"
                   />
                   <FormAnimatedToggle
                     control={form.control}
-                    name="waterType"
+                    name="propertyDetails.waterType"
                     options={WATER_TYPE_OPTIONS}
                     label="Water Type"
                   />
                   <FormAnimatedToggle
                     control={form.control}
-                    name="electricSupply"
+                    name="propertyDetails.electricSupply"
                     options={ELECTRIC_SUPPLY_OPTIONS}
                     label="Electric Supply"
                   />
@@ -309,7 +370,7 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <FormMultiSelect
                     control={form.control}
-                    name="appliances"
+                    name="additionalInfo.interior.appliances"
                     label="Appliances"
                     options={APPLIANCE_OPTIONS}
                     placeholder="Select"
@@ -317,7 +378,7 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
                   />
                   <FormSelect
                     control={form.control}
-                    name="basement"
+                    name="additionalInfo.interior.basement"
                     label="Basement"
                     options={BASEMENT_OPTIONS}
                     placeholder="Select"
@@ -325,7 +386,7 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
                 </div>
                 <FormMultiSelect
                   control={form.control}
-                  name="flooring"
+                  name="additionalInfo.interior.flooring"
                   label="Flooring"
                   options={FLOORING_OPTIONS}
                   placeholder="Select"
@@ -336,7 +397,7 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <FormMultiSelect
                     control={form.control}
-                    name="cooling"
+                    name="additionalInfo.utilityDetails.cooling"
                     label="Cooling"
                     options={COOLING_OPTIONS}
                     placeholder="Select"
@@ -344,7 +405,7 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
                   />
                   <FormMultiSelect
                     control={form.control}
-                    name="heating"
+                    name="additionalInfo.utilityDetails.heating"
                     label="Heating"
                     options={HEATING_OPTIONS}
                     placeholder="Select"
@@ -353,7 +414,7 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
                 </div>
                 <FormMultiSelect
                   control={form.control}
-                  name="heatingFuel"
+                  name="additionalInfo.utilityDetails.heatingFuel"
                   label="Heating Fuel"
                   options={HEATING_FUEL_OPTIONS}
                   placeholder="Select"
@@ -364,7 +425,7 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <FormMultiSelect
                     control={form.control}
-                    name="indoorFeatures"
+                    name="additionalInfo.others.indoorFeatures"
                     label="Indoor Features"
                     options={INDOOR_FEATURES_OPTIONS}
                     placeholder="Select"
@@ -372,7 +433,7 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
                   />
                   <FormMultiSelect
                     control={form.control}
-                    name="exteriorMaterial"
+                    name="additionalInfo.others.exteriorMaterial"
                     label="Exterior Material"
                     options={EXTERIOR_MATERIAL_OPTIONS}
                     placeholder="Select"
@@ -382,14 +443,14 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <FormSelect
                     control={form.control}
-                    name="roofAge"
+                    name="additionalInfo.others.roofAge"
                     label="Roof Age"
                     options={ROOF_AGE_OPTIONS}
                     placeholder="Select"
                   />
                   <FormSelect
                     control={form.control}
-                    name="foundation"
+                    name="additionalInfo.others.foundation"
                     label="Foundation"
                     options={FOUNDATION_OPTIONS}
                     placeholder="Select"
@@ -398,6 +459,15 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
               </div>
             </div>
           </div>
+        </div>
+        <div className="mt-4">
+          <LoadingButton
+            isLoading={isLoading}
+            type="button"
+            onClick={handleSubmit}
+          >
+            Save Changes
+          </LoadingButton>
         </div>
       </Form>
     </Card>

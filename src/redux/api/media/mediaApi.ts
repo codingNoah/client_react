@@ -15,6 +15,19 @@ export interface UploadUrlResponse {
   expires_in: number;
 }
 
+// Object retrieval (preview/download) response shape
+export interface GetObjectRequest {
+  s3_key: string;
+}
+
+export interface GetObjectResponse {
+  preview_url: string; // regular viewable URL
+  download_url: string; // force download URL
+  s3_key: string;
+  original_file_name: string;
+  expires_in: number; // TTL seconds
+}
+
 export const mediaApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getUploadUrl: builder.mutation<
@@ -27,7 +40,17 @@ export const mediaApi = baseApi.injectEndpoints({
         body,
       }),
     }),
+    getObject: builder.mutation<
+      ApiResponse<GetObjectResponse>,
+      GetObjectRequest
+    >({
+      query: (body) => ({
+        url: "/media/object",
+        method: "POST",
+        body,
+      }),
+    }),
   }),
 });
 
-export const { useGetUploadUrlMutation } = mediaApi;
+export const { useGetUploadUrlMutation, useGetObjectMutation } = mediaApi;

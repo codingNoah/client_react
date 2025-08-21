@@ -1,6 +1,6 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { RootState } from "@/redux/store";
-import { logIn, logOut, updateToken } from "@/redux/api/auth/userSlice"; // Assuming you have these actions in your auth slice
+import { logOut, updateToken } from "@/redux/api/auth/userSlice"; // Auth actions
 import { Mutex } from "async-mutex";
 import type { ApiResponse } from "./type";
 import { appToast } from "@/lib/appToast";
@@ -10,7 +10,8 @@ const mutex = new Mutex();
 
 // Define the base query function with token injection
 const baseQuery = fetchBaseQuery({
-  baseUrl: "https://tpssqbt48j.execute-api.us-east-2.amazonaws.com/dev/", // Your API base URL
+  baseUrl: import.meta.env.VITE_API_BASE_URL, // API base URL from env
+  // "http://localhost:3000/dev/",
   prepareHeaders: (headers, { getState }) => {
     // Retrieve the token from the Redux store
     const token = (getState() as RootState).auth.token?.idToken;
@@ -45,7 +46,8 @@ const baseQueryWithReauth: typeof baseQuery = async (
         console.info("Refreshing token...");
         // Assuming you have a 'refreshToken' endpoint
         const refreshResult = await fetch(
-          "https://tpssqbt48j.execute-api.us-east-2.amazonaws.com/dev/auth/refresh-token",
+          `${import.meta.env.VITE_API_BASE_URL}auth/refresh-token`,
+          // "http://localhost:3000/dev/media/auth/refresh-token",
           {
             method: "POST",
             headers: {
@@ -101,6 +103,6 @@ export const baseApi = createApi({
   // Use the enhanced base query with re-authentication logic
   baseQuery: baseQueryWithReauth,
   // Define global tag types for caching and invalidation
-  tagTypes: ["User", "Post", "Auth"],
+  tagTypes: ["User", "Post", "Auth", "Property", "Message"],
   endpoints: () => ({}),
 });

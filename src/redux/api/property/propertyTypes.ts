@@ -1,5 +1,3 @@
-import type { string } from "zod";
-
 export interface CorePropertyType {
   propertyID: string; // uuid, rangeKey, required
   userID: string; // hashKey, required
@@ -11,18 +9,17 @@ export interface CorePropertyType {
   city: string; // required
   state: string; // required
   zipCode: string; // required
-  // Optional fields (nullable)
   propertyType?: string;
-  yearBuilt?: number;
-  bedrooms?: number;
-  bathrooms?: number;
+  yearBuilt?: string;
+  bedrooms?: string;
+  bathrooms?: string;
   propertySize?: number; // in sqft
   lotSize?: number; // in sqft
   images: Image[]; // images array
   propertyDetails: PropertyDetails;
   additionalInfo: AdditionalInfo;
-  createdAt: string; // auto-generated timestamp
-  updatedAt: string; // auto-generated timestamp
+  createdAt?: string; // auto-generated timestamp
+  updatedAt?: string; // auto-generated timestamp
 }
 
 export interface Image {
@@ -33,6 +30,7 @@ export interface Image {
 export interface PropertyDetails {
   apn?: string;
   hoaDuesFrequency?: string;
+  hoaDues?: number;
   legalDescription?: string;
   subdivisionName?: string;
   waterType?: "municipal" | "well";
@@ -63,4 +61,27 @@ export interface Others {
   exteriorMaterial?: string[];
   roofAge?: string;
   foundation?: string;
+}
+
+export interface PropertyDocuments {
+  mortgageStatement: DocumentStructure[];
+  additionalContract: DocumentStructure[];
+  additionalLiens: DocumentStructure[];
+  addendums: DocumentStructure[];
+  amendments: DocumentStructure[];
+  hoaAndCcr: DocumentStructure[];
+  insurance: DocumentStructure[];
+  jvAgreement: DocumentStructure[];
+  sellerDisclosures: DocumentStructure[];
+  inspectionReport: DocumentStructure[];
+  countyTaxStatement: DocumentStructure[];
+  nonDisclosureAgreement: DocumentStructure[];
+  solar: DocumentStructure[];
+  customDocuments: (DocumentStructure & { key: string; label: string })[];
+}
+
+export interface DocumentStructure {
+  name?: string;
+  url?: string;
+  s3_key: string;
 }

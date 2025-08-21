@@ -12,7 +12,7 @@ type Props = {
 export default function MemberPermissionModal({ open, onOpenChange }: Props) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-full max-w-[1100px] p-6 md:min-w-[60vw]">
+      <DialogContent className="max-h-dvh w-full max-w-[1100px] overflow-auto p-6 md:min-w-[60vw]">
         <PropertyMemberPermission
           onCancel={() => onOpenChange(false)}
           onSave={() => onOpenChange(false)}

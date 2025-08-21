@@ -17,8 +17,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Handshake, Building2, X as XIcon } from "lucide-react";
+import { MoreHorizontal, Handshake, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 
 // Permission keys represented in table columns (order matters for rendering)
 const PERMISSION_KEYS = [
@@ -123,6 +130,7 @@ export function PropertyMemberPermission({
 }: PropertyMemberPermissionProps) {
   const [members, setMembers] = useState<MemberPermission[]>(INITIAL_MEMBERS);
   const [saving, setSaving] = useState(false);
+  const isMobile = useMediaQuery("(max-width: 1024px)");
 
   const togglePermission = useCallback(
     (memberId: string, key: PermissionKey) => {
@@ -158,6 +166,97 @@ export function PropertyMemberPermission({
     }
   };
 
+  const DesktopView = (
+    <div className="bg-muted/10 supports-[backdrop-filter]:bg-background/60 rounded-xl border backdrop-blur">
+      <Table>
+        <TableHeader className="bg-muted/50">
+          <TableRow className="hover:bg-transparent">
+            <TableHead className="w-[320px] text-sm font-medium">
+              Name
+            </TableHead>
+            {PERMISSION_KEYS.map((k) => (
+              <TableHead key={k} className="text-center text-sm font-medium">
+                {labelForPermission(k)}
+              </TableHead>
+            ))}
+            <TableHead className="w-8" />
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {members.map((member) => (
+            <TableRow key={member.id} className="text-sm">
+              <TableCell>
+                <div className="flex items-center gap-3">
+                  <Avatar className="size-11">
+                    {member.avatar && (
+                      <AvatarImage src={member.avatar} alt={member.name} />
+                    )}
+                    <AvatarFallback className="text-xs font-medium">
+                      {initials(member.name)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex flex-col">
+                    <span className="leading-tight font-medium">
+                      {member.name}
+                    </span>
+                  </div>
+                </div>
+              </TableCell>
+              {PERMISSION_KEYS.map((key) => (
+                <TableCell key={key} className="text-center">
+                  <Checkbox
+                    checked={member.permissions[key]}
+                    onCheckedChange={() => togglePermission(member.id, key)}
+                    aria-label={`${member.name} ${key} permission`}
+                    className="data-[state=checked]:bg-primary data-[state=checked]:border-primary mx-auto"
+                  />
+                </TableCell>
+              ))}
+              <TableCell className="text-right">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="hover:bg-accent size-8 rounded-full"
+                      aria-label="More actions"
+                    >
+                      <MoreHorizontal className="size-5" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-44">
+                    <DropdownMenuItem
+                      onSelect={(e) => {
+                        e.preventDefault();
+                        removeMember(member.id);
+                      }}
+                      variant="destructive"
+                    >
+                      Remove collaborator
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+
+  const MobileView = (
+    <div className="space-y-2">
+      {members.map((member) => (
+        <MobileMemberItem
+          key={member.id}
+          member={member}
+          togglePermission={togglePermission}
+          removeMember={removeMember}
+        />
+      ))}
+    </div>
+  );
+
   return (
     <div
       className={cn("mx-auto flex h-full w-full max-w-6xl flex-col", className)}
@@ -174,82 +273,9 @@ export function PropertyMemberPermission({
           </h2>
         </div>
       </div>
-
-      <div className="bg-muted/10 supports-[backdrop-filter]:bg-background/60 rounded-xl border backdrop-blur">
-        <Table>
-          <TableHeader className="bg-muted/50">
-            <TableRow className="hover:bg-transparent">
-              <TableHead className="w-[320px] text-sm font-medium">
-                Name
-              </TableHead>
-              {PERMISSION_KEYS.map((k) => (
-                <TableHead key={k} className="text-center text-sm font-medium">
-                  {labelForPermission(k)}
-                </TableHead>
-              ))}
-              <TableHead className="w-8" />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {members.map((member) => (
-              <TableRow key={member.id} className="text-sm">
-                <TableCell>
-                  <div className="flex items-center gap-3">
-                    <Avatar className="size-11">
-                      {member.avatar && (
-                        <AvatarImage src={member.avatar} alt={member.name} />
-                      )}
-                      <AvatarFallback className="text-xs font-medium">
-                        {initials(member.name)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex flex-col">
-                      <span className="leading-tight font-medium">
-                        {member.name}
-                      </span>
-                    </div>
-                  </div>
-                </TableCell>
-                {PERMISSION_KEYS.map((key) => (
-                  <TableCell key={key} className="text-center">
-                    <Checkbox
-                      checked={member.permissions[key]}
-                      onCheckedChange={() => togglePermission(member.id, key)}
-                      aria-label={`${member.name} ${key} permission`}
-                      className="data-[state=checked]:bg-primary data-[state=checked]:border-primary mx-auto"
-                    />
-                  </TableCell>
-                ))}
-                <TableCell className="text-right">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="hover:bg-accent size-8 rounded-full"
-                        aria-label="More actions"
-                      >
-                        <MoreHorizontal className="size-5" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-44">
-                      <DropdownMenuItem
-                        onSelect={(e) => {
-                          e.preventDefault();
-                          removeMember(member.id);
-                        }}
-                        variant="destructive"
-                      >
-                        Remove collaborator
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+      <ScrollArea className="max-h-[70dvh]">
+        {isMobile ? MobileView : DesktopView}
+      </ScrollArea>
 
       {/* Footer actions */}
       <div className="mt-8 flex flex-col justify-end gap-3 sm:flex-row">
@@ -271,6 +297,93 @@ export function PropertyMemberPermission({
         </Button>
       </div>
     </div>
+  );
+}
+
+interface MobileMemberItemProps {
+  member: MemberPermission;
+  togglePermission: (memberId: string, key: PermissionKey) => void;
+  removeMember: (id: string) => void;
+}
+
+function MobileMemberItem({
+  member,
+  togglePermission,
+  removeMember,
+}: MobileMemberItemProps) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <Collapsible
+      open={isOpen}
+      onOpenChange={setIsOpen}
+      className="bg-muted/10 rounded-xl border p-4 backdrop-blur"
+    >
+      <div className="flex items-center justify-between">
+        <CollapsibleTrigger className="flex flex-1 items-center gap-3 text-left">
+          <ChevronRight
+            className={cn(
+              "h-5 w-5 transform transition-transform duration-300",
+              isOpen ? "rotate-90" : "",
+            )}
+          />
+          <Avatar className="size-11">
+            {member.avatar && (
+              <AvatarImage src={member.avatar} alt={member.name} />
+            )}
+            <AvatarFallback className="text-xs font-medium">
+              {initials(member.name)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex flex-col">
+            <span className="leading-tight font-medium">{member.name}</span>
+          </div>
+        </CollapsibleTrigger>
+        <div className="flex items-center">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="hover:bg-accent size-8 rounded-full"
+                aria-label="More actions"
+              >
+                <MoreHorizontal className="size-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-44">
+              <DropdownMenuItem
+                onSelect={(e) => {
+                  e.preventDefault();
+                  removeMember(member.id);
+                }}
+                variant="destructive"
+              >
+                Remove collaborator
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+      <CollapsibleContent className="data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down overflow-hidden">
+        <div className="border-border/50 mt-4 grid grid-cols-2 gap-x-10 gap-y-3 border-t pt-4">
+          {PERMISSION_KEYS.map((key) => (
+            <div key={key} className="flex items-center justify-between">
+              <label htmlFor={`perm-${member.id}-${key}`} className="text-sm">
+                {labelForPermission(key)}
+              </label>
+              <Checkbox
+                id={`perm-${member.id}-${key}`}
+                checked={member.permissions[key]}
+                onCheckedChange={() => togglePermission(member.id, key)}
+                aria-label={`${member.name} ${key} permission`}
+                className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+              />
+            </div>
+          ))}
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
 
@@ -311,27 +424,6 @@ function initials(name: string) {
     .map((p) => p[0])
     .join("")
     .toUpperCase();
-}
-
-function RoleBadge({ variant }: { variant: "agent" | "broker" }) {
-  if (variant === "broker") {
-    return (
-      <Badge
-        variant="outline"
-        className="border-primary/30 text-primary gap-1 px-1.5 py-0.5 text-[10px] font-medium"
-      >
-        <Building2 className="size-3" /> Broker
-      </Badge>
-    );
-  }
-  return (
-    <Badge
-      variant="outline"
-      className="border-primary/30 text-primary gap-1 px-1.5 py-0.5 text-[10px] font-medium"
-    >
-      <Handshake className="size-3" /> Agent
-    </Badge>
-  );
 }
 
 // (No extra exports)
