@@ -146,91 +146,98 @@ const PropertiesNavMobile = () => {
 export function PropertyViewLayout() {
   const { view, setView } = usePropertyViewContext();
   const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const location = useLocation();
+  const isOffersRequestsPage = location.pathname.includes("/properties");
+  
   useEffect(() => {
     if (!isDesktop) {
       setView("grid");
     }
   }, [isDesktop, setView]);
+  
   return (
     <div className="flex w-full flex-col gap-4">
-      <div className="bg-card text-card-foreground w-full space-y-4 rounded-lg p-4 shadow-none">
-        <header className="border-border relative border-b text-nowrap">
-          {/* Top section with Title and Action Icons */}
-          <div className="scrollbar-hide flex items-center justify-between space-x-4 overflow-x-auto">
-            <h1 className="text-foreground text-xl font-bold">My Properties</h1>
-            <div className="flex items-center gap-4">
-              <div className="hidden lg:block">
-                <PropertiesNav />
-              </div>
-              <div
-                key="separator"
-                className="bg-border h-4 w-px align-middle"
-              />
-              <Button variant="ghost" size="icon" aria-label="Add new property">
-                <PlusCircle className="text-muted-foreground h-5 w-5" />
-              </Button>
-              <Button variant="ghost" size="icon" aria-label="Open folder">
-                <Folder className="text-muted-foreground h-5 w-5" />
-              </Button>
-            </div>
-          </div>
-
-          {/* Navigation sits here */}
-        </header>
-        <div className="lg:hidden">
-          <PropertiesNavMobile />
-        </div>
-        <div>
-          {/* Controls Section: Search, Filters, and View Toggles */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              {/* Search Input with both left and right icons */}
-              <div className="relative">
-                <EnhancedInput
-                  placeholder="Search properties..."
-                  leftElement={<MapPin className="h-5 w-5 text-red-500" />}
-                  rightElement={
-                    <Search className="text-muted-foreground h-4 w-4" />
-                  }
+      {!isOffersRequestsPage && (
+        // Default Properties Header
+        <div className="bg-card text-card-foreground w-full space-y-4 rounded-lg p-4 shadow-none">
+          <header className="border-border relative border-b text-nowrap">
+            {/* Top section with Title and Action Icons */}
+            <div className="scrollbar-hide flex items-center justify-between space-x-4 overflow-x-auto">
+              <h1 className="text-foreground text-xl font-bold">My Properties</h1>
+              <div className="flex items-center gap-4">
+                <div className="hidden lg:block">
+                  <PropertiesNav />
+                </div>
+                <div
+                  key="separator"
+                  className="bg-border h-4 w-px align-middle"
                 />
+                <Button variant="ghost" size="icon" aria-label="Add new property">
+                  <PlusCircle className="text-muted-foreground h-5 w-5" />
+                </Button>
+                <Button variant="ghost" size="icon" aria-label="Open folder">
+                  <Folder className="text-muted-foreground h-5 w-5" />
+                </Button>
               </div>
-              {/* Filter button now uses standard outline style */}
-              <Button
-                variant="outline"
-                className="bg-background flex h-10 w-10 items-center justify-center p-0"
-                aria-label="Filter properties"
-              >
-                <Filter className="text-muted-foreground h-5 w-5" />
-              </Button>
             </div>
-            {/* View Mode Toggle */}
-            <ToggleGroup
-              type="single"
-              defaultValue={view}
-              onValueChange={setView}
-              variant="outline"
-              className={cn("bg-background h-10", { hidden: !isDesktop })}
-            >
-              <ToggleGroupItem
-                value="list"
-                aria-label="Switch to list view"
-                className="data-[state=on]:text-primary px-3"
-              >
-                <List className="h-5 w-5" />
-              </ToggleGroupItem>
-              <ToggleGroupItem
-                value="grid"
-                aria-label="Switch to grid view"
-                className="data-[state=on]:text-primary px-3"
-              >
-                <LayoutGrid className="h-5 w-5" />
-              </ToggleGroupItem>
-            </ToggleGroup>
-          </div>
-        </div>
 
-        {/* The dynamic content of the page is rendered here */}
-      </div>
+            {/* Navigation sits here */}
+          </header>
+          <div className="lg:hidden">
+            <PropertiesNavMobile />
+          </div>
+          <div>
+            {/* Controls Section: Search, Filters, and View Toggles */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                {/* Search Input with both left and right icons */}
+                <div className="relative">
+                  <EnhancedInput
+                    placeholder="Search properties..."
+                    leftElement={<MapPin className="h-5 w-5 text-red-500" />}
+                    rightElement={
+                      <Search className="text-muted-foreground h-4 w-4" />
+                    }
+                  />
+                </div>
+                {/* Filter button now uses standard outline style */}
+                <Button
+                  variant="outline"
+                  className="bg-background flex h-10 w-10 items-center justify-center p-0"
+                  aria-label="Filter properties"
+                >
+                  <Filter className="text-muted-foreground h-5 w-5" />
+                </Button>
+              </div>
+              {/* View Mode Toggle */}
+              <ToggleGroup
+                type="single"
+                defaultValue={view}
+                onValueChange={setView}
+                variant="outline"
+                className={cn("bg-background h-10", { hidden: !isDesktop })}
+              >
+                <ToggleGroupItem
+                  value="list"
+                  aria-label="Switch to list view"
+                  className="data-[state=on]:text-primary px-3"
+                >
+                  <List className="h-5 w-5" />
+                </ToggleGroupItem>
+                <ToggleGroupItem
+                  value="grid"
+                  aria-label="Switch to grid view"
+                  className="data-[state=on]:text-primary px-3"
+                >
+                  <LayoutGrid className="h-5 w-5" />
+                </ToggleGroupItem>
+              </ToggleGroup>
+            </div>
+          </div>
+
+          {/* The dynamic content of the page is rendered here */}
+        </div>
+      )}
       <div>
         <Outlet />
       </div>
