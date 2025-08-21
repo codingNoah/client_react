@@ -25,6 +25,20 @@ import {
 import PropertyLocation from "../PropertyLocation";
 import { usePropertyData } from "../../context/usePropertyData";
 import { usePropertyDocumentsContext } from "../../context/PropertyDocumentsContext";
+import { usePropertyDocumentUploadMutation } from "@/redux/api/property/propertyApi";
+import { appToast } from "@/lib/appToast";
+import { useApiMutation } from "@/hooks/useApiMutation";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogCancel,
+  AlertDialogAction,
+} from "@/components/ui/alert-dialog";
+import { LoadingButton } from "@/components/shared/LoadingButton";
 
 const uploadSchema = z.object({
   customDocumentName: z.string().optional(),
@@ -52,7 +66,14 @@ export function UploadDocumentsModal({
   // Legacy previews removed; context supplies data.
   const [previewModalType, setPreviewModalType] =
     useState<DocumentTypeKey | null>(null);
-  const [fullViewUrl, setFullViewUrl] = useState<string | null>(null);
+  // Selected file for full single-document view
+  const [fullViewFile, setFullViewFile] = useState<any | null>(null);
+  // Delete confirmation state
+  const [deleteTarget, setDeleteTarget] = useState<{
+    category: DocumentTypeKey;
+    s3_key: string;
+    name?: string;
+  } | null>(null);
 
   const form = useForm<UploadFormData>({
     resolver: zodResolver(uploadSchema),
@@ -72,7 +93,6 @@ export function UploadDocumentsModal({
   const {
     startFetching,
     categories: documentCategories,
-    generateFilePreview,
     refetch,
     loading: docsLoading,
     fetching: docsFetching,
@@ -86,6 +106,56 @@ export function UploadDocumentsModal({
     },
     {} as Record<DocumentTypeKey, (typeof documentCategories)[number]>,
   );
+  console.log("Delete target:", deleteTarget);
+  const [propertyDocumentUpload] = usePropertyDocumentUploadMutation();
+  const [executePropertyDocumentUpload, { isLoading: updatingDocument }] =
+    useApiMutation(propertyDocumentUpload, {
+      onSuccess: () => {
+        appToast.success("Documents uploaded successfully");
+      },
+      onApiError: (response) => {
+        if (response && response.message) {
+          appToast.error("Document upload failed", {
+            description: response.message || "Please try again later.",
+          });
+        }
+      },
+      onFinally: () => {
+        setDeleteTarget(null);
+      },
+    });
+
+  function handleDelete(
+    categoryKey: DocumentTypeKey,
+    s3_key: string,
+    name?: string,
+  ) {
+    // Open confirmation dialog instead of immediate deletion
+    setDeleteTarget({ category: categoryKey, s3_key, name });
+  }
+
+  function confirmDelete() {
+    if (!deleteTarget) return;
+    const { category, s3_key } = deleteTarget;
+    const savedFiles = categoriesMap[category]?.files
+      .filter((file) => file.s3_key !== s3_key)
+      .map((file) => ({ name: file.name, s3_key: file.s3_key }));
+    executePropertyDocumentUpload({
+      data: { [category]: savedFiles },
+      id: propertyData?.propertyID || "",
+    });
+  }
+  function cancelDelete() {
+    setDeleteTarget(null);
+  }
+
+  function handleDeleteFirst(catObj: (typeof documentCategories)[number]) {
+    if (!catObj.files.length) return;
+    if (catObj.files.length > 1) {
+      return setPreviewModalType(catObj.key);
+    }
+    handleDelete(catObj.key, catObj.files[0].s3_key, catObj.files[0].name);
+  }
 
   console.log("Document categories:", documentCategories);
 
@@ -100,15 +170,15 @@ export function UploadDocumentsModal({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
           onPointerDownOutside={(e) => {
-            if (showUploadDialog || previewModalType || fullViewUrl)
+            if (showUploadDialog || previewModalType || fullViewFile)
               e.preventDefault();
           }}
           onInteractOutside={(e) => {
-            if (showUploadDialog || previewModalType || fullViewUrl)
+            if (showUploadDialog || previewModalType || fullViewFile)
               e.preventDefault();
           }}
           onEscapeKeyDown={(e) => {
-            if (showUploadDialog || previewModalType || fullViewUrl)
+            if (showUploadDialog || previewModalType || fullViewFile)
               e.preventDefault();
           }}
           showCloseButton={false}
@@ -222,7 +292,7 @@ export function UploadDocumentsModal({
                         count={cat.count}
                         onPreview={() => setPreviewModalType(cat.key)}
                         onDelete={() => {
-                          /* delete deferred */
+                          handleDeleteFirst(cat);
                         }}
                       />
                     );
@@ -310,29 +380,64 @@ export function UploadDocumentsModal({
           }
           onView={(idx) => {
             const file = categoriesMap[previewModalType]?.files[idx];
-            if (file) {
-              generateFilePreview(file).then((meta) => {
-                setFullViewUrl(meta.originalUrl || meta.url || null);
-              });
-            }
+            if (file) setFullViewFile(file);
           }}
-          onDelete={() => {
-            /* deferred */
+          onDelete={(idx) => {
+            const file = categoriesMap[previewModalType]?.files[idx];
+            if (file) handleDelete(previewModalType, file.s3_key, file.name);
           }}
         />
       )}
 
-      {fullViewUrl && (
+      {fullViewFile && (
         <SingleDocumentViewModal
-          open={!!fullViewUrl}
-          onOpenChange={() => setFullViewUrl(null)}
+          open={!!fullViewFile}
+          onOpenChange={() => setFullViewFile(null)}
           title={
             (previewModalType && documentTypeLabels[previewModalType]) ||
             "Document"
           }
-          url={fullViewUrl}
+          file={fullViewFile}
         />
       )}
+
+      {/* Delete confirmation dialog */}
+      <AlertDialog open={!!deleteTarget || updatingDocument}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete document?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleteTarget?.name ? (
+                <span>
+                  Are you sure you want to delete{" "}
+                  <strong>{deleteTarget.name}</strong>? This action cannot be
+                  undone.
+                </span>
+              ) : (
+                "Are you sure you want to delete this document? This action cannot be undone."
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel
+              disabled={updatingDocument}
+              onClick={cancelDelete}
+            >
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction asChild disabled={updatingDocument}>
+              <LoadingButton
+                isLoading={updatingDocument}
+                loadingText="Deleting"
+                onClick={confirmDelete}
+                variant="destructive"
+              >
+                Delete
+              </LoadingButton>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

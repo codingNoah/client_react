@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useMemo } from "react";
 import {
   Dialog,
   DialogContent,
@@ -28,6 +28,7 @@ import type {
   PropertyDocuments,
 } from "@/redux/api/property/propertyTypes";
 import { LoadingButton } from "@/components/shared/LoadingButton";
+import { usePropertyDocumentsContext } from "@/modules/property-listing/context/PropertyDocumentsContext";
 
 type UploaderModule =
   | "GENERIC"
@@ -74,6 +75,14 @@ export function UploadDropzoneDialog({
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
 
   const [propertyDocumentUpload] = usePropertyDocumentUploadMutation();
+
+  // Access existing property documents so we can append new ones instead of overwriting
+  const { categories } = usePropertyDocumentsContext();
+  const existingFilesForCategory = useMemo(() => {
+    const cat = categories.find((c) => c.key === documentTypeKey);
+    if (!cat) return [] as DocumentStructure[];
+    return cat.files.map((f) => ({ name: f.name, s3_key: f.s3_key }));
+  }, [categories, documentTypeKey]);
 
   const cleanup = () => {
     reset();
@@ -152,13 +161,19 @@ export function UploadDropzoneDialog({
     if (!canSave) return;
     setSaveError(null);
 
-    const documentUploadData: DocumentStructure[] = doneFiles.map((f) => ({
+    // Merge existing files with new uploaded ones, avoiding duplicates by s3_key
+    const newFiles: DocumentStructure[] = doneFiles.map((f) => ({
       name: f.file.name,
       s3_key: f.result!.s3Key,
     }));
+    const existingMap = new Map(
+      existingFilesForCategory.map((f) => [f.s3_key, f]),
+    );
+    newFiles.forEach((nf) => existingMap.set(nf.s3_key, nf));
+    const mergedFiles: DocumentStructure[] = Array.from(existingMap.values());
 
     const payload: Partial<PropertyDocuments> = {
-      [documentTypeKey]: documentUploadData,
+      [documentTypeKey]: mergedFiles,
     } as Partial<PropertyDocuments>;
 
     await executePropertyDocumentUpload({

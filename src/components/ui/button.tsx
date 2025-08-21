@@ -64,7 +64,8 @@ function Button({
     <Comp
       ref={ref as any}
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      // Merge variant + size classes with any incoming className (don't feed className into cva)
+      className={cn(buttonVariants({ variant, size }), className)}
       onClick={handleClick}
       {...props}
     />
