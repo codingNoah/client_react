@@ -22,10 +22,14 @@ import ReportsSlidePage from "@/pages/ReportsPage";
 import { PropertyViewLayout } from "@/modules/properties-view/PropertyViewLayout";
 import PropertyBase from "@/modules/properties-view/Pages/PropertyBase";
 import DraftProperties from "@/modules/properties-view/Pages/DraftProperties";
+import OffersAndRequestsPage from "@/modules/properties-view/Pages/OffersAndRequestsPage";
 import PropertyListingPage from "@/pages/PropertyListingPage";
 import PropertyListingInitialPage from "@/pages/PropertyListingInitialPage";
 import ReiSearchPage from "@/pages/ReiSearchPage";
 import NotificationPage from "@/modules/notifications/components/NotificationPage";
+import OffersAndRequestsLayout from "@/modules/properties-view/OffersAndRequestsLayout";
+import OffersPage from "@/modules/properties-view/Pages/OffersPage";
+import AddressRequestsPage from "@/modules/properties-view/Pages/AddressRequestsPage";
 
 export const router = createBrowserRouter([
   {
@@ -120,6 +124,24 @@ export const router = createBrowserRouter([
           {
             path: "drafts",
             Component: DraftProperties,
+          },
+        ],
+      },
+      {
+        Component: OffersAndRequestsLayout,
+        path: "/properties",
+        children: [
+          {
+            index: true,
+            Component: OffersPage,
+          },
+          {
+            path: "offers",
+            Component: OffersPage,
+          },
+          {
+            path: "requests",
+            Component: AddressRequestsPage,
           },
         ],
       },

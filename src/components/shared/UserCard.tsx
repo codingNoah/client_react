@@ -93,7 +93,7 @@ export function UserCard({
       <img
         src={profilePicture}
         alt="Profile"
-        className={cn(styles.image, "cursor-pointer rounded-lg")}
+        className={cn(styles.image, "cursor-pointer rounded-lg object-cover")}
       />
       <div className={cn("flex flex-col", styles.textContainer)}>
         <div className="flex items-center gap-2">
