@@ -8,6 +8,8 @@ export interface TextDragData {
     type: 'text';
     binding: string; // e.g., property.address.full
     placeholder?: string;
+    // Whether to hydrate from backend data immediately (presentation) or keep as placeholder
+    showResolvedValue?: boolean;
     defaultStyle?: Partial<{
       fontSize: number;
       fontFamily: string;

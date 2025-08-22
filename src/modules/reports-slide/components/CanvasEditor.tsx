@@ -547,7 +547,8 @@ export function CanvasEditor({
           zIndex: (slide?.elements.length || 0) + 1,
           locked: false,
           visible: true,
-          content: `{{${payload.element.binding}}}`,
+          content: payload.element.placeholder || `{{${payload.element.binding}}}`,
+          templateBinding: payload.element.binding,
           style: {
             fontSize: 18,
             fontFamily: 'Inter',
