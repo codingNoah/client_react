@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { cn } from "@/lib/utils"
 import {
   Home,
   Images,
@@ -409,51 +410,18 @@ export function ElementsPanel() {
   }
 
   return (
-    <div className="h-full flex-none">
-      {/* Collapsed Sidebar */}
-      {!isExpanded && (
-        <div className="h-full w-16 bg-card flex flex-col flex-none rounded-lg">
-          <Button variant="ghost" size="sm" className="h-12 w-12 m-2 p-0" onClick={() => setIsExpanded(true)}>
-            <ChevronLeft className="h-4 w-4 text-gray-500" />
-          </Button>
-
-          <div className="flex-1 flex flex-col gap-1 px-2 py-4">
-            {panelSections.map((section) => {
-              const IconComponent = section.icon
-              return (
-                <Button
-                  key={section.id}
-                  variant="ghost"
-                  size="sm"
-                  className="h-12 w-12 p-0 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
-                  onClick={() => handleIconClick(section.id)} // Updated to use new handler
-                >
-                  <IconComponent className="h-5 w-5" />
-                </Button>
-              )
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Expanded Panel */}
+    <div className="h-full flex flex-row items-stretch flex-none">
+      {/* Expanded Panel content on the left (when open) */}
       {isExpanded && (
-        <div className="h-full w-80 bg-card flex flex-col flex-none rounded-lg">
-          {/* Header */}
+        <div className="h-full w-80 bg-card flex flex-col flex-none rounded-l-lg">
           <div className="flex items-center justify-between p-4 border-b border-gray-200">
             <h2 className="text-lg font-semibold text-gray-900">Elements Panel</h2>
-            <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => setIsExpanded(false)}>
-              <ChevronRight className="h-4 w-4 text-gray-500" />
-            </Button>
           </div>
-
-          {/* Content */}
           <div className="flex-1 overflow-y-auto">
             <div className="p-4 space-y-2">
               {panelSections.map((section) => {
                 const IconComponent = section.icon
                 const isOpen = expandedSections.includes(section.id)
-
                 return (
                   <Collapsible key={section.id} open={isOpen} onOpenChange={() => toggleSection(section.id)}>
                     <CollapsibleTrigger asChild>
@@ -472,12 +440,11 @@ export function ElementsPanel() {
                         )}
                       </Button>
                     </CollapsibleTrigger>
-
                     {section.hasContent && (
                       <CollapsibleContent className="mt-2">
                         <Card className="border-gray-200">
                           <CardContent className="p-4">
-                            {renderSectionContent(section.id)} {/* Using new content renderer */}
+                            {renderSectionContent(section.id)}
                           </CardContent>
                         </Card>
                       </CollapsibleContent>
@@ -489,6 +456,44 @@ export function ElementsPanel() {
           </div>
         </div>
       )}
+
+      {/* Options rail on the right - always visible */}
+      <div className={cn(
+        "h-full w-16 bg-card flex flex-col flex-none border-l border-gray-200",
+        isExpanded ? "rounded-r-lg" : "rounded-lg"
+      )}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-12 w-12 m-2 p-0"
+          onClick={() => setIsExpanded(prev => !prev)}
+          title={isExpanded ? "Collapse" : "Expand"}
+        >
+          {isExpanded ? (
+            <ChevronRight className="h-4 w-4 text-gray-500" />
+          ) : (
+            <ChevronLeft className="h-4 w-4 text-gray-500" />
+          )}
+        </Button>
+
+        <div className="flex-1 flex flex-col gap-1 px-2 py-4">
+          {panelSections.map((section) => {
+            const IconComponent = section.icon
+            return (
+              <Button
+                key={section.id}
+                variant="ghost"
+                size="sm"
+                className="h-12 w-12 p-0 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+                onClick={() => handleIconClick(section.id)}
+                title={section.label}
+              >
+                <IconComponent className="h-5 w-5" />
+              </Button>
+            )
+          })}
+        </div>
+      </div>
     </div>
   )
 }
