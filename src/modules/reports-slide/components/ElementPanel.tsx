@@ -37,7 +37,7 @@ export function ElementsPanel() {
         return (
           <div className="space-y-2">
             {propertyDetailDragData.map((item) => (
-              <PropertyDetail key={item.title} title={item.title} description={item.description} icon={item.icon} />
+              <PropertyDetail key={item.title} title={item.title} description={item.description} icon={item.icon} binding={item.binding} />
             ))}
           </div>
         )

@@ -12,6 +12,7 @@ import { TextEditor } from './TextEditor';
 import type { Slide, SlideElement as SlideElementType } from '../types/slideTypes';
 import { v4 as uuidv4 } from 'uuid';
 import { useReportsStore } from '../hooks/useReportsStore';
+import { getDragData } from './dnd/payload';
 
 
 interface CanvasEditorProps {
@@ -509,11 +510,68 @@ export function CanvasEditor({
     );
   }
 
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    try {
+      const payload = getDragData(e);
+      if (!payload) return;
+      
+      const stage = stageRef.current;
+      const rect = stage.container().getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+      const offsetX = (containerSize.width - slideWidth * baseScale * zoom) / 2;
+      const offsetY = (containerSize.height - slideHeight * baseScale * zoom) / 2;
+      const slideX = (mouseX - offsetX) / (baseScale * zoom);
+      const slideY = (mouseY - offsetY) / (baseScale * zoom);
+
+      if (payload.kind === 'element' && payload.element?.type === 'text') {
+        const norm = payload.element.defaultSize || { width: 0.35, height: 0.08 };
+        const width = Math.max(50, norm.width * slideWidth);
+        const height = Math.max(28, norm.height * slideHeight);
+        const textStyle = payload.element.defaultStyle || {};
+        const element = {
+          id: `element-${Date.now()}`,
+          type: 'text',
+          position: {
+            x: Math.max(0, Math.min(slideWidth - width, slideX - width / 2)),
+            y: Math.max(0, Math.min(slideHeight - height, slideY - height / 2)),
+          },
+          size: { width, height },
+          rotation: 0,
+          zIndex: (slide?.elements.length || 0) + 1,
+          locked: false,
+          visible: true,
+          content: `{{${payload.element.binding}}}`,
+          style: {
+            fontSize: 18,
+            fontFamily: 'Inter',
+            fontWeight: '600',
+            fontStyle: 'normal',
+            textDecoration: 'none',
+            color: '#111827',
+            textAlign: 'left' as const,
+            lineHeight: 1.2,
+            ...textStyle,
+          },
+        } as any;
+        onAddElement(element);
+      }
+    } catch (_) {}
+  };
+
   return (
     <div className="relative flex h-full w-full overflow-hidden bg-gray-50 dark:bg-gray-800">
       <div 
         ref={containerRef} 
         className="relative flex flex-1 items-center justify-center"
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}
       >
         
 
