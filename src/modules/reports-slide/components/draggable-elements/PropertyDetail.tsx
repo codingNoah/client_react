@@ -15,7 +15,7 @@ export function PropertyDetail({ title, description, icon, binding }: PropertyDe
       element: {
         type: 'text',
         binding,
-        placeholder: description,
+        placeholder: title + " : " + description,
         defaultStyle: {
           fontSize: 18,
           fontFamily: 'Inter',
