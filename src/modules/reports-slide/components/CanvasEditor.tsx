@@ -61,6 +61,8 @@ export function CanvasEditor({
   const [pendingNewTextId, setPendingNewTextId] = useState<string | null>(null);
   const [marqueeStart, setMarqueeStart] = useState<{ x: number; y: number } | null>(null);
   const [marqueeRect, setMarqueeRect] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
+  // Avoid clearing selection due to the click that follows a marquee selection
+  const suppressNextStageClickRef = useRef<boolean>(false);
 
   // Global shrink factor to reduce the displayed group size slightly
   // Tweak between 0.85 - 0.98 to control margins around the slide
@@ -148,6 +150,12 @@ export function CanvasEditor({
     console.log('🎯 CanvasEditor: isTextInsertionMode:', isTextInsertionMode);
     console.log('🎯 CanvasEditor: Event propagation stopped');
     
+    // Suppress the click right after a marquee selection
+    if (suppressNextStageClickRef.current) {
+      suppressNextStageClickRef.current = false;
+      return;
+    }
+
     // Stop event propagation to prevent multiple handlers
     e.cancelBubble = true;
     if (e.evt) {
@@ -387,6 +395,8 @@ export function CanvasEditor({
     setSelectedElements(selected);
     setMarqueeStart(null);
     setMarqueeRect(null);
+    // Prevent the subsequent click from clearing selection
+    suppressNextStageClickRef.current = true;
   }, [marqueeStart, marqueeRect, slide, setSelectedElements]);
 
   // Handle escape key to exit text insertion mode
@@ -572,6 +582,34 @@ export function CanvasEditor({
                             setActiveGuides(null);
                           }
                           return res;
+                        }}
+                        onDragStartCapture={(id: string, x: number, y: number)=>{
+                          if (!slide) return;
+                          const ids = selectedIds.includes(id) ? selectedIds : [id];
+                          (window as any).__multiDragBaseline = ids.reduce((acc: Record<string,{x:number;y:number}>, eid) => {
+                            const el = slide.elements.find(e => e.id===eid);
+                            if (el) acc[eid] = { x: el.position.x, y: el.position.y };
+                            return acc;
+                          }, {});
+                          (window as any).__multiDragOrigin = { x, y };
+                          setSelectedElements(ids);
+                        }}
+                        onDragMoveCapture={(id: string, x: number, y: number)=>{
+                          const baseline = (window as any).__multiDragBaseline;
+                          const origin = (window as any).__multiDragOrigin;
+                          if (!baseline || !origin || !slide) return;
+                          const dx = x - origin.x;
+                          const dy = y - origin.y;
+                          selectedIds.forEach((eid: string) => {
+                            if (eid === id) return;
+                            const base = baseline[eid];
+                            if (!base) return;
+                            onElementUpdate(eid, { position: { x: base.x + dx, y: base.y + dy } as any });
+                          });
+                        }}
+                        onDragEndCapture={()=>{
+                          (window as any).__multiDragBaseline = undefined;
+                          (window as any).__multiDragOrigin = undefined;
                         }}
                        />
                     );

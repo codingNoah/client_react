@@ -29,6 +29,9 @@ interface EditableTextElementProps {
   slideHeight: number;
   onLiveBoundsChange?: (rect: { x: number; y: number; width: number; height: number }) => void;
   onSnapRect?: (id: string, rect: { x: number; y: number; width: number; height: number }, opts?: { resizing?: boolean }) => { x: number; y: number; width: number; height: number } | undefined;
+  onDragStartCapture?: (id: string, x: number, y: number) => void;
+  onDragMoveCapture?: (id: string, x: number, y: number) => void;
+  onDragEndCapture?: () => void;
 }
 
 export function EditableTextElement({
@@ -49,6 +52,9 @@ export function EditableTextElement({
   slideHeight: _slideHeight,
   onLiveBoundsChange,
   onSnapRect,
+  onDragStartCapture,
+  onDragMoveCapture,
+  onDragEndCapture,
 }: EditableTextElementProps) {
   const groupRef = useRef<any>(null);
   const transformerRef = useRef<any>(null);
@@ -267,7 +273,10 @@ export function EditableTextElement({
     setTimeout(() => {
       isDraggingRef.current = false;
     }, 100);
-  }, [onUpdate]);
+    if (onDragEndCapture) {
+      onDragEndCapture();
+    }
+  }, [onUpdate, onDragEndCapture]);
 
   const handleClick = useCallback((e: any) => {
     // If a drag just happened, ignore the click
@@ -298,7 +307,11 @@ export function EditableTextElement({
 
   const handleDragStart = useCallback(() => {
     isDraggingRef.current = true;
-  }, []);
+    if (groupRef.current && onDragStartCapture) {
+      const node = groupRef.current;
+      onDragStartCapture(id, node.x(), node.y());
+    }
+  }, [onDragStartCapture, id]);
 
   const handleDragMove = useCallback(() => {
     if (!groupRef.current) return;
@@ -314,8 +327,11 @@ export function EditableTextElement({
         const rect = node.getClientRect({ relativeTo: parent });
         onLiveBoundsChange({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
       }
+      if (onDragMoveCapture) {
+        onDragMoveCapture(id, node.x(), node.y());
+      }
     } catch (_) {}
-  }, [onSnapRect, id, size.width, size.height, onLiveBoundsChange]);
+  }, [onSnapRect, id, size.width, size.height, onLiveBoundsChange, onDragMoveCapture]);
 
   const handleTransformStart = useCallback(() => {
     // Capture baseline font size at the start of the transform gesture
