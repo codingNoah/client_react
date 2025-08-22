@@ -4,95 +4,17 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { cn } from "@/lib/utils"
+import { PropertyDetail } from "./draggable-elements/PropertyDetail"
+import { propertyDetailDragData } from "../data/data"
+import { panelSections } from "../data/data"
+
 import {
-  Home,
   Images,
-  Handshake,
-  Building2,
-  FileText,
-  BarChart3,
-  Calculator,
-  Archive,
   Zap,
-  PenTool,
   User,
-  MapPin,
-  DollarSign,
-  Bed,
-  Bath,
-  Square,
-  Phone,
-  Mail,
+  FileText,
 } from "lucide-react"
 
-const panelSections = [
-  {
-    id: "property-details",
-    icon: Home,
-    label: "Property Details",
-    hasContent: true,
-  },
-  {
-    id: "property-images",
-    icon: Images,
-    label: "Property Images",
-    hasContent: true, // Updated to show placeholder content
-  },
-  {
-    id: "deal-structure",
-    icon: Handshake,
-    label: "Deal Structure",
-    hasContent: true, // Updated to show placeholder content
-  },
-  {
-    id: "comparables",
-    icon: Building2,
-    label: "Comparables",
-    hasContent: true, // Updated to show placeholder content
-  },
-  {
-    id: "documents",
-    icon: FileText,
-    label: "Documents",
-    hasContent: true, // Updated to show placeholder content
-  },
-  {
-    id: "demographics",
-    icon: BarChart3,
-    label: "Demographics",
-    hasContent: true, // Updated to show placeholder content
-  },
-  {
-    id: "underwritings",
-    icon: Calculator,
-    label: "Underwritings",
-    hasContent: true, // Updated to show placeholder content
-  },
-  {
-    id: "custom-blocks",
-    icon: Archive,
-    label: "Custom Blocks",
-    hasContent: true, // Updated to show placeholder content
-  },
-  {
-    id: "logo",
-    icon: Zap,
-    label: "Logo",
-    hasContent: true, // Updated to show placeholder content
-  },
-  {
-    id: "signature",
-    icon: PenTool,
-    label: "Signature",
-    hasContent: true, // Updated to show placeholder content
-  },
-  {
-    id: "profile",
-    icon: User,
-    label: "Profile",
-    hasContent: true, // Updated to show placeholder content
-  },
-]
 
 export function ElementsPanel() {
   const [isExpanded, setIsExpanded] = useState(false)
@@ -113,105 +35,10 @@ export function ElementsPanel() {
     switch (sectionId) {
       case "property-details":
         return (
-          <div className="space-y-4">
-            {/* Property Address */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <MapPin className="h-4 w-4" />
-                <span className="font-medium">Property Address</span>
-              </div>
-              <p className="text-sm text-gray-800 pl-6">4323 West Rose Lane, Glendale TX 85301</p>
-            </div>
-
-            {/* Listings Price */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <DollarSign className="h-4 w-4" />
-                <span className="font-medium">Listings Price</span>
-              </div>
-              <p className="text-sm text-gray-800 pl-6">$50,000</p>
-            </div>
-
-            {/* Bedrooms */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <Bed className="h-4 w-4" />
-                <span className="font-medium">Bedrooms</span>
-              </div>
-              <p className="text-sm text-gray-800 pl-6">4</p>
-            </div>
-
-            {/* Bathrooms */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <Bath className="h-4 w-4" />
-                <span className="font-medium">Bathrooms</span>
-              </div>
-              <p className="text-sm text-gray-800 pl-6">3.5</p>
-            </div>
-
-            {/* Area */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <Square className="h-4 w-4" />
-                <span className="font-medium">Area</span>
-              </div>
-              <p className="text-sm text-gray-800 pl-6">2,025 sqft</p>
-            </div>
-
-            {/* Lot */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <Square className="h-4 w-4" />
-                <span className="font-medium">Lot</span>
-              </div>
-              <p className="text-sm text-gray-800 pl-6">3,200 sqft</p>
-            </div>
-
-            {/* Description */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <FileText className="h-4 w-4" />
-                <span className="font-medium">Description</span>
-              </div>
-              <p className="text-sm text-gray-800 pl-6">Stunning Contemporary home in prime</p>
-            </div>
-
-            {/* Listing Agent */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <User className="h-4 w-4" />
-                <span className="font-medium">Listing Agent</span>
-              </div>
-              <p className="text-sm text-gray-800 pl-6">Frederik Johansson</p>
-            </div>
-
-            {/* Agent Phone */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <Phone className="h-4 w-4" />
-                <span className="font-medium">Agent Phone</span>
-              </div>
-              <p className="text-sm text-gray-800 pl-6">(907) 555-0101</p>
-            </div>
-
-            {/* Agent Email */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <Mail className="h-4 w-4" />
-                <span className="font-medium">Agent Email</span>
-              </div>
-              <p className="text-sm text-gray-800 pl-6">rrian@yandex.ru</p>
-            </div>
-
-            {/* Comparable Sales */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <Building2 className="h-4 w-4" />
-                <span className="font-medium">Comparable Sales</span>
-              </div>
-              <p className="text-sm text-gray-800 pl-6">3 Comps</p>
-            </div>
+          <div className="space-y-2">
+            {propertyDetailDragData.map((item) => (
+              <PropertyDetail key={item.title} title={item.title} description={item.description} icon={item.icon} />
+            ))}
           </div>
         )
 
@@ -227,9 +54,6 @@ export function ElementsPanel() {
                 <Images className="h-8 w-8 text-gray-400" />
               </div>
             </div>
-            <Button variant="outline" size="sm" className="w-full bg-transparent">
-              Add Images
-            </Button>
           </div>
         )
 
@@ -424,10 +248,10 @@ export function ElementsPanel() {
                 const isOpen = expandedSections.includes(section.id)
                 return (
                   <Collapsible key={section.id} open={isOpen} onOpenChange={() => toggleSection(section.id)}>
-                    <CollapsibleTrigger asChild>
+                    <CollapsibleTrigger className="!m-0 !p-0" asChild>
                       <Button
                         variant="ghost"
-                        className="w-full justify-between h-12 px-3 text-gray-700 hover:bg-gray-50"
+                        className="w-full justify-between h-12 px-0 text-gray-700 hover:bg-gray-50"
                       >
                         <div className="flex items-center gap-3">
                           <IconComponent className="h-5 w-5 text-gray-500" />
@@ -441,9 +265,9 @@ export function ElementsPanel() {
                       </Button>
                     </CollapsibleTrigger>
                     {section.hasContent && (
-                      <CollapsibleContent className="mt-2">
-                        <Card className="border-gray-200">
-                          <CardContent className="p-4">
+                      <CollapsibleContent className="">
+                        <Card className="!border-none !m-0 !p-0 !shadow-none">
+                          <CardContent className="border-none px-4 py-2 m-0 p-0">
                             {renderSectionContent(section.id)}
                           </CardContent>
                         </Card>
