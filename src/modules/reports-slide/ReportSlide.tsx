@@ -115,9 +115,9 @@ export default function ReportSlide() {
   console.log("titledata",title)
 
   return (
-    <div className="flex flex-row overflow-hidden h-full">
+    <div className="flex flex-row gap-2 overflow-hidden h-full rounded-lg">
       <div className={cn(
-        "flex h-full flex-1 min-w-0 p-4 flex-col bg-card",
+        "flex h-full flex-1 min-w-0 p-4 flex-col bg-card rounded-lg",
         theme === 'dark' ? 'dark' : 'light'
       )}>
         <AppHeader 
