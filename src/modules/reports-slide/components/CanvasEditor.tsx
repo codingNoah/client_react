@@ -1,5 +1,5 @@
 import { useRef, useCallback, useEffect, useState } from 'react';
-import { Stage, Layer, Rect, Group, Line } from 'react-konva';
+import { Stage, Layer, Rect, Group, Line, Image as KonvaImage } from 'react-konva';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/components/theme-provider';
 // import { Grid } from './Grid';
@@ -14,6 +14,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { useReportsStore } from '../hooks/useReportsStore';
 import { getDragData } from './dnd/payload';
 import { contrastColor } from '../utils/lib/utils';
+import ReiReportLockLogo from "@/assets/icons/rei_report_logo_lock.svg"
 
 
 interface CanvasEditorProps {
@@ -55,8 +56,11 @@ export function CanvasEditor({
   const containerRef = useRef<HTMLDivElement>(null);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const [baseScale, setBaseScale] = useState(1);
+  // Locked watermark image
+  const [logoImage, setLogoImage] = useState<HTMLImageElement | null>(null);
 
   const [editingElementId, setEditingElementId] = useState<string | null>(null);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
   // Track a newly inserted text element that should be auto-removed if left empty
   const [pendingNewTextId, setPendingNewTextId] = useState<string | null>(null);
   const [marqueeStart, setMarqueeStart] = useState<{ x: number; y: number } | null>(null);
@@ -98,6 +102,13 @@ export function CanvasEditor({
   });
 
   useEffect(() => {
+    // Preload locked logo image once
+    if (!logoImage) {
+      const img = new window.Image();
+      img.src = ReiReportLockLogo as unknown as string;
+      img.onload = () => setLogoImage(img);
+    }
+
     if (containerSize.width > 0 && containerSize.height > 0) {
       const stageWidth = containerSize.width;
       const stageHeight = containerSize.height;
@@ -150,12 +161,6 @@ export function CanvasEditor({
     console.log('🎯 CanvasEditor: isTextInsertionMode:', isTextInsertionMode);
     console.log('🎯 CanvasEditor: Event propagation stopped');
     
-    // Suppress the click right after a marquee selection
-    if (suppressNextStageClickRef.current) {
-      suppressNextStageClickRef.current = false;
-      return;
-    }
-
     // Stop event propagation to prevent multiple handlers
     e.cancelBubble = true;
     if (e.evt) {
@@ -178,13 +183,13 @@ export function CanvasEditor({
       
       // Calculate compact initial text width sized for the placeholder "Click to edit"
       const placeholder = 'Click to edit';
-      const baseFontSize = 16; // same as initial style below
+      const baseFontSize = 36; // same as initial style below
       const estimatedCharWidth = baseFontSize * 0.6; // rough average glyph width
       const estimatedPlaceholderWidth = placeholder.length * estimatedCharWidth + 32; // + padding
       // Clamp to a compact range and cap relative to slide size
       const textWidth = Math.max(180, Math.min(estimatedPlaceholderWidth, Math.min(360, slideWidth * 0.25)));
       
-      // Create a new text element with placeholder text at the clicked position
+      // Create a new text element with empty content (no placeholder left behind)
       const newTextElement: SlideElementType = {
         id: uuidv4(),
         type: 'text',
@@ -194,9 +199,9 @@ export function CanvasEditor({
         zIndex: (slide?.elements.length || 0) + 1, // Use proper z-index
         locked: false,
         visible: true,
-        content: '', // Start with empty content, not placeholder text
+        content: '',
         style: {
-          fontSize: 16,
+          fontSize: 36,
           fontFamily: 'Arial',
           fontWeight: 'normal',
           fontStyle: 'normal',
@@ -209,12 +214,17 @@ export function CanvasEditor({
       
       console.log('✨ CanvasEditor: Created text element:', newTextElement);
       
-      // Add the element and select it, but do not auto-enter edit mode
+      // Add the element and select it; remove if left empty when clicking away
       onAddElement(newTextElement);
       onTextInsertionModeChange(false);
       onElementSelect(newTextElement.id);
       setPendingNewTextId(newTextElement.id);
     } else {
+      // Suppress the click right after a marquee selection (but not while inserting text)
+      if (suppressNextStageClickRef.current) {
+        suppressNextStageClickRef.current = false;
+        return;
+      }
       // Check if we clicked on empty space (not on an element)
       const clickedOnElement = e.target.hasName && e.target.hasName();
       const clickedOnStage = e.target === e.target.getStage();
@@ -293,16 +303,22 @@ export function CanvasEditor({
   const handleStartTextEdit = useCallback((elementId: string) => {
     console.log('CanvasEditor: Starting text edit for element:', elementId);
     setEditingElementId(elementId);
+    // Ensure selection is kept on edit start so transformer will be available when exiting edit
+    onElementSelect(elementId);
     // If we start editing, clear the pending flag – save handler will delete if still empty
     if (pendingNewTextId === elementId) {
       setPendingNewTextId(null);
     }
-  }, []);
+  }, [onElementSelect]);
 
   const handleEndTextEdit = useCallback(() => {
     console.log('CanvasEditor: Ending text edit');
+    if (editingElementId) {
+      onElementSelect(editingElementId);
+      suppressNextStageClickRef.current = true;
+    }
     setEditingElementId(null);
-  }, []);
+  }, [editingElementId, onElementSelect]);
 
   const handleTextEditSave = useCallback((elementId: string, content: string) => {
     const trimmed = (content ?? '').trim();
@@ -330,6 +346,11 @@ export function CanvasEditor({
         const content = (el.content ?? '').trim();
         if (content.length === 0) {
           onElementDelete(editingElementId);
+        } else {
+          // Keep the element selected so transformer can re-attach immediately
+          if (!selectedElementIds.includes(editingElementId)) {
+            onElementSelect(editingElementId);
+          }
         }
       }
     }
@@ -411,6 +432,14 @@ export function CanvasEditor({
           e.preventDefault();
           handleTextEditCancel();
         }
+        // If a pending empty text exists, remove it on Escape
+        if (pendingNewTextId && slide) {
+          const pending = slide.elements.find(el => el.id === pendingNewTextId);
+          if (pending && pending.type === 'text' && (!pending.content || pending.content.trim().length === 0)) {
+            onElementDelete(pendingNewTextId);
+          }
+          setPendingNewTextId(null);
+        }
       }
 
       // Robust delete: Delete or Backspace removes selected elements when not editing
@@ -437,6 +466,35 @@ export function CanvasEditor({
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isTextInsertionMode, onTextInsertionModeChange, editingElementId, selectedElementIds, onElementDelete, handleTextEditCancel]);
+
+  // Close editor on any outside click (outside overlay),
+  // but only delete pending empty text if click is also outside the stage
+  useEffect(() => {
+    const handleDocMouseDown = (e: MouseEvent) => {
+      const target = e.target as Node | null;
+      const overlay = overlayRef.current;
+      const clickInsideOverlay = !!(overlay && target && overlay.contains(target));
+      if (clickInsideOverlay) return;
+      // Click is anywhere outside the overlay → close edit
+      if (editingElementId) {
+        handleTextEditCancel();
+      }
+      // Only delete pending empty text if click is also outside the stage (so clicks on text to edit don't remove it)
+      const container = stageRef.current?.container?.();
+      const clickInsideStage = !!(container && target && container.contains(target));
+      if (!clickInsideStage) {
+        if (pendingNewTextId && slide) {
+          const pending = slide.elements.find(el => el.id === pendingNewTextId);
+          if (pending && pending.type === 'text' && (!pending.content || pending.content.trim().length === 0)) {
+            onElementDelete(pendingNewTextId);
+          }
+          setPendingNewTextId(null);
+        }
+      }
+    };
+    document.addEventListener('mousedown', handleDocMouseDown, true);
+    return () => document.removeEventListener('mousedown', handleDocMouseDown, true);
+  }, [editingElementId, pendingNewTextId, slide, onElementDelete, handleTextEditCancel]);
 
   if (!slide) {
     return (
@@ -686,6 +744,34 @@ export function CanvasEditor({
               )}
             </Group>
           </Layer>
+          {/* Top overlay layer for locked logo (non-interactive, always above) */}
+          <Layer listening={false}>
+            {logoImage && (() => {
+              // Anchor to slide group's bottom-right corner and scale with content
+              const scale = baseScale * zoom;
+              const groupX = (containerSize.width - slideWidth * scale) / 2;
+              const groupY = (containerSize.height - slideHeight * scale) / 2;
+              const aspect = logoImage.width / Math.max(1, logoImage.height);
+              const logicalWidth = slideWidth * 0.2; // 20% of slide width
+              const logicalHeight = logicalWidth / aspect;
+              const pxW = logicalWidth * scale;
+              const pxH = logicalHeight * scale;
+              const margin = 12; // px
+              const x = groupX + slideWidth * scale - pxW - margin;
+              const y = groupY + slideHeight * scale - pxH - margin;
+              return (
+                <KonvaImage
+                  image={logoImage}
+                  x={x}
+                  y={y}
+                  width={pxW}
+                  height={pxH}
+                  opacity={1}
+                  listening={false}
+                />
+              );
+            })()}
+          </Layer>
         </Stage>
 
         <div className="absolute bottom-4 right-4 rounded-md bg-black/50 px-2 py-1 text-xs text-white">
@@ -747,6 +833,7 @@ export function CanvasEditor({
                 onSave={(content) => handleTextEditSave(editingElementId, content)}
                 onCancel={handleTextEditCancel}
                 onUpdate={(updates) => handleElementUpdate(editingElementId, updates)}
+                onEditorElementChange={(el)=>{ overlayRef.current = el; }}
               />
             );
           }

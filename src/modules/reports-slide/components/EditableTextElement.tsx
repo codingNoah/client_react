@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState, useCallback } from 'react';
+import React, { useRef, useEffect, useState, useCallback, useLayoutEffect } from 'react';
 import { Group, Rect, Text, Transformer, Label, Tag } from 'react-konva';
  
 
@@ -105,13 +105,24 @@ export function EditableTextElement({
 
   // Reduce noisy logging
     
-  // Attach transformer to the group when selected
-  useEffect(() => {
-    if (isSelected && transformerRef.current && groupRef.current) {
-      console.log('Attaching transformer to group for element:', id);
-          transformerRef.current.nodes([groupRef.current]);
-      transformerRef.current.getLayer().batchDraw();
-    }
+  // Attach transformer to the group when selected (robust to immediate clicks after edit)
+  useLayoutEffect(() => {
+    if (!isSelected || !transformerRef.current || !groupRef.current) return;
+    const t = transformerRef.current;
+    const node = groupRef.current;
+    const attach = () => {
+      try {
+        t.nodes([node]);
+        t.getLayer()?.batchDraw();
+      } catch (_) {}
+    };
+    attach();
+    const raf = requestAnimationFrame(attach);
+    const to = setTimeout(attach, 0);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(to);
+    };
   }, [isSelected, id]);
 
   // Update Group rotation when element rotation changes
@@ -338,9 +349,8 @@ export function EditableTextElement({
     transformStartFontSizeRef.current = style.fontSize || 14;
   }, [style.fontSize]);
 
-  const hasContent = Boolean(content && content.trim().length > 0);
-  const shouldShowPlaceholder = !hasContent && !isEditing;
-  // Ensure width matches overlay and canvas box model (8px padding on each side)
+  // Placeholder handling for empty text (visible only when not editing)
+  const hasContent = Boolean((content || '').trim().length > 0);
   const effectiveTextWidth = Math.max(1, size.width - 16);
 
 
@@ -433,7 +443,7 @@ export function EditableTextElement({
           perfectDrawEnabled={true}
         />
         
-        {/* Text content - completely hidden when editing */}
+        {/* Text content - hidden when editing; show placeholder when empty */}
         <Text
           key={`${id}-${content}-${style.fontWeight}-${style.fontStyle}-${style.textDecoration}-${isEditing}-${forceRender}`}
           ref={textRef}
@@ -441,12 +451,12 @@ export function EditableTextElement({
           y={8}
           width={effectiveTextWidth}
           height={size.height - 16}
-          text={shouldShowPlaceholder ? 'Click to edit' : (content || '')}
+          text={isEditing ? '' : (hasContent ? (content || '') : 'Click to edit')}
           fontSize={style.fontSize || 14}
           fontFamily={style.fontFamily || 'Arial, sans-serif'}
           fontStyle={getKonvaFontStyle()}
           textDecoration={style.textDecoration || 'none'}
-          fill={shouldShowPlaceholder ? '#9ca3af' : (style.color || '#000000')}
+          fill={hasContent ? (style.color || '#000000') : '#9ca3af'}
           align={style.textAlign || 'left'}
           lineHeight={style.lineHeight || 1.2}
           wrap="word"
