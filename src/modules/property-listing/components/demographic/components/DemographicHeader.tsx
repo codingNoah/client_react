@@ -38,8 +38,8 @@ export const DemographicHeader: React.FC<DemographicHeaderProps> = ({ data }) =>
   const getFontSizes = () => {
     if (isLargeScreen) {
       return {
-        title: 'text-2xl',        // 24px
-        location: 'text-2xl',     // 24px
+        title: 'text-xl',        // 24px
+        location: 'text-xl',     // 24px
         cardTitle: 'text-base',   // 16px
         cardValue: 'text-l',      // 18px
         percentage: 'text-sm'     // 14px

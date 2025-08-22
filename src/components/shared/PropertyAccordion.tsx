@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight, Edit3 } from "lucide-react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { PropertyCard } from "@/modules/property-listing/components/comps/PropertyCard";
 import PropertyRow from "@/modules/property-listing/components/comps/PropertyRow";
@@ -28,6 +28,7 @@ export function PropertyAccordion({
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const [includeComps, setIncludeComps] = useState(true);
   const isTablet = useMediaQuery('(max-width: 1023px)');
+  const isMobile = useMediaQuery('(max-width: 767px)');
   const { theme } = useTheme();
   const isDarkMode = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
@@ -41,8 +42,8 @@ export function PropertyAccordion({
     text: isDarkMode ? 'text-gray-100' : 'text-gray-900',
     textSecondary: isDarkMode ? 'text-gray-300' : 'text-gray-600',
     textMuted: isDarkMode ? 'text-gray-400' : 'text-gray-500',
-    badgeBg: isDarkMode ? 'bg-gray-700' : 'bg-gray-200',
-    badgeText: isDarkMode ? 'text-gray-200' : 'text-gray-500',
+    badgeBg: isDarkMode ? 'bg-gray-700' : 'bg-blue-100',
+    badgeText: isDarkMode ? 'text-gray-200' : 'text-blue-600',
     chevronColor: isDarkMode ? 'text-gray-300' : 'text-gray-600',
     chevronHover: isDarkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-200',
     switchBg: isDarkMode ? 'bg-gray-600' : 'bg-gray-200',
@@ -54,7 +55,7 @@ export function PropertyAccordion({
   return (
     <div className={`border ${themeClasses.accordionBorder} rounded-lg overflow-hidden ${className}`}>
       {/* Accordion Header */}
-      <div className={`w-full px-4 py-3 ${themeClasses.accordionBg} ${themeClasses.accordionHover} transition-colors flex items-center justify-between`}>
+      <div className={`w-full ${isMobile ? 'px-3 py-2' : 'px-4 py-3'} ${themeClasses.accordionBg} ${themeClasses.accordionHover} transition-colors flex items-center justify-between`}>
         {/* Left side: Chevron and Title */}
         <div className="flex items-center gap-3">
           <button
@@ -67,21 +68,21 @@ export function PropertyAccordion({
               <ChevronRight className={`h-4 w-4 ${themeClasses.chevronColor}`} />
             )}
           </button>
-          <span className={`font-semibold ${themeClasses.text} md:text-base text-xs`}>{title}</span>
-          <span className={`md:text-sm text-xs ${themeClasses.badgeText} ${themeClasses.badgeBg} md:px-2 md:py-1 px-1 py-0.5 rounded-full`}>
-            {comps.length} comps
+          <span className={`font-semibold ${themeClasses.text} ${isMobile ? 'text-xs' : 'md:text-base text-xs'}`}>{title}</span>
+          <span className={`${isMobile ? 'text-xs px-1.5 py-0.5' : 'md:text-sm text-xs md:px-2 md:py-1 px-1 py-0.5'} ${themeClasses.badgeText} ${themeClasses.badgeBg} rounded-full`}>
+            {comps.length}
           </span>
         </div>
 
         {/* Right side: Toggle and Edit Button */}
-        <div className="flex items-center gap-4">
+        <div className={`flex items-center ${isMobile ? 'gap-2' : 'gap-4'}`}>
           {/* Include Toggle */}
           <div className="flex items-center gap-2">
             <Label 
               htmlFor={`include-${title.toLowerCase().replace(/\s+/g, '-')}`}
-              className={`text-sm ${themeClasses.textSecondary} font-medium`}
+              className={`${isMobile ? 'text-xs' : 'text-sm'} ${themeClasses.textSecondary} font-medium`}
             >
-              Include {title}
+              {isMobile ? 'Include' : `Include ${title}`}
             </Label>
             <Switch
               id={`include-${title.toLowerCase().replace(/\s+/g, '-')}`}
@@ -91,14 +92,25 @@ export function PropertyAccordion({
           </div>
 
           {/* Edit Comps Button */}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onEditComps}
-            className="bg-[#E6F0FF] rounded-xl hover:bg-[#D0E1FF] text-[#0066FF]"
-          >
-            Edit Comps
-          </Button>
+          {isMobile ? (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onEditComps}
+              className="p-1.5 bg-blue-100 hover:bg-blue-200 border-0 shadow-none"
+            >
+              <Edit3 className="h-3.5 w-3.5 text-blue-600" />
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onEditComps}
+              className="bg-[#E6F0FF] rounded-xl hover:bg-[#D0E1FF] text-[#0066FF]"
+            >
+              Edit Comps
+            </Button>
+          )}
         </div>
       </div>
 

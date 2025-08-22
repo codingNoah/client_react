@@ -11,6 +11,7 @@ import ReiLotIcon from "@/assets/icons/lot.svg?react";
 import ReiBuiltIcon from "@/assets/icons/year_built.svg?react";
 import ReiCarIcon from "@/assets/icons/car.svg?react";
 import CompPinIcon from "@/assets/icons/pin.svg?react";
+import ExternalLinks, { type ExternalLinkItem } from "@/components/shared/ExternalLinks";
 
 const PropertyMetric = ({
   icon: Icon,
@@ -137,6 +138,20 @@ export function PropertyCard({
         : "border-2 border-blue-500"
       : "border-0";
 
+  // Sample external links - in real implementation, these would come from props or API
+  const externalLinks: ExternalLinkItem[] = [
+    {
+      type: 'zillow',
+      url: `https://www.zillow.com/homedetails/${address.replace(/\s+/g, '-')}`,
+      label: 'View on Zillow'
+    },
+    {
+      type: 'google-maps',
+      url: `https://www.google.com/maps/search/${encodeURIComponent(address)}`,
+      label: 'View on Google Maps'
+    }
+  ];
+
   return (
     <Card className={`h-full w-full overflow-hidden p-0 ${themeClasses.cardBg} ${themeClasses.cardBorder}`}>
       {/* Property Image with Overlays */}
@@ -177,15 +192,8 @@ export function PropertyCard({
           </Badge>
         </div>
 
-        {/* Map and App Icons */}
-        <div className="absolute right-4 bottom-4 flex gap-2">
-          <div className={`rounded-lg ${themeClasses.iconBg} p-2`}>
-            <MapPin className={`h-4 w-4 ${themeClasses.iconColor}`} />
-          </div>
-          <div className={`rounded-lg ${themeClasses.iconBg} p-2`}>
-            <Home className={`h-4 w-4 ${themeClasses.iconColor}`} />
-          </div>
-        </div>
+        {/* External Links */}
+        <ExternalLinks links={externalLinks} />
       </div>
 
       <CardContent className="p-0">
