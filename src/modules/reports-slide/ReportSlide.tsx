@@ -8,6 +8,7 @@ import { useGetPresentationContentUrlQuery } from '@/redux/api/presentations/pre
 import { useSearchParams } from 'react-router';
 import { useAppDispatch } from '@/redux/hook';
 import { loadFromServer } from '@/redux/api/reports/reportsSlice';
+import { ElementsPanel } from './components/ElementPanel';
 //
 
 export default function ReportSlide() {
@@ -110,7 +111,7 @@ export default function ReportSlide() {
 
   return (
     <div className={cn(
-      "flex h-full w-full flex-col bg-background",
+      "flex h-full w-full p-4 flex-col bg-card",
       theme === 'dark' ? 'dark' : 'light'
     )}>
       <AppHeader 
@@ -247,12 +248,12 @@ export default function ReportSlide() {
           </div>
         </div>
 
-        <RightToolbar
+        {/* <RightToolbar
           selectedElementIds={selectedElementIds}
           selectedSlide={selectedSlide}
           onElementUpdate={updateElement}
           onElementDelete={deleteElement}
-        />
+        /> */}
       </div>
     </div>
   );

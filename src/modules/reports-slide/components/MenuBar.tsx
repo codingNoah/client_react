@@ -23,8 +23,7 @@ export function MenuBar({ onInsertText, onInsertImage, onInsertShape }: MenuBarP
 
   return (
     <div className={cn(
-      "flex h-8 items-center border-b bg-background px-4 text-sm",
-      theme === 'dark' ? 'border-border' : 'border-gray-200'
+      "flex h-6 items-center bg-card text-sm"
     )}>
       {menuItems.map((item) => {
         if (item !== 'Insert') {
