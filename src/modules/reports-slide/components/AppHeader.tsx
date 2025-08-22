@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { useTheme } from '@/components/theme-provider';
 import { Star, Clock, Eye, Play, Share2, Save } from 'lucide-react';
 import { usePutPresentationContentMutation, useGetPresentationContentUrlQuery } from '@/redux/api/presentations/presentationsApi';
 import { useReportsStore } from '@/modules/reports-slide/hooks/useReportsStore';
@@ -12,7 +11,6 @@ interface AppHeaderProps{
   title:string;
 }
 export function AppHeader({setTitle,title}:AppHeaderProps) {
-  const { theme } = useTheme();
   const [isEditing, setIsEditing] = useState(false);
   const { presentationId, slides, setError } = useReportsStore();
   const [putContent, { isLoading: isSaving }] = usePutPresentationContentMutation();
