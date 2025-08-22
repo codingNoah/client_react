@@ -7,7 +7,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import { useTheme } from '@/components/theme-provider';
+
 import { Image, Square, Triangle, Minus, Type } from 'lucide-react';
 
 interface MenuBarProps {
@@ -17,7 +17,7 @@ interface MenuBarProps {
 }
 
 export function MenuBar({ onInsertText, onInsertImage, onInsertShape }: MenuBarProps) {
-  const { theme } = useTheme();
+
 
   const menuItems = ['File', 'Edit', 'View', 'Insert', 'Format', 'Slide', 'Arrange', 'Tools', 'Extensions', 'Help'];
 
