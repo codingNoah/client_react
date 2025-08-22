@@ -60,21 +60,28 @@ export function CanvasEditor({
   const [marqueeStart, setMarqueeStart] = useState<{ x: number; y: number } | null>(null);
   const [marqueeRect, setMarqueeRect] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
 
+  // Global shrink factor to reduce the displayed group size slightly
+  // Tweak between 0.85 - 0.98 to control margins around the slide
+  const DISPLAY_SHRINK = 0.90;
+
   // Calculate slide dimensions based on container size
-  // Use 16:9 aspect ratio but scale appropriately for smaller screens
+  // Use 16:9 aspect ratio and center; when side panels eat space, we still
+  // maximize the slide within the current container, leaving equal margins
   const getSlideDimensions = () => {
     const containerWidth = containerSize.width;
     const containerHeight = containerSize.height;
     
-    // Calculate the available space (90% of container)
-    const availableWidth = containerWidth * 0.9;
-    const availableHeight = containerHeight * 0.9;
+    // Calculate the available space; keep small padding for rulers/edges
+    const horizontalPadding = Math.max(16, Math.floor(containerWidth * 0.02));
+    const verticalPadding = Math.max(16, Math.floor(containerHeight * 0.02));
+    const availableWidth = Math.max(1, containerWidth - horizontalPadding * 2);
+    const availableHeight = Math.max(1, containerHeight - verticalPadding * 2);
     
     // For very small screens (like 1366x768), use a more aggressive approach
     if (containerWidth < 1200 || containerHeight < 800) {
-      // Use 95% of available space for very small screens
-      const verySmallWidth = availableWidth * 0.95;
-      const verySmallHeight = availableHeight * 0.95;
+      // On very small screens, keep extra breathing room
+      const verySmallWidth = Math.max(1, availableWidth * 0.95);
+      const verySmallHeight = Math.max(1, availableHeight * 0.95);
       
       const aspectRatio = 16 / 9;
       let slideWidth, slideHeight;
@@ -164,20 +171,21 @@ export function CanvasEditor({
         (stageWidth * 0.9) / slideWidth,
         (stageHeight * 0.9) / slideHeight
       );
+      const finalBaseScale = calculatedBaseScale * DISPLAY_SHRINK;
       
       const newStageSize = {
         width: stageWidth,
         height: stageHeight,
       };
       
-      setBaseScale(calculatedBaseScale);
+      setBaseScale(finalBaseScale);
       setStageSize(newStageSize);
       onStageSizeChange?.(newStageSize);
-      onBaseScaleChange?.(calculatedBaseScale);
+      onBaseScaleChange?.(finalBaseScale);
       
       // Calculate actual content position and size
-      const actualContentWidth = slideWidth * calculatedBaseScale * zoom;
-      const actualContentHeight = slideHeight * calculatedBaseScale * zoom;
+      const actualContentWidth = slideWidth * finalBaseScale * zoom;
+      const actualContentHeight = slideHeight * finalBaseScale * zoom;
       const actualContentX = (containerSize.width - actualContentWidth) / 2;
       const actualContentY = (containerSize.height - actualContentHeight) / 2;
       

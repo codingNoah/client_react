@@ -409,10 +409,10 @@ export function ElementsPanel() {
   }
 
   return (
-    <div className="right-0 top-0 h-full z-50">
+    <div className="h-full flex-none">
       {/* Collapsed Sidebar */}
       {!isExpanded && (
-        <div className="h-full w-16 bg-white border-l border-gray-200 shadow-lg flex flex-col">
+        <div className="h-full w-16 bg-white border-l border-gray-200 shadow-lg flex flex-col flex-none">
           <Button variant="ghost" size="sm" className="h-12 w-12 m-2 p-0" onClick={() => setIsExpanded(true)}>
             <ChevronLeft className="h-4 w-4 text-gray-500" />
           </Button>
@@ -438,7 +438,7 @@ export function ElementsPanel() {
 
       {/* Expanded Panel */}
       {isExpanded && (
-        <div className="h-full w-80 bg-white border-l border-gray-200 shadow-lg flex flex-col">
+        <div className="h-full w-80 bg-white border-l border-gray-200 shadow-lg flex flex-col flex-none">
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-gray-200">
             <h2 className="text-lg font-semibold text-gray-900">Elements Panel</h2>

@@ -1,7 +1,7 @@
 import { useCallback, useState, useRef, useEffect } from 'react';
 import { useTheme } from '@/components/theme-provider';
 import { cn } from '@/lib/utils';
-import { SlideSidebar, EditorToolbar, CanvasEditor, RightToolbar, MenuBar, AppHeader, Rulers, ElementsPanel} from './components';
+import { SlideSidebar, EditorToolbar, CanvasEditor, MenuBar, AppHeader, Rulers, ElementsPanel} from './components';
 import { useReportsStore } from './hooks/useReportsStore';
 import { useSidebar } from '@/context/SidebarContext';
 import { useGetPresentationContentUrlQuery } from '@/redux/api/presentations/presentationsApi';
@@ -100,9 +100,14 @@ export default function ReportSlide() {
     // Delayed update to ensure DOM has fully updated after sidebar state change
     const timer = setTimeout(updateContainerSize, 150);
     
+    // Observe container size changes (e.g., when right ElementsPanel toggles)
+    const ro = new ResizeObserver(() => updateContainerSize());
+    if (containerRef.current) ro.observe(containerRef.current);
+
     window.addEventListener('resize', updateContainerSize);
     return () => {
       clearTimeout(timer);
+      ro.disconnect();
       window.removeEventListener('resize', updateContainerSize);
     };
   }, [isCollapsed]); 
@@ -112,7 +117,7 @@ export default function ReportSlide() {
   return (
     <div className="flex flex-row overflow-hidden h-full">
       <div className={cn(
-        "flex h-full w-full p-4 flex-col bg-card",
+        "flex h-full flex-1 min-w-0 p-4 flex-col bg-card",
         theme === 'dark' ? 'dark' : 'light'
       )}>
         <AppHeader 
@@ -216,7 +221,7 @@ export default function ReportSlide() {
             slideName={title}
           />
 
-          <div className="relative flex flex-1 overflow-hidden">
+          <div className="relative flex flex-1 overflow-hidden min-w-0">
             {/* Rulers positioned around the CanvasEditor border */}
             <div className="absolute inset-0 pointer-events-none z-10">
               <Rulers
@@ -229,7 +234,7 @@ export default function ReportSlide() {
               />
             </div>
             
-            <div ref={containerRef} className="flex flex-1 overflow-hidden">
+            <div ref={containerRef} className="flex flex-1 overflow-hidden min-w-0">
               <CanvasEditor
                 slide={selectedSlide}
                 selectedElementIds={selectedElementIds}
