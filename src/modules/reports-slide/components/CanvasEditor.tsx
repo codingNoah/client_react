@@ -478,7 +478,7 @@ export function CanvasEditor({
           style: {
             fontSize: 18,
             fontFamily: 'Inter',
-            fontWeight: '600',
+            fontWeight: 'bold',
             fontStyle: 'normal',
             textDecoration: 'none',
             color: contrastColor(slide.background.type === 'color' ? slide.background.value : '#ffffff'),

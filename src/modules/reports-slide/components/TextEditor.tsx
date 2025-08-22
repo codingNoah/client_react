@@ -58,6 +58,14 @@ export function TextEditor({
     });
   };
 
+  // Normalize view scale and font weight to match Konva rendering
+  const viewScale = baseScale * zoom;
+  const normalizedWeight = (() => {
+    const w = element.style.fontWeight || 'normal';
+    const n = parseInt(w as any, 10);
+    return w === 'bold' || (!Number.isNaN(n) && n >= 600) ? 'bold' : 'normal';
+  })();
+
   const focusCaretAtEndOnce = () => {
     if (hasAutoFocusedRef.current) return;
     hasAutoFocusedRef.current = true;
@@ -231,8 +239,8 @@ export function TextEditor({
       )}
       style={{
         fontFamily: element.style.fontFamily || 'Arial, sans-serif',
-        fontSize: `${element.style.fontSize || 14}px`,
-        fontWeight: element.style.fontWeight || 'normal',
+        fontSize: `${(element.style.fontSize || 14) * viewScale}px`,
+        fontWeight: normalizedWeight,
         color: element.style.color || '#000000',
         textAlign: (element.style.textAlign as 'left' | 'center' | 'right' | 'justify') || 'left',
         lineHeight: element.style.lineHeight || 1.2,

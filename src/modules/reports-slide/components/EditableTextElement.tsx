@@ -337,12 +337,11 @@ export function EditableTextElement({
       fontStyle += 'italic ';
     }
     
-    // Add weight if needed
-    if (style.fontWeight === 'bold') {
-      fontStyle += 'bold';
-    } else {
-      fontStyle += 'normal';
-    }
+    // Add weight if needed (normalize numeric weights >= 600 to bold)
+    const weightRaw = style.fontWeight;
+    const weightNum = parseInt(weightRaw as any, 10);
+    const isBold = weightRaw === 'bold' || (!Number.isNaN(weightNum) && weightNum >= 600);
+    fontStyle += isBold ? 'bold' : 'normal';
     
     // Return trimmed result
     return fontStyle.trim();
