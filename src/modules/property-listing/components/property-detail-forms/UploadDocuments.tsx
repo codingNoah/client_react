@@ -9,14 +9,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+// (Removed inline custom input UI)
 import { ViewToggle } from "@/modules/property-listing/components/property-detail-forms/components/ViewToggle";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DocumentCard } from "@/modules/property-listing/components/property-detail-forms/components/DocumentCard";
 import { DocumentsPreviewModal } from "@/modules/property-listing/components/property-detail-forms/components/DocumentsPreviewModal";
 import { SingleDocumentViewModal } from "@/modules/property-listing/components/property-detail-forms/components/SingleDocumentViewModal";
 import { UploadDropzoneDialog } from "@/modules/property-listing/components/property-detail-forms/components/UploadDropzoneDialog";
+import { CustomDocumentCreateDialog } from "@/modules/property-listing/components/property-detail-forms/components/CustomDocumentCreateDialog";
 import { DocumentListView } from "@/modules/property-listing/components/property-detail-forms/components/DocumentListView";
 import {
   documentTypeLabels,
@@ -58,7 +58,7 @@ export function UploadDocumentsModal({
   onOpenChange,
 }: UploadDocumentsModalProps) {
   const [viewMode, setViewMode] = useState<"list" | "grid">("grid");
-  const [showCustomInput, setShowCustomInput] = useState(false);
+  const [showCreateCustomDialog, setShowCreateCustomDialog] = useState(false);
   const [showUploadDialog, setShowUploadDialog] =
     useState<DocumentTypeKey | null>(null);
   // store multiple previews per document type
@@ -271,9 +271,9 @@ export function UploadDocumentsModal({
                       type="button"
                       variant="ghost"
                       className="text-gray-600"
-                      onClick={() => setShowCustomInput(true)}
+                      onClick={() => setShowCreateCustomDialog(true)}
                     >
-                      Custom Documents +
+                      + Add Custom Category
                     </Button>
                   </div>
                 </>
@@ -300,47 +300,13 @@ export function UploadDocumentsModal({
                   <DocumentCard
                     title="Custom Documents"
                     isCustom
-                    onUpload={() => {}}
-                    onAddCustom={() => setShowCustomInput(true)}
+                    onUpload={() => setShowCreateCustomDialog(true)}
+                    onAddCustom={() => setShowCreateCustomDialog(true)}
                   />
                 </div>
               )}
 
-              {showCustomInput && (
-                <div className="space-y-3 rounded-lg bg-gray-50 p-4">
-                  <Label htmlFor="customDocumentName">
-                    Custom Document Name
-                  </Label>
-                  <Input
-                    id="customDocumentName"
-                    placeholder="Enter document name"
-                    {...form.register("customDocumentName")}
-                  />
-                  <div className="flex gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setShowCustomInput(false)}
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={() => {
-                        const customName = form.getValues("customDocumentName");
-                        if (customName) {
-                          setShowCustomInput(false);
-                          form.reset({ customDocumentName: "" });
-                        }
-                      }}
-                    >
-                      Add Document
-                    </Button>
-                  </div>
-                </div>
-              )}
+              {/* Inline custom input removed in favor of modal */}
             </form>
           </div>
 
@@ -400,6 +366,17 @@ export function UploadDocumentsModal({
           file={fullViewFile}
         />
       )}
+
+      {/* Create custom document category dialog */}
+      <CustomDocumentCreateDialog
+        open={showCreateCustomDialog}
+        onOpenChange={(v) => setShowCreateCustomDialog(v)}
+        propertyId={propertyData?.propertyID}
+        onCreated={() => {
+          // After creation, refetch to show new custom category
+          refetch();
+        }}
+      />
 
       {/* Delete confirmation dialog */}
       <AlertDialog open={!!deleteTarget || updatingDocument}>

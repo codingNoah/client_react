@@ -14,6 +14,7 @@ import { generatePdfThumbnail } from "@/modules/property-listing/lib/pdfThumb";
 import type {
   DocumentStructure,
   PropertyDocuments,
+  customDocuments,
 } from "@/redux/api/property/propertyTypes";
 import {
   documentTypeLabels,
@@ -33,8 +34,9 @@ export interface ResolvedPreviewMeta {
   error?: string;
 }
 
+// Key can be a built-in DocumentTypeKey or a custom string (user defined)
 export interface DocumentCategoryView {
-  key: DocumentTypeKey;
+  key: string;
   label: string;
   // Files will be enriched with preview/download URLs and metadata after fetch.
   files: (DocumentStructure & {
@@ -46,6 +48,7 @@ export interface DocumentCategoryView {
     url?: string; // ensure url always present after enrichment for UI fallbacks
   })[];
   count: number;
+  isCustom?: boolean; // distinguishes custom categories
   primaryPreview?: {
     kind: PreviewKind;
     url?: string; // image: direct; pdf: thumbnail (only first) or undefined until enrichment
@@ -56,6 +59,8 @@ export interface DocumentCategoryView {
 
 interface PropertyDocumentsContextValue {
   categories: DocumentCategoryView[];
+  builtInCategories: DocumentCategoryView[]; // convenience filtered arrays
+  customCategories: DocumentCategoryView[];
   loading: boolean; // initial load while modal just opened & no data
   fetching: boolean; // any in-flight fetch (includes loading)
   refetch: () => void;
@@ -67,9 +72,8 @@ interface PropertyDocumentsContextValue {
   generateFilePreview: (
     file: DocumentStructure,
   ) => Promise<ResolvedPreviewMeta>;
-  ensureCategoryPreviews: (
-    category: DocumentTypeKey,
-  ) => Promise<ResolvedPreviewMeta[]>;
+  ensureCategoryPreviews: (category: string) => Promise<ResolvedPreviewMeta[]>;
+  isCustomCategory: (key: string) => boolean;
 }
 
 const PropertyDocumentsContext =
@@ -140,18 +144,14 @@ export function classifyKind(urlOrName?: string): PreviewKind {
   return "generic";
 }
 
-// Normalize raw API payload to view models.
-function normalizeDocuments(data?: PropertyDocuments): DocumentCategoryView[] {
-  if (!data) {
-    return ORDERED_KEYS.map((k) => ({
-      key: k,
-      label: documentTypeLabels[k],
-      files: [],
-      count: 0,
-    }));
-  }
-  return ORDERED_KEYS.map((key) => {
-    const raw = (data as any)[key] as DocumentStructure[] | undefined;
+// Normalize raw API payload to view models (built-in + custom).
+function normalizeDocuments(data?: PropertyDocuments): {
+  all: DocumentCategoryView[];
+  builtIns: DocumentCategoryView[];
+  customs: DocumentCategoryView[];
+} {
+  const builtIns: DocumentCategoryView[] = ORDERED_KEYS.map((key) => {
+    const raw = (data as any)?.[key] as DocumentStructure[] | undefined;
     const safeFiles = Array.isArray(raw)
       ? raw.filter((f) => f && (f.s3_key || f.url || f.name))
       : [];
@@ -172,8 +172,35 @@ function normalizeDocuments(data?: PropertyDocuments): DocumentCategoryView[] {
       files: safeFiles,
       count: safeFiles.length,
       primaryPreview,
+      isCustom: false,
     };
   });
+  const customsRaw: customDocuments[] = data?.customDocuments || [];
+  const customs: DocumentCategoryView[] = customsRaw.map((c) => {
+    const safeFiles = Array.isArray(c.docs)
+      ? c.docs.filter((f) => f && (f.s3_key || f.url || f.name))
+      : [];
+    const first = safeFiles[0];
+    let primaryPreview: DocumentCategoryView["primaryPreview"] | undefined;
+    if (first) {
+      const kind = classifyKind(first.url || first.name);
+      primaryPreview = {
+        kind,
+        url: kind === "image" ? first.url : undefined,
+        s3_key: first.s3_key,
+        name: first.name,
+      };
+    }
+    return {
+      key: c.key,
+      label: c.label,
+      files: safeFiles,
+      count: safeFiles.length,
+      primaryPreview,
+      isCustom: true,
+    };
+  });
+  return { all: [...builtIns, ...customs], builtIns, customs };
 }
 
 interface ProviderProps {
@@ -205,9 +232,15 @@ export const PropertyDocumentsProvider: React.FC<ProviderProps> = ({
   // PDF thumbnail cache removed (thumbnails generated only for first PDF and stored inline).
 
   // Enriched categories with URLs & metadata
-  const [categories, setCategories] = useState<DocumentCategoryView[]>(() =>
-    normalizeDocuments(undefined),
+  const [categories, setCategories] = useState<DocumentCategoryView[]>(
+    () => normalizeDocuments(undefined).all,
   );
+  const [builtInCategories, setBuiltInCategories] = useState<
+    DocumentCategoryView[]
+  >(() => normalizeDocuments(undefined).builtIns);
+  const [customCategories, setCustomCategories] = useState<
+    DocumentCategoryView[]
+  >(() => []);
   const totalDocuments = useMemo(
     () => categories.reduce((sum, c) => sum + c.count, 0),
     [categories],
@@ -233,14 +266,17 @@ export const PropertyDocumentsProvider: React.FC<ProviderProps> = ({
     if (!activated || !data?.data) return;
     (async () => {
       setEnriching(true);
-      const baseCats = normalizeDocuments(data.data as any);
-      // Show base categories immediately (avoid empty flicker).
+      const normalized = normalizeDocuments(data.data as any);
+      const baseCats = normalized.all;
+      // Show base categories & split arrays immediately (avoid empty flicker).
       setCategories((prev) => (prev.length ? prev : baseCats));
+      setBuiltInCategories(normalized.builtIns);
+      setCustomCategories(normalized.customs);
 
       // Collect all files needing resolution.
       interface PendingFileRef {
         file: DocumentStructure;
-        catKey: DocumentTypeKey;
+        catKey: string; // allow custom keys
         index: number;
       }
       const pending: PendingFileRef[] = [];
@@ -345,6 +381,7 @@ export const PropertyDocumentsProvider: React.FC<ProviderProps> = ({
           label: cat.label,
           files: enrichedFiles,
           count: enrichedFiles.length,
+          isCustom: cat.isCustom,
           primaryPreview: enrichedFiles[0]
             ? {
                 kind: (enrichedFiles[0].kind as PreviewKind) || "generic",
@@ -360,6 +397,8 @@ export const PropertyDocumentsProvider: React.FC<ProviderProps> = ({
       });
 
       setCategories(enrichedCats);
+      setBuiltInCategories(enrichedCats.filter((c) => !c.isCustom));
+      setCustomCategories(enrichedCats.filter((c) => c.isCustom));
       setEnriching(false);
     })();
     return () => {
@@ -386,7 +425,7 @@ export const PropertyDocumentsProvider: React.FC<ProviderProps> = ({
   );
 
   const ensureCategoryPreviews = useCallback(
-    async (category: DocumentTypeKey): Promise<ResolvedPreviewMeta[]> => {
+    async (category: string): Promise<ResolvedPreviewMeta[]> => {
       const cat = categories.find((c) => c.key === category);
       if (!cat) return [];
       return Promise.all(cat.files.map((f) => generateFilePreview(f)));
@@ -394,8 +433,15 @@ export const PropertyDocumentsProvider: React.FC<ProviderProps> = ({
     [categories, generateFilePreview],
   );
 
+  const isCustomCategory = useCallback(
+    (key: string) => customCategories.some((c) => c.key === key),
+    [customCategories],
+  );
+
   const value: PropertyDocumentsContextValue = {
     categories,
+    builtInCategories,
+    customCategories,
     loading: firstLoad, // keep skeleton only for initial network fetch
     fetching: activated ? isFetching || enriching : false, // includes enrichment
     refetch: () => {
@@ -412,6 +458,7 @@ export const PropertyDocumentsProvider: React.FC<ProviderProps> = ({
     hasAny,
     generateFilePreview,
     ensureCategoryPreviews,
+    isCustomCategory,
   };
 
   return (
@@ -451,7 +498,7 @@ export function useDocumentCategorySummaries() {
  * 4. Consume categories for list/grid rendering once activated.
  * 5. On demand preview: call generateFilePreview(file); UI can inspect status & kind.
  * 6. PDF thumbnails cached in-memory by s3_key.
- * 7. customDocuments intentionally omitted per current requirement; easy to extend by merging dynamic entries into normalizeDocuments.
+ * 7. customDocuments now integrated: appended after built-ins, flagged with isCustom.
  */
 
 export default PropertyDocumentsContext;
