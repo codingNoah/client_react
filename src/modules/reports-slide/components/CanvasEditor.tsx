@@ -13,6 +13,7 @@ import type { Slide, SlideElement as SlideElementType } from '../types/slideType
 import { v4 as uuidv4 } from 'uuid';
 import { useReportsStore } from '../hooks/useReportsStore';
 import { getDragData } from './dnd/payload';
+import { contrastColor } from '../utils/lib/utils';
 
 
 interface CanvasEditorProps {
@@ -555,7 +556,7 @@ export function CanvasEditor({
             fontWeight: '600',
             fontStyle: 'normal',
             textDecoration: 'none',
-            color: '#111827',
+            color: contrastColor(slide.background.type === 'color' ? slide.background.value : '#ffffff'),
             textAlign: 'left' as const,
             lineHeight: 1.2,
             ...textStyle,

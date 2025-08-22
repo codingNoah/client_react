@@ -20,7 +20,6 @@ export function PropertyDetail({ title, description, icon, binding }: PropertyDe
           fontSize: 18,
           fontFamily: 'Inter',
           fontWeight: '600',
-          color: '#111827',
           textAlign: 'left',
           lineHeight: 1.2,
         },
