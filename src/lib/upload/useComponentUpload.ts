@@ -150,7 +150,7 @@ export interface UseComponentUploadReturn {
   overallPercent: number;
   activeCount: number;
   hasError: boolean;
-  uploadFileNow: (init: UploadInit) => string; // returns new upload fileId
+  uploadFileNow: (init: UploadInit) => void; // convenience immediate start single
   batchUploadNow: (inits: UploadInit[], opts?: BatchOptions) => void; // convenience immediate multi start
 }
 
@@ -446,7 +446,6 @@ export function useComponentUpload(): UseComponentUploadReturn {
     };
     syncSet((prev) => [...prev, base]);
     attachController(controller.fileId, controller);
-    return controller.fileId;
   };
 
   const batchUploadNow: UseComponentUploadReturn["batchUploadNow"] = (
