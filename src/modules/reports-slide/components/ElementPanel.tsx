@@ -234,7 +234,7 @@ export function ElementsPanel() {
   }
 
   return (
-    <div className="h-full flex flex-row items-stretch flex-none">
+    <div className="h-full rounded-[1rem] bg-card flex flex-row items-stretch flex-none">
       {/* Expanded Panel content on the left (when open) */}
       {isExpanded && (
         <div className="h-full w-80 bg-card flex flex-col flex-none rounded-l-lg">
@@ -283,7 +283,7 @@ export function ElementsPanel() {
 
       {/* Options rail on the right - always visible */}
       <div className={cn(
-        "h-full w-16 bg-card flex flex-col flex-none border-l border-gray-200",
+        "h-full w-16 bg-card flex flex-col flex-none border-l border-gray-200 rounded-tl-[1rem]",
         isExpanded ? "rounded-r-lg" : "rounded-lg"
       )}>
         <Button
