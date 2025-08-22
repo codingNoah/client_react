@@ -495,7 +495,7 @@ function SlideElementPreview({ element, scale }: { element: SlideElement, scale:
       const lineHeight = textStyle.lineHeight || 1.2;
       const padding = 8; // matches EditableTextElement x/y
       // Mirror EditableTextElement's effective width constraint
-      const effectiveTextWidth = Math.max(120, Math.min((element.size.width - padding * 2), 360));
+      
       return (
         <div
           style={{
@@ -513,7 +513,7 @@ function SlideElementPreview({ element, scale }: { element: SlideElement, scale:
               position: 'absolute',
               left: `${padding}px`,
               top: `${padding}px`,
-              width: `${effectiveTextWidth}px`,
+              width: `${element.size.width}px`,
               height: `${Math.max(1, element.size.height - padding * 2)}px`,
               fontSize: `${fontSize}px`,
               lineHeight: lineHeight,
