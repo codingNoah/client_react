@@ -17,9 +17,9 @@ export function PropertyDetail({ title, description, icon, binding }: PropertyDe
         binding,
         placeholder: title + " : " + description,
         defaultStyle: {
-          fontSize: 18,
+          fontSize: 30,
           fontFamily: 'Inter',
-          fontWeight: '600',
+          fontWeight: 'bold',
           textAlign: 'left',
           lineHeight: 1.2,
         },

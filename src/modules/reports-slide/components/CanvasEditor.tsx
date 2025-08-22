@@ -476,7 +476,7 @@ export function CanvasEditor({
           content: payload.element.placeholder || `{{${payload.element.binding}}}`,
           templateBinding: payload.element.binding,
           style: {
-            fontSize: 18,
+            fontSize: 30,
             fontFamily: 'Inter',
             fontWeight: 'bold',
             fontStyle: 'normal',
