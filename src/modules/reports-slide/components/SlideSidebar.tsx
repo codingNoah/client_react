@@ -410,7 +410,7 @@ function SlidePreview({ slide }: { slide: Slide }) {
 
   const rawScale = containerSize.width / slide.size.width || 0
     
-  const baseScale = rawScale * 1.8;
+  const baseScale = rawScale
   
   return (
     <div

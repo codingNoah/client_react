@@ -66,76 +66,11 @@ export function CanvasEditor({
   // Tweak between 0.85 - 0.98 to control margins around the slide
   const DISPLAY_SHRINK = 0.90;
 
-  // Calculate slide dimensions based on container size
-  // Use 16:9 aspect ratio and center; when side panels eat space, we still
-  // maximize the slide within the current container, leaving equal margins
-  const getSlideDimensions = () => {
-    const containerWidth = containerSize.width;
-    const containerHeight = containerSize.height;
-    
-    // Calculate the available space; keep small padding for rulers/edges
-    const horizontalPadding = Math.max(16, Math.floor(containerWidth * 0.02));
-    const verticalPadding = Math.max(16, Math.floor(containerHeight * 0.02));
-    const availableWidth = Math.max(1, containerWidth - horizontalPadding * 2);
-    const availableHeight = Math.max(1, containerHeight - verticalPadding * 2);
-    
-    // For very small screens (like 1366x768), use a more aggressive approach
-    if (containerWidth < 1200 || containerHeight < 800) {
-      // On very small screens, keep extra breathing room
-      const verySmallWidth = Math.max(1, availableWidth * 0.95);
-      const verySmallHeight = Math.max(1, availableHeight * 0.95);
-      
-      const aspectRatio = 16 / 9;
-      let slideWidth, slideHeight;
-      
-      if (verySmallWidth / aspectRatio <= verySmallHeight) {
-        slideWidth = verySmallWidth;
-        slideHeight = verySmallWidth / aspectRatio;
-      } else {
-        slideHeight = verySmallHeight;
-        slideWidth = verySmallHeight * aspectRatio;
-      }
-      
-      return { width: slideWidth, height: slideHeight };
-    }
-    
-    // For smaller screens, use the available space directly
-    if (containerWidth < 1500 || containerHeight < 1000) {
-      const aspectRatio = 16 / 9;
-      
-      let slideWidth, slideHeight;
-      if (availableWidth / aspectRatio <= availableHeight) {
-        // Width is the limiting factor
-        slideWidth = availableWidth;
-        slideHeight = availableWidth / aspectRatio;
-      } else {
-        // Height is the limiting factor
-        slideHeight = availableHeight;
-        slideWidth = availableHeight * aspectRatio;
-      }
-      
-      return { width: slideWidth, height: slideHeight };
-    }
-    
-    // For larger screens, use standard 1920x1080 but ensure it fits
-    const maxSlideWidth = Math.min(1920, availableWidth);
-    const maxSlideHeight = Math.min(1080, availableHeight);
-    
-    const aspectRatio = 16 / 9;
-    let slideWidth, slideHeight;
-    
-    if (maxSlideWidth / aspectRatio <= maxSlideHeight) {
-      slideWidth = maxSlideWidth;
-      slideHeight = maxSlideWidth / aspectRatio;
-    } else {
-      slideHeight = maxSlideHeight;
-      slideWidth = maxSlideHeight * aspectRatio;
-    }
-    
-    return { width: slideWidth, height: slideHeight };
-  };
-  
-  const { width: slideWidth, height: slideHeight } = getSlideDimensions();
+  // IMPORTANT: keep a fixed logical slide size (authoring size).
+  // Do NOT change slideWidth/slideHeight when the container or panel changes.
+  // Only the view transform (baseScale + zoom and Group centering) should change.
+  const slideWidth = (slide?.size?.width ?? 1920);
+  const slideHeight = (slide?.size?.height ?? 1080);
   // Snap manager for drag/resize snapping
   const snapRect = useSnapManager(slide?.elements, { x: 0, y: 0, width: slideWidth, height: slideHeight }, 6, 20);
   const [activeGuides, setActiveGuides] = useState<{ x?: number; y?: number } | null>(null);
@@ -164,41 +99,31 @@ export function CanvasEditor({
     if (containerSize.width > 0 && containerSize.height > 0) {
       const stageWidth = containerSize.width;
       const stageHeight = containerSize.height;
-      
-      // For smaller screens where slide dimensions are already optimized
-      // the baseScale should be 1 since the slide is sized to fit the available space
-      const isVerySmallScreen = containerSize.width < 1200 || containerSize.height < 800;
-      const isSmallScreen = containerSize.width < 1500 || containerSize.height < 1000;
-      const calculatedBaseScale = (isVerySmallScreen || isSmallScreen) ? 1 : Math.min(
-        (stageWidth * 0.9) / slideWidth,
-        (stageHeight * 0.9) / slideHeight
-      );
+      const padding = 24; // consistent breathing room
+      const availW = Math.max(1, stageWidth - padding * 2);
+      const availH = Math.max(1, stageHeight - padding * 2);
+      const calculatedBaseScale = Math.min(availW / slideWidth, availH / slideHeight);
       const finalBaseScale = calculatedBaseScale * DISPLAY_SHRINK;
-      
-      const newStageSize = {
-        width: stageWidth,
-        height: stageHeight,
-      };
-      
+
+      const newStageSize = { width: stageWidth, height: stageHeight };
       setBaseScale(finalBaseScale);
       setStageSize(newStageSize);
       onStageSizeChange?.(newStageSize);
       onBaseScaleChange?.(finalBaseScale);
-      
-      // Calculate actual content position and size
+
       const actualContentWidth = slideWidth * finalBaseScale * zoom;
       const actualContentHeight = slideHeight * finalBaseScale * zoom;
-      const actualContentX = (containerSize.width - actualContentWidth) / 2;
-      const actualContentY = (containerSize.height - actualContentHeight) / 2;
-      
+      const actualContentX = (stageWidth - actualContentWidth) / 2;
+      const actualContentY = (stageHeight - actualContentHeight) / 2;
+
       onContentPositionChange?.({
         x: actualContentX,
         y: actualContentY,
         width: actualContentWidth,
-        height: actualContentHeight
+        height: actualContentHeight,
       });
     }
-  }, [containerSize, slideWidth, slideHeight, zoom, onStageSizeChange, onBaseScaleChange, onContentPositionChange]);
+  }, [containerSize.width, containerSize.height, slideWidth, slideHeight, zoom, onStageSizeChange, onBaseScaleChange, onContentPositionChange]);
 
   useEffect(() => {
     if (onContentPositionChange) {
