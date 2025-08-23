@@ -42,7 +42,7 @@ export interface PresentationContentEnvelope {
 export const presentationsApi = createApi({
 	reducerPath: 'presentationsApi',
 	baseQuery: fetchBaseQuery({
-		baseUrl: 'https://lud1zlo24m.execute-api.us-east-2.amazonaws.com',
+		baseUrl: 'https://tq7gptzbx7.execute-api.us-east-2.amazonaws.com',
 		prepareHeaders: (headers, { getState }) => {
 			const token = (getState() as RootState).auth.token?.idToken;
 			if (token) {

@@ -29,6 +29,7 @@ interface TextEditorProps {
   onSave: (content: string) => void;
   onCancel: () => void;
   onUpdate: (updates: any) => void;
+  onEditorElementChange?: (el: HTMLDivElement | null) => void;
 }
 
 export function TextEditor({
@@ -42,6 +43,7 @@ export function TextEditor({
   onSave,
   onCancel,
   onUpdate,
+  onEditorElementChange,
 }: TextEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null);
   const hasAutoFocusedRef = useRef(false);
@@ -57,6 +59,14 @@ export function TextEditor({
       fn();
     });
   };
+
+  // Normalize view scale and font weight to match Konva rendering
+  const viewScale = baseScale * zoom;
+  const normalizedWeight = (() => {
+    const w = element.style.fontWeight || 'normal';
+    const n = parseInt(w as any, 10);
+    return w === 'bold' || (!Number.isNaN(n) && n >= 600) ? 'bold' : 'normal';
+  })();
 
   const focusCaretAtEndOnce = () => {
     if (hasAutoFocusedRef.current) return;
@@ -84,10 +94,12 @@ export function TextEditor({
       const groupX = (containerSize.width - slideWidth * baseScale * zoom) / 2;
       const groupY = (containerSize.height - slideHeight * baseScale * zoom) / 2;
       const scale = baseScale * zoom;
-      const screenX = stageRect.left + groupX + (element.position.x * scale);
-      const screenY = stageRect.top + groupY + (element.position.y * scale);
-      const width = element.size.width * scale;
-      const minHeight = element.size.height * scale;
+      const innerPadding = 8; // Konva text offset (x/y = 8) and width reduced by 16
+      const pad = innerPadding * scale;
+      const screenX = stageRect.left + groupX + (element.position.x * scale) + pad;
+      const screenY = stageRect.top + groupY + (element.position.y * scale) + pad;
+      const width = Math.max(1, (element.size.width - innerPadding * 2) * scale);
+      const minHeight = Math.max(1, (element.size.height - innerPadding * 2) * scale);
 
       const el = editorRef.current;
       el.style.left = `${screenX}px`;
@@ -126,7 +138,9 @@ export function TextEditor({
 
   const syncSizeBackToCanvas = (nextScrollHeight: number) => {
     const scale = baseScale * zoom;
-    const canvasHeight = Math.max(50, Math.ceil(nextScrollHeight / scale));
+    const innerPadding = 8;
+    const contentCanvasHeight = Math.ceil(nextScrollHeight / scale);
+    const canvasHeight = Math.max(50, contentCanvasHeight + innerPadding * 2);
     if (Math.abs(canvasHeight - element.size.height) > 1) {
       onUpdate({ size: { width: element.size.width, height: canvasHeight } });
     }
@@ -139,6 +153,11 @@ export function TextEditor({
       if (!el) return;
       const newText = el.innerText;
       onUpdate({ content: newText });
+      if (!newText || newText.trim().length === 0) {
+        el.setAttribute('data-placeholder', 'Click to edit');
+      } else {
+        el.removeAttribute('data-placeholder');
+      }
       el.style.height = 'auto';
       const nextHeight = el.scrollHeight;
       el.style.height = `${nextHeight}px`;
@@ -193,6 +212,10 @@ export function TextEditor({
   useEffect(() => {
     return () => {
       if (pendingFrame.current != null) cancelAnimationFrame(pendingFrame.current);
+      // Clear overlay ref on unmount so outside-click logic doesn't think it's still present
+      try {
+        if (onEditorElementChange) onEditorElementChange(null);
+      } catch (_) {}
     };
   }, []);
 
@@ -201,11 +224,12 @@ export function TextEditor({
     const el = editorRef.current;
     if (!el) return;
     const handleMouseDown = (e: MouseEvent) => {
+      // Capture phase to ensure stage/outside listeners don't run first
       e.stopPropagation();
     };
-    el.addEventListener('mousedown', handleMouseDown);
+    el.addEventListener('mousedown', handleMouseDown, true);
     return () => {
-      el.removeEventListener('mousedown', handleMouseDown);
+      el.removeEventListener('mousedown', handleMouseDown, true);
     };
   }, [editorRef.current]);
 
@@ -215,8 +239,14 @@ export function TextEditor({
         if (!node) return;
         if (editorRef.current === node) return;
         editorRef.current = node;
+        if (onEditorElementChange) onEditorElementChange(node);
         // Set initial content once per mount
         editorRef.current.textContent = initialText;
+        if (!initialText || initialText.trim().length === 0) {
+          editorRef.current.setAttribute('data-placeholder', 'Click to edit');
+        } else {
+          editorRef.current.removeAttribute('data-placeholder');
+        }
         positionEditor();
       }}
       contentEditable
@@ -231,8 +261,8 @@ export function TextEditor({
       )}
       style={{
         fontFamily: element.style.fontFamily || 'Arial, sans-serif',
-        fontSize: `${element.style.fontSize || 14}px`,
-        fontWeight: element.style.fontWeight || 'normal',
+        fontSize: `${(element.style.fontSize || 14) * viewScale}px`,
+        fontWeight: normalizedWeight,
         color: element.style.color || '#000000',
         textAlign: (element.style.textAlign as 'left' | 'center' | 'right' | 'justify') || 'left',
         lineHeight: element.style.lineHeight || 1.2,
@@ -249,7 +279,7 @@ export function TextEditor({
         boxShadow: 'none',
         border: 'none',
         outline: 'none',
-        padding: '8px',
+        padding: '0px',
         boxSizing: 'content-box',
         background: 'transparent',
       }}
@@ -257,6 +287,8 @@ export function TextEditor({
       spellCheck={false}
       aria-multiline={true}
       role="textbox"
+      // Simple placeholder styling via attribute
+      // You can style via global CSS: [data-placeholder]:empty:before { content: attr(data-placeholder); color: #9ca3af; }
     />
   );
 

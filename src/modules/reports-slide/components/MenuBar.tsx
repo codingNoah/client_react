@@ -7,7 +7,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import { useTheme } from '@/components/theme-provider';
+
 import { Image, Square, Triangle, Minus, Type } from 'lucide-react';
 
 interface MenuBarProps {
@@ -17,14 +17,13 @@ interface MenuBarProps {
 }
 
 export function MenuBar({ onInsertText, onInsertImage, onInsertShape }: MenuBarProps) {
-  const { theme } = useTheme();
+
 
   const menuItems = ['File', 'Edit', 'View', 'Insert', 'Format', 'Slide', 'Arrange', 'Tools', 'Extensions', 'Help'];
 
   return (
     <div className={cn(
-      "flex h-8 items-center border-b bg-background px-4 text-sm",
-      theme === 'dark' ? 'border-border' : 'border-gray-200'
+      "flex h-6 items-center bg-card text-sm"
     )}>
       {menuItems.map((item) => {
         if (item !== 'Insert') {

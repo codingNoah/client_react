@@ -1,13 +1,14 @@
 import { useCallback, useState, useRef, useEffect } from 'react';
 import { useTheme } from '@/components/theme-provider';
 import { cn } from '@/lib/utils';
-import { SlideSidebar, EditorToolbar, CanvasEditor, RightToolbar, MenuBar, AppHeader, Rulers } from './components';
+import { SlideSidebar, EditorToolbar, CanvasEditor, MenuBar, AppHeader, Rulers, ElementsPanel} from './components';
 import { useReportsStore } from './hooks/useReportsStore';
 import { useSidebar } from '@/context/SidebarContext';
 import { useGetPresentationContentUrlQuery } from '@/redux/api/presentations/presentationsApi';
 import { useSearchParams } from 'react-router';
 import { useAppDispatch } from '@/redux/hook';
 import { loadFromServer } from '@/redux/api/reports/reportsSlice';
+
 //
 
 export default function ReportSlide() {
@@ -99,9 +100,14 @@ export default function ReportSlide() {
     // Delayed update to ensure DOM has fully updated after sidebar state change
     const timer = setTimeout(updateContainerSize, 150);
     
+    // Observe container size changes (e.g., when right ElementsPanel toggles)
+    const ro = new ResizeObserver(() => updateContainerSize());
+    if (containerRef.current) ro.observe(containerRef.current);
+
     window.addEventListener('resize', updateContainerSize);
     return () => {
       clearTimeout(timer);
+      ro.disconnect();
       window.removeEventListener('resize', updateContainerSize);
     };
   }, [isCollapsed]); 
@@ -109,151 +115,155 @@ export default function ReportSlide() {
   console.log("titledata",title)
 
   return (
-    <div className={cn(
-      "flex h-full w-full flex-col bg-background",
-      theme === 'dark' ? 'dark' : 'light'
-    )}>
-      <AppHeader 
-      setTitle={setTitle}
-      title={title}/>
-      
-      <MenuBar
-        onInsertText={() => setIsTextInsertionMode(true)}
-        onInsertImage={() => {
-          const clickInput = () => {
-            const input = document.createElement('input');
-            input.type = 'file';
-            input.accept = 'image/*';
-            input.style.display = 'none';
-            input.onchange = (e) => {
-              const file = (e.target as HTMLInputElement).files?.[0];
-              if (file) {
-                const reader = new FileReader();
-                reader.onload = (event) => {
-                  const imageSrc = event.target?.result as string;
-                  const el = {
-                    id: `element-${Date.now()}`,
-                    type: 'image',
-                    position: { x: stageSize.width * 0.2, y: stageSize.height * 0.2 },
-                    size: { width: 300, height: 200 },
-                    rotation: 0,
-                    zIndex: 1,
-                    locked: false,
-                    visible: true,
-                    src: imageSrc,
-                    alt: file.name,
-                    style: { opacity: 1, brightness: 1, contrast: 1, saturation: 1, blur: 0 },
-                  } as any;
-                  addElement(el);
-                };
-                reader.readAsDataURL(file);
-              }
-              document.body.removeChild(input);
+    <div className="flex flex-row gap-2 overflow-hidden h-full rounded-lg">
+      <div className={cn(
+        "flex h-full flex-1 min-w-0 p-4 flex-col bg-card rounded-lg",
+        theme === 'dark' ? 'dark' : 'light'
+      )}>
+        <AppHeader 
+        setTitle={setTitle}
+        title={title}/>
+        
+        <MenuBar
+          onInsertText={() => setIsTextInsertionMode(true)}
+          onInsertImage={() => {
+            const clickInput = () => {
+              const input = document.createElement('input');
+              input.type = 'file';
+              input.accept = 'image/*';
+              input.style.display = 'none';
+              input.onchange = (e) => {
+                const file = (e.target as HTMLInputElement).files?.[0];
+                if (file) {
+                  const reader = new FileReader();
+                  reader.onload = (event) => {
+                    const imageSrc = event.target?.result as string;
+                    const el = {
+                      id: `element-${Date.now()}`,
+                      type: 'image',
+                      position: { x: stageSize.width * 0.2, y: stageSize.height * 0.2 },
+                      size: { width: 300, height: 200 },
+                      rotation: 0,
+                      zIndex: 1,
+                      locked: false,
+                      visible: true,
+                      src: imageSrc,
+                      alt: file.name,
+                      style: { opacity: 1, brightness: 1, contrast: 1, saturation: 1, blur: 0 },
+                    } as any;
+                    addElement(el);
+                  };
+                  reader.readAsDataURL(file);
+                }
+                document.body.removeChild(input);
+              };
+              document.body.appendChild(input);
+              input.click();
             };
-            document.body.appendChild(input);
-            input.click();
-          };
-          clickInput();
-        }}
-        onInsertShape={(shape) => {
-          if (shape === 'line') {
-            addElement({
+            clickInput();
+          }}
+          onInsertShape={(shape) => {
+            if (shape === 'line') {
+              addElement({
+                id: `element-${Date.now()}`,
+                type: 'line',
+                position: { x: stageSize.width * 0.25, y: stageSize.height * 0.5 },
+                size: { width: 200, height: 4 },
+                rotation: 0,
+                zIndex: 1,
+                locked: false,
+                visible: true,
+                points: [0, 0, 200, 0],
+                style: { fill: 'transparent', stroke: '#111827', strokeWidth: 4 },
+              } as any);
+              return;
+            }
+            const base = {
               id: `element-${Date.now()}`,
-              type: 'line',
-              position: { x: stageSize.width * 0.25, y: stageSize.height * 0.5 },
-              size: { width: 200, height: 4 },
+              type: 'shape',
+              position: { x: stageSize.width * 0.3, y: stageSize.height * 0.3 },
+              size: { width: 200, height: 120 },
               rotation: 0,
               zIndex: 1,
               locked: false,
               visible: true,
-              points: [0, 0, 200, 0],
-              style: { fill: 'transparent', stroke: '#111827', strokeWidth: 4 },
-            } as any);
-            return;
-          }
-          const base = {
-            id: `element-${Date.now()}`,
-            type: 'shape',
-            position: { x: stageSize.width * 0.3, y: stageSize.height * 0.3 },
-            size: { width: 200, height: 120 },
-            rotation: 0,
-            zIndex: 1,
-            locked: false,
-            visible: true,
-            shapeType: shape,
-            style: { fill: '#3b82f6', stroke: '#1e40af', strokeWidth: 2, opacity: 1 },
-          } as any;
-          addElement(base);
-        }}
-      />
-      
-      <EditorToolbar
-        selectedElementIds={selectedElementIds}
-        selectedElements={selectedElements}
-        zoom={settings.zoom}
-        onZoomChange={handleZoomChange}
-        onAddElement={addElement}
-        onElementUpdate={updateElement}
-        currentSlideIndex={currentSlideIndex}
-        onTextInsertionModeChange={setIsTextInsertionMode}
-        isTextInsertionMode={isTextInsertionMode}
-        slideWidth={stageSize.width}
-        slideHeight={stageSize.height}
-        onAddSlide={addSlide}
-        selectedSlide={selectedSlide}
-        onUpdateSlide={(id, updates) => updateSlide(id, updates)}
-      />
-
-      <div className="flex flex-1 overflow-hidden">
-        <SlideSidebar
-          slides={slides}
-          selectedSlideIndex={currentSlideIndex}
-          onSlideSelect={handleSlideSelect}
-          onAddSlide={addSlide}
-          onDeleteSlide={deleteSlide}
-          slideName={title}
+              shapeType: shape,
+              style: { fill: '#3b82f6', stroke: '#1e40af', strokeWidth: 2, opacity: 1 },
+            } as any;
+            addElement(base);
+          }}
         />
-
-        <div className="relative flex flex-1 overflow-hidden">
-          {/* Rulers positioned around the CanvasEditor border */}
-          <div className="absolute inset-0 pointer-events-none z-10">
-            <Rulers
-              width={containerSize.width}
-              height={containerSize.height}
-              zoom={settings.zoom}
-              mousePosition={mousePosition}
-              stageSize={stageSize}
-              contentPosition={contentPosition}
-            />
-          </div>
-          
-          <div ref={containerRef} className="flex flex-1 overflow-hidden">
-            <CanvasEditor
-              slide={selectedSlide}
-              selectedElementIds={selectedElementIds}
-              onElementSelect={handleElementSelect}
-              onElementUpdate={updateElement}
-              onElementDelete={deleteElement}
-              zoom={settings.zoom}
-              containerSize={containerSize}
-              isTextInsertionMode={isTextInsertionMode}
-              onTextInsertionModeChange={setIsTextInsertionMode}
-              onAddElement={addElement}
-              onMouseMove={setMousePosition}
-              onStageSizeChange={setStageSize}
-              onBaseScaleChange={setBaseScale}
-              onContentPositionChange={setContentPosition}
-            />
-          </div>
-        </div>
-
-        <RightToolbar
+        
+        <EditorToolbar
           selectedElementIds={selectedElementIds}
-          selectedSlide={selectedSlide}
+          selectedElements={selectedElements}
+          zoom={settings.zoom}
+          onZoomChange={handleZoomChange}
+          onAddElement={addElement}
           onElementUpdate={updateElement}
-          onElementDelete={deleteElement}
+          currentSlideIndex={currentSlideIndex}
+          onTextInsertionModeChange={setIsTextInsertionMode}
+          isTextInsertionMode={isTextInsertionMode}
+          slideWidth={stageSize.width}
+          slideHeight={stageSize.height}
+          onAddSlide={addSlide}
+          selectedSlide={selectedSlide}
+          onUpdateSlide={(id, updates) => updateSlide(id, updates)}
         />
+
+        <div className="flex flex-1 overflow-hidden">
+          <SlideSidebar
+            slides={slides}
+            selectedSlideIndex={currentSlideIndex}
+            onSlideSelect={handleSlideSelect}
+            onAddSlide={addSlide}
+            onDeleteSlide={deleteSlide}
+            slideName={title}
+          />
+
+          <div className="relative flex flex-1 overflow-hidden min-w-0">
+            {/* Rulers positioned around the CanvasEditor border */}
+            <div className="absolute inset-0 pointer-events-none z-10">
+              <Rulers
+                width={containerSize.width}
+                height={containerSize.height}
+                zoom={settings.zoom}
+                mousePosition={mousePosition}
+                stageSize={stageSize}
+                contentPosition={contentPosition}
+              />
+            </div>
+            
+            <div ref={containerRef} className="flex flex-1 overflow-hidden min-w-0">
+              <CanvasEditor
+                slide={selectedSlide}
+                selectedElementIds={selectedElementIds}
+                onElementSelect={handleElementSelect}
+                onElementUpdate={updateElement}
+                onElementDelete={deleteElement}
+                zoom={settings.zoom}
+                containerSize={containerSize}
+                isTextInsertionMode={isTextInsertionMode}
+                onTextInsertionModeChange={setIsTextInsertionMode}
+                onAddElement={addElement}
+                onMouseMove={setMousePosition}
+                onStageSizeChange={setStageSize}
+                onBaseScaleChange={setBaseScale}
+                onContentPositionChange={setContentPosition}
+              />
+            </div>
+          </div>
+
+          {/* <RightToolbar
+            selectedElementIds={selectedElementIds}
+            selectedSlide={selectedSlide}
+            onElementUpdate={updateElement}
+            onElementDelete={deleteElement}
+          /> */}
+        </div>
       </div>
-    </div>
+
+      <ElementsPanel />
+  </div>
   );
 }

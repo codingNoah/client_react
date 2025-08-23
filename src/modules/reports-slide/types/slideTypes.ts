@@ -49,6 +49,8 @@ export interface BaseElement {
     zIndex: number;
     locked: boolean;
     visible: boolean;
+    // If present, indicates this text is bound to a template path
+    templateBinding?: string;
 }
 
 export interface TextElement extends BaseElement {

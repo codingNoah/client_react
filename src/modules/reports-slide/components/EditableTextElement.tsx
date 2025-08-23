@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState, useCallback } from 'react';
+import React, { useRef, useEffect, useState, useCallback, useLayoutEffect } from 'react';
 import { Group, Rect, Text, Transformer, Label, Tag } from 'react-konva';
  
 
@@ -29,6 +29,9 @@ interface EditableTextElementProps {
   slideHeight: number;
   onLiveBoundsChange?: (rect: { x: number; y: number; width: number; height: number }) => void;
   onSnapRect?: (id: string, rect: { x: number; y: number; width: number; height: number }, opts?: { resizing?: boolean }) => { x: number; y: number; width: number; height: number } | undefined;
+  onDragStartCapture?: (id: string, x: number, y: number) => void;
+  onDragMoveCapture?: (id: string, x: number, y: number) => void;
+  onDragEndCapture?: () => void;
 }
 
 export function EditableTextElement({
@@ -49,6 +52,9 @@ export function EditableTextElement({
   slideHeight: _slideHeight,
   onLiveBoundsChange,
   onSnapRect,
+  onDragStartCapture,
+  onDragMoveCapture,
+  onDragEndCapture,
 }: EditableTextElementProps) {
   const groupRef = useRef<any>(null);
   const transformerRef = useRef<any>(null);
@@ -99,13 +105,24 @@ export function EditableTextElement({
 
   // Reduce noisy logging
     
-  // Attach transformer to the group when selected
-  useEffect(() => {
-    if (isSelected && transformerRef.current && groupRef.current) {
-      console.log('Attaching transformer to group for element:', id);
-          transformerRef.current.nodes([groupRef.current]);
-      transformerRef.current.getLayer().batchDraw();
-    }
+  // Attach transformer to the group when selected (robust to immediate clicks after edit)
+  useLayoutEffect(() => {
+    if (!isSelected || !transformerRef.current || !groupRef.current) return;
+    const t = transformerRef.current;
+    const node = groupRef.current;
+    const attach = () => {
+      try {
+        t.nodes([node]);
+        t.getLayer()?.batchDraw();
+      } catch (_) {}
+    };
+    attach();
+    const raf = requestAnimationFrame(attach);
+    const to = setTimeout(attach, 0);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(to);
+    };
   }, [isSelected, id]);
 
   // Update Group rotation when element rotation changes
@@ -267,7 +284,10 @@ export function EditableTextElement({
     setTimeout(() => {
       isDraggingRef.current = false;
     }, 100);
-  }, [onUpdate]);
+    if (onDragEndCapture) {
+      onDragEndCapture();
+    }
+  }, [onUpdate, onDragEndCapture]);
 
   const handleClick = useCallback((e: any) => {
     // If a drag just happened, ignore the click
@@ -298,7 +318,11 @@ export function EditableTextElement({
 
   const handleDragStart = useCallback(() => {
     isDraggingRef.current = true;
-  }, []);
+    if (groupRef.current && onDragStartCapture) {
+      const node = groupRef.current;
+      onDragStartCapture(id, node.x(), node.y());
+    }
+  }, [onDragStartCapture, id]);
 
   const handleDragMove = useCallback(() => {
     if (!groupRef.current) return;
@@ -314,17 +338,19 @@ export function EditableTextElement({
         const rect = node.getClientRect({ relativeTo: parent });
         onLiveBoundsChange({ x: rect.x, y: rect.y, width: rect.width, height: rect.height });
       }
+      if (onDragMoveCapture) {
+        onDragMoveCapture(id, node.x(), node.y());
+      }
     } catch (_) {}
-  }, [onSnapRect, id, size.width, size.height, onLiveBoundsChange]);
+  }, [onSnapRect, id, size.width, size.height, onLiveBoundsChange, onDragMoveCapture]);
 
   const handleTransformStart = useCallback(() => {
     // Capture baseline font size at the start of the transform gesture
     transformStartFontSizeRef.current = style.fontSize || 14;
   }, [style.fontSize]);
 
-  const hasContent = Boolean(content && content.trim().length > 0);
-  const shouldShowPlaceholder = !hasContent && !isEditing;
-  // Ensure width matches overlay and canvas box model (8px padding on each side)
+  // Placeholder handling for empty text (visible only when not editing)
+  const hasContent = Boolean((content || '').trim().length > 0);
   const effectiveTextWidth = Math.max(1, size.width - 16);
 
 
@@ -337,12 +363,11 @@ export function EditableTextElement({
       fontStyle += 'italic ';
     }
     
-    // Add weight if needed
-    if (style.fontWeight === 'bold') {
-      fontStyle += 'bold';
-    } else {
-      fontStyle += 'normal';
-    }
+    // Add weight if needed (normalize numeric weights >= 600 to bold)
+    const weightRaw = style.fontWeight;
+    const weightNum = parseInt(weightRaw as any, 10);
+    const isBold = weightRaw === 'bold' || (!Number.isNaN(weightNum) && weightNum >= 600);
+    fontStyle += isBold ? 'bold' : 'normal';
     
     // Return trimmed result
     return fontStyle.trim();
@@ -418,7 +443,7 @@ export function EditableTextElement({
           perfectDrawEnabled={true}
         />
         
-        {/* Text content - completely hidden when editing */}
+        {/* Text content - hidden when editing; show placeholder when empty */}
         <Text
           key={`${id}-${content}-${style.fontWeight}-${style.fontStyle}-${style.textDecoration}-${isEditing}-${forceRender}`}
           ref={textRef}
@@ -426,12 +451,12 @@ export function EditableTextElement({
           y={8}
           width={effectiveTextWidth}
           height={size.height - 16}
-          text={shouldShowPlaceholder ? 'Click to edit' : (content || '')}
+          text={isEditing ? '' : (hasContent ? (content || '') : 'Click to edit')}
           fontSize={style.fontSize || 14}
           fontFamily={style.fontFamily || 'Arial, sans-serif'}
           fontStyle={getKonvaFontStyle()}
           textDecoration={style.textDecoration || 'none'}
-          fill={shouldShowPlaceholder ? '#9ca3af' : (style.color || '#000000')}
+          fill={hasContent ? (style.color || '#000000') : '#9ca3af'}
           align={style.textAlign || 'left'}
           lineHeight={style.lineHeight || 1.2}
           wrap="word"

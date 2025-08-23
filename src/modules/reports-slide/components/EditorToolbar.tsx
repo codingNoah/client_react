@@ -29,40 +29,22 @@ import {
   Circle,
   Triangle,
   Minus,
-  BarChart3,
-  Table,
   ZoomIn,
   ZoomOut,
   RotateCcw,
   RotateCw,
-  Copy,
-  Scissors,
-  Clipboard,
-  Trash2,
-  Eye,
-  Download,
-  Share2,
   Settings,
   Palette,
   Layers,
-  Lock,
-  Unlock,
-  EyeOff,
   Move,
   Crop,
   Filter,
   Sparkles,
   Printer,
   PaintRoller,
-  MessageSquare,
-  Link,
   List,
   ListOrdered,
-  IndentIncrease,
-  IndentDecrease,
   Strikethrough,
-  Subscript,
-  Superscript,
   Highlighter,
   Search,
   Plus,
@@ -415,7 +397,7 @@ export function EditorToolbar({
 
   return (
     <div className={cn(
-      "flex h-12 items-center justify-start border-b bg-background px-4 gap-4",
+      "flex h-12 items-center justify-start border-b bg-card gap-4",
       theme === 'dark' ? 'border-border' : 'border-gray-200'
     )}>
       {/* Basic Tools Section - Always Visible */}
@@ -432,6 +414,8 @@ export function EditorToolbar({
           variant="ghost"
           size="sm"
           className="h-8 w-8 p-0"
+          onClick={handleAddSlide} 
+          title="Add New Slide"
         >
           <Plus className="h-4 w-4" />
         </Button>
@@ -570,6 +554,56 @@ export function EditorToolbar({
           New Slide
         </Button>
       </div> */}
+
+      {/* Insert Elements Section - Only Visible When No Text/Image is Selected */}
+      {!isTextSelected && !isImageSelected && (
+        <div className="flex items-center gap-1">
+          <Button
+            variant={isTextInsertionMode ? "default" : "ghost"}
+            size="sm"
+            onClick={() => {
+              onTextInsertionModeChange(!isTextInsertionMode);
+            }}
+            className="h-8 px-3"
+          >
+            <Type className="mr-2 h-4 w-4" />
+            Text
+          </Button>
+
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => handleAddImage()}
+            className="h-8 px-3"
+          >
+            <Image className="mr-2 h-4 w-4" />
+            Image
+          </Button>
+
+          {/* Shapes */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm" className="h-8 px-3">
+                <Square className="mr-2 h-4 w-4" /> Shapes
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuItem onClick={() => handleAddShape('rectangle')} className="cursor-pointer">
+                <Square className="mr-2 h-4 w-4" /> Rectangle
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleAddShape('circle')} className="cursor-pointer">
+                <Circle className="mr-2 h-4 w-4" /> Circle
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleAddShape('triangle')} className="cursor-pointer">
+                <Triangle className="mr-2 h-4 w-4" /> Triangle
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleAddShape('line')} className="cursor-pointer">
+                <Minus className="mr-2 h-4 w-4" /> Line
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      )}
 
       {/* Slide Background Section - Always Visible */}
       <div className="flex items-center gap-2">

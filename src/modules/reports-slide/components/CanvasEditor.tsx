@@ -1,5 +1,5 @@
 import { useRef, useCallback, useEffect, useState } from 'react';
-import { Stage, Layer, Rect, Group, Line } from 'react-konva';
+import { Stage, Layer, Rect, Group, Line, Image as KonvaImage } from 'react-konva';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/components/theme-provider';
 // import { Grid } from './Grid';
@@ -12,6 +12,9 @@ import { TextEditor } from './TextEditor';
 import type { Slide, SlideElement as SlideElementType } from '../types/slideTypes';
 import { v4 as uuidv4 } from 'uuid';
 import { useReportsStore } from '../hooks/useReportsStore';
+import { getDragData } from './dnd/payload';
+import { contrastColor } from '../utils/lib/utils';
+import ReiReportLockLogo from "@/assets/icons/rei_report_logo_lock.svg"
 
 
 interface CanvasEditorProps {
@@ -53,80 +56,27 @@ export function CanvasEditor({
   const containerRef = useRef<HTMLDivElement>(null);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const [baseScale, setBaseScale] = useState(1);
+  // Locked watermark image
+  const [logoImage, setLogoImage] = useState<HTMLImageElement | null>(null);
 
   const [editingElementId, setEditingElementId] = useState<string | null>(null);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
   // Track a newly inserted text element that should be auto-removed if left empty
   const [pendingNewTextId, setPendingNewTextId] = useState<string | null>(null);
   const [marqueeStart, setMarqueeStart] = useState<{ x: number; y: number } | null>(null);
   const [marqueeRect, setMarqueeRect] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
+  // Avoid clearing selection due to the click that follows a marquee selection
+  const suppressNextStageClickRef = useRef<boolean>(false);
 
-  // Calculate slide dimensions based on container size
-  // Use 16:9 aspect ratio but scale appropriately for smaller screens
-  const getSlideDimensions = () => {
-    const containerWidth = containerSize.width;
-    const containerHeight = containerSize.height;
-    
-    // Calculate the available space (90% of container)
-    const availableWidth = containerWidth * 0.9;
-    const availableHeight = containerHeight * 0.9;
-    
-    // For very small screens (like 1366x768), use a more aggressive approach
-    if (containerWidth < 1200 || containerHeight < 800) {
-      // Use 95% of available space for very small screens
-      const verySmallWidth = availableWidth * 0.95;
-      const verySmallHeight = availableHeight * 0.95;
-      
-      const aspectRatio = 16 / 9;
-      let slideWidth, slideHeight;
-      
-      if (verySmallWidth / aspectRatio <= verySmallHeight) {
-        slideWidth = verySmallWidth;
-        slideHeight = verySmallWidth / aspectRatio;
-      } else {
-        slideHeight = verySmallHeight;
-        slideWidth = verySmallHeight * aspectRatio;
-      }
-      
-      return { width: slideWidth, height: slideHeight };
-    }
-    
-    // For smaller screens, use the available space directly
-    if (containerWidth < 1500 || containerHeight < 1000) {
-      const aspectRatio = 16 / 9;
-      
-      let slideWidth, slideHeight;
-      if (availableWidth / aspectRatio <= availableHeight) {
-        // Width is the limiting factor
-        slideWidth = availableWidth;
-        slideHeight = availableWidth / aspectRatio;
-      } else {
-        // Height is the limiting factor
-        slideHeight = availableHeight;
-        slideWidth = availableHeight * aspectRatio;
-      }
-      
-      return { width: slideWidth, height: slideHeight };
-    }
-    
-    // For larger screens, use standard 1920x1080 but ensure it fits
-    const maxSlideWidth = Math.min(1920, availableWidth);
-    const maxSlideHeight = Math.min(1080, availableHeight);
-    
-    const aspectRatio = 16 / 9;
-    let slideWidth, slideHeight;
-    
-    if (maxSlideWidth / aspectRatio <= maxSlideHeight) {
-      slideWidth = maxSlideWidth;
-      slideHeight = maxSlideWidth / aspectRatio;
-    } else {
-      slideHeight = maxSlideHeight;
-      slideWidth = maxSlideHeight * aspectRatio;
-    }
-    
-    return { width: slideWidth, height: slideHeight };
-  };
-  
-  const { width: slideWidth, height: slideHeight } = getSlideDimensions();
+  // Global shrink factor to reduce the displayed group size slightly
+  // Tweak between 0.85 - 0.98 to control margins around the slide
+  const DISPLAY_SHRINK = 0.90;
+
+  // IMPORTANT: keep a fixed logical slide size (authoring size).
+  // Do NOT change slideWidth/slideHeight when the container or panel changes.
+  // Only the view transform (baseScale + zoom and Group centering) should change.
+  const slideWidth = (slide?.size?.width ?? 1920);
+  const slideHeight = (slide?.size?.height ?? 1080);
   // Snap manager for drag/resize snapping
   const snapRect = useSnapManager(slide?.elements, { x: 0, y: 0, width: slideWidth, height: slideHeight }, 6, 20);
   const [activeGuides, setActiveGuides] = useState<{ x?: number; y?: number } | null>(null);
@@ -152,43 +102,41 @@ export function CanvasEditor({
   });
 
   useEffect(() => {
+    // Preload locked logo image once
+    if (!logoImage) {
+      const img = new window.Image();
+      img.src = ReiReportLockLogo as unknown as string;
+      img.onload = () => setLogoImage(img);
+    }
+
     if (containerSize.width > 0 && containerSize.height > 0) {
       const stageWidth = containerSize.width;
       const stageHeight = containerSize.height;
-      
-      // For smaller screens where slide dimensions are already optimized
-      // the baseScale should be 1 since the slide is sized to fit the available space
-      const isVerySmallScreen = containerSize.width < 1200 || containerSize.height < 800;
-      const isSmallScreen = containerSize.width < 1500 || containerSize.height < 1000;
-      const calculatedBaseScale = (isVerySmallScreen || isSmallScreen) ? 1 : Math.min(
-        (stageWidth * 0.9) / slideWidth,
-        (stageHeight * 0.9) / slideHeight
-      );
-      
-      const newStageSize = {
-        width: stageWidth,
-        height: stageHeight,
-      };
-      
-      setBaseScale(calculatedBaseScale);
+      const padding = 24; // consistent breathing room
+      const availW = Math.max(1, stageWidth - padding * 2);
+      const availH = Math.max(1, stageHeight - padding * 2);
+      const calculatedBaseScale = Math.min(availW / slideWidth, availH / slideHeight);
+      const finalBaseScale = calculatedBaseScale * DISPLAY_SHRINK;
+
+      const newStageSize = { width: stageWidth, height: stageHeight };
+      setBaseScale(finalBaseScale);
       setStageSize(newStageSize);
       onStageSizeChange?.(newStageSize);
-      onBaseScaleChange?.(calculatedBaseScale);
-      
-      // Calculate actual content position and size
-      const actualContentWidth = slideWidth * calculatedBaseScale * zoom;
-      const actualContentHeight = slideHeight * calculatedBaseScale * zoom;
-      const actualContentX = (containerSize.width - actualContentWidth) / 2;
-      const actualContentY = (containerSize.height - actualContentHeight) / 2;
-      
+      onBaseScaleChange?.(finalBaseScale);
+
+      const actualContentWidth = slideWidth * finalBaseScale * zoom;
+      const actualContentHeight = slideHeight * finalBaseScale * zoom;
+      const actualContentX = (stageWidth - actualContentWidth) / 2;
+      const actualContentY = (stageHeight - actualContentHeight) / 2;
+
       onContentPositionChange?.({
         x: actualContentX,
         y: actualContentY,
         width: actualContentWidth,
-        height: actualContentHeight
+        height: actualContentHeight,
       });
     }
-  }, [containerSize, slideWidth, slideHeight, zoom, onStageSizeChange, onBaseScaleChange, onContentPositionChange]);
+  }, [containerSize.width, containerSize.height, slideWidth, slideHeight, zoom, onStageSizeChange, onBaseScaleChange, onContentPositionChange]);
 
   useEffect(() => {
     if (onContentPositionChange) {
@@ -235,13 +183,13 @@ export function CanvasEditor({
       
       // Calculate compact initial text width sized for the placeholder "Click to edit"
       const placeholder = 'Click to edit';
-      const baseFontSize = 16; // same as initial style below
+      const baseFontSize = 36; // same as initial style below
       const estimatedCharWidth = baseFontSize * 0.6; // rough average glyph width
       const estimatedPlaceholderWidth = placeholder.length * estimatedCharWidth + 32; // + padding
       // Clamp to a compact range and cap relative to slide size
       const textWidth = Math.max(180, Math.min(estimatedPlaceholderWidth, Math.min(360, slideWidth * 0.25)));
       
-      // Create a new text element with placeholder text at the clicked position
+      // Create a new text element with empty content (no placeholder left behind)
       const newTextElement: SlideElementType = {
         id: uuidv4(),
         type: 'text',
@@ -251,9 +199,9 @@ export function CanvasEditor({
         zIndex: (slide?.elements.length || 0) + 1, // Use proper z-index
         locked: false,
         visible: true,
-        content: '', // Start with empty content, not placeholder text
+        content: '',
         style: {
-          fontSize: 16,
+          fontSize: 36,
           fontFamily: 'Arial',
           fontWeight: 'normal',
           fontStyle: 'normal',
@@ -266,12 +214,17 @@ export function CanvasEditor({
       
       console.log('✨ CanvasEditor: Created text element:', newTextElement);
       
-      // Add the element and select it, but do not auto-enter edit mode
+      // Add the element and select it; remove if left empty when clicking away
       onAddElement(newTextElement);
       onTextInsertionModeChange(false);
       onElementSelect(newTextElement.id);
       setPendingNewTextId(newTextElement.id);
     } else {
+      // Suppress the click right after a marquee selection (but not while inserting text)
+      if (suppressNextStageClickRef.current) {
+        suppressNextStageClickRef.current = false;
+        return;
+      }
       // Check if we clicked on empty space (not on an element)
       const clickedOnElement = e.target.hasName && e.target.hasName();
       const clickedOnStage = e.target === e.target.getStage();
@@ -350,16 +303,22 @@ export function CanvasEditor({
   const handleStartTextEdit = useCallback((elementId: string) => {
     console.log('CanvasEditor: Starting text edit for element:', elementId);
     setEditingElementId(elementId);
+    // Ensure selection is kept on edit start so transformer will be available when exiting edit
+    onElementSelect(elementId);
     // If we start editing, clear the pending flag – save handler will delete if still empty
     if (pendingNewTextId === elementId) {
       setPendingNewTextId(null);
     }
-  }, []);
+  }, [onElementSelect]);
 
   const handleEndTextEdit = useCallback(() => {
     console.log('CanvasEditor: Ending text edit');
+    if (editingElementId) {
+      onElementSelect(editingElementId);
+      suppressNextStageClickRef.current = true;
+    }
     setEditingElementId(null);
-  }, []);
+  }, [editingElementId, onElementSelect]);
 
   const handleTextEditSave = useCallback((elementId: string, content: string) => {
     const trimmed = (content ?? '').trim();
@@ -387,6 +346,11 @@ export function CanvasEditor({
         const content = (el.content ?? '').trim();
         if (content.length === 0) {
           onElementDelete(editingElementId);
+        } else {
+          // Keep the element selected so transformer can re-attach immediately
+          if (!selectedElementIds.includes(editingElementId)) {
+            onElementSelect(editingElementId);
+          }
         }
       }
     }
@@ -452,6 +416,8 @@ export function CanvasEditor({
     setSelectedElements(selected);
     setMarqueeStart(null);
     setMarqueeRect(null);
+    // Prevent the subsequent click from clearing selection
+    suppressNextStageClickRef.current = true;
   }, [marqueeStart, marqueeRect, slide, setSelectedElements]);
 
   // Handle escape key to exit text insertion mode
@@ -465,6 +431,14 @@ export function CanvasEditor({
         if (editingElementId) {
           e.preventDefault();
           handleTextEditCancel();
+        }
+        // If a pending empty text exists, remove it on Escape
+        if (pendingNewTextId && slide) {
+          const pending = slide.elements.find(el => el.id === pendingNewTextId);
+          if (pending && pending.type === 'text' && (!pending.content || pending.content.trim().length === 0)) {
+            onElementDelete(pendingNewTextId);
+          }
+          setPendingNewTextId(null);
         }
       }
 
@@ -493,6 +467,35 @@ export function CanvasEditor({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isTextInsertionMode, onTextInsertionModeChange, editingElementId, selectedElementIds, onElementDelete, handleTextEditCancel]);
 
+  // Close editor on any outside click (outside overlay),
+  // but only delete pending empty text if click is also outside the stage
+  useEffect(() => {
+    const handleDocMouseDown = (e: MouseEvent) => {
+      const target = e.target as Node | null;
+      const overlay = overlayRef.current;
+      const clickInsideOverlay = !!(overlay && target && overlay.contains(target));
+      if (clickInsideOverlay) return;
+      // Click is anywhere outside the overlay → close edit
+      if (editingElementId) {
+        handleTextEditCancel();
+      }
+      // Only delete pending empty text if click is also outside the stage (so clicks on text to edit don't remove it)
+      const container = stageRef.current?.container?.();
+      const clickInsideStage = !!(container && target && container.contains(target));
+      if (!clickInsideStage) {
+        if (pendingNewTextId && slide) {
+          const pending = slide.elements.find(el => el.id === pendingNewTextId);
+          if (pending && pending.type === 'text' && (!pending.content || pending.content.trim().length === 0)) {
+            onElementDelete(pendingNewTextId);
+          }
+          setPendingNewTextId(null);
+        }
+      }
+    };
+    document.addEventListener('mousedown', handleDocMouseDown, true);
+    return () => document.removeEventListener('mousedown', handleDocMouseDown, true);
+  }, [editingElementId, pendingNewTextId, slide, onElementDelete, handleTextEditCancel]);
+
   if (!slide) {
     return (
       <div className="flex h-full w-full items-center justify-center">
@@ -501,11 +504,69 @@ export function CanvasEditor({
     );
   }
 
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    try {
+      const payload = getDragData(e);
+      if (!payload) return;
+      
+      const stage = stageRef.current;
+      const rect = stage.container().getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+      const offsetX = (containerSize.width - slideWidth * baseScale * zoom) / 2;
+      const offsetY = (containerSize.height - slideHeight * baseScale * zoom) / 2;
+      const slideX = (mouseX - offsetX) / (baseScale * zoom);
+      const slideY = (mouseY - offsetY) / (baseScale * zoom);
+
+      if (payload.kind === 'element' && payload.element?.type === 'text') {
+        const norm = payload.element.defaultSize || { width: 0.35, height: 0.08 };
+        const width = Math.max(50, norm.width * slideWidth);
+        const height = Math.max(28, norm.height * slideHeight);
+        const textStyle = payload.element.defaultStyle || {};
+        const element = {
+          id: `element-${Date.now()}`,
+          type: 'text',
+          position: {
+            x: Math.max(0, Math.min(slideWidth - width, slideX - width / 2)),
+            y: Math.max(0, Math.min(slideHeight - height, slideY - height / 2)),
+          },
+          size: { width, height },
+          rotation: 0,
+          zIndex: (slide?.elements.length || 0) + 1,
+          locked: false,
+          visible: true,
+          content: payload.element.placeholder || `{{${payload.element.binding}}}`,
+          templateBinding: payload.element.binding,
+          style: {
+            fontSize: 30,
+            fontFamily: 'Inter',
+            fontWeight: 'bold',
+            fontStyle: 'normal',
+            textDecoration: 'none',
+            color: contrastColor(slide.background.type === 'color' ? slide.background.value : '#ffffff'),
+            textAlign: 'left' as const,
+            lineHeight: 1.2,
+            ...textStyle,
+          },
+        } as any;
+        onAddElement(element);
+      }
+    } catch (_) {}
+  };
+
   return (
     <div className="relative flex h-full w-full overflow-hidden bg-gray-50 dark:bg-gray-800">
       <div 
         ref={containerRef} 
         className="relative flex flex-1 items-center justify-center"
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}
       >
         
 
@@ -579,6 +640,34 @@ export function CanvasEditor({
                             setActiveGuides(null);
                           }
                           return res;
+                        }}
+                        onDragStartCapture={(id: string, x: number, y: number)=>{
+                          if (!slide) return;
+                          const ids = selectedIds.includes(id) ? selectedIds : [id];
+                          (window as any).__multiDragBaseline = ids.reduce((acc: Record<string,{x:number;y:number}>, eid) => {
+                            const el = slide.elements.find(e => e.id===eid);
+                            if (el) acc[eid] = { x: el.position.x, y: el.position.y };
+                            return acc;
+                          }, {});
+                          (window as any).__multiDragOrigin = { x, y };
+                          setSelectedElements(ids);
+                        }}
+                        onDragMoveCapture={(id: string, x: number, y: number)=>{
+                          const baseline = (window as any).__multiDragBaseline;
+                          const origin = (window as any).__multiDragOrigin;
+                          if (!baseline || !origin || !slide) return;
+                          const dx = x - origin.x;
+                          const dy = y - origin.y;
+                          selectedIds.forEach((eid: string) => {
+                            if (eid === id) return;
+                            const base = baseline[eid];
+                            if (!base) return;
+                            onElementUpdate(eid, { position: { x: base.x + dx, y: base.y + dy } as any });
+                          });
+                        }}
+                        onDragEndCapture={()=>{
+                          (window as any).__multiDragBaseline = undefined;
+                          (window as any).__multiDragOrigin = undefined;
                         }}
                        />
                     );
@@ -655,6 +744,34 @@ export function CanvasEditor({
               )}
             </Group>
           </Layer>
+          {/* Top overlay layer for locked logo (non-interactive, always above) */}
+          <Layer listening={false}>
+            {logoImage && (() => {
+              // Anchor to slide group's bottom-right corner and scale with content
+              const scale = baseScale * zoom;
+              const groupX = (containerSize.width - slideWidth * scale) / 2;
+              const groupY = (containerSize.height - slideHeight * scale) / 2;
+              const aspect = logoImage.width / Math.max(1, logoImage.height);
+              const logicalWidth = slideWidth * 0.2; // 20% of slide width
+              const logicalHeight = logicalWidth / aspect;
+              const pxW = logicalWidth * scale;
+              const pxH = logicalHeight * scale;
+              const margin = 12; // px
+              const x = groupX + slideWidth * scale - pxW - margin;
+              const y = groupY + slideHeight * scale - pxH - margin;
+              return (
+                <KonvaImage
+                  image={logoImage}
+                  x={x}
+                  y={y}
+                  width={pxW}
+                  height={pxH}
+                  opacity={1}
+                  listening={false}
+                />
+              );
+            })()}
+          </Layer>
         </Stage>
 
         <div className="absolute bottom-4 right-4 rounded-md bg-black/50 px-2 py-1 text-xs text-white">
@@ -716,6 +833,7 @@ export function CanvasEditor({
                 onSave={(content) => handleTextEditSave(editingElementId, content)}
                 onCancel={handleTextEditCancel}
                 onUpdate={(updates) => handleElementUpdate(editingElementId, updates)}
+                onEditorElementChange={(el)=>{ overlayRef.current = el; }}
               />
             );
           }

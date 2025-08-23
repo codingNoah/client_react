@@ -10,3 +10,4 @@ export { AppHeader } from './AppHeader';
 export { EditableTextElement } from './EditableTextElement';
 export { TextEditor } from './TextEditor';
 export { SlidePreviewModal } from './SlidePreviewModal'; 
+export { ElementsPanel } from './ElementPanel';

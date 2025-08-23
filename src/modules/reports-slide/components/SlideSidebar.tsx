@@ -208,11 +208,10 @@ export function SlideSidebar({
 
   return (
     <div className={cn(
-      "flex w-80 flex-col bg-white border-r border-gray-200 h-full min-h-0 shadow-sm",
-      theme === 'dark' ? 'bg-gray-900 border-gray-700' : 'bg-white border-gray-200'
+      "flex w-80 flex-col bg-background border-r border-gray-200 h-full min-h-0 shadow-sm",
     )}>
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gray-50 dark:bg-gray-800 dark:border-gray-700">
+      {/* <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gray-50 dark:bg-gray-800 dark:border-gray-700">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
             <span className="text-white text-sm font-semibold">S</span>
@@ -231,7 +230,7 @@ export function SlideSidebar({
         >
           <Plus className="h-4 w-4 text-blue-600" />
         </Button>
-      </div>
+      </div> */}
 
       {/* Slides List */}
       <ScrollArea className="flex-1 min-h-0">
@@ -411,7 +410,7 @@ function SlidePreview({ slide }: { slide: Slide }) {
 
   const rawScale = containerSize.width / slide.size.width || 0
     
-  const baseScale = rawScale * 1.8;
+  const baseScale = rawScale
   
   return (
     <div
@@ -496,7 +495,7 @@ function SlideElementPreview({ element, scale }: { element: SlideElement, scale:
       const lineHeight = textStyle.lineHeight || 1.2;
       const padding = 8; // matches EditableTextElement x/y
       // Mirror EditableTextElement's effective width constraint
-      const effectiveTextWidth = Math.max(120, Math.min((element.size.width - padding * 2), 360));
+      
       return (
         <div
           style={{
@@ -514,7 +513,7 @@ function SlideElementPreview({ element, scale }: { element: SlideElement, scale:
               position: 'absolute',
               left: `${padding}px`,
               top: `${padding}px`,
-              width: `${effectiveTextWidth}px`,
+              width: `${element.size.width}px`,
               height: `${Math.max(1, element.size.height - padding * 2)}px`,
               fontSize: `${fontSize}px`,
               lineHeight: lineHeight,
