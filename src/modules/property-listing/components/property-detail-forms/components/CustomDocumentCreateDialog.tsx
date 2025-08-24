@@ -127,8 +127,7 @@ export function CustomDocumentCreateDialog({
             )}
           </div>
           <div className="text-muted-foreground text-xs">
-            A unique key will be generated automatically. You can upload
-            documents to this category after creating it.
+            You can upload documents to this category after creating it.
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button

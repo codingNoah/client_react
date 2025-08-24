@@ -18,10 +18,7 @@ import { SingleDocumentViewModal } from "@/modules/property-listing/components/p
 import { UploadDropzoneDialog } from "@/modules/property-listing/components/property-detail-forms/components/UploadDropzoneDialog";
 import { CustomDocumentCreateDialog } from "@/modules/property-listing/components/property-detail-forms/components/CustomDocumentCreateDialog";
 import { DocumentListView } from "@/modules/property-listing/components/property-detail-forms/components/DocumentListView";
-import {
-  documentTypeLabels,
-  type DocumentTypeKey,
-} from "@/modules/property-listing/lib/type";
+import { documentTypeLabels } from "@/modules/property-listing/lib/type";
 import PropertyLocation from "../PropertyLocation";
 import { usePropertyData } from "../../context/usePropertyData";
 import { usePropertyDocumentsContext } from "../../context/PropertyDocumentsContext";
@@ -39,6 +36,7 @@ import {
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
 import { LoadingButton } from "@/components/shared/LoadingButton";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 const uploadSchema = z.object({
   customDocumentName: z.string().optional(),
@@ -57,20 +55,18 @@ export function UploadDocumentsModal({
   open,
   onOpenChange,
 }: UploadDocumentsModalProps) {
-  const [viewMode, setViewMode] = useState<"list" | "grid">("grid");
+  const [viewMode, setViewMode] = useState<"list" | "grid">("list");
   const [showCreateCustomDialog, setShowCreateCustomDialog] = useState(false);
-  const [showUploadDialog, setShowUploadDialog] =
-    useState<DocumentTypeKey | null>(null);
+  const [showUploadDialog, setShowUploadDialog] = useState<string | null>(null);
   // store multiple previews per document type
   // Legacy local previews state will be phased out; we keep only for custom docs placeholder.
   // Legacy previews removed; context supplies data.
-  const [previewModalType, setPreviewModalType] =
-    useState<DocumentTypeKey | null>(null);
+  const [previewModalType, setPreviewModalType] = useState<string | null>(null);
   // Selected file for full single-document view
   const [fullViewFile, setFullViewFile] = useState<any | null>(null);
   // Delete confirmation state
   const [deleteTarget, setDeleteTarget] = useState<{
-    category: DocumentTypeKey;
+    category: string;
     s3_key: string;
     name?: string;
   } | null>(null);
@@ -78,6 +74,13 @@ export function UploadDocumentsModal({
   const form = useForm<UploadFormData>({
     resolver: zodResolver(uploadSchema),
   });
+
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  useEffect(() => {
+    if (!isDesktop) {
+      setViewMode("grid");
+    }
+  }, [isDesktop]);
 
   const { data: propertyData } = usePropertyData();
 
@@ -104,7 +107,7 @@ export function UploadDocumentsModal({
       acc[cat.key] = cat;
       return acc;
     },
-    {} as Record<DocumentTypeKey, (typeof documentCategories)[number]>,
+    {} as Record<string, (typeof documentCategories)[number]>,
   );
   console.log("Delete target:", deleteTarget);
   const [propertyDocumentUpload] = usePropertyDocumentUploadMutation();
@@ -125,25 +128,45 @@ export function UploadDocumentsModal({
       },
     });
 
-  function handleDelete(
-    categoryKey: DocumentTypeKey,
-    s3_key: string,
-    name?: string,
-  ) {
+  function handleDelete(categoryKey: string, s3_key: string, name?: string) {
     // Open confirmation dialog instead of immediate deletion
     setDeleteTarget({ category: categoryKey, s3_key, name });
   }
 
+  const { customCategories, isCustomCategory } = usePropertyDocumentsContext();
+
   function confirmDelete() {
     if (!deleteTarget) return;
     const { category, s3_key } = deleteTarget;
-    const savedFiles = categoriesMap[category]?.files
-      .filter((file) => file.s3_key !== s3_key)
-      .map((file) => ({ name: file.name, s3_key: file.s3_key }));
-    executePropertyDocumentUpload({
-      data: { [category]: savedFiles },
-      id: propertyData?.propertyID || "",
-    });
+    const catObj = categoriesMap[category];
+    if (!catObj) return;
+    const remainingFiles = catObj.files
+      .filter((f) => f.s3_key !== s3_key)
+      .map((f) => ({ name: f.name, s3_key: f.s3_key }));
+    if (isCustomCategory(category)) {
+      const updatedCustom = customCategories.map((c) =>
+        c.key === category
+          ? {
+              key: c.key,
+              label: c.label,
+              docs: remainingFiles,
+            }
+          : {
+              key: c.key,
+              label: c.label,
+              docs: c.files.map((f) => ({ name: f.name, s3_key: f.s3_key })),
+            },
+      );
+      executePropertyDocumentUpload({
+        data: { customDocuments: updatedCustom },
+        id: propertyData?.propertyID || "",
+      });
+    } else {
+      executePropertyDocumentUpload({
+        data: { [category]: remainingFiles },
+        id: propertyData?.propertyID || "",
+      });
+    }
   }
   function cancelDelete() {
     setDeleteTarget(null);
@@ -182,7 +205,7 @@ export function UploadDocumentsModal({
               e.preventDefault();
           }}
           showCloseButton={false}
-          className="bg-card !flex max-h-[100dvh] !w-[100vw] max-w-none !flex-col overflow-hidden p-4 sm:!w-[90vw] sm:!max-w-[90vw] sm:p-6 md:max-h-[83vh] md:min-h-[73vh] lg:!w-[50vw]"
+          className="bg-card !flex max-h-[100dvh] !w-[100vw] max-w-none !flex-col overflow-hidden p-4 sm:!w-[90vw] sm:!max-w-[90vw] sm:p-6 md:max-h-[83vh] md:min-h-[73vh] lg:!w-[80vw] 2xl:!w-[60vw]"
         >
           <DialogHeader className="flex-shrink-0">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -249,21 +272,25 @@ export function UploadDocumentsModal({
               ) : viewMode === "list" ? (
                 <>
                   <DocumentListView
-                    items={documentCategories.map((c) => c.key)}
-                    previewsMap={documentCategories.reduce(
-                      (acc, c) => {
-                        acc[c.key] = c.files.map(
-                          (f: any) =>
-                            f.thumbnailUrl || f.url || f.previewUrl || "",
-                        );
-                        return acc;
-                      },
-                      {} as Record<DocumentTypeKey, string[]>,
-                    )}
-                    onUpload={(t) => setShowUploadDialog(t as DocumentTypeKey)}
-                    onPreview={(t) => setPreviewModalType(t as DocumentTypeKey)}
-                    onDeleteFirst={() => {
-                      /* delete deferred */
+                    categories={documentCategories.map((c) => {
+                      const first: any = c.files[0];
+                      const previewUrl =
+                        first?.thumbnailUrl || first?.url || first?.previewUrl;
+                      return {
+                        key: c.key,
+                        label: c.label,
+                        count: c.count,
+                        previewUrl,
+                        isCustom: c.isCustom,
+                      };
+                    })}
+                    onUpload={(t) => setShowUploadDialog(t)}
+                    onPreview={(t) => setPreviewModalType(t)}
+                    onDeleteFirst={(t) => {
+                      const catObj = documentCategories.find(
+                        (c) => c.key === t,
+                      );
+                      if (catObj) handleDeleteFirst(catObj);
                     }}
                   />
                   <div className="flex justify-center rounded-[0.5rem] border-2 border-dashed border-[#D3D3DE]">
@@ -278,7 +305,7 @@ export function UploadDocumentsModal({
                   </div>
                 </>
               ) : (
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                   {documentCategories.map((cat) => {
                     const first: any = cat.files[0];
                     const preview =
@@ -322,7 +349,13 @@ export function UploadDocumentsModal({
       {showUploadDialog && (
         <UploadDropzoneDialog
           open={!!showUploadDialog}
-          documentTypeLabel={documentTypeLabels[showUploadDialog]}
+          documentTypeLabel={
+            categoriesMap[showUploadDialog]?.label ||
+            documentTypeLabels[
+              showUploadDialog as keyof typeof documentTypeLabels
+            ] ||
+            "Documents"
+          }
           documentTypeKey={showUploadDialog}
           onOpenChange={() => setShowUploadDialog(null)}
           entityId={propertyData?.propertyID}
@@ -338,7 +371,13 @@ export function UploadDocumentsModal({
         <DocumentsPreviewModal
           open={!!previewModalType}
           onOpenChange={() => setPreviewModalType(null)}
-          documentType={documentTypeLabels[previewModalType]}
+          documentType={
+            categoriesMap[previewModalType]?.label ||
+            documentTypeLabels[
+              previewModalType as keyof typeof documentTypeLabels
+            ] ||
+            "Documents"
+          }
           previews={
             categoriesMap[previewModalType]?.files.map(
               (f: any) => f.thumbnailUrl || f.url || f.previewUrl || "",
@@ -360,7 +399,8 @@ export function UploadDocumentsModal({
           open={!!fullViewFile}
           onOpenChange={() => setFullViewFile(null)}
           title={
-            (previewModalType && documentTypeLabels[previewModalType]) ||
+            (previewModalType &&
+              (categoriesMap[previewModalType]?.label as string | undefined)) ||
             "Document"
           }
           file={fullViewFile}
