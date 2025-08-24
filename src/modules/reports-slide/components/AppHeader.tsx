@@ -1,10 +1,16 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Star, Clock, Eye, Play, Share2, Save } from 'lucide-react';
+import { Star, Clock, Eye, Play, Share2, Save, ChevronDown } from 'lucide-react';
 import { usePutPresentationContentMutation, useGetPresentationContentUrlQuery } from '@/redux/api/presentations/presentationsApi';
 import { useReportsStore } from '@/modules/reports-slide/hooks/useReportsStore';
 import MobileLogo from "@/assets/images/homedipo_icon.svg"; 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
 interface AppHeaderProps{
   setTitle: (title: string) => void; // ✅ Correct function type
@@ -84,22 +90,31 @@ export function AppHeader({setTitle,title}:AppHeaderProps) {
       </div>
 
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-          <Clock className="h-4 w-4" />
-        </Button>
+        
 
         <Button variant="outline" size="sm" className="h-8 px-3 text-xs">
           <Eye className="mr-1 h-3 w-3" />
           Preview
         </Button>
-        <Button variant="outline" size="sm" className="h-8 px-3 text-xs">
-          <Play className="mr-1 h-3 w-3" />
-          Present
-        </Button>
-        <Button variant="outline" size="sm" className="h-8 px-3 text-xs">
-          <Share2 className="mr-1 h-3 w-3" />
-          Share
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant='ghost' size="sm" className="h-8 px-4 text-xs bg-primary text-card">
+              Save
+              <ChevronDown className="ml-2 h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem>
+              <Play className="mr-1 h-3 w-3" />
+              Save as Template
+            </DropdownMenuItem>
+            <DropdownMenuItem>
+              <Play className="mr-1 h-3 w-3" />
+              Save as Presentation
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+       
       </div>
     </div>
   );
