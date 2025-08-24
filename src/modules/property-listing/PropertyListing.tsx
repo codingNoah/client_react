@@ -28,7 +28,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PropertyComps from "./components/PropertyComps";
 import { Notes } from "@/modules/property-listing/components/Notes";
 import { DemographicDashboard } from "./components/demographic";
-import { useGetPropertyCoreForEditQuery } from "@/redux/api/property/propertyApi";
 import { usePropertyData } from "@/modules/property-listing/context/usePropertyData";
 
 import { PropertyListingSkeleton } from "./components/propListingSkalaton";
@@ -242,18 +241,21 @@ export function PropertyListing({
                   defaultValue={tabs[0].value}
                   className="h-full w-full p-0"
                 >
-                  <TabsList className="flex w-full justify-around gap-6 border-0 border-b border-solid border-b-[hsl(218_26%_92%)] bg-transparent p-0">
+                    <TabsList className="flex w-full justify-start gap-6 border-0 border-b border-solid border-b-[hsl(218_26%_92%)] dark:border-b-white !bg-transparent p-0">
                     {tabs.map((tab) => (
                       <TabsTrigger
                         key={tab.value}
                         value={tab.value}
-                        className="flex max-w-fit items-center gap-2 rounded-none border-0 border-b-2 border-transparent bg-transparent px-0 pb-2 shadow-none hover:bg-transparent focus-visible:ring-0 data-[state=active]:border-blue-600 data-[state=active]:bg-transparent data-[state=active]:text-blue-600 data-[state=active]:!shadow-none"
+                        className="flex max-w-fit items-center gap-2 rounded-none border-0 border-b-2 border-transparent px-0 pb-2 !shadow-none text-muted-foreground
+                                  !bg-transparent hover:bg-none !hover:bg-transparent    focus-visible:ring-0 focus-visible:!bg-transparent
+                                   data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:!bg-none
+                                   dark:!bg-transparent dark:hover:!bg-transparent dark:active:!bg-transparent dark:data-[state=active]:border-white dark:data-[state=active]:text-white dark:data-[state=active]:!bg-transparent"
                       >
                         {tab.icon}
                         {tab.label}
                       </TabsTrigger>
                     ))}
-                  </TabsList>
+                    </TabsList>
                   {tabs.map((tab) => (
                     <TabsContent
                       key={tab.value}
