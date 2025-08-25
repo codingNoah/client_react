@@ -6,7 +6,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
-import { ChevronDown, ChevronRight, Pencil } from "lucide-react";
+import { ChevronRight, Pencil } from "lucide-react";
 import React from "react";
 
 interface PreviewSectionContainerProps {

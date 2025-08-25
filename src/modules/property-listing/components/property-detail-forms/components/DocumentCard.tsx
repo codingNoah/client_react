@@ -24,10 +24,17 @@ export function DocumentCard({
   count?: number;
 }) {
   return (
-    <div className={clsx("relative bg-[#1179EC0F] rounded-lg p-4 h-24 flex items-center justify-between hover:bg-accent transition-colors", isCustom && "bg-card border-dashed border-2 border-gray-300 justify-center")}> 
-      <span className="text-sm font-[400] text-card-foreground">{title}</span>
+    <div
+      className={clsx(
+        "hover:bg-accent relative flex h-24 items-center justify-between rounded-lg bg-[#1179EC0F] p-4 transition-colors",
+        isCustom &&
+          "bg-card cursor-pointer justify-center border-2 border-dashed border-gray-300",
+      )}
+      onClick={isCustom ? onAddCustom : () => {}}
+    >
+      <span className="text-card-foreground text-sm font-[400]">{title}</span>
       {typeof count === "number" && count > 0 && (
-        <span className="absolute top-1 right-1 z-5 bg-primary text-primary-foreground text-xs rounded-full px-2 py-0.5">
+        <span className="bg-primary text-primary-foreground absolute top-1 right-1 z-5 rounded-full px-2 py-0.5 text-xs">
           {count}
         </span>
       )}
@@ -41,45 +48,52 @@ export function DocumentCard({
         >
           +
         </Button>
-      ) : (
-        previewUrl ? (
-          <div className="relative mr-[-0.875rem] h-[5.875rem] w-28 shrink-0 rounded-lg overflow-hidden">
-            <img src={previewUrl} alt={`${title} preview`} className="h-full w-full object-cover" />
-            <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-card flex items-center justify-between px-2 py-1.5">
-              <button
-                type="button"
-                className="p-1 hover:bg-card/10 rounded cursor-pointer transition-colors"
-                onClick={onUpload}
-              >
-                <Plus className="h-4 w-4" />
-              </button>
-              <div className="h-4 w-px bg-card/30" />
-              <button
-                type="button"
-                className="p-1 hover:bg-card/10 rounded cursor-pointer transition-colors"
-                onClick={onPreview}
-              >
-                <Eye className="h-4 w-4" />
-              </button>
-              <div className="h-4 w-px bg-card/30" />
-              <button
-                type="button"
-                className="p-1 hover:bg-card/10 rounded cursor-pointer transition-colors"
-                onClick={onDelete}
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </div>
+      ) : previewUrl ? (
+        <div className="relative mr-[-0.875rem] h-[5.875rem] w-28 shrink-0 overflow-hidden rounded-lg">
+          <img
+            src={previewUrl}
+            alt={`${title} preview`}
+            className="h-full w-full object-cover"
+          />
+          <div className="text-card absolute right-0 bottom-0 left-0 flex items-center justify-between bg-black/50 px-2 py-1.5">
+            <button
+              type="button"
+              className="hover:bg-card/10 cursor-pointer rounded p-1 transition-colors"
+              onClick={onUpload}
+            >
+              <Plus className="h-4 w-4" />
+            </button>
+            <div className="bg-card/30 h-4 w-px" />
+            <button
+              type="button"
+              className="hover:bg-card/10 cursor-pointer rounded p-1 transition-colors"
+              onClick={onPreview}
+            >
+              <Eye className="h-4 w-4" />
+            </button>
+            <div className="bg-card/30 h-4 w-px" />
+            <button
+              type="button"
+              className="hover:bg-card/10 cursor-pointer rounded p-1 transition-colors"
+              onClick={onDelete}
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
           </div>
-        ) : (
-          <Button type="button" variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={onUpload}>
-            <div className="h-8 w-8 rounded-full border-2 border-border flex items-center justify-center hover:border-border/10 transition-colors">
-              <Upload className="h-4 w-4 text-muted-foreground" />
-            </div>
-          </Button>
-        )
+        </div>
+      ) : (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-8 w-8 p-0"
+          onClick={onUpload}
+        >
+          <div className="border-border hover:border-border/10 flex h-8 w-8 items-center justify-center rounded-full border-2 transition-colors">
+            <Upload className="text-muted-foreground h-4 w-4" />
+          </div>
+        </Button>
       )}
     </div>
   );
 }
-

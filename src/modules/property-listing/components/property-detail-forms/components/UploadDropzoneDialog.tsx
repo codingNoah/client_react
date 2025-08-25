@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useMemo } from "react";
 import {
   Dialog,
   DialogContent,
@@ -22,12 +22,13 @@ import { useComponentUpload } from "@/lib/upload/useComponentUpload";
 import { usePropertyDocumentUploadMutation } from "@/redux/api/property/propertyApi";
 import { appToast } from "@/lib/appToast";
 import { useApiMutation } from "@/hooks/useApiMutation";
-import type { DocumentTypeKey } from "@/modules/property-listing/lib/type";
+// Accept generic string key (built-in or custom)
 import type {
   DocumentStructure,
   PropertyDocuments,
 } from "@/redux/api/property/propertyTypes";
 import { LoadingButton } from "@/components/shared/LoadingButton";
+import { usePropertyDocumentsContext } from "@/modules/property-listing/context/PropertyDocumentsContext";
 
 type UploaderModule =
   | "GENERIC"
@@ -43,7 +44,7 @@ type UploaderModule =
 interface UploadDropzoneDialogProps {
   open: boolean;
   documentTypeLabel: string; // Human readable label
-  documentTypeKey: DocumentTypeKey;
+  documentTypeKey: string; // allow custom key
   module?: UploaderModule; // Uploader module key
   entityId?: string; // Context entity id
   onOpenChange: (open: boolean) => void;
@@ -74,6 +75,15 @@ export function UploadDropzoneDialog({
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
 
   const [propertyDocumentUpload] = usePropertyDocumentUploadMutation();
+
+  // Access existing property documents so we can append new ones instead of overwriting
+  const { categories, customCategories, isCustomCategory } =
+    usePropertyDocumentsContext();
+  const existingFilesForCategory = useMemo(() => {
+    const cat = categories.find((c) => c.key === documentTypeKey);
+    if (!cat) return [] as DocumentStructure[];
+    return cat.files.map((f) => ({ name: f.name, s3_key: f.s3_key }));
+  }, [categories, documentTypeKey]);
 
   const cleanup = () => {
     reset();
@@ -152,19 +162,46 @@ export function UploadDropzoneDialog({
     if (!canSave) return;
     setSaveError(null);
 
-    const documentUploadData: DocumentStructure[] = doneFiles.map((f) => ({
+    // Merge existing files with new uploaded ones, avoiding duplicates by s3_key
+    const newFiles: DocumentStructure[] = doneFiles.map((f) => ({
       name: f.file.name,
       s3_key: f.result!.s3Key,
     }));
+    const existingMap = new Map(
+      existingFilesForCategory.map((f) => [f.s3_key, f]),
+    );
+    newFiles.forEach((nf) => existingMap.set(nf.s3_key, nf));
+    const mergedFiles: DocumentStructure[] = Array.from(existingMap.values());
 
-    const payload: Partial<PropertyDocuments> = {
-      [documentTypeKey]: documentUploadData,
-    } as Partial<PropertyDocuments>;
-
-    await executePropertyDocumentUpload({
-      data: payload,
-      id: entityId,
-    });
+    if (isCustomCategory(documentTypeKey)) {
+      // Build updated customDocuments array
+      const updatedCustom = customCategories.map((c) => {
+        if (c.key !== documentTypeKey) {
+          return {
+            key: c.key,
+            label: c.label,
+            docs: c.files.map((f) => ({ name: f.name, s3_key: f.s3_key })),
+          };
+        }
+        return {
+          key: c.key,
+          label: c.label,
+          docs: mergedFiles.map((f) => ({ name: f.name, s3_key: f.s3_key })),
+        };
+      });
+      await executePropertyDocumentUpload({
+        data: { customDocuments: updatedCustom },
+        id: entityId,
+      });
+    } else {
+      const payload: Partial<PropertyDocuments> = {
+        [documentTypeKey]: mergedFiles,
+      } as Partial<PropertyDocuments>;
+      await executePropertyDocumentUpload({
+        data: payload,
+        id: entityId,
+      });
+    }
   };
 
   return (

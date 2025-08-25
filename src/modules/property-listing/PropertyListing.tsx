@@ -28,7 +28,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PropertyComps from "./components/PropertyComps";
 import { Notes } from "@/modules/property-listing/components/Notes";
 import { DemographicDashboard } from "./components/demographic";
-import { useGetPropertyCoreForEditQuery } from "@/redux/api/property/propertyApi";
 import { usePropertyData } from "@/modules/property-listing/context/usePropertyData";
 
 import { PropertyListingSkeleton } from "./components/propListingSkalaton";
@@ -45,7 +44,7 @@ export function PropertyListing({
 }: {
   propertyId: string;
 }) {
-  const { openModal: _openModal, active: activeModal } = usePageModal();
+  const { openModal: _openModal } = usePageModal();
   const { data: propertyDataValue, isLoading: isLoadingPropertyData } =
     usePropertyData();
 
@@ -326,12 +325,8 @@ export function PropertyListing({
           </DropdownMenu> */}
         </div>
       </div>
-      <PropertyDocumentsProvider
-        propertyId={_propertyId}
-        open={activeModal?.id == "upload-documents"}
-      >
-        <ModalHost />
-      </PropertyDocumentsProvider>
+
+      <ModalHost />
     </div>
   );
 }
