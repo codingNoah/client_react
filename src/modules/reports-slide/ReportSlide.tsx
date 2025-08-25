@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { SlideSidebar, EditorToolbar, CanvasEditor, MenuBar, AppHeader, Rulers, ElementsPanel} from './components';
 import { useReportsStore } from './hooks/useReportsStore';
 import { useSidebar } from '@/context/SidebarContext';
-import { useGetPresentationContentUrlQuery } from '@/redux/api/presentations/presentationsApi';
+import { useGetPresentationContentUrlQuery, useGetPresentationByIdQuery } from '@/redux/api/presentations/presentationsApi';
 import { useSearchParams } from 'react-router';
 import { useAppDispatch } from '@/redux/hook';
 import { loadFromServer } from '@/redux/api/reports/reportsSlice';
@@ -27,6 +27,9 @@ export default function ReportSlide() {
     currentSlideIndex,
     selectedElementIds,
     settings,
+    presentationName,
+    s3VersionId,
+    isLoading,
     addSlide,
     updateSlide,
     deleteSlide,
@@ -36,6 +39,7 @@ export default function ReportSlide() {
     setCurrentSlide,
     setSelectedElements,
     updateSettings,
+    setPresentationMeta,
   } = useReportsStore();
 
   const selectedSlide = slides[currentSlideIndex];
@@ -44,6 +48,7 @@ export default function ReportSlide() {
   const [params] = useSearchParams();
   const presentationId = params.get('presentationId') || undefined;
   const { data: contentMeta } = useGetPresentationContentUrlQuery(presentationId!, { skip: !presentationId });
+  const { data: presentationMeta } = useGetPresentationByIdQuery(presentationId!, { skip: !presentationId });
   const dispatch = useAppDispatch();
 
   useEffect(() => {
@@ -111,8 +116,23 @@ export default function ReportSlide() {
       window.removeEventListener('resize', updateContainerSize);
     };
   }, [isCollapsed]); 
-  const [title, setTitle] = useState("Untitled Presentation");
-  console.log("titledata",title)
+  const [title, setTitle] = useState(presentationName);
+  // Sync local title with store/name updates
+  useEffect(() => {
+    if (presentationName) setTitle(presentationName);
+  }, [presentationName]);
+
+  // When loading an existing presentation, populate name from backend metadata
+  useEffect(() => {
+    if (presentationId && presentationMeta?.name) {
+      setTitle(presentationMeta.name);
+      setPresentationMeta({
+        presentationId,
+        s3VersionId: contentMeta?.s3VersionId || s3VersionId || '',
+        presentationName: presentationMeta.name,
+      });
+    }
+  }, [presentationId, presentationMeta?.name, contentMeta?.s3VersionId, s3VersionId, setPresentationMeta]);
 
   return (
     <div className="flex flex-row gap-2 overflow-hidden h-full rounded-lg">
@@ -120,9 +140,18 @@ export default function ReportSlide() {
         "flex h-full flex-1 min-w-0 p-4 flex-col bg-card rounded-lg",
         theme === 'dark' ? 'dark' : 'light'
       )}>
+        {isLoading && (
+          <div className="absolute right-6 top-4 z-20 flex items-center gap-2 text-xs text-muted-foreground">
+            <svg className="h-3 w-3 animate-spin" viewBox="0 0 24 24">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+            </svg>
+            Saving...
+          </div>
+        )}
         <AppHeader 
         setTitle={setTitle}
-        title={title}/>
+        title={title || "Untitled Presentation"}/>
         
         <MenuBar
           onInsertText={() => setIsTextInsertionMode(true)}
@@ -218,7 +247,7 @@ export default function ReportSlide() {
             onSlideSelect={handleSlideSelect}
             onAddSlide={addSlide}
             onDeleteSlide={deleteSlide}
-            slideName={title}
+            slideName={title || "Untitled Presentation"}
           />
 
           <div className="relative flex flex-1 overflow-hidden min-w-0">

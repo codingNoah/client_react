@@ -25,6 +25,8 @@ import {
     sendBackwardSelected,
     bringToFrontSelected,
     sendToBackSelected,
+    setServerVersion,
+    setPresentationMeta,
 } from '@/redux/api/reports/reportsSlice';
 import type { Slide, SlideElement, SlideSettings, ExportOptions } from '../types/slideTypes';
 
@@ -77,5 +79,9 @@ export const useReportsStore = () => {
 
         // Reset action
         resetReports: () => dispatch(resetReports()),
+
+        // Server meta helpers
+        setServerVersion: (version: string) => dispatch(setServerVersion(version)),
+        setPresentationMeta: (meta: { presentationId: string; s3VersionId: string, presentationName: string }) => dispatch(setPresentationMeta(meta)),
     }), [dispatch, reportsState]);
 }; 
