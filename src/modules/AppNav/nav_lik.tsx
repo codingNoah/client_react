@@ -10,6 +10,7 @@ import {
   MessageSquare,
   Repeat,
   FileText,
+  Building2,
 } from "lucide-react";
 
 // A placeholder for your custom REI Directory SVG component
@@ -106,6 +107,12 @@ export const primaryNavLinks: NavLink[] = [
     isCustomLogo: true,
     href: "/home-dispo",
     variant: "ghost",
+  },
+  {
+    title: "Buyers Box",
+    icon: Building2,
+    variant: "ghost",
+    href: "/buyers-box",
   },
   {
     title: "Properties",
