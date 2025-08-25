@@ -26,9 +26,9 @@ export function AppHeader({setTitle,title}:AppHeaderProps) {
   const [uploadThumbnail] = useUploadThumbnailMutation();
   const [getThumbnailUploadUrl] = useGetThumbnailUploadUrlMutation();
   const [updatePresentation, { isLoading: isRenaming }] = useUpdatePresentationMutation();
-  const { data: presentationMeta } = useGetPresentationByIdQuery(presentationId!, { skip: !presentationId });
+  const { data: presentationMeta, refetch: refetchContentMeta } = useGetPresentationByIdQuery(presentationId!, { skip: !presentationId });
   // Fetch latest presigned URL and version if we have an id
-  const { data: contentMeta, refetch: refetchContentMeta } = useGetPresentationContentUrlQuery(presentationId!, { skip: !presentationId });
+  const { data: contentMeta } = useGetPresentationContentUrlQuery(presentationId!, { skip: !presentationId });
 
   // rename handled in handleBlur via updatePresentation mutation; no-op helper removed
   const handleBlur = async () => {
