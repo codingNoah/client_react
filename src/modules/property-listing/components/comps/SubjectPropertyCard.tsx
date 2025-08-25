@@ -339,16 +339,7 @@ export function SubjectPropertyCard({
           </div>
         </div>
 
-        {/* Score and Pin Icon */}
-        <div className="absolute top-2 right-2 flex items-center gap-1">
-          <div className={`flex items-center gap-2 rounded-lg ${themeClasses.iconBg} px-3 py-1`}>
-            <BarChart3 className={`h-3 w-3 ${themeClasses.iconColor}`} />
-            <span className={`text-xs font-normal ${themeClasses.text}`}>{score}</span>
-          </div>
-          <div className={`rounded-[6px] ${themeClasses.iconBg} p-1`}>
-            <PinIcon className={`h-4 w-4 ${themeClasses.iconColor}`} />
-          </div>
-        </div>
+
 
         {/* Status Badge */}
         <div className="absolute bottom-2 left-2">
