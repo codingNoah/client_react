@@ -61,10 +61,9 @@ export function AppHeader({setTitle,title}:AppHeaderProps) {
   };
 
   const handleSave = async () => {
-    if (!presentationId) return;
-    const attempt = async (s3VersionId: string) => {
+    const attempt = async (s3VersionId: string, id: string) => {
       const result = await putContent({
-        id: presentationId,
+        id,
         s3VersionId,
         content: { schemaVersion: '1.0', slides: slides as any[] },
         idempotencyKey: crypto.randomUUID(),
@@ -74,13 +73,20 @@ export function AppHeader({setTitle,title}:AppHeaderProps) {
     };
     try {
       setLoading(true);
-      if (!contentMeta?.s3VersionId) {
-        const refreshed = await refetchContentMeta();
-        const s3v = (refreshed?.data as any)?.s3VersionId;
-        if (!s3v) throw new Error('Missing version for save');
-        await attempt(s3v);
+      if (!presentationId) {
+        const name = title || 'Untitled Presentation';
+        const meta = await createPresentation({ name, idempotencyKey: crypto.randomUUID() }).unwrap();
+        const updated = await attempt(meta.s3VersionId, meta.id);
+        setPresentationMeta({ presentationId: meta.id, s3VersionId: updated?.s3VersionId || meta.s3VersionId, presentationName: name });
       } else {
-        await attempt(contentMeta.s3VersionId);
+        if (!contentMeta?.s3VersionId) {
+          const refreshed = await refetchContentMeta();
+          const s3v = (refreshed?.data as any)?.s3VersionId;
+          if (!s3v) throw new Error('Missing version for save');
+          await attempt(s3v, presentationId);
+        } else {
+          await attempt(contentMeta.s3VersionId, presentationId);
+        }
       }
     } catch (err: any) {
       if (err?.status === 409 || err?.status === 412) {
@@ -88,7 +94,7 @@ export function AppHeader({setTitle,title}:AppHeaderProps) {
           const refreshed = await refetchContentMeta();
           const s3v = (refreshed?.data as any)?.s3VersionId;
           if (!s3v) throw err;
-          await attempt(s3v);
+          await attempt(s3v, presentationId!);
           return;
         } catch (e) {
           console.error('Retry after version mismatch failed', e);
@@ -216,7 +222,7 @@ export function AppHeader({setTitle,title}:AppHeaderProps) {
           <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
             <Star className="h-3 w-3" />
           </Button>
-          <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={handleSave} disabled={isSaving || !presentationId} aria-busy={isSaving}>
+          <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={handleSave} disabled={isSaving} aria-busy={isSaving}>
             {isSaving ? (
               <svg className="h-3 w-3 animate-spin" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
