@@ -4,6 +4,12 @@ import ZillowIcon from "@/assets/icons/zillow.svg?react";
 import GmapsIcon from "@/assets/icons/gmaps.svg?react";
 import RealtorIcon from "@/assets/icons/realtor.svg?react";
 import { ExternalLink, MapPin, Home } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export interface ExternalLinkItem {
   type: 'zillow' | 'redfin' | 'google-maps' | 'realtor' | 'custom';
@@ -58,23 +64,29 @@ export function ExternalLinks({ links, className = "" }: ExternalLinksProps) {
 
   return (
     <div className={`absolute right-4 bottom-4 flex gap-2 ${className}`}>
-      <div className={`rounded-lg ${themeClasses.glassyBg} backdrop-blur-md`}>
-        <div className="flex gap-2">
-          {links.map((link, index) => (
-            <a
-              key={`${link.type}-${index}`}
-              href={link.url}
-              onClick={(e) => handleLinkClick(link.url, e)}
-              className={`flex items-center justify-center w-7 h-7 transition-all duration-200 ${themeClasses.iconColor} ${themeClasses.iconHover} cursor-pointer`}
-              title={link.label}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {link.customIcon || getIconForType(link.type, 'w-4 h-4')}
-            </a>
-          ))}
+      <TooltipProvider delayDuration={150}>
+        <div className={`rounded-lg ${themeClasses.glassyBg} backdrop-blur-md`}>
+          <div className="flex gap-2">
+            {links.map((link, index) => (
+              <Tooltip key={`${link.type}-${index}`}>
+                <TooltipTrigger asChild>
+                  <a
+                    href={link.url}
+                    onClick={(e) => handleLinkClick(link.url, e)}
+                    className={`flex items-center justify-center w-7 h-7 transition-all duration-200 ${themeClasses.iconColor} ${themeClasses.iconHover} cursor-pointer`}
+                    title={link.label}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {link.customIcon || getIconForType(link.type, 'w-4 h-4')}
+                  </a>
+                </TooltipTrigger>
+                <TooltipContent>{link.label}</TooltipContent>
+              </Tooltip>
+            ))}
+          </div>
         </div>
-      </div>
+      </TooltipProvider>
     </div>
   );
 }
