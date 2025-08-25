@@ -27,6 +27,7 @@ import PropertyListingPage from "@/pages/PropertyListingPage";
 import PropertyListingInitialPage from "@/pages/PropertyListingInitialPage";
 import ReiSearchPage from "@/pages/ReiSearchPage";
 import NotificationPage from "@/modules/notifications/components/NotificationPage";
+import BuyersBoxPage from "@/modules/buyers-box/BuyersBoxPage";
 import OffersAndRequestsLayout from "@/modules/properties-view/OffersAndRequestsLayout";
 import OffersPage from "@/modules/properties-view/Pages/OffersPage";
 import AddressRequestsPage from "@/modules/properties-view/Pages/AddressRequestsPage";
@@ -90,6 +91,10 @@ export const router = createBrowserRouter([
       {
         path: "/network",
         Component: NetworkingPage,
+      },
+      {
+        path: "/buyers-box",
+        Component: BuyersBoxPage,
       },
       {
         Component: SettingLayout,
