@@ -13,8 +13,8 @@ export default function DetailItem({ icon, label, value }: DetailItemProps) {
       <div className="text-muted-foreground">
         {icon}
       </div>
-      <span className="text-xs sm:text-sm text-foreground">
-        {label}: {value}
+      <span className="font-poppins text-xs sm:text-sm text-foreground">
+        {label}: <span className="font-semibold">{value}</span>
       </span>
     </div>
   );

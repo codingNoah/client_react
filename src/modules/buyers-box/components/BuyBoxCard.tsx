@@ -71,7 +71,7 @@ export default function BuyBoxCard({
       <CardHeader className="px-3 sm:px-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-0">
           <div className="flex items-center gap-2 min-w-0">
-            <h4 className="text-lg font-semibold text-foreground truncate">
+            <h4 className="font-poppins text-lg font-semibold text-foreground truncate">
               {city}, {state}
             </h4>
             <span className={`inline-flex items-center justify-center rounded-full px-2 py-1 text-xs flex-shrink-0 ${statusInfo.className}`}>
@@ -79,7 +79,7 @@ export default function BuyBoxCard({
             </span>
           </div>
           <div className="flex items-center gap-1 text-foreground flex-shrink-0">
-            <span className="text-lg font-bold">
+            <span className="font-poppins text-lg font-bold">
               {priceRange}</span>
             <Heart className="h-4 w-4 text-gray-400" />
           </div>
@@ -109,32 +109,32 @@ export default function BuyBoxCard({
         {/* Property Details Grid - 3 columns for other criteria */}
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-1 sm:gap-0 lg:gap-4">
           <DetailItem
-            icon={<Bed className="h-4 w-4" />}
+            icon={<img src="/src/assets/icons/bed.svg" alt="Beds" className="h-4 w-4" />}
             label="Beds"
             value={criteria.beds}
           />
           <DetailItem
-            icon={<User className="h-4 w-4" />}
+            icon={<img src="/src/assets/icons/bath.svg" alt="Baths" className="h-4 w-4" />}
             label="Baths"
             value={criteria.baths}
           />
           <DetailItem
-            icon={<Ruler className="h-4 w-4" />}
-            label="Sqft"
-            value={criteria.sqft}
-          />
-          <DetailItem
-            icon={<Car className="h-4 w-4" />}
-            label="Parking"
-            value={criteria.parking}
-          />
-          <DetailItem
-            icon={<Building className="h-4 w-4" />}
+            icon={<img src="/src/assets/icons/year_built.svg" alt="Built" className="h-4 w-4" />}
             label="Built"
             value={criteria.built}
           />
           <DetailItem
-            icon={<User className="h-4 w-4" />}
+            icon={<img src="/src/assets/icons/sqft.svg" alt="Sqft" className="h-4 w-4" />}
+            label="Sqft"
+            value={criteria.sqft}
+          />
+          <DetailItem
+            icon={<img src="/src/assets/icons/car.svg" alt="Parking" className="h-4 w-4" />}
+            label="Parking"
+            value={criteria.parking}
+          />
+          <DetailItem
+            icon={<img src="/src/assets/icons/user.svg" alt="Occupancy" className="h-4 w-4" />}
             label="Occupancy"
             value={criteria.occupancy}
           />
@@ -144,8 +144,8 @@ export default function BuyBoxCard({
         <div className="space-y-3 pt-2 items-start">
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
             <div className="flex items-center gap-2">
-              <DoorOpen className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium text-muted-foreground">Exit Strategies:</span>
+              <DoorOpen className="h-4 w-4" />
+              <span className="font-poppins text-sm font-medium text-muted-foreground">Exit Strategies:</span>
             </div>
             <div className="flex flex-wrap gap-2">
               {strategy.exitStrategies.map((strategy, index) => {
@@ -170,16 +170,16 @@ export default function BuyBoxCard({
             <div className="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-4 rounded-md w-full">
                 <div className="flex items-center gap-2 bg-[var(--Component-colors-Utility-Brand-utility-brand-50_alt,#E6F0FF)] gap-2 px-2 py-1 rounded-lg min-w-0 dark:bg-background">
                     <Warehouse className="h-4 w-4 text-foreground flex-shrink-0" />
-                    <span className="text-sm text-muted-foreground whitespace-nowrap">Rehab Level:</span>
-                    <span className="inline-flex items-center justify-center rounded-md px-2 py-1 text-sm font-semibold text-[var(--colors-text-text-primary-900,#121521)] min-w-0 dark:text-foreground">
+                    <span className="font-poppins text-sm text-muted-foreground whitespace-nowrap">Rehab Level:</span>
+                    <span className="font-poppins inline-flex items-center justify-center rounded-md px-2 py-1 text-sm font-semibold text-[var(--colors-text-text-primary-900,#121521)] min-w-0 dark:text-foreground">
                     {strategy.rehabLevel}
                     </span>
                 </div>
                 
                 <div className="flex items-center gap-2 bg-[var(--Component-colors-Utility-Brand-utility-brand-50_alt,#E6F0FF)] gap-2 px-2 py-1 rounded-lg min-w-0 dark:bg-background">
                     <Handshake className="h-4 w-4 text-foreground flex-shrink-0" />
-                    <span className="text-sm text-muted-foreground whitespace-nowrap">Financing:</span>
-                    <span className="inline-flex items-center justify-center rounded-md px-2 py-1 text-sm font-semibold text-[var(--colors-text-text-primary-900,#121521)] min-w-0 dark:text-foreground">
+                    <span className="font-poppins text-sm text-muted-foreground whitespace-nowrap">Financing:</span>
+                    <span className="font-poppins inline-flex items-center justify-center rounded-md px-2 py-1 text-sm font-semibold text-[var(--colors-text-text-primary-900,#121521)] min-w-0 dark:text-foreground">
                     {strategy.financing}
                     </span>
                 </div>
