@@ -224,10 +224,15 @@ export function AppHeader({setTitle,title}:AppHeaderProps) {
           </Button>
           <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={handleSave} disabled={isSaving} aria-busy={isSaving}>
             {isSaving ? (
-              <svg className="h-3 w-3 animate-spin" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
-              </svg>
+              <span className="flex items-center ml-6">
+                <svg className="h-3 w-3 animate-spin" viewBox="0 0 24 24">
+                  <circle className="opacity-100" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                  <path className="opacity-100" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+                </svg>
+                <span className="ml-2 inline-flex items-center text-[10px] text-primary">
+                  Saving
+                </span>
+              </span>
             ) : (
               <Save className="h-3 w-3" />
             )}
@@ -261,8 +266,8 @@ export function AppHeader({setTitle,title}:AppHeaderProps) {
               )}
               Save as Template
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={saveAsPresentation} disabled={isCreatingPresentation} aria-busy={isCreatingPresentation}>
-              {isCreatingPresentation ? (
+            <DropdownMenuItem onClick={handleSave} disabled={isSaving} aria-busy={isSaving}>
+              {isSaving ? (
                 <svg className="mr-1 h-3 w-3 animate-spin" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
@@ -270,7 +275,7 @@ export function AppHeader({setTitle,title}:AppHeaderProps) {
               ) : (
                 <Play className="mr-1 h-3 w-3" />
               )}
-              Save as Presentation
+              Save Presentation
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
