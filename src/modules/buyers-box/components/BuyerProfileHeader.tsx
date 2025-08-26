@@ -34,11 +34,11 @@ export default function BuyerProfileHeader({
   return (
     <Card className="w-full mb-4 sm:mb-6 bg-card border-border">
       <CardContent className="px-3 sm:px-4 md:px-6 flex-wrap">
-        <div className="flex flex-col xl:flex-row 2xl:flex-row xl:items-start xl:justify-between 2xl:items-start 2xl:justify-between gap-4 sm:gap-6">
+        <div className="flex flex-col 2xl:flex-row 2xl:items-start 2xl:justify-between gap-4 sm:gap-6">
           {/* Left side: Profile Info */}
-          <div className="flex flex-col xl:flex-row 2xl:flex-row gap-4 sm:gap-6 xl:min-w-0 2xl:flex-shrink-0 2xl:min-w-0">
+          <div className="flex flex-col 2xl:flex-row gap-4 sm:gap-6 2xl:flex-shrink-0 2xl:min-w-0">
             {/* Mobile/Tablet Layout: Image, Name, and Contact Info */}
-            <div className="flex flex-row xl:hidden items-start gap-4 sm:gap-6">
+            <div className="flex flex-row 2xl:hidden items-start gap-4 sm:gap-6">
               <div className="flex-shrink-0 self-start">
                 <img 
                   src={avatar} 
@@ -48,28 +48,40 @@ export default function BuyerProfileHeader({
               </div>
               
               {/* Name, Address and Phone */}
-              <div className="flex flex-col gap-2 sm:gap-3">
+              <div className="flex flex-col sm:gap-3">
                 <div className="flex flex-row items-center gap-2 sm:gap-3">
-                  <h2 className="text-sm sm:text-lg font-bold text-foreground truncate">{name}</h2>
+                  <h2 className="font-poppins text-xl sm:font-medium font-medium text-foreground truncate">{name}</h2>
                   <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-primary dark:text-primary flex-shrink-0" />
                 </div>
                 
-                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                <div className="flex flex-col sm:gap-3">
                   <div className="flex items-center gap-3 text-muted-foreground">
                     <MapPin className="h-4 w-4 text-red-500 dark:text-red-400 flex-shrink-0" />
-                    <span className="text-sm truncate">{location}</span>
+                    <span className="font-poppins text-sm truncate">{location}</span>
                   </div>
                   
                   <div className="flex items-center gap-3 text-muted-foreground">
                     <Phone className="h-4 w-4 text-green-500 dark:text-red-400 flex-shrink-0" />
-                    <span className="text-sm truncate">{phone}</span>
+                    <span className="font-poppins text-sm truncate">{phone}</span>
+                  </div>
+                  
+                  {/* Email for sm screens and up - integrated with other contact info */}
+                  <div className="hidden sm:flex items-center gap-3 text-muted-foreground">
+                    <Mail className="h-4 w-4 text-red-500 dark:text-red-400 flex-shrink-0" />
+                    <span className="font-poppins text-sm truncate">{email}</span>
                   </div>
                 </div>
               </div>
             </div>
             
+            {/* Mobile only: Email on separate row (visible only on xs screens) */}
+            <div className="flex sm:hidden 2xl:hidden items-center gap-3 text-muted-foreground">
+              <Mail className="h-4 w-4 text-red-500 dark:text-red-400 flex-shrink-0" />
+              <span className="font-poppins text-sm truncate">{email}</span>
+            </div>
+            
             {/* Desktop Layout: Original side-by-side */}
-            <div className="hidden xl:flex flex-row items-start gap-4 sm:gap-6">
+            <div className="hidden 2xl:flex flex-row items-start gap-4 sm:gap-6">
               <div className="flex-shrink-0 self-start">
                 <img 
                   src={avatar} 
@@ -80,14 +92,14 @@ export default function BuyerProfileHeader({
               
               <div className="space-y-3 flex-1 text-left min-w-0">
                 <div className="flex flex-row items-center gap-2 sm:gap-3">
-                  <h2 className="text-xl sm:text-2xl font-bold text-foreground truncate">{name}</h2>
+                  <h2 className="font-poppins text-xl sm:text-2xl font-medium text-foreground truncate">{name}</h2>
                   <CheckCircle className="h-5 w-5 text-primary dark:text-primary flex-shrink-0" />
                 </div>
                 
                 <div className="space-y-2">
                   <div className="flex items-center gap-3 text-muted-foreground">
                     <MapPin className="h-4 w-4 text-red-500 dark:text-red-400 flex-shrink-0" />
-                    <span className="text-sm truncate">{location}</span>
+                    <span className="font-poppins text-sm truncate">{location}</span>
                   </div>
                   
                   <div className="flex items-center gap-3 text-muted-foreground">
@@ -102,38 +114,32 @@ export default function BuyerProfileHeader({
                 </div>
               </div>
             </div>
-            
-            {/* Mobile/Tablet: Email only on separate row */}
-            <div className="xl:hidden flex items-center gap-3 text-muted-foreground">
-              <Mail className="h-4 w-4 text-red-500 dark:text-red-400 flex-shrink-0" />
-              <span className="text-sm truncate">{email}</span>
-            </div>
           </div>
           
           {/* Right side: Metrics using reusable InfoCard components */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 md:gap-4 w-full xl:w-full 2xl:w-auto 2xl:flex-shrink-0">
-            <div className="w-full min-w-0 flex justify-center xl:justify-center 2xl:justify-start">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 md:gap-4 w-full 2xl:w-auto 2xl:flex-shrink-0">
+            <div className="w-full min-w-0 flex justify-center 2xl:justify-start">
               <InfoCard
                 value={metrics.currentBudget}
                 label="Current Budget"
               />
             </div>
             
-            <div className="w-full min-w-0 flex justify-center xl:justify-center 2xl:justify-start">
+            <div className="w-full min-w-0 flex justify-center 2xl:justify-start">
               <InfoCard
                 value={metrics.buyBoxes}
                 label="Buy Boxes"
               />
             </div>
             
-            <div className="w-full min-w-0 flex justify-center xl:justify-center 2xl:justify-start">
+            <div className="w-full min-w-0 flex justify-center 2xl:justify-start">
               <InfoCard
                 value={metrics.active}
                 label="Active"
               />
             </div>
             
-            <div className="w-full min-w-0 flex justify-center xl:justify-center 2xl:justify-start">
+            <div className="w-full min-w-0 flex justify-center 2xl:justify-start">
               <InfoCard
                 value={metrics.matchRate}
                 label="Match Rate"
@@ -145,3 +151,4 @@ export default function BuyerProfileHeader({
     </Card>
   );
 }
+
