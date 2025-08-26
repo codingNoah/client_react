@@ -73,7 +73,7 @@ export const presentationsApi = createApi({
 			transformResponse: (response: any): TemplateItem => {
 				return (response?.data ?? response) as TemplateItem;
 			},
-			providesTags: (result, _err, id) => [{ type: "Templates", id }],
+			providesTags: (_result, _err, id) => [{ type: "Templates", id }],
 		}),
 
 		createTemplate: builder.mutation<TemplateItem, { name: string; visibility: "public" | "org" | "private"; templateJson: object; idempotencyKey?: string }>(
@@ -98,7 +98,7 @@ export const presentationsApi = createApi({
 					body: patch,
 				}),
 				transformResponse: (response: any): TemplateItem => (response?.data ?? response) as TemplateItem,
-				invalidatesTags: (result, _err, arg) => [{ type: "Templates", id: arg.id }],
+				invalidatesTags: (_result, _err, arg) => [{ type: "Templates", id: arg.id }],
 			}
 		),
 
@@ -119,6 +119,22 @@ export const presentationsApi = createApi({
 			providesTags: ["Presentations"],
 		}),
 
+		updatePresentation: builder.mutation<PresentationItemMeta, { id: string; patch: Partial<Pick<PresentationItemMeta, "name" | "propertyId" | "isArchived" | "version" >>; expectedVersion: number; idempotencyKey?: string }>(
+			{
+				query: ({ id, patch, expectedVersion, idempotencyKey }) => ({
+					url: `presentations/${id}`,
+					method: "PATCH",
+					headers: {
+						"If-Match": String(expectedVersion),
+						...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+					},
+					body: patch,
+				}),
+				transformResponse: (response: any): PresentationItemMeta => (response?.data ?? response) as PresentationItemMeta,
+				invalidatesTags: (_result, _err, arg) => [{ type: "Presentations", id: arg.id }],
+			}
+		),
+
 		createPresentation: builder.mutation<PresentationItemMeta, { name: string; sourceTemplateId?: string; hydrationData?: Record<string, any>; idempotencyKey?: string }>(
 			{
 				query: ({ idempotencyKey, ...body }) => ({
@@ -135,14 +151,14 @@ export const presentationsApi = createApi({
 		getPresentationById: builder.query<PresentationItemMeta, string>({
 			query: (id) => `presentations/${id}`,
 			transformResponse: (response: any): PresentationItemMeta => (response?.data ?? response) as PresentationItemMeta,
-			providesTags: (result, _err, id) => [{ type: "Presentations", id }],
+			providesTags: (_result, _err, id) => [{ type: "Presentations", id }],
 		}),
 
 		// Content endpoints
 		getPresentationContentUrl: builder.query<{ url: string; s3VersionId: string }, string>({
 			query: (id) => `presentations/${id}/content`,
 			transformResponse: (response: any): { url: string; s3VersionId: string } => (response?.data ?? response) as { url: string; s3VersionId: string },
-			providesTags: (result, _err, id) => [{ type: "Presentations", id }],
+			providesTags: (_result, _err, id) => [{ type: "Presentations", id }],
 		}),
 
 		putPresentationContent: builder.mutation<PresentationItemMeta, { id: string; content: PresentationContentEnvelope; s3VersionId: string; idempotencyKey?: string }>(
@@ -157,7 +173,7 @@ export const presentationsApi = createApi({
 					body: content,
 				}),
 				transformResponse: (response: any): PresentationItemMeta => (response?.data ?? response) as PresentationItemMeta,
-				invalidatesTags: (result, _err, arg) => [{ type: "Presentations", id: arg.id }],
+				invalidatesTags: (_result, _err, arg) => [{ type: "Presentations", id: arg.id }],
 			}
 		),
 
@@ -185,6 +201,23 @@ export const presentationsApi = createApi({
 			transformResponse: (response: any): { url: string; assetId: string } => (response?.data ?? response) as { url: string; assetId: string },
 			invalidatesTags: ["Assets"],
 		}),
+
+		// Thumbnails - presigned PUT url (preferred)
+		getThumbnailUploadUrl: builder.mutation<
+			{ key: string; url: string; contentType: string; publicUrl?: string },
+			{ kind: "template" | "presentation"; id: string; contentType: string }
+		>({
+			query: (body) => ({ url: `thumbnails/upload-url`, method: "POST", body }),
+			transformResponse: (response: any) => (response?.data ?? response) as { key: string; url: string; contentType: string; publicUrl?: string },
+		}),
+
+		// Thumbnails - legacy upload fallback
+		uploadThumbnail: builder.mutation<{ success: boolean; url?: string }, { base64Image: string; contentType?: string; kind: "template" | "presentation"; id: string }>(
+			{
+				query: (body) => ({ url: `thumbnails/upload`, method: "POST", body }),
+				transformResponse: (response: any): { success: boolean; url?: string } => (response?.data ?? response) as { success: boolean; url?: string },
+			}
+		),
 	}),
 });
 
@@ -199,9 +232,12 @@ export const {
 	 useGetPresentationByIdQuery,
 	 useGetPresentationContentUrlQuery,
 	 usePutPresentationContentMutation,
+	 useUpdatePresentationMutation,
 	 useArchivePresentationMutation,
 	 useFavoriteTemplateMutation,
 	 useUnfavoriteTemplateMutation,
 	 useGetUploadUrlMutation,
+	 useGetThumbnailUploadUrlMutation,
+	 useUploadThumbnailMutation,
 } = presentationsApi;
 

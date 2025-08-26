@@ -92,7 +92,7 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
   return (
     <>
       <Dialog open={open && !isTemplateLibraryOpen} onOpenChange={onOpenChange}>
-        <DialogContent showCloseButton={false}  className="bg-card text-card-foreground min-w-[52vw] max-w-7xl max-h-[90vh] gap-0 overflow-auto p-0 rounded-3xl">
+        <DialogContent showCloseButton={false}  className="bg-card text-card-foreground min-w-[52vw] max-w-7xl max-h-[90vh] gap-0 overflow-auto p-0 rounded-[0.5rem]" style={{ scrollbarWidth: 'none' }} >
           <PresentationHeader onClose={() => onOpenChange(false)} />
 
           <div className="flex-1 overflow-auto mx-6 py-6">
