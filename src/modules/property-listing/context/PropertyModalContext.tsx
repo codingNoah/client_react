@@ -16,6 +16,7 @@ export type ModalId =
   | "deal-tracker"
   | "presentations"
   | "image-gallery"
+  | "image-gallery-update"
   | "upload-documents"
   | "member-permission"
   | "report-data-review"; // NEW: report data review modal
@@ -26,6 +27,7 @@ export type ModalPayload = {
   "deal-tracker": { propertyId: string };
   presentations: { propertyId: string };
   "image-gallery": null;
+  "image-gallery-update": { propertyId: string };
   "upload-documents": { propertyId?: string } | null;
   "member-permission": { propertyId?: string } | null; // optional property scope
   "report-data-review": { propertyId?: string } | null; // optional property scope

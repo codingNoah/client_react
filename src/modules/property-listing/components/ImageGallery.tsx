@@ -1,35 +1,40 @@
-import { Badge } from "@/components/ui/badge";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
-import type { ReactNode } from "react";
 import { DealTypeControl } from "./DealTypeControl";
+import ExternalLinks, {
+  type ExternalLinkItem,
+} from "@/components/shared/ExternalLinks";
 
-type BadgeIcon = {
-  url?: string;
-  icon: ReactNode;
-  name: string;
-};
+import { PropertyImage } from "@/components/shared/PropertyImage";
 
 type ImageGalleryProps = {
   images: string[];
   cashLabel?: string; // text inside the green pill
-  badgeIcons?: BadgeIcon[]; // optional bottom-center icon badges
 };
+const externalLinks: ExternalLinkItem[] = [
+  {
+    type: "zillow",
+    url: `https://www.zillow.com/homedetails/`,
+    label: "View on Zillow",
+  },
+  {
+    type: "google-maps",
+    url: `https://www.google.com/maps/search/`,
+    label: "View on Google Maps",
+  },
+];
 
 export default function ImageGallery({
   images,
   cashLabel = "Cash",
-  badgeIcons = [],
 }: ImageGalleryProps) {
-  if (!images || images.length === 0) return null;
+  const MIN_IMAGES = 4;
+  const original = images || [];
+  const padNeeded = Math.max(0, MIN_IMAGES - original.length);
+  const padded = original.concat(Array.from({ length: padNeeded }, () => ""));
 
-  const mainImage = images[0];
-  const thumbs = images.slice(1, 4);
-  const extraCount = Math.max(0, images.length - 4);
+  const mainImage = padded[0];
+  const thumbs = padded.slice(1, 4);
+  const extraCount = Math.max(0, original.length - 4);
 
   return (
     <div className="grid w-full grid-cols-1 gap-2 md:grid-cols-5">
@@ -37,11 +42,11 @@ export default function ImageGallery({
       <div className="md:col-span-4">
         <AspectRatio ratio={1.4} className="bg-muted">
           <div className="relative h-full w-full overflow-hidden rounded-lg bg-gray-100">
-            <img
+            <PropertyImage
               src={mainImage}
               alt="Property main"
-              className="h-full w-full object-cover"
               loading="eager"
+              className="h-full w-full"
             />
 
             {/* Cash pill */}
@@ -55,7 +60,7 @@ export default function ImageGallery({
             ) : null}
 
             {/* Bottom-center badges (optional) */}
-            {badgeIcons.length > 0 ? (
+            {/* {badgeIcons.length > 0 ? (
               <div className="absolute right-1 bottom-4 flex -translate-x-1/2 items-center gap-3">
                 {badgeIcons.map((badge, idx) => {
                   const iconBox = (
@@ -86,7 +91,8 @@ export default function ImageGallery({
                   return withTooltip;
                 })}
               </div>
-            ) : null}
+            ) : null} */}
+            <ExternalLinks links={externalLinks} />
           </div>
         </AspectRatio>
       </div>
@@ -98,11 +104,11 @@ export default function ImageGallery({
           return (
             <AspectRatio key={i} ratio={1.4}>
               <div className="relative h-full w-full overflow-hidden rounded-lg bg-gray-100">
-                <img
+                <PropertyImage
                   src={src}
                   alt={`Property thumb ${i + 1}`}
-                  className="h-full w-full object-cover"
                   loading="lazy"
+                  className="h-full w-full"
                 />
                 {/* +N overlay on the last thumb when there are more images */}
                 {isLast && extraCount > 0 ? (

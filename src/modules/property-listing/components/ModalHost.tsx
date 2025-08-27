@@ -9,6 +9,11 @@ const PropertyDetailModal = React.lazy(
   () =>
     import("@/modules/property-listing/components/modals/PropertyDetailModal"),
 );
+const ImageGallery = React.lazy(() =>
+  import("@/modules/property-listing/components/ImageGalleryDialog").then(
+    (m) => ({ default: m.ImageGalleryDialog }),
+  ),
+);
 const ImageGalleryModal = React.lazy(
   () =>
     import("@/modules/property-listing/components/modals/ImageGalleryModal"),
@@ -64,14 +69,14 @@ export function ModalHost() {
     case "image-gallery": {
       return (
         <Suspense fallback={null}>
-          <ImageGalleryModal open onOpenChange={onOpenChange} />
+          <ImageGallery open onOpenChange={onOpenChange} images={[]} />
         </Suspense>
       );
     }
-    case "presentations": {
+    case "image-gallery-update": {
       return (
         <Suspense fallback={null}>
-          <PresentationModal open onOpenChange={onOpenChange} />
+          <ImageGalleryModal open onOpenChange={onOpenChange} />
         </Suspense>
       );
     }
