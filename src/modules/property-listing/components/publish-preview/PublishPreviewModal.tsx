@@ -23,11 +23,16 @@ import AdditionalInfoPreview from "./AdditionalInfoPreview";
 import PropertyLocation from "../PropertyLocation";
 import PropertyAccordion from "@/components/shared/PropertyAccordion";
 import { PublishAgreement } from "./PublishAgreement";
+import { DemographicAccordion } from "@/components/shared/DemographicAccordion";
 
 export default function PublishPreviewModal() {
   const handleEditComps = (compType: string) => {
     console.log(`Edit Comps clicked for: ${compType}`);
     // TODO: Implement edit comps functionality
+  };
+  const handleEditDemographics = () => {
+    console.log("Edit Demographics clicked");
+    // TODO: Implement edit demographics functionality
   };
 
   return (
@@ -84,6 +89,12 @@ export default function PublishPreviewModal() {
               title="Affordable Housing"
               comps={PINNED_AFFORDABLE_HOUSING}
               onEditComps={() => handleEditComps("Affordable Housing")}
+            />
+            {/* Demographics Accordion */}
+            <DemographicAccordion
+              title="Demographics"
+              defaultExpanded={false}
+              onEditDemographics={handleEditDemographics}
             />
 
             <PreviewSectionContainer
