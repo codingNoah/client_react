@@ -12,6 +12,7 @@ import ReiBuiltIcon from "@/assets/icons/year_built.svg?react";
 import ReiCarIcon from "@/assets/icons/car.svg?react";
 import CompPinIcon from "@/assets/icons/pin.svg?react";
 import ExternalLinks, { type ExternalLinkItem } from "@/components/shared/ExternalLinks";
+import { useState } from "react";
 
 const PropertyMetric = ({
   icon: Icon,
@@ -102,9 +103,13 @@ export function PropertyCard({
   averageAge,
   distance,
   imageUrl = "https://images.unsplash.com/photo-1484154218962-a197022b5858?q=80&w=1600&auto=format&fit=crop",
+  financialInfo,
+  ownerInfo,
+  propertyInfo,
 }: ExtendedComp) {
   const { theme } = useTheme();
   const isDarkMode = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const [activeCardTab, setActiveCardTab] = useState<'home' | 'financial' | 'owner' | 'info'>('home');
   
   const themeClasses = {
     cardBg: isDarkMode ? 'bg-gray-800' : 'bg-white',
@@ -152,8 +157,159 @@ export function PropertyCard({
     }
   ];
 
+  const renderTabContent = () => {
+    switch (activeCardTab) {
+      case 'home':
+        return (
+          <>
+            {/* Property Details Grid */}
+            <div className={`grid grid-cols-3 gap-2 border-b-1 ${themeClasses.border} px-2 py-4`}>
+              <PropertyMetric icon={ReiBedIcon} value={beds} label="Beds" />
+              <PropertyMetric
+                icon={ReiSqFtIcon}
+                value={`${sqft.toLocaleString()}`}
+                label="sqft"
+              />
+              <PropertyMetric
+                icon={ReiBuiltIcon}
+                value={`Built ${yearBuilt}`}
+                label=""
+              />
+              <PropertyMetric icon={ReiBathIcon} value={baths} label="Baths" />
+              <PropertyMetric icon={ReiLotIcon} value={lotSize} label="lot" />
+              <PropertyMetric icon={ReiCarIcon} value={carSpaces} label="Cars" />
+            </div>
+
+            {/* Comparison Metrics */}
+            <div className={`border-b ${themeClasses.border} px-2 py-4`}>
+              <ComparisonMetric
+                label="Average Price"
+                amount={averagePrice.amount}
+                percentage={averagePrice.percentage}
+                trend={averagePrice.trend}
+              />
+              <ComparisonMetric
+                label="Average sqft"
+                amount={averageSqft.amount}
+                percentage={averageSqft.percentage}
+                trend={averageSqft.trend}
+              />
+              <div className="flex items-center justify-between py-1">
+                <span className={`text-sm ${themeClasses.textSecondary}`}>Average Age:</span>
+                <div className="flex items-center gap-2">
+                  {averageAge.trend === "up" ? (
+                    <span className="font-bold text-green-500">↑</span>
+                  ) : (
+                    <span className="font-bold text-red-500">↓</span>
+                  )}
+                  <span
+                    className={`text-sm font-medium ${averageAge.trend === "up" ? "text-green-600" : "text-red-600"}`}
+                  >
+                    {averageAge.amount}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </>
+        );
+      
+      case 'financial':
+        return (
+          <div className={`px-2 py-4`}>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className={`text-sm ${themeClasses.textSecondary}`}>Estimated Value:</span>
+                <span className={`text-sm font-medium ${themeClasses.text}`}>
+                  {financialInfo?.estimatedValue || "N/A"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className={`text-sm ${themeClasses.textSecondary}`}>Last Sale:</span>
+                <span className={`text-sm font-medium ${themeClasses.text}`}>
+                  {financialInfo?.lastSale || "N/A"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className={`text-sm ${themeClasses.textSecondary}`}>Sale Date:</span>
+                <span className={`text-sm font-medium ${themeClasses.text}`}>
+                  {financialInfo?.saleDate || "N/A"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className={`text-sm ${themeClasses.textSecondary}`}>Price per sqft:</span>
+                <span className={`text-sm font-medium ${themeClasses.text}`}>
+                  {financialInfo?.pricePerSqft || "N/A"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className={`text-sm ${themeClasses.textSecondary}`}>Estimated Rent:</span>
+                <span className={`text-sm font-medium ${themeClasses.text}`}>
+                  {financialInfo?.estimatedRent || "N/A"}
+                </span>
+              </div>
+            </div>
+          </div>
+        );
+      
+      case 'owner':
+        return (
+          <div className={`px-2 py-4`}>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className={`text-sm ${themeClasses.textSecondary}`}>Owner Name:</span>
+                <span className={`text-sm font-medium ${themeClasses.text}`}>
+                  {ownerInfo?.ownerName || "N/A"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className={`text-sm ${themeClasses.textSecondary}`}>Mailing Address:</span>
+                <span className={`text-sm font-medium ${themeClasses.text}`}>
+                  {ownerInfo?.mailingAddress || "N/A"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className={`text-sm ${themeClasses.textSecondary}`}>Out of State:</span>
+                <span className={`text-sm font-medium ${themeClasses.text}`}>
+                  {ownerInfo?.outOfState ? "Yes" : "No"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className={`text-sm ${themeClasses.textSecondary}`}>Absentee:</span>
+                <span className={`text-sm font-medium ${themeClasses.text}`}>
+                  {ownerInfo?.absentee ? "Yes" : "No"}
+                </span>
+              </div>
+            </div>
+          </div>
+        );
+      
+      case 'info':
+        return (
+          <div className={`px-2 py-4`}>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className={`text-sm ${themeClasses.textSecondary}`}>Land Use:</span>
+                <span className={`text-sm font-medium ${themeClasses.text}`}>
+                  {propertyInfo?.landUse || "N/A"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className={`text-sm ${themeClasses.textSecondary}`}>Agent:</span>
+                <span className={`text-sm font-medium ${themeClasses.text}`}>
+                  {propertyInfo?.agent || "N/A"}
+                </span>
+              </div>
+            </div>
+          </div>
+        );
+      
+      default:
+        return null;
+    }
+  };
+
   return (
-    <Card className={`h-full w-full overflow-hidden p-0 ${themeClasses.cardBg} ${themeClasses.cardBorder}`}>
+    <Card className={`h-full w-full overflow-hidden p-0 min-h-full ${themeClasses.cardBg} ${themeClasses.cardBorder}`}>
       {/* Property Image with Overlays */}
       <div className="relative bg-gradient-to-br from-purple-200 to-blue-200">
         <img
@@ -196,7 +352,7 @@ export function PropertyCard({
         <ExternalLinks links={externalLinks} />
       </div>
 
-      <CardContent className="p-0">
+      <CardContent className="p-0 flex flex-col flex-grow">
         {/* Address */}
         <div className="px-4 pb-2">
           <h2 className={`text-m font-normal ${themeClasses.text}`}>{address}</h2>
@@ -207,72 +363,42 @@ export function PropertyCard({
           <Button
             variant="ghost"
             size="sm"
-            className="flex-1 rounded-none border-b-2 border-blue-600 text-blue-600"
+            className={`flex-1 rounded-none ${activeCardTab === 'home' ? 'border-b-2 border-blue-600 text-blue-600' : ''}`}
+            onClick={() => setActiveCardTab('home')}
           >
             <Home className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="sm" className="flex-1 rounded-none">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className={`flex-1 rounded-none ${activeCardTab === 'financial' ? 'border-b-2 border-blue-600 text-blue-600' : ''}`}
+            onClick={() => setActiveCardTab('financial')}
+          >
             <DollarSign className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="sm" className="flex-1 rounded-none">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className={`flex-1 rounded-none ${activeCardTab === 'owner' ? 'border-b-2 border-blue-600 text-blue-600' : ''}`}
+            onClick={() => setActiveCardTab('owner')}
+          >
             <User className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="sm" className="flex-1 rounded-none">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className={`flex-1 rounded-none ${activeCardTab === 'info' ? 'border-b-2 border-blue-600 text-blue-600' : ''}`}
+            onClick={() => setActiveCardTab('info')}
+          >
             <Info className="h-4 w-4" />
           </Button>
         </div>
 
-        {/* Property Details Grid */}
-        <div className={`grid grid-cols-3 gap-2 border-b-1 ${themeClasses.border} px-2 py-4`}>
-          <PropertyMetric icon={ReiBedIcon} value={beds} label="Beds" />
-          <PropertyMetric
-            icon={ReiSqFtIcon}
-            value={`${sqft.toLocaleString()}`}
-            label="sqft"
-          />
-          <PropertyMetric
-            icon={ReiBuiltIcon}
-            value={`Built ${yearBuilt}`}
-            label=""
-          />
-          <PropertyMetric icon={ReiBathIcon} value={baths} label="Baths" />
-          <PropertyMetric icon={ReiLotIcon} value={lotSize} label="lot" />
-          <PropertyMetric icon={ReiCarIcon} value={carSpaces} label="Cars" />
-        </div>
-
-        {/* Comparison Metrics */}
-        <div className={`border-b ${themeClasses.border} px-2 py-4`}>
-          <ComparisonMetric
-            label="Average Price"
-            amount={averagePrice.amount}
-            percentage={averagePrice.percentage}
-            trend={averagePrice.trend}
-          />
-          <ComparisonMetric
-            label="Average sqft"
-            amount={averageSqft.amount}
-            percentage={averageSqft.percentage}
-            trend={averageSqft.trend}
-          />
-          <div className="flex items-center justify-between py-1">
-            <span className={`text-sm ${themeClasses.textSecondary}`}>Average Age:</span>
-            <div className="flex items-center gap-2">
-              {averageAge.trend === "up" ? (
-                <span className="font-bold text-green-500">↑</span>
-              ) : (
-                <span className="font-bold text-red-500">↓</span>
-              )}
-              <span
-                className={`text-sm font-medium ${averageAge.trend === "up" ? "text-green-600" : "text-red-600"}`}
-              >
-                {averageAge.amount}
-              </span>
-            </div>
-          </div>
-        </div>
+        {/* Tab Content */}
+        {renderTabContent()}
 
         {/* Map Section */}
-        <div className="p-4">
+        <div className="p-4 flex flex-col flex-grow justify-end">
           <div className={`relative h-32 overflow-hidden rounded-lg ${themeClasses.mapBg}`}>
             <div className={`absolute inset-0 bg-gradient-to-br ${themeClasses.mapGradient}`}>
               {/* Simplified map representation */}

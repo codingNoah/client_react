@@ -3,7 +3,6 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { 
-  Plus, 
   Trash2, 
   Copy, 
   MoreVertical,
@@ -20,12 +19,13 @@ import {
 import { Loader2 } from "lucide-react"; // loader icon
 
 import { cn } from '@/lib/utils';
-import { useTheme } from '@/components/theme-provider';
+// import { useTheme } from '@/components/theme-provider';
 import type { Slide, SlideElement, ImageElement } from '../types/slideTypes';
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 // import { SlidePreviewModal } from './SlidePreviewModal';
 import { TemplatePreviewModal } from '@/modules/property-listing/components/TemplatePreviewModal';
+import ReiReportLockLogo from '@/assets/icons/rei_report_logo_lock.svg';
 
 interface SlideSidebarProps {
   slides: Slide[];
@@ -46,18 +46,39 @@ export function SlideSidebar({
   slides,
   selectedSlideIndex,
   onSlideSelect,
-  onAddSlide,
+  onAddSlide: _onAddSlide,
   onDeleteSlide,
   onDuplicateSlide,
   onExportSlide,
   slideName,
 }: SlideSidebarProps) {
-  const { theme } = useTheme();
+  // const { theme } = useTheme();
   // const [isDragging, setIsDragging] = useState(false);
   const [isExporting, setIsExporting] = useState(false); // loader state
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isGeneratingPreview, setIsGeneratingPreview] = useState(false); // preview loader state
   const [templateSlides, setTemplateSlides] = useState<{ id: string; thumbnail: string; title: string }[]>([]);
+
+  // Cache a data URL for the watermark so html2canvas can render it reliably
+  let WATERMARK_DATA_URL_CACHE: string | null = null;
+  const getWatermarkDataUrl = async (): Promise<string> => {
+    if (WATERMARK_DATA_URL_CACHE) return WATERMARK_DATA_URL_CACHE;
+    try {
+      const res = await fetch(ReiReportLockLogo as unknown as string, { mode: 'cors' });
+      const blob = await res.blob();
+      const reader = new FileReader();
+      const p = new Promise<string>((resolve) => {
+        reader.onload = () => resolve(reader.result as string);
+      });
+      reader.readAsDataURL(blob);
+      const dataUrl = await p;
+      WATERMARK_DATA_URL_CACHE = dataUrl;
+      return dataUrl;
+    } catch {
+      // Fallback to raw URL; may fail with CORS in some environments
+      return (ReiReportLockLogo as unknown as string) || '';
+    }
+  };
 
   async function exportAllSlidesToPDF(slides: Slide[]) {
     console.log("Exporting slides", slides[0].id);
@@ -141,6 +162,23 @@ export function SlideSidebar({
           slideContainer.appendChild(elementDiv);
         });
         
+        // Append locked logo watermark (bottom-right, 20% of width)
+        try {
+          const logoUrl = await getWatermarkDataUrl();
+          if (logoUrl) {
+            const img = document.createElement('img');
+            img.src = logoUrl;
+            img.style.position = 'absolute';
+            img.style.right = '12px';
+            img.style.bottom = '12px';
+            img.style.width = `${Math.round(1920 * 0.2)}px`;
+            img.style.height = 'auto';
+            img.style.pointerEvents = 'none';
+            img.crossOrigin = 'anonymous';
+            slideContainer.appendChild(img);
+          }
+        } catch {}
+
         exportContainer.appendChild(slideContainer);
         
         // Wait for images to load (reduced wait time)
@@ -175,24 +213,7 @@ export function SlideSidebar({
     }
   }
     
-  const handleAddSlide = () => {
-    const newSlide: Slide = {
-      id: `slide-${Date.now()}`,
-      title: `Slide ${slides.length + 1}`,
-      elements: [],
-      background: {
-        type: 'color',
-        value: '#ffffff',
-      },
-      size: {
-        width: 1920,
-        height: 1080,
-      },
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    onAddSlide(newSlide);
-  };
+  // handleAddSlide is currently unused in this component
 
   const handleDuplicateSlide = (slideId: string) => {
     if (onDuplicateSlide) {
@@ -322,6 +343,23 @@ export function SlideSidebar({
                         }
                         slideDiv.appendChild(elDiv);
                       }
+                      // Append locked logo watermark (bottom-right, 20% of width)
+                      try {
+                        const logoUrl = await getWatermarkDataUrl();
+                        if (logoUrl) {
+                          const img = document.createElement('img');
+                          img.src = logoUrl;
+                          img.style.position = 'absolute';
+                          img.style.right = '12px';
+                          img.style.bottom = '12px';
+                          img.style.width = `${Math.round(1920 * 0.2)}px`;
+                          img.style.height = 'auto';
+                          img.style.pointerEvents = 'none';
+                          img.crossOrigin = 'anonymous';
+                          slideDiv.appendChild(img);
+                        }
+                      } catch {}
+
                       container.appendChild(slideDiv);
                       await new Promise(r => setTimeout(r, 50));
                       const canvas = await html2canvas(slideDiv, { scale: 1, useCORS: true });

@@ -33,10 +33,10 @@ export default function LocationCollapsibleSection({
         <div className="hover:bg-muted/50 flex cursor-pointer items-center justify-between p-3 sm:p-4 transition-colors bg-muted">
           <div className="flex items-center gap-2 sm:gap-3">
             <MapPin className="h-4 w-4 sm:h-5 sm:w-5 text-red-500" />
-            <h3 className="text-base sm:text-lg font-semibold text-foreground">{location}</h3>
+            <h3 className="font-poppins text-base sm:text-lg font-semibold text-foreground">{location}</h3>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
-            <span className="text-xs sm:text-sm text-muted-foreground">
+            <span className="font-poppins text-xs sm:text-sm text-muted-foreground">
               {buyBoxCount} Buy Box{buyBoxCount !== 1 ? 'es' : ''}
             </span>
             {isOpen ? (

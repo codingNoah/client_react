@@ -101,7 +101,7 @@ export function TemplateLibraryModal({ open, onOpenChange, onBack, onTemplateGen
   return (
     <>
       <Dialog open={open && !isPreviewOpen} onOpenChange={onOpenChange}>
-        <DialogContent showCloseButton={false} className="bg-card min-w-[72vw] rounded-2xl text-card-foreground max-w-7xl min-h-[90vh] max-h-[90vh] overflow-hidden p-0">
+          <DialogContent showCloseButton={false} className="bg-card min-w-[72vw] rounded-[0.5rem] text-card-foreground max-w-7xl min-h-[90vh] max-h-[90vh] overflow-hidden p-0" style={{ scrollbarWidth: 'none' }}>
           <DialogHeader className="px-6 py-6 border-b">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">

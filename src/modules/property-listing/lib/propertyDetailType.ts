@@ -120,6 +120,29 @@ export interface Comp {
   };
   distance: string;
   imageUrl?: string;
+  
+  // Financial Information (Dollar Sign Tab)
+  financialInfo?: {
+    estimatedValue: string;
+    lastSale: string;
+    saleDate: string;
+    pricePerSqft: string;
+    estimatedRent: string;
+  };
+  
+  // Owner Information (User Tab)
+  ownerInfo?: {
+    ownerName: string;
+    mailingAddress: string;
+    outOfState: boolean;
+    absentee: boolean;
+  };
+  
+  // Property Information (Info Tab)
+  propertyInfo?: {
+    landUse: string;
+    agent: string;
+  };
 }
 
 export interface ExtendedComp extends Comp {

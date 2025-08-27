@@ -80,7 +80,7 @@ interface BuyerProfile {
 // Mock data - in a real app this would come from an API
 const mockBuyerData: BuyerProfile = {
   name: "Smentha Diamond",
-  avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=32&h=32&fit=crop&crop=face",
+  avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=face",
   location: "Akron, OH",
   phone: "(555) 123-4567",
   email: "SamanthaDiamond@example.com",
@@ -105,13 +105,14 @@ const mockLocationData: LocationData[] = [
         criteria: {
           propertyType: "Townhome",
           beds: "2-3",
-          sqft: "1985-2010",
-          priceRange: "Up to $200K",
           baths: "2-3",
-          parking: "Yes",
-          timeline: "Ready to buy in 30 days",
           built: "1985-2010",
+          sqft: "1985-2010",
+          parking: "Yes",
           occupancy: "Vacant",
+          priceRange: "Up to $200K",
+          timeline: "Ready to buy in 30 days",
+          
         },
         strategy: {
           exitStrategies: ["Co-living", "Short Term Rental", "Mid Term Rental"],
@@ -297,9 +298,18 @@ export default function BuyersBoxPage() {
       {/* Top Navigation - Fixed to match the image */}
       <div className="mb-4 sm:mb-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          {/* Left side: Buyers text and Cash/Creative pills */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-            <h1 className="text-xl sm:text-2xl font-normal text-foreground">Buyers</h1>
+          {/* Top row on mobile: Buyers text and Add Buy Boxes button */}
+          <div className="flex items-center justify-between sm:hidden">
+            <h1 className="font-poppins text-xl sm:text-2xl font-medium text-foreground">Buyers</h1>
+            <Button onClick={handleAddBuyBoxes} className="flex items-center gap-2">
+              <Plus className="h-4 w-4" />
+              Add Buy Boxes
+            </Button>
+          </div>
+          
+          {/* Left side: Buyers text and Cash/Creative pills (hidden on mobile) */}
+          <div className="hidden sm:flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+            <h1 className="font-poppins text-xl sm:text-2xl font-medium text-foreground">Buyers</h1>
             <AnimatedToggle
               options={[
                 { value: 'cash', label: 'Cash' },
@@ -307,19 +317,19 @@ export default function BuyersBoxPage() {
               ]}
               value={buyerType}
               onChange={handleBuyerTypeChange}
-              className="w-auto"
-              itemClassName="h-6 px-2 text-xs font-medium"
+              className="w-auto gap-2 dark:gap-0 "
+              itemClassName="h-6 px-2 text-xs font-medium cursor-pointer  data-[state=on]:bg-white dark:data-[state=on]:bg-background"
             />
           </div>
           
-          {/* Right side: Add Buy Boxes button and view toggles */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+          {/* Right side: Add Buy Boxes button and view toggles (hidden on mobile) */}
+          <div className="hidden sm:flex flex-col sm:flex-row items-start sm:items-center gap-3">
             <Button onClick={handleAddBuyBoxes} className="flex items-center gap-2 w-full sm:w-auto">
               <Plus className="h-4 w-4" />
                 Add Buy Boxes
             </Button>
             
-            <div className="flex border border-border rounded-lg w-full sm:w-auto">
+            <div className="hidden sm:flex border border-border rounded-lg w-full sm:w-auto">
               <Button
                 variant="ghost"
                 size="sm"
@@ -339,11 +349,26 @@ export default function BuyersBoxPage() {
               </Button>
             </div>
           </div>
+          
         </div>
       </div>
 
       {/* Buyer Profile Header */}
       <BuyerProfileHeader {...mockBuyerData} />
+
+      {/* Cash/Creative toggle on mobile (below Profile Header) */}
+      <div className="flex sm:hidden w-full mb-4 sticky top-0 z-10 bg-white dark:bg-background py-2">
+        <AnimatedToggle
+          options={[
+            { value: 'cash', label: 'Cash' },
+            { value: 'creative', label: 'Creative' }
+          ]}
+          value={buyerType}
+          onChange={handleBuyerTypeChange}
+          className="w-full gap-2 dark:gap-0 "
+          itemClassName="h-6 px-2 text-xs font-medium cursor-pointer  data-[state=on]:bg-white dark:data-[state=on]:bg-background"
+        />
+      </div>
 
       {/* Location Sections */}
       <div className="space-y-4">
@@ -355,7 +380,7 @@ export default function BuyersBoxPage() {
             defaultOpen={locationData.location === "Texas"} // Texas expanded by default
           >
             <div className={`grid gap-3 sm:gap-4 ${
-              'grid-cols-1 md:grid-cols-1 lg:grid-cols-1 xl:grid-cols-2' 
+              'grid-cols-1 md:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1 2xl:grid-cols-2' 
             }`}>
               {locationData.buyBoxes.map((buyBox) => (
                 <BuyBoxCard

@@ -262,6 +262,23 @@ export const MOCK_COMPS: ExtendedComp[] = [
     imageUrl: "https://via.placeholder.com/150",
     activeTab: "SoldComps",
     source: "zillow",
+    financialInfo: {
+      estimatedValue: "$465,000",
+      lastSale: "$450,000",
+      saleDate: "2024-01-15",
+      pricePerSqft: "$250",
+      estimatedRent: "$2,200/mo"
+    },
+    ownerInfo: {
+      ownerName: "John Smith",
+      mailingAddress: "123 Main St, Springfield, IL 62701",
+      outOfState: false,
+      absentee: false
+    },
+    propertyInfo: {
+      landUse: "Single Family Residential",
+      agent: "Sarah Johnson - Realty Plus"
+    }
   },
   {
     price: "$450,000",
@@ -292,6 +309,23 @@ export const MOCK_COMPS: ExtendedComp[] = [
     imageUrl: "https://via.placeholder.com/150",
     activeTab: "SoldComps",
     source: "zillow",
+    financialInfo: {
+      estimatedValue: "$465,000",
+      lastSale: "$450,000",
+      saleDate: "2024-01-15",
+      pricePerSqft: "$250",
+      estimatedRent: "$2,200/mo"
+    },
+    ownerInfo: {
+      ownerName: "John Smith",
+      mailingAddress: "123 Main St, Springfield, IL 62701",
+      outOfState: false,
+      absentee: false
+    },
+    propertyInfo: {
+      landUse: "Single Family Residential",
+      agent: "Sarah Johnson - Realty Plus"
+    }
   },
   {
     price: "$450,000",
@@ -322,6 +356,23 @@ export const MOCK_COMPS: ExtendedComp[] = [
     imageUrl: "https://via.placeholder.com/150",
     activeTab: "SoldComps",
     source: "zillow",
+    financialInfo: {
+      estimatedValue: "$465,000",
+      lastSale: "$450,000",
+      saleDate: "2024-01-15",
+      pricePerSqft: "$250",
+      estimatedRent: "$2,200/mo"
+    },
+    ownerInfo: {
+      ownerName: "John Smith",
+      mailingAddress: "123 Main St, Springfield, IL 62701",
+      outOfState: false,
+      absentee: false
+    },
+    propertyInfo: {
+      landUse: "Single Family Residential",
+      agent: "Sarah Johnson - Realty Plus"
+    }
   },
   {
     price: "$450,000",
@@ -352,6 +403,23 @@ export const MOCK_COMPS: ExtendedComp[] = [
     imageUrl: "https://via.placeholder.com/150",
     activeTab: "SoldComps",
     source: "zillow",
+    financialInfo: {
+      estimatedValue: "$465,000",
+      lastSale: "$450,000",
+      saleDate: "2024-01-15",
+      pricePerSqft: "$250",
+      estimatedRent: "$2,200/mo"
+    },
+    ownerInfo: {
+      ownerName: "John Smith",
+      mailingAddress: "123 Main St, Springfield, IL 62701",
+      outOfState: false,
+      absentee: false
+    },
+    propertyInfo: {
+      landUse: "Single Family Residential",
+      agent: "Sarah Johnson - Realty Plus"
+    }
   },
   {
     price: "$450,000",
@@ -382,6 +450,23 @@ export const MOCK_COMPS: ExtendedComp[] = [
     imageUrl: "https://via.placeholder.com/150",
     activeTab: "SoldComps",
     source: "zillow",
+    financialInfo: {
+      estimatedValue: "$465,000",
+      lastSale: "$450,000",
+      saleDate: "2024-01-15",
+      pricePerSqft: "$250",
+      estimatedRent: "$2,200/mo"
+    },
+    ownerInfo: {
+      ownerName: "John Smith",
+      mailingAddress: "123 Main St, Springfield, IL 62701",
+      outOfState: false,
+      absentee: false
+    },
+    propertyInfo: {
+      landUse: "Single Family Residential",
+      agent: "Sarah Johnson - Realty Plus"
+    }
   },
   {
     price: "$450,000",
@@ -412,6 +497,23 @@ export const MOCK_COMPS: ExtendedComp[] = [
     imageUrl: "https://via.placeholder.com/150",
     activeTab: "SoldComps",
     source: "zillow",
+    financialInfo: {
+      estimatedValue: "$465,000",
+      lastSale: "$450,000",
+      saleDate: "2024-01-15",
+      pricePerSqft: "$250",
+      estimatedRent: "$2,200/mo"
+    },
+    ownerInfo: {
+      ownerName: "John Smith",
+      mailingAddress: "123 Main St, Springfield, IL 62701",
+      outOfState: false,
+      absentee: false
+    },
+    propertyInfo: {
+      landUse: "Single Family Residential",
+      agent: "Sarah Johnson - Realty Plus"
+    }
   },
   {
     price: "$450,000",
@@ -442,36 +544,23 @@ export const MOCK_COMPS: ExtendedComp[] = [
     imageUrl: "https://via.placeholder.com/150",
     activeTab: "SoldComps",
     source: "zillow",
-  },
-  {
-    price: "$450,000",
-    score: 85,
-    address: "123 Main St, Springfield",
-    beds: 3,
-    baths: 2,
-    sqft: 1800,
-    lotSize: "0.25 ",
-    yearBuilt: 1995,
-    carSpaces: 2,
-    status: "Sold",
-    averagePrice: {
-      amount: "$440,000",
-      percentage: 2.3,
-      trend: "up",
+    financialInfo: {
+      estimatedValue: "$465,000",
+      lastSale: "$450,000",
+      saleDate: "2024-01-15",
+      pricePerSqft: "$250",
+      estimatedRent: "$2,200/mo"
     },
-    averageSqft: {
-      amount: "1750 sqft",
-      percentage: 2.9,
-      trend: "up",
+    ownerInfo: {
+      ownerName: "John Smith",
+      mailingAddress: "123 Main St, Springfield, IL 62701",
+      outOfState: false,
+      absentee: false
     },
-    averageAge: {
-      amount: "28 years",
-      trend: "down",
-    },
-    distance: "0.5 miles",
-    imageUrl: "https://via.placeholder.com/150",
-    activeTab: "SoldComps",
-    source: "zillow",
+    propertyInfo: {
+      landUse: "Single Family Residential",
+      agent: "Sarah Johnson - Realty Plus"
+    }
   },
   {
     price: "$375,000",
@@ -502,6 +591,23 @@ export const MOCK_COMPS: ExtendedComp[] = [
     imageUrl: "https://via.placeholder.com/150",
     activeTab: "SoldComps",
     source: "zillow",
+    financialInfo: {
+      estimatedValue: "$390,000",
+      lastSale: "$365,000",
+      saleDate: "2023-08-22",
+      pricePerSqft: "$170",
+      estimatedRent: "$2,800/mo"
+    },
+    ownerInfo: {
+      ownerName: "Maria Rodriguez",
+      mailingAddress: "456 Elm St, Springfield, IL 62701",
+      outOfState: false,
+      absentee: true
+    },
+    propertyInfo: {
+      landUse: "Single Family Residential",
+      agent: "Mike Chen - Elite Properties"
+    }
   },
   {
     price: "$500,000",
@@ -532,6 +638,23 @@ export const MOCK_COMPS: ExtendedComp[] = [
     imageUrl: "https://via.placeholder.com/150",
     activeTab: "SoldComps",
     source: "zillow",
+    financialInfo: {
+      estimatedValue: "$520,000",
+      lastSale: "$480,000",
+      saleDate: "2022-11-10",
+      pricePerSqft: "$167",
+      estimatedRent: "$3,500/mo"
+    },
+    ownerInfo: {
+      ownerName: "David Wilson",
+      mailingAddress: "789 Oak St, Springfield, IL 62701",
+      outOfState: true,
+      absentee: true
+    },
+    propertyInfo: {
+      landUse: "Single Family Residential",
+      agent: "Lisa Thompson - Premier Real Estate"
+    }
   },
   {
     price: "$500,000",
@@ -562,6 +685,23 @@ export const MOCK_COMPS: ExtendedComp[] = [
     imageUrl: "https://via.placeholder.com/150",
     activeTab: "SoldComps",
     source: "zillow",
+    financialInfo: {
+      estimatedValue: "$520,000",
+      lastSale: "$480,000",
+      saleDate: "2022-11-10",
+      pricePerSqft: "$167",
+      estimatedRent: "$3,500/mo"
+    },
+    ownerInfo: {
+      ownerName: "David Wilson",
+      mailingAddress: "789 Oak St, Springfield, IL 62701",
+      outOfState: true,
+      absentee: true
+    },
+    propertyInfo: {
+      landUse: "Single Family Residential",
+      agent: "Lisa Thompson - Premier Real Estate"
+    }
   },
   {
     price: "$500,000",
@@ -592,6 +732,23 @@ export const MOCK_COMPS: ExtendedComp[] = [
     imageUrl: "https://via.placeholder.com/150",
     activeTab: "SoldComps",
     source: "zillow",
+    financialInfo: {
+      estimatedValue: "$520,000",
+      lastSale: "$480,000",
+      saleDate: "2022-11-10",
+      pricePerSqft: "$167",
+      estimatedRent: "$3,500/mo"
+    },
+    ownerInfo: {
+      ownerName: "David Wilson",
+      mailingAddress: "789 Oak St, Springfield, IL 62701",
+      outOfState: true,
+      absentee: true
+    },
+    propertyInfo: {
+      landUse: "Single Family Residential",
+      agent: "Lisa Thompson - Premier Real Estate"
+    }
   },
   {
     price: "$500,000",
@@ -622,6 +779,23 @@ export const MOCK_COMPS: ExtendedComp[] = [
     imageUrl: "https://via.placeholder.com/150",
     activeTab: "SoldComps",
     source: "zillow",
+    financialInfo: {
+      estimatedValue: "$520,000",
+      lastSale: "$480,000",
+      saleDate: "2022-11-10",
+      pricePerSqft: "$167",
+      estimatedRent: "$3,500/mo"
+    },
+    ownerInfo: {
+      ownerName: "David Wilson",
+      mailingAddress: "789 Oak St, Springfield, IL 62701",
+      outOfState: true,
+      absentee: true
+    },
+    propertyInfo: {
+      landUse: "Single Family Residential",
+      agent: "Lisa Thompson - Premier Real Estate"
+    }
   },
 ];
 export const PINNED_SOLD_COMPS: ExtendedComp[] = [
@@ -643,6 +817,23 @@ export const PINNED_SOLD_COMPS: ExtendedComp[] = [
     imageUrl: "https://via.placeholder.com/150",
     activeTab: "SoldComps",
     source: "zillow",
+    financialInfo: {
+      estimatedValue: "$425,000",
+      lastSale: "$420,000",
+      saleDate: "2024-02-10",
+      pricePerSqft: "$255",
+      estimatedRent: "$2,100/mo"
+    },
+    ownerInfo: {
+      ownerName: "Robert Johnson",
+      mailingAddress: "11 Pine St, Springfield, IL 62701",
+      outOfState: false,
+      absentee: false
+    },
+    propertyInfo: {
+      landUse: "Single Family Residential",
+      agent: "Jennifer Davis - Springfield Realty"
+    }
   },
   {
     price: "$395,000",
@@ -662,6 +853,23 @@ export const PINNED_SOLD_COMPS: ExtendedComp[] = [
     imageUrl: "https://via.placeholder.com/150",
     activeTab: "SoldComps",
     source: "zillow",
+    financialInfo: {
+      estimatedValue: "$400,000",
+      lastSale: "$395,000",
+      saleDate: "2024-01-28",
+      pricePerSqft: "$282",
+      estimatedRent: "$1,900/mo"
+    },
+    ownerInfo: {
+      ownerName: "Amanda White",
+      mailingAddress: "27 Birch Ave, Springfield, IL 62701",
+      outOfState: true,
+      absentee: true
+    },
+    propertyInfo: {
+      landUse: "Single Family Residential",
+      agent: "Mark Wilson - Century 21"
+    }
   },
   {
     price: "$475,000",
@@ -681,6 +889,23 @@ export const PINNED_SOLD_COMPS: ExtendedComp[] = [
     imageUrl: "https://via.placeholder.com/150",
     activeTab: "SoldComps",
     source: "zillow",
+    financialInfo: {
+      estimatedValue: "$485,000",
+      lastSale: "$475,000",
+      saleDate: "2024-03-05",
+      pricePerSqft: "$226",
+      estimatedRent: "$2,800/mo"
+    },
+    ownerInfo: {
+      ownerName: "Thomas Brown",
+      mailingAddress: "3 Maple Ln, Springfield, IL 62701",
+      outOfState: false,
+      absentee: false
+    },
+    propertyInfo: {
+      landUse: "Single Family Residential",
+      agent: "Sarah Johnson - Realty Plus"
+    }
   },
 ];
 

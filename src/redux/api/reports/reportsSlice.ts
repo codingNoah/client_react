@@ -6,6 +6,7 @@ export interface ReportsState {
     slides: Slide[];
     // When editing a server presentation
     presentationId?: string;
+    presentationName?: string;
     s3VersionId?: string;
     currentSlideIndex: number;
     selectedElementIds: string[];
@@ -333,6 +334,11 @@ const reportsSlice = createSlice({
         setServerVersion: (state, action: PayloadAction<string>) => {
             state.s3VersionId = action.payload;
         },
+        setPresentationMeta: (state, action: PayloadAction<{ presentationId: string; s3VersionId: string; presentationName: string }>) => {
+            state.presentationId = action.payload.presentationId;
+            state.s3VersionId = action.payload.s3VersionId;
+            state.presentationName = action.payload.presentationName;
+        },
     },
 });
 
@@ -363,6 +369,7 @@ export const {
     resetReports,
     loadFromServer,
     setServerVersion,
+    setPresentationMeta,
 } = reportsSlice.actions;
 
 export default reportsSlice.reducer; 
