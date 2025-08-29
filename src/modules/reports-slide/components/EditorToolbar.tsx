@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import {
@@ -48,11 +49,15 @@ import {
   Highlighter,
   Search,
   Plus,
+  ChevronDown,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/components/theme-provider';
 import { useReportsStore } from '../hooks/useReportsStore';
 import type { ElementType, SlideElement, Slide } from '../types/slideTypes';
+import TextInputIcon  from "@/assets/reports_slide_icons/text.svg?react"
+import ShapeIcon from "@/assets/reports_slide_icons/shapes.svg?react"
+import { ImagePlus } from 'lucide-react'; 
 
 interface EditorToolbarProps {
   selectedElementIds: string[];
@@ -88,6 +93,7 @@ export function EditorToolbar({
   onUpdateSlide,
 }: EditorToolbarProps) {
   const { theme } = useTheme();
+  const [shapesOpen, setShapesOpen] = useState(false);
   const { undo, redo, history, copyToClipboard, clearClipboard, deleteElement, bringForwardSelected, sendBackwardSelected, bringToFrontSelected, sendToBackSelected } = useReportsStore();
 
   const canUndo = history.past.length > 0;
@@ -566,8 +572,7 @@ export function EditorToolbar({
             }}
             className="h-8 px-3"
           >
-            <Type className="mr-2 h-4 w-4" />
-            Text
+            <TextInputIcon className="mr-2 h-4 w-4" />
           </Button>
 
           <Button
@@ -576,15 +581,15 @@ export function EditorToolbar({
             onClick={() => handleAddImage()}
             className="h-8 px-3"
           >
-            <Image className="mr-2 h-4 w-4" />
-            Image
+            <ImagePlus className="mr-2 h-4 w-4" />
           </Button>
 
           {/* Shapes */}
-          <DropdownMenu>
+          <DropdownMenu open={shapesOpen} onOpenChange={setShapesOpen}>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="h-8 px-3">
-                <Square className="mr-2 h-4 w-4" /> Shapes
+                <ShapeIcon className="mr-2 h-4 w-4" />
+                <ChevronDown className={cn("ml-1 h-3 w-3 transition-transform", shapesOpen ? "rotate-180" : "rotate-0")} />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
