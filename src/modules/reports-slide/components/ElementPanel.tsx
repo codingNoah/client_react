@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useRef } from "react"
 import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -20,6 +20,8 @@ export function ElementsPanel() {
   const [isExpanded, setIsExpanded] = useState(false)
   const [expandedSections, setExpandedSections] = useState<string[]>([])
   const [activeSection, setActiveSection] = useState<string | null>(null)
+  const containerRef = useRef<HTMLDivElement | null>(null)
+  const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({})
 
   const toggleSection = (sectionId: string) => {
     setExpandedSections((prev) =>
@@ -31,6 +33,19 @@ export function ElementsPanel() {
     setIsExpanded(true)
     setActiveSection(sectionId)
     setExpandedSections((prev) => (prev.includes(sectionId) ? prev : [...prev, sectionId]))
+    // Smoothly scroll the corresponding section near the top of the scroll container
+    requestAnimationFrame(() => {
+      const container = containerRef.current
+      const target = sectionRefs.current[sectionId]
+      if (container && target) {
+        const containerRect = container.getBoundingClientRect()
+        const targetRect = target.getBoundingClientRect()
+        // Add extra offset so the trigger isn't covered by the container's top edge
+        const offset = 12
+        const top = container.scrollTop + (targetRect.top - containerRect.top) - offset
+        container.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+      }
+    })
   }
 
   const renderSectionContent = (sectionId: string) => {
@@ -243,53 +258,47 @@ export function ElementsPanel() {
           <div className="flex items-center justify-between p-4 border-b border-gray-200">
             <h2 className="text-lg font-semibold text-gray-900">Elements Panel</h2>
           </div>
-          <div className="flex-1 overflow-y-auto" style={{ scrollbarWidth: 'none' }}>
+          <div ref={containerRef} className="flex-1 overflow-y-auto" style={{ scrollbarWidth: 'none' }}>
             <div className="p-4 space-y-2">
-              {(() => {
-                // Sort sections to put active section at the top
-                const sortedSections = [...panelSections].sort((a, b) => {
-                  if (a.id === activeSection) return -1
-                  if (b.id === activeSection) return 1
-                  return 0
-                })
-                
-                return sortedSections.map((section) => {
+                {panelSections.map((section) => {
                   const isOpen = expandedSections.includes(section.id)
                   const isActive = activeSection === section.id
                   return (
-                    <Collapsible key={section.id} open={isOpen} onOpenChange={() => toggleSection(section.id)}>
-                      <CollapsibleTrigger className="!m-0 px-4 !py-0" asChild>
-                        <Button
-                          variant="ghost"
-                          className={cn(
-                            "w-full justify-between h-12 px-0 text-muted-foreground hover:bg-accent",
-                            isActive && "bg-accent"
-                          )}
-                        >
-                          <div className="flex items-center gap-3">
-                            {section.icon}
-                            <span className="font-medium">{section.label}</span>
-                          </div>
-                          {isOpen ? (
-                            <ChevronUp className="h-4 w-4 text-muted-foreground" />
-                          ) : (
-                            <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                          )}
-                        </Button>
-                      </CollapsibleTrigger>
-                      {section.hasContent && (
-                        <CollapsibleContent className="">
-                          <Card className="!border-none !m-0 !p-0 !shadow-none">
-                            <CardContent className="border-none px-4 py-2 m-0 p-0">
-                              {renderSectionContent(section.id)}
-                            </CardContent>
-                          </Card>
-                        </CollapsibleContent>
-                      )}
-                    </Collapsible>
+                    <div key={section.id} ref={(el) => { sectionRefs.current[section.id] = el }}>
+                      <Collapsible open={isOpen} onOpenChange={() => { setActiveSection(section.id); toggleSection(section.id) }}>
+                        <CollapsibleTrigger className="!m-0 px-4 !py-0" asChild>
+                          <Button
+                            variant="ghost"
+                            className={cn(
+                              "w-full justify-between h-12 px-0 text-muted-foreground hover:bg-accent",
+                              isActive && "bg-accent"
+                            )}
+                            onClick={() => setActiveSection(section.id)}
+                          >
+                            <div className="flex items-center gap-3">
+                              {section.icon}
+                              <span className="font-medium">{section.label}</span>
+                            </div>
+                            {isOpen ? (
+                              <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                            ) : (
+                              <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                            )}
+                          </Button>
+                        </CollapsibleTrigger>
+                        {section.hasContent && (
+                          <CollapsibleContent className="">
+                            <Card className="!border-none !m-0 !p-0 !shadow-none">
+                              <CardContent className="border-none px-4 py-2 m-0 p-0">
+                                {renderSectionContent(section.id)}
+                              </CardContent>
+                            </Card>
+                          </CollapsibleContent>
+                        )}
+                      </Collapsible>
+                    </div>
                   )
-                })
-              })()}
+                })}
             </div>
           </div>
         </div>
