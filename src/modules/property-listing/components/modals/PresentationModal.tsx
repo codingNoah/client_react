@@ -13,6 +13,7 @@ import { PresentationHeader } from "@/modules/property-listing/components/presen
 import { PresentationList } from "@/modules/property-listing/components/presentations/PresentationList"
 import { getRandomImageUrl, type PresentationItem } from "@/modules/property-listing/components/presentations/presentationUtils"
 import { useCreatePresentationMutation, useListPresentationsQuery } from "@/redux/api/presentations/presentationsApi"
+import { usePropertyData } from "@/modules/property-listing/context/usePropertyData"
 import TemplatePreview  from "@/assets/images/templates_preview.svg"
 import PresentationIcon from "@/assets/images/presentation_icon.svg?react"
 import BlankPresentation from "@/assets/images/blank_presentation.svg?react"
@@ -36,6 +37,7 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
   const [activeTab, setActiveTab] = useState("generated")
   const [isTemplateLibraryOpen, setIsTemplateLibraryOpen] = useState(false)
   const { data: serverPresentations } = useListPresentationsQuery()
+  const { data: propertyDataValue } = usePropertyData()
   const presentations = useMemo<PresentationItem[]>(() => {
     return (serverPresentations || []).map(p => ({
       id: p.id,
@@ -84,9 +86,38 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
   }
 
   const handleTemplateGenerate = async (templateId: string) => {
-    await createPresentation({ name: "Generated Presentation", sourceTemplateId: templateId }).unwrap()
-    setIsTemplateLibraryOpen(false)
-    setActiveTab("generated")
+    const buildHydrationFromProperty = (p: any) => {
+      console.log("propertyDataValue", p)
+      const addressFull = p?.location || ""
+      const images = (p?.images && Array.isArray(p.images)) ? p.images : []
+      return {
+        property: {
+          address: { full: addressFull },
+          images,
+          price: p?.price ?? undefined,
+          bedrooms: p?.bedrooms ?? undefined,
+          bathrooms: p?.bathrooms ?? undefined,
+          squareFeet: p?.squareFeet ?? undefined,
+          description: p?.description ?? undefined,
+          features: Array.isArray(p?.features) ? p.features : undefined,
+          agent: p?.agent ? {
+            name: p.agent.name ?? undefined,
+            phone: p.agent.phone ?? undefined,
+            email: p.agent.email ?? undefined,
+          } : undefined,
+        },
+      }
+    }
+
+    const hydrationData = buildHydrationFromProperty(propertyDataValue || {})
+    const name = propertyDataValue?.location ? `${propertyDataValue.location} Presentation` : "Generated Presentation"
+    try {
+      await createPresentation({ name, sourceTemplateId: templateId, hydrationData, idempotencyKey: crypto.randomUUID() }).unwrap()
+      setIsTemplateLibraryOpen(false)
+      setActiveTab("generated")
+    } catch (err) {
+      console.error("Failed to generate from template", err)
+    }
   }
 
   return (
