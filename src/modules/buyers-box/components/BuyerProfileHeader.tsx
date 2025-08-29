@@ -4,6 +4,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { MapPin, Mail, Phone, CheckCircle } from "lucide-react";
 import React from "react";
 import InfoCard from "./InfoCard";
+import MapIcon from "@/assets/icons/map.svg?react"
+import BuyerBadgeIcon from "@/assets/icons/buyer_badge.svg?react"
+import CallIcon from "@/assets/icons/call.svg?react"
+import MailIcon from "@/assets/icons/mail-01.svg?react"
 
 interface BuyerMetrics {
   currentBudget: string;
@@ -51,23 +55,23 @@ export default function BuyerProfileHeader({
               <div className="flex flex-col sm:gap-3">
                 <div className="flex flex-row items-center gap-2 sm:gap-3">
                   <h2 className="font-poppins text-xl sm:font-medium font-medium text-foreground truncate">{name}</h2>
-                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-primary dark:text-primary flex-shrink-0" />
+                  <BuyerBadgeIcon className="h-4 w-4 text-red-500 dark:text-red-400 flex-shrink-0" />
                 </div>
                 
                 <div className="flex flex-col sm:gap-3">
                   <div className="flex items-center gap-3 text-muted-foreground">
-                    <MapPin className="h-4 w-4 text-red-500 dark:text-red-400 flex-shrink-0" />
+                    <MapIcon className="h-4 w-4 text-red-500 dark:text-red-400 flex-shrink-0" />
                     <span className="font-poppins text-sm truncate">{location}</span>
                   </div>
                   
                   <div className="flex items-center gap-3 text-muted-foreground">
-                    <Phone className="h-4 w-4 text-green-500 dark:text-red-400 flex-shrink-0" />
+                    <CallIcon className="h-4 w-4 text-red-500 dark:text-red-400 flex-shrink-0" />
                     <span className="font-poppins text-sm truncate">{phone}</span>
                   </div>
                   
                   {/* Email for sm screens and up - integrated with other contact info */}
                   <div className="hidden sm:flex items-center gap-3 text-muted-foreground">
-                    <Mail className="h-4 w-4 text-red-500 dark:text-red-400 flex-shrink-0" />
+                    <MailIcon className="h-4 w-4 text-red-500 dark:text-red-400 flex-shrink-0" />
                     <span className="font-poppins text-sm truncate">{email}</span>
                   </div>
                 </div>
@@ -76,7 +80,7 @@ export default function BuyerProfileHeader({
             
             {/* Mobile only: Email on separate row (visible only on xs screens) */}
             <div className="flex sm:hidden 2xl:hidden items-center gap-3 text-muted-foreground">
-              <Mail className="h-4 w-4 text-red-500 dark:text-red-400 flex-shrink-0" />
+              <MailIcon className="h-4 w-4 text-red-500 dark:text-red-400 flex-shrink-0" />
               <span className="font-poppins text-sm truncate">{email}</span>
             </div>
             
@@ -93,22 +97,22 @@ export default function BuyerProfileHeader({
               <div className="space-y-3 flex-1 text-left min-w-0">
                 <div className="flex flex-row items-center gap-2 sm:gap-3">
                   <h2 className="font-poppins text-xl sm:text-2xl font-medium text-foreground truncate">{name}</h2>
-                  <CheckCircle className="h-5 w-5 text-primary dark:text-primary flex-shrink-0" />
+                  <BuyerBadgeIcon className="h-4 w-4 text-red-500 dark:text-red-400 flex-shrink-0" />
                 </div>
                 
                 <div className="space-y-2">
                   <div className="flex items-center gap-3 text-muted-foreground">
-                    <MapPin className="h-4 w-4 text-red-500 dark:text-red-400 flex-shrink-0" />
+                    <MapIcon className="h-4 w-4 text-red-500 dark:text-red-400 flex-shrink-0" />
                     <span className="font-poppins text-sm truncate">{location}</span>
                   </div>
                   
                   <div className="flex items-center gap-3 text-muted-foreground">
-                    <Phone className="h-4 w-4 text-green-500 dark:text-green-400 flex-shrink-0" />
+                    <CallIcon className="h-4 w-4 text-red-500 dark:text-red-400 flex-shrink-0" />
                     <span className="text-sm truncate">{phone}</span>
                   </div>
                   
                   <div className="flex items-center gap-3 text-muted-foreground">
-                    <Mail className="h-4 w-4 text-red-500 dark:text-red-400 flex-shrink-0" />
+                    <MailIcon className="h-4 w-4 text-red-500 dark:text-red-400 flex-shrink-0" />
                     <span className="text-sm truncate">{email}</span>
                   </div>
                 </div>
