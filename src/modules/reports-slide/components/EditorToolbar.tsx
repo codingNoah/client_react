@@ -403,100 +403,104 @@ export function EditorToolbar({
 
   return (
     <div className={cn(
-      "flex h-12 items-center justify-start border-b bg-card gap-4",
+      "flex h-12 items-center justify-start border-b bg-card gap-2",
       theme === 'dark' ? 'border-border' : 'border-gray-200'
     )}>
       {/* Basic Tools Section - Always Visible */}
       <div className="flex items-center gap-1">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-8 w-8 p-0"
-        >
-          <Search className="h-4 w-4" />
-        </Button>
+        <div className="flex items-center gap-1 bg-background rounded-[0.5rem] border border-border px-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 w-8 p-0"
+          >
+            <Search className="h-4 w-4" />
+          </Button>
 
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-8 w-8 p-0"
-          onClick={handleAddSlide} 
-          title="Add New Slide"
-        >
-          <Plus className="h-4 w-4" />
-        </Button>
-
-        <Separator orientation="vertical" className="h-6" />
-
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={undo}
-          disabled={!canUndo}
-          className="h-8 w-8 p-0"
-        >
-          <Undo className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={redo}
-          disabled={!canRedo}
-          className="h-8 w-8 p-0"
-        >
-          <Redo className="h-4 w-4" />
-        </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 w-8 p-0"
+            onClick={handleAddSlide} 
+            title="Add New Slide"
+          >
+            <Plus className="h-4 w-4" />
+          </Button>
+        </div>
 
         <Separator orientation="vertical" className="h-6" />
 
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-8 w-8 p-0"
-        >
-          <Printer className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-8 w-8 p-0"
-        >
-          <PaintRoller className="h-4 w-4" />
-        </Button>
+        <div className="flex items-center gap-1 bg-background rounded-[0.5rem] border border-border px-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={undo}
+            disabled={!canUndo}
+            className="h-8 w-8 p-0"
+          >
+            <Undo className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={redo}
+            disabled={!canRedo}
+            className="h-8 w-8 p-0"
+          >
+            <Redo className="h-4 w-4" />
+          </Button>
 
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => onZoomChange(zoom - 0.1)}
-          disabled={zoom <= 0.1}
-          className="h-8 w-8 p-0"
-        >
-          <ZoomOut className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => onZoomChange(zoom + 0.1)}
-          disabled={zoom >= 3}
-          className="h-8 w-8 p-0"
-        >
-          <ZoomIn className="h-4 w-4" />
-        </Button>
+          <Separator orientation="vertical" className="h-6" />
 
-        <Select value={zoom.toString()} onValueChange={(value) => onZoomChange(Number(value))}>
-          <SelectTrigger className="w-20 h-8 text-xs">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="0.25">25%</SelectItem>
-            <SelectItem value="0.5">50%</SelectItem>
-            <SelectItem value="0.75">75%</SelectItem>
-            <SelectItem value="1">100%</SelectItem>
-            <SelectItem value="1.25">125%</SelectItem>
-            <SelectItem value="1.5">150%</SelectItem>
-            <SelectItem value="2">200%</SelectItem>
-          </SelectContent>
-        </Select>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 w-8 p-0"
+          >
+            <Printer className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 w-8 p-0"
+          >
+            <PaintRoller className="h-4 w-4" />
+          </Button>
+
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onZoomChange(zoom - 0.1)}
+            disabled={zoom <= 0.1}
+            className="h-8 w-8 p-0"
+          >
+            <ZoomOut className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onZoomChange(zoom + 0.1)}
+            disabled={zoom >= 3}
+            className="h-8 w-8 p-0"
+          >
+            <ZoomIn className="h-4 w-4" />
+          </Button>
+
+          <Select value={zoom.toString()} onValueChange={(value) => onZoomChange(Number(value))}>
+            <SelectTrigger className="w-14 !h-6 text-[0.75rem] !py-o !px-1 !gap-0 ">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="0.25">25%</SelectItem>
+              <SelectItem value="0.5">50%</SelectItem>
+              <SelectItem value="0.75">75%</SelectItem>
+              <SelectItem value="1">100%</SelectItem>
+              <SelectItem value="1.25">125%</SelectItem>
+              <SelectItem value="1.5">150%</SelectItem>
+              <SelectItem value="2">200%</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {/* Add Elements Section - Always Visible */}
@@ -563,7 +567,7 @@ export function EditorToolbar({
 
       {/* Insert Elements Section - Only Visible When No Text/Image is Selected */}
       {!isTextSelected && !isImageSelected && (
-        <div className="flex items-center gap-1">
+        <div className="flex items-center bg-background rounded-[0.5rem] border border-border px-2">
           <Button
             variant={isTextInsertionMode ? "default" : "ghost"}
             size="sm"
@@ -587,7 +591,7 @@ export function EditorToolbar({
           {/* Shapes */}
           <DropdownMenu open={shapesOpen} onOpenChange={setShapesOpen}>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-8 px-3">
+              <Button variant="ghost" size="sm" className="!h-6 px-3 !gap-0 border border-border">
                 <ShapeIcon className="mr-2 h-4 w-4" />
                 <ChevronDown className={cn("ml-1 h-3 w-3 transition-transform", shapesOpen ? "rotate-180" : "rotate-0")} />
               </Button>
