@@ -1,7 +1,7 @@
 import { useCallback, useState, useRef, useEffect } from 'react';
 import { useTheme } from '@/components/theme-provider';
 import { cn } from '@/lib/utils';
-import { SlideSidebar, EditorToolbar, CanvasEditor, MenuBar, AppHeader, Rulers, ElementsPanel} from './components';
+import { SlideSidebar, EditorToolbar, CanvasEditor, AppHeader, Rulers, ElementsPanel} from './components';
 import { useReportsStore } from './hooks/useReportsStore';
 import { useSidebar } from '@/context/SidebarContext';
 import { useGetPresentationContentUrlQuery, useGetPresentationByIdQuery } from '@/redux/api/presentations/presentationsApi';
@@ -29,7 +29,7 @@ export default function ReportSlide() {
     settings,
     presentationName,
     s3VersionId,
-    isLoading,
+    // isLoading,
     addSlide,
     updateSlide,
     deleteSlide,
@@ -142,10 +142,8 @@ export default function ReportSlide() {
       )}>
         
         <AppHeader 
-        setTitle={setTitle}
-        title={title || "Untitled Presentation"}/>
-        
-        <MenuBar
+          setTitle={setTitle}
+          title={title || "Untitled Presentation"}
           onInsertText={() => setIsTextInsertionMode(true)}
           onInsertImage={() => {
             const clickInput = () => {

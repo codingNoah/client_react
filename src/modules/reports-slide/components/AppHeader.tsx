@@ -5,19 +5,24 @@ import { Star, Eye, Play, Save, ChevronDown } from 'lucide-react';
 import { usePutPresentationContentMutation, useGetPresentationContentUrlQuery, useCreateTemplateMutation, useCreatePresentationMutation, useUploadThumbnailMutation, useGetThumbnailUploadUrlMutation, useUpdatePresentationMutation, useGetPresentationByIdQuery } from '@/redux/api/presentations/presentationsApi';
 import { useReportsStore } from '@/modules/reports-slide/hooks/useReportsStore';
 import MobileLogo from "@/assets/images/homedipo_icon.svg"; 
+import Logo from "@/assets/reports_slide_icons/report_fav_icon.svg"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { MenuBar } from './MenuBar';
 
 
 interface AppHeaderProps{
   setTitle: (title: string) => void; // ✅ Correct function type
-  title:string;
+  title: string;
+  onInsertText?: () => void;
+  onInsertImage?: () => void;
+  onInsertShape?: (shape: 'rectangle' | 'circle' | 'triangle' | 'line') => void;
 }
-export function AppHeader({setTitle,title}:AppHeaderProps) {
+export function AppHeader({ setTitle, title, onInsertText, onInsertImage, onInsertShape }: AppHeaderProps) {
   const [isEditing, setIsEditing] = useState(false);
   const { presentationId, slides, setError, setServerVersion, setPresentationMeta, setLoading } = useReportsStore();
   const [putContent, { isLoading: isSaving }] = usePutPresentationContentMutation();
@@ -145,37 +150,7 @@ export function AppHeader({setTitle,title}:AppHeaderProps) {
     }
   };
 
-  const saveAsPresentation = async () => {
-    try {
-      setLoading(true);
-      const { buildPresentationContent, generateSlideThumbnail } = await import('../utils/normalize');
-      const name = title || 'Untitled Presentation';
-      // 1) Create presentation metadata (from scratch)
-      const meta = await createPresentation({ name, idempotencyKey: crypto.randomUUID() }).unwrap();
-      // 2) Put content with optimistic concurrency (use returned s3VersionId)
-      const content = buildPresentationContent(slides as any);
-      const updated = await putContent({ id: meta.id, s3VersionId: meta.s3VersionId, content, idempotencyKey: crypto.randomUUID() }).unwrap();
-      // 3) Update store meta so future saves use same record
-      setPresentationMeta({ presentationId: meta.id, s3VersionId: updated?.s3VersionId || meta.s3VersionId, presentationName: name });
-      // 4) Upload thumbnail
-      const first = (slides as any[])[0];
-      if (first) {
-        const jpeg = await generateSlideThumbnail(first);
-        try {
-          const presign = await getThumbnailUploadUrl({ kind: 'presentation', id: meta.id, contentType: 'image/jpeg' }).unwrap();
-          const blob = dataUrlToBlob(jpeg, 'image/jpeg');
-          await fetch(presign.url, { method: 'PUT', headers: { 'Content-Type': presign.contentType }, body: blob });
-        } catch (e) {
-          await uploadThumbnail({ base64Image: jpeg, contentType: 'image/jpeg', kind: 'presentation', id: meta.id }).unwrap();
-        }
-      }
-    } catch (err) {
-      console.error('Save as Presentation failed', err);
-      setError('Failed to save presentation.');
-    } finally {
-      setLoading(false);
-    }
-  };
+  // saveAsPresentation is handled by Save menu in AppHeader via handleSave; no extra function needed here
 
   return (
     <div
@@ -185,58 +160,57 @@ export function AppHeader({setTitle,title}:AppHeaderProps) {
     >
       <div className="flex items-center gap-3">
         <div className="flex h-8 w-8 items-center justify-center rounded">
-          <img src={MobileLogo} className="h-10 w-auto" />
+          <img src={Logo} className="h-10 w-auto" />
         </div>
 
         <div className="flex flex-col">
-          {isEditing ? (
-            <input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              onBlur={handleBlur}
-              onKeyDown={handleKeyDown}
-              autoFocus
-              className="text-sm font-medium text-foreground bg-transparent border-b border-gray-300 focus:outline-none focus:border-blue-500"
-            />
-          ) : (
-            <h1
-              className="text-sm font-medium text-foreground cursor-pointer"
-              onClick={() => setIsEditing(true)}
-            >
-              {title}
-              {isRenaming && (
-                <span className="ml-2 inline-flex items-center text-[10px] text-muted-foreground">
-                  <svg className="h-3 w-3 animate-spin mr-1" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
-                  </svg>
-                  Saving
-                </span>
-              )}
-            </h1>
-          )}
-          <p className="text-xs text-muted-foreground">Last edited 2 minutes ago</p>
-        </div>
-
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
-            <Star className="h-3 w-3" />
-          </Button>
-          <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={handleSave} disabled={isSaving} aria-busy={isSaving}>
-            {isSaving ? (
-              <span className="flex items-center ml-6">
-                <svg className="h-3 w-3 animate-spin" viewBox="0 0 24 24">
-                  <circle className="opacity-100" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                  <path className="opacity-100" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
-                </svg>
-                <span className="ml-2 inline-flex items-center text-[10px] text-primary">
-                  Saving
-                </span>
-              </span>
+          <div className="flex  gap-1">
+            {isEditing ? (
+              <input
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                onBlur={handleBlur}
+                onKeyDown={handleKeyDown}
+                autoFocus
+                className="text-sm font-medium text-foreground bg-transparent border-b border-gray-300 focus:outline-none focus:border-blue-500"
+              />
             ) : (
-              <Save className="h-3 w-3" />
+              <h1
+                className="text-sm font-medium text-foreground cursor-pointer"
+                onClick={() => setIsEditing(true)}
+              >
+                {title}
+                {isRenaming && (
+                  <span className="ml-2 inline-flex items-center text-[10px] text-muted-foreground">
+                    <svg className="h-3 w-3 animate-spin mr-1" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+                    </svg>
+                    Saving
+                  </span>
+                )}
+              </h1>
             )}
-          </Button>
+            <div className="flex items-center gap-1">
+              <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+                <Star className="h-3 w-3" />
+              </Button>
+                {isSaving && (
+                  <span className="flex items-center ml-6">
+                    <svg className="h-3 w-3 animate-spin" viewBox="0 0 24 24">
+                      <circle className="opacity-100" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                      <path className="opacity-100" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+                    </svg>
+                    <span className="ml-2 inline-flex items-center text-[10px] text-primary">
+                      Saving
+                    </span>
+                  </span>
+                )}
+                <p className="text-xs text-muted-foreground">Last edited 2 minutes ago</p>
+            </div>
+          </div>
+          
+          <MenuBar onInsertText={onInsertText} onInsertImage={onInsertImage} onInsertShape={onInsertShape} />
         </div>
       </div>
 

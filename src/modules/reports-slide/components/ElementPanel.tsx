@@ -23,11 +23,7 @@ export function ElementsPanel() {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({})
 
-  const toggleSection = (sectionId: string) => {
-    setExpandedSections((prev) =>
-      prev.includes(sectionId) ? prev.filter((id) => id !== sectionId) : [...prev, sectionId],
-    )
-  }
+  // Toggle helper is no longer used; open/close is handled inline via onOpenChange
 
   const handleIconClick = (sectionId: string) => {
     setIsExpanded(true)
@@ -265,7 +261,15 @@ export function ElementsPanel() {
                   const isActive = activeSection === section.id
                   return (
                     <div key={section.id} ref={(el) => { sectionRefs.current[section.id] = el }}>
-                      <Collapsible open={isOpen} onOpenChange={() => { setActiveSection(section.id); toggleSection(section.id) }}>
+                      <Collapsible open={isOpen} onOpenChange={(open) => {
+                        if (open) {
+                          setActiveSection(section.id)
+                          setExpandedSections(prev => (prev.includes(section.id) ? prev : [...prev, section.id]))
+                        } else {
+                          setExpandedSections(prev => prev.filter(id => id !== section.id))
+                          setActiveSection(prev => (prev === section.id ? null : prev))
+                        }
+                      }}>
                         <CollapsibleTrigger className="!m-0 px-4 !py-0" asChild>
                           <Button
                             variant="ghost"
