@@ -640,80 +640,80 @@ function SlideThumbnail({
 
   return (
     <div className="flex items-start gap-3">
-      {/* Slide Number on Left Side */}
-      <div className={cn(
-        "flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full text-sm font-medium transition-all",
-        isSelected
-          ? "bg-blue-600 text-white"
-          : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300"
-      )}>
-        {index + 1}
-      </div>
-
-      {/* Slide Content */}
-      <div
-        className={cn(
-          "group relative cursor-pointer rounded-lg border-2 transition-all duration-200 hover:shadow-lg overflow-hidden",
-          isSelected
-            ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20 shadow-md"
-            : "border-transparent hover:border-gray-300 dark:hover:border-gray-600"
-        )}
-        onClick={onSelect}
-      >
-        {/* Slide Preview */}
-        <div className="relative aspect-[16/9] h-32 overflow-hidden rounded-md">
-          {slide.thumbnail ? (
-            <img
-              src={slide.thumbnail}
-              alt={`Slide ${index + 1}`}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <SlidePreview slide={slide} />
-          )}
-
-          {/* Hover Overlay */}
-          <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/20" />
+      <div className="flex items-center gap-2">
+        {/* Slide Number on Left Side */}
+        <span className={cn(
+          "flex-shrink-0  flex items-center justify-center rounded-full text-sm font-medium transition-all",
           
-          {/* Selection Indicator */}
-          {isSelected && (
-            <div className="absolute inset-0 border-2 border-blue-500 rounded-md pointer-events-none" />
+        )}>
+          {index + 1}
+        </span>
+
+        {/* Slide Content */}
+        <div
+          className={cn(
+            "group relative cursor-pointer rounded-lg border-2 transition-all duration-200 hover:shadow-lg overflow-hidden",
+            isSelected
+              ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20 shadow-md"
+              : "border-transparent hover:border-gray-300 dark:hover:border-gray-600"
           )}
-        </div>
-        {/* Action Menu */}
-        <div className="absolute top-2 right-2 z-10 opacity-0 transition-opacity group-hover:opacity-100">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="secondary"
-                size="sm"
-                className="h-7 w-7 p-0 shadow-lg bg-white/90 dark:bg-gray-800/90 hover:bg-white dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-600"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <MoreVertical className="h-3 w-3" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem onClick={onDuplicate} className="cursor-pointer">
-                <Copy className="mr-2 h-4 w-4" />
-                Duplicate
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={onExport} className="cursor-pointer">
-                <Download className="mr-2 h-4 w-4" />
-                Export
-              </DropdownMenuItem>
-              <Separator />
-              {canDelete && (
-                <DropdownMenuItem
-                  onClick={onDelete}
-                  className="text-destructive focus:text-destructive cursor-pointer"
+          onClick={onSelect}
+        >
+          {/* Slide Preview */}
+          <div className="relative aspect-[16/9] h-32 overflow-hidden rounded-md">
+            {slide.thumbnail ? (
+              <img
+                src={slide.thumbnail}
+                alt={`Slide ${index + 1}`}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <SlidePreview slide={slide} />
+            )}
+
+            {/* Hover Overlay */}
+            <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/20" />
+            
+            {/* Selection Indicator */}
+            {isSelected && (
+              <div className="absolute inset-0 border-2 border-blue-500 rounded-md pointer-events-none" />
+            )}
+          </div>
+          {/* Action Menu */}
+          <div className="absolute top-2 right-2 z-10 opacity-0 transition-opacity group-hover:opacity-100">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="h-7 w-7 p-0 shadow-lg bg-white/90 dark:bg-gray-800/90 hover:bg-white dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-600"
+                  onClick={(e) => e.stopPropagation()}
                 >
-                  <Trash2 className="mr-2 h-4 w-4" />
-                  Delete
+                  <MoreVertical className="h-3 w-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem onClick={onDuplicate} className="cursor-pointer">
+                  <Copy className="mr-2 h-4 w-4" />
+                  Duplicate
                 </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+                <DropdownMenuItem onClick={onExport} className="cursor-pointer">
+                  <Download className="mr-2 h-4 w-4" />
+                  Export
+                </DropdownMenuItem>
+                <Separator />
+                {canDelete && (
+                  <DropdownMenuItem
+                    onClick={onDelete}
+                    className="text-destructive focus:text-destructive cursor-pointer"
+                  >
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    Delete
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
       </div>
     </div>
