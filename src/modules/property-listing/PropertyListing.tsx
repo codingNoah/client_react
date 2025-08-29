@@ -36,6 +36,8 @@ import ExpandableTabs, {
   type ExpandableTab,
 } from "@/components/shared/ExpandableTabs";
 import PublishPreviewModal from "./components/publish-preview/PublishPreviewModal";
+import { useEffect } from "react";
+import ImageGalleryDialog from "./components/ImageGalleryDialog";
 
 // removed unsupported `inspector/promises` import for browser compatibility
 // Modals will be opened via ModalHost using context
@@ -45,8 +47,17 @@ export function PropertyListing({
   propertyId: string;
 }) {
   const { openModal: _openModal } = usePageModal();
-  const { data: propertyDataValue, isLoading: isLoadingPropertyData } =
-    usePropertyData();
+  const {
+    data: propertyDataValue,
+    isLoading: isLoadingPropertyData,
+    getPreviews,
+
+    imagePreviews,
+  } = usePropertyData();
+
+  useEffect(() => {
+    getPreviews();
+  }, [getPreviews, propertyDataValue]);
 
   // Mobile detection for tabs
   const isMobile = useMediaQuery("(max-width: 767px)");
@@ -64,6 +75,7 @@ export function PropertyListing({
                   {propertyDataValue?.location ?? ""}
                 </span>
               </div>
+
               <div className="flex items-center gap-1">
                 <Button variant="ghost" size="icon">
                   <DocView className="text-primary size-7" />
@@ -71,37 +83,19 @@ export function PropertyListing({
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() => _openModal("image-gallery")}
+                  onClick={() => _openModal("image-gallery-update")}
                 >
                   <ImageView className="text-primary size-7" />
                 </Button>
               </div>
             </div>
           </div>
-          <div className="property-gallery-detail">
+          <div
+            className="property-gallery-detail"
+            onClick={() => _openModal("image-gallery")}
+          >
             <ImageGallery
-              images={[
-                "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?q=80&w=1600&auto=format&fit=crop",
-                "https://images.unsplash.com/photo-1460317442991-0ec209397118?q=80&w=1600&auto=format&fit=crop",
-                "https://images.unsplash.com/photo-1501183638710-841dd1904471?q=80&w=1600&auto=format&fit=crop",
-                "https://images.unsplash.com/photo-1570129477492-45c003edd2be?q=80&w=1600&auto=format&fit=crop",
-                "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?q=80&w=1600&auto=format&fit=crop",
-                "https://images.unsplash.com/photo-1460317442991-0ec209397118?q=80&w=1600&auto=format&fit=crop",
-                "https://images.unsplash.com/photo-1505839673365-e3971f8d9184?q=80&w=1600&auto=format&fit=crop",
-                "https://images.unsplash.com/photo-1484154218962-a197022b5858?q=80&w=1600&auto=format&fit=crop",
-              ]}
-              badgeIcons={[
-                {
-                  icon: <MapPinHouseIcon />,
-                  name: "Google Maps",
-                  url: "https://www.google.com/maps/place/123+Main+St,+Springfield,+IL+54186",
-                },
-                {
-                  icon: <HouseIcon className="text-primary" />,
-                  name: "Red Fine",
-                  url: "https://www.google.com/maps/place/123+Main+St,+Springfield,+IL+54186",
-                },
-              ]}
+              images={imagePreviews.map((img) => img.previewUrl || "")}
             />
           </div>
           <div className="shared-with-people">
@@ -241,18 +235,21 @@ export function PropertyListing({
                   defaultValue={tabs[0].value}
                   className="h-full w-full p-0"
                 >
-                  <TabsList className="flex w-full justify-around gap-6 border-0 border-b border-solid border-b-[hsl(218_26%_92%)] bg-transparent p-0">
+                    <TabsList className="flex w-full justify-start gap-6 border-0 border-b border-solid border-b-[hsl(218_26%_92%)] dark:border-b-white !bg-transparent p-0">
                     {tabs.map((tab) => (
                       <TabsTrigger
                         key={tab.value}
                         value={tab.value}
-                        className="flex max-w-fit items-center gap-2 rounded-none border-0 border-b-2 border-transparent bg-transparent px-0 pb-2 shadow-none hover:bg-transparent focus-visible:ring-0 data-[state=active]:border-blue-600 data-[state=active]:bg-transparent data-[state=active]:text-blue-600 data-[state=active]:!shadow-none"
+                        className="flex max-w-fit items-center gap-2 rounded-none border-0 border-b-2 border-transparent px-0 pb-2 !shadow-none text-muted-foreground
+                                  !bg-transparent hover:bg-none !hover:bg-transparent    focus-visible:ring-0 focus-visible:!bg-transparent
+                                   data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:!bg-none
+                                   dark:!bg-transparent dark:hover:!bg-transparent dark:active:!bg-transparent dark:data-[state=active]:border-white dark:data-[state=active]:text-white dark:data-[state=active]:!bg-transparent"
                       >
                         {tab.icon}
                         {tab.label}
                       </TabsTrigger>
                     ))}
-                  </TabsList>
+                    </TabsList>
                   {tabs.map((tab) => (
                     <TabsContent
                       key={tab.value}

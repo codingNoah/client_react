@@ -337,7 +337,7 @@ const PropertyComps: React.FC = () => {
               No comps
             </div>
           ) : (
-            <div className="flex max-w-full gap-3 overflow-x-auto">
+            <div className="flex max-w-full h-full gap-3 overflow-x-auto">
               {comps.map((c, idx) => (
                 <PropertyCard key={`${c.address}-${idx}`} {...c} />
               ))}

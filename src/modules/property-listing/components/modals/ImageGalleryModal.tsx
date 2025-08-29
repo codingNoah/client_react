@@ -41,6 +41,7 @@ import { useComponentUpload } from "@/lib/upload/useComponentUpload";
 import { usePropertyCoreUpdateMutation } from "@/redux/api/property/propertyApi";
 import { useApiMutation } from "@/hooks/useApiMutation";
 import { appToast } from "@/lib/appToast";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -51,6 +52,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import PropertyLocation from "../PropertyLocation";
 
 type Props = {
   open: boolean;
@@ -572,8 +574,14 @@ export default function ImageGalleryModal({ open, onOpenChange }: Props) {
 
   const handleCancelUpload = (galleryId: string) => {
     const item = items.find((i) => i.id === galleryId);
-    if (!item?.uploaderFileId) return;
-    uploader.cancelFile(item.uploaderFileId);
+    if (item?.uploaderFileId) {
+      uploader.cancelFile(item.uploaderFileId);
+    }
+    setItems((prev) => {
+      const target = prev.find((i) => i.id === galleryId);
+      if (target?.objectUrl) URL.revokeObjectURL(target.objectUrl);
+      return prev.filter((i) => i.id !== galleryId);
+    });
   };
 
   // Cleanup on unmount / modal close
@@ -602,6 +610,8 @@ export default function ImageGalleryModal({ open, onOpenChange }: Props) {
 
   const anyUploading = items.some((i) => i.uploadStatus === "uploading");
   const anyError = items.some((i) => i.uploadStatus === "error");
+  // Previews still resolving for backend-seeded items (those with s3Key but no src yet)
+  const loadingPreviews = items.some((i) => i.s3Key && !i.file && !i.src);
 
   const requestClose = (nextOpen: boolean) => {
     if (!nextOpen) {
@@ -638,18 +648,21 @@ export default function ImageGalleryModal({ open, onOpenChange }: Props) {
           onDragLeave={handleDialogDragLeave}
           onDrop={handleDialogDrop}
         >
-          <DialogHeader className="flex flex-row items-center px-4 pt-4 sm:px-6 sm:pt-6">
-            <DialogTitle className="text-lg font-semibold tracking-tight sm:text-xl">
-              Property Images
-            </DialogTitle>
-            <div className="text-muted-foreground text-xs sm:text-sm">
-              Saved 2 minutes ago
+          <DialogHeader className="space-y-2 px-4 pt-4 sm:px-6 sm:pt-6">
+            <div className="flex flex-row items-center space-x-2">
+              <DialogTitle className="font-semibold tracking-tight">
+                Property Images
+              </DialogTitle>
+              <div className="text-muted-foreground text-xs sm:text-sm">
+                Saved 2 minutes ago
+              </div>
             </div>
+            <PropertyLocation />
           </DialogHeader>
 
           <div className="flex-1 overflow-y-auto">
             <div className="space-y-6 px-4 pb-4 sm:px-6 sm:pb-6">
-              <div className="space-y-2">
+              {/* <div className="space-y-2">
                 <Label
                   htmlFor="driveLink"
                   className="text-xs font-medium sm:text-sm"
@@ -674,15 +687,33 @@ export default function ImageGalleryModal({ open, onOpenChange }: Props) {
                 </div>
               </div>
 
-              <Separator />
+              <Separator /> */}
 
               <div className="hidden gap-6 md:grid md:grid-cols-2">
-                <div className="bg-muted as h-64 overflow-hidden rounded-lg">
-                  <img
-                    src={items[0]?.src}
-                    alt="Selected preview"
-                    className="h-full w-full object-cover"
-                  />
+                <div className="bg-muted as relative flex h-64 items-center justify-center overflow-hidden rounded-lg">
+                  {loadingPreviews ? (
+                    <Skeleton className="h-full w-full" />
+                  ) : items.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center p-4 text-center">
+                      <p className="mb-2 text-sm font-medium">
+                        No images uploaded
+                      </p>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        Upload Images
+                      </Button>
+                    </div>
+                  ) : (
+                    <img
+                      src={items[0]?.src}
+                      alt="Selected preview"
+                      className="h-full w-full object-cover"
+                    />
+                  )}
                 </div>
                 <div
                   role="button"
@@ -726,12 +757,30 @@ export default function ImageGalleryModal({ open, onOpenChange }: Props) {
               </div>
 
               <div className="space-y-6 md:hidden">
-                <div className="bg-muted aspect-[4/3] overflow-hidden rounded-lg">
-                  <img
-                    src={items[0]?.src}
-                    alt="Selected preview"
-                    className="h-full w-full object-cover"
-                  />
+                <div className="bg-muted relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg">
+                  {loadingPreviews ? (
+                    <Skeleton className="h-full w-full" />
+                  ) : items.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center p-4 text-center">
+                      <p className="mb-2 text-sm font-medium">
+                        No images uploaded
+                      </p>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        Upload Images
+                      </Button>
+                    </div>
+                  ) : (
+                    <img
+                      src={items[0]?.src}
+                      alt="Selected preview"
+                      className="h-full w-full object-cover"
+                    />
+                  )}
                 </div>
                 <div
                   role="button"
@@ -773,37 +822,48 @@ export default function ImageGalleryModal({ open, onOpenChange }: Props) {
               </div>
 
               <div>
-                <DndContext
-                  sensors={sensors}
-                  collisionDetection={closestCenter}
-                  onDragStart={handleDragStart}
-                  onDragEnd={handleDragEnd}
-                >
-                  <SortableContext
-                    items={items.map((it) => it.id)}
-                    strategy={rectSortingStrategy}
+                {loadingPreviews ? (
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 md:grid-cols-6 lg:grid-cols-8">
+                    {Array.from({ length: 8 }).map((_, i) => (
+                      <Skeleton
+                        key={i}
+                        className="aspect-[4/3] w-full rounded-md"
+                      />
+                    ))}
+                  </div>
+                ) : items.length > 0 ? (
+                  <DndContext
+                    sensors={sensors}
+                    collisionDetection={closestCenter}
+                    onDragStart={handleDragStart}
+                    onDragEnd={handleDragEnd}
                   >
-                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 md:grid-cols-6 lg:grid-cols-8">
-                      {items.map((it, i) => (
-                        <SortableThumb
-                          key={it.id}
-                          id={it.id}
-                          index={i}
-                          item={it}
-                          onPin={handlePin}
-                          onDelete={handleDelete}
-                          onEdit={handleEdit}
-                          isActive={activeId === it.id}
-                          setActive={setActiveId}
-                          alwaysShowActions={isCoarse && activeId === it.id}
-                          onRetry={handleRetry}
-                          onCancelUpload={handleCancelUpload}
-                          data-thumb-root
-                        />
-                      ))}
-                    </div>
-                  </SortableContext>
-                </DndContext>
+                    <SortableContext
+                      items={items.map((it) => it.id)}
+                      strategy={rectSortingStrategy}
+                    >
+                      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 md:grid-cols-6 lg:grid-cols-8">
+                        {items.map((it, i) => (
+                          <SortableThumb
+                            key={it.id}
+                            id={it.id}
+                            index={i}
+                            item={it}
+                            onPin={handlePin}
+                            onDelete={handleDelete}
+                            onEdit={handleEdit}
+                            isActive={activeId === it.id}
+                            setActive={setActiveId}
+                            alwaysShowActions={isCoarse && activeId === it.id}
+                            onRetry={handleRetry}
+                            onCancelUpload={handleCancelUpload}
+                            data-thumb-root
+                          />
+                        ))}
+                      </div>
+                    </SortableContext>
+                  </DndContext>
+                ) : null}
               </div>
             </div>
           </div>
@@ -822,6 +882,7 @@ export default function ImageGalleryModal({ open, onOpenChange }: Props) {
                 className="order-1 sm:order-2"
                 disabled={
                   anyUploading ||
+                  loadingPreviews ||
                   UpdatingProperty ||
                   !items.some((i) => i.s3Key) ||
                   (!hasUnsavedChanges && !anyError)
