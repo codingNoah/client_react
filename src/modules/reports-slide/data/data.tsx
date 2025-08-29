@@ -1,4 +1,16 @@
-import { Bath, Bed, DollarSign, House, MapPin, PenTool, Square, User, Zap, BarChart3, Calculator, Archive, FileText, Building2, Handshake, Images, Home } from "lucide-react"
+import { Bath, Bed, DollarSign, House, MapPin, Square } from "lucide-react"
+import Comparables from "@/assets/reports_slide_icons/comparables.svg?react"
+import DealStructure from "@/assets/reports_slide_icons/deal_structure.svg?react"
+import PropertyImages from "@/assets/reports_slide_icons/images.svg?react"
+import PropertyDetails from "@/assets/reports_slide_icons/property_details.svg?react"
+import Documents from "@/assets/reports_slide_icons/document.svg?react"
+import Demographics from "@/assets/reports_slide_icons/demographics.svg?react"
+import Underwritings from "@/assets/reports_slide_icons/underwritings.svg?react"
+import CustomBlocks from "@/assets/reports_slide_icons/custom_blocks.svg?react"
+import Logo from "@/assets/reports_slide_icons/logo.svg?react"
+import Signature from "@/assets/reports_slide_icons/signature.svg?react"
+import Credibility from "@/assets/reports_slide_icons/credibility.svg?react"
+import Offers from "@/assets/reports_slide_icons/offers.svg?react"
 
 
 export const propertyDetailDragData = [
@@ -70,72 +82,82 @@ export const propertyDetailDragData = [
   },
 ]
 
+
+
 export const panelSections = [
     {
       id: "property-details",
-      icon: Home,
+      icon: <PropertyDetails className="h-6 w-6" />,
       label: "Property Details",
       hasContent: true,
     },
     {
       id: "property-images",
-      icon: Images,
+      icon: <PropertyImages className="h-6 w-6" />,
       label: "Property Images",
       hasContent: true, // Updated to show placeholder content
     },
     {
       id: "deal-structure",
-      icon: Handshake,
+      icon: <DealStructure className="h-6 w-6" />,
       label: "Deal Structure",
       hasContent: true, // Updated to show placeholder content
     },
     {
       id: "comparables",
-      icon: Building2,
+      icon: <Comparables className="h-6 w-6" />,
       label: "Comparables",
       hasContent: true, // Updated to show placeholder content
     },
     {
       id: "documents",
-      icon: FileText,
+      icon: <Documents className="h-6 w-6" />,
       label: "Documents",
       hasContent: true, // Updated to show placeholder content
     },
     {
       id: "demographics",
-      icon: BarChart3,
+      icon: <Demographics className="h-6 w-6" />,
       label: "Demographics",
       hasContent: true, // Updated to show placeholder content
     },
     {
       id: "underwritings",
-      icon: Calculator,
+      icon: <Underwritings className="h-6 w-6" />,
       label: "Underwritings",
       hasContent: true, // Updated to show placeholder content
     },
     {
       id: "custom-blocks",
-      icon: Archive,
+      icon: <CustomBlocks className="h-6 w-6" />,
       label: "Custom Blocks",
       hasContent: true, // Updated to show placeholder content
     },
     {
       id: "logo",
-      icon: Zap,
+      icon: <Logo className="h-6 w-6" />,
       label: "Logo",
       hasContent: true, // Updated to show placeholder content
     },
     {
       id: "signature",
-      icon: PenTool,
+      icon: <Signature className="h-6 w-6" />,
       label: "Signature",
-      hasContent: true, // Updated to show placeholder content
+      hasContent: true, // Updated to showplaceholder content
     },
+    
     {
-      id: "profile",
-      icon: User,
-      label: "Profile",
+      id: "credibility",
+      icon: <Credibility className="h-6 w-6" />,
+      label: "Credibility",
       hasContent: true, // Updated to show placeholder content
     },
+
+    {
+      id: "offers",
+      icon: <Offers className="h-6 w-6" />,
+      label: "Offers",
+      hasContent: true, // Updated to show placeholder content
+    }
   ]
   

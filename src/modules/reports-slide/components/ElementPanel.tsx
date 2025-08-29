@@ -244,7 +244,6 @@ export function ElementsPanel() {
           <div className="flex-1 overflow-y-auto">
             <div className="p-4 space-y-2">
               {panelSections.map((section) => {
-                const IconComponent = section.icon
                 const isOpen = expandedSections.includes(section.id)
                 return (
                   <Collapsible key={section.id} open={isOpen} onOpenChange={() => toggleSection(section.id)}>
@@ -254,7 +253,7 @@ export function ElementsPanel() {
                         className="w-full justify-between h-12 px-0 text-gray-700 hover:bg-gray-50"
                       >
                         <div className="flex items-center gap-3">
-                          <IconComponent className="h-5 w-5 text-gray-500" />
+                          {section.icon}
                           <span className="font-medium">{section.label}</span>
                         </div>
                         {isOpen ? (
@@ -300,20 +299,16 @@ export function ElementsPanel() {
           )}
         </Button>
 
-        <div className="flex-1 flex flex-col gap-1 px-2 py-4">
+        <div className="flex-1 flex flex-col gap-4 px-2 py-4">
           {panelSections.map((section) => {
-            const IconComponent = section.icon
             return (
-              <Button
-                key={section.id}
-                variant="ghost"
-                size="sm"
-                className="h-12 w-12 p-0 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+              <span key={section.id} 
+                className="flex items-center justify-center hover:bg-gray-100  p-2"
                 onClick={() => handleIconClick(section.id)}
                 title={section.label}
               >
-                <IconComponent className="h-5 w-5" />
-              </Button>
+                {section.icon}
+              </span>
             )
           })}
         </div>
