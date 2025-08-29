@@ -5,6 +5,7 @@ import type { TDealStructure } from "@/modules/property-listing/lib/dealStructur
 import { FormInput } from "@/components/shared/FormInput";
 import { HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useDealStructureCalcAPI } from "../hooks/useDealStructureCalculations";
 
 interface LabelWithInfoProps {
   label: string;
@@ -22,6 +23,9 @@ const LabelWithInfo = ({ label, withIcon }: LabelWithInfoProps) => (
 export function ContractDetailsSection({ className }: { className?: string }) {
   const { control } = useFormContext<TDealStructure>();
   const dealType = useWatch({ control, name: "dealType" });
+  // Access manual override markers
+  const { markContractPriceManual, markTotalEntryFeeManual } =
+    useDealStructureCalcAPI();
 
   const isCreative = dealType === "creative"; // else cash
 
@@ -40,6 +44,7 @@ export function ContractDetailsSection({ className }: { className?: string }) {
               label={(<LabelWithInfo label="Contract Price" withIcon />) as any}
               inputType="currency"
               placeholder="$"
+              onChange={() => markContractPriceManual()}
             />
           </div>
           <FormInput
@@ -93,6 +98,7 @@ export function ContractDetailsSection({ className }: { className?: string }) {
             label={(<LabelWithInfo label="Total Entry Fee" withIcon />) as any}
             inputType="currency"
             placeholder="$"
+            onChange={() => markTotalEntryFeeManual()}
           />
         </div>
       </div>

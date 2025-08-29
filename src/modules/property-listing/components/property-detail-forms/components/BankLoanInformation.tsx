@@ -9,6 +9,7 @@ import { FormSelect } from "@/components/shared/FormSelect";
 import type { TDealStructure } from "@/modules/property-listing/lib/dealStructureType";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { useDealStructureCalcAPI } from "../hooks/useDealStructureCalculations";
 
 // Reusable option lists ----------------------------------------------------
 const LOAN_TYPE_OPTIONS = [
@@ -42,6 +43,7 @@ const toNumber = (v: any): number =>
  */
 export default function BankLoanInformation() {
   const { control, setValue } = useFormContext<TDealStructure>();
+  const { markEscrowManual, markPitiTotalManual } = useDealStructureCalcAPI();
 
   // Watches ----------------------------------------------------------------
   const arrears = useWatch({ control, name: "bankLoanInfo.arrears" });
@@ -49,38 +51,14 @@ export default function BankLoanInformation() {
     control,
     name: "bankLoanInfo.arrearsObligation",
   });
-  const principal = useWatch({ control, name: "bankLoanInfo.piti.principal" });
-  const interest = useWatch({ control, name: "bankLoanInfo.piti.interest" });
-  const taxes = useWatch({ control, name: "bankLoanInfo.piti.taxes" });
-  const insurance = useWatch({ control, name: "bankLoanInfo.piti.insurance" });
-  const escrowManual = useWatch({ control, name: "bankLoanInfo.piti.escrow" });
 
   // Local UI state ----------------------------------------------------------
   const [showEscrowShortage, setShowEscrowShortage] = useState(false);
   const [showSecondPosition, setShowSecondPosition] = useState(false);
   const [showThirdPosition, setShowThirdPosition] = useState(false);
-  const [escrowManuallyEdited, setEscrowManuallyEdited] = useState(false);
+  const [escrowManuallyEdited, setEscrowManuallyEdited] = useState(false); // local for legacy conditional rendering; calculation logic centralized
 
-  // Auto-calc Escrow (taxes + insurance) unless user manually edited escrow once.
-  useEffect(() => {
-    if (!escrowManuallyEdited) {
-      const computed = toNumber(taxes) + toNumber(insurance);
-      setValue("bankLoanInfo.piti.escrow", computed || undefined, {
-        shouldValidate: false,
-        shouldDirty: false,
-      });
-    }
-  }, [taxes, insurance, escrowManuallyEdited, setValue]);
-
-  // Auto-calc PITI Total: principal + interest + escrow
-  useEffect(() => {
-    const esc = toNumber(escrowManual);
-    const total = toNumber(principal) + toNumber(interest) + esc;
-    setValue("bankLoanInfo.piti.pitiTotal", total || undefined, {
-      shouldValidate: false,
-      shouldDirty: false,
-    });
-  }, [principal, interest, escrowManual, setValue]);
+  // (Escrow & PITI auto-calculation moved to useDealStructureCalculations hook)
 
   // If arrears cleared -> clear obligation + split
   useEffect(() => {
@@ -106,6 +84,7 @@ export default function BankLoanInformation() {
   // Handlers ----------------------------------------------------------------
   const handleEscrowChange = () => {
     if (!escrowManuallyEdited) setEscrowManuallyEdited(true);
+    markEscrowManual();
   };
 
   const removeEscrowShortage = () => {
@@ -310,8 +289,7 @@ export default function BankLoanInformation() {
                 name="bankLoanInfo.piti.pitiTotal"
                 inputType="currency"
                 placeholder="$"
-                readOnly
-                className="bg-muted/40"
+                onChange={() => markPitiTotalManual()}
               />
             </div>
           </div>

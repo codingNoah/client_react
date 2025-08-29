@@ -162,10 +162,7 @@ export const LienSchema = z.object({
   monthlyPayment: z.number().nonnegative().optional(),
 
   // YYYY-MM-DD
-  maturityDate: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .optional(),
+  maturityDate: z.string().optional(),
 
   // Optional row identifier
   uniqueId: z.string().optional(),

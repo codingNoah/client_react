@@ -22,6 +22,7 @@ import { SellerFinance } from "./components/SellerFinance";
 import Liens from "./components/Liens";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import ContractDetailsSection from "./components/ContractDetails";
+import { useDealStructureCalculations } from "./hooks/useDealStructureCalculations";
 import HOASection from "./components/HOASection";
 
 interface DealStructureModalProps {
@@ -38,7 +39,7 @@ export function DealStructureModal({
   const form = useForm<TDealStructure>({
     resolver: zodResolver(DealStructureSchema),
     defaultValues: {
-      dealType: "cash",
+      dealType: "creative",
       creativeStructure: "subject_to",
     },
   });
@@ -68,6 +69,8 @@ export function DealStructureModal({
 
         <ScrollArea className="max-h-[70vh]">
           <Form {...form}>
+            {/** Invoke calculation hook once inside RHF context */}
+            <DealStructureCalculationsActivator />
             {/* Contract Details Section */}
             <div className="flex flex-col gap-4">
               <ContractDetailsSection />
@@ -106,4 +109,10 @@ export function DealStructureModal({
       </DialogContent>
     </Dialog>
   );
+}
+
+// Separate component to ensure hooks order remains stable
+function DealStructureCalculationsActivator() {
+  useDealStructureCalculations();
+  return null;
 }
