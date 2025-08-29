@@ -19,6 +19,7 @@ import {
 export function ElementsPanel() {
   const [isExpanded, setIsExpanded] = useState(false)
   const [expandedSections, setExpandedSections] = useState<string[]>([])
+  const [activeSection, setActiveSection] = useState<string | null>(null)
 
   const toggleSection = (sectionId: string) => {
     setExpandedSections((prev) =>
@@ -28,6 +29,7 @@ export function ElementsPanel() {
 
   const handleIconClick = (sectionId: string) => {
     setIsExpanded(true)
+    setActiveSection(sectionId)
     setExpandedSections((prev) => (prev.includes(sectionId) ? prev : [...prev, sectionId]))
   }
 
@@ -241,40 +243,53 @@ export function ElementsPanel() {
           <div className="flex items-center justify-between p-4 border-b border-gray-200">
             <h2 className="text-lg font-semibold text-gray-900">Elements Panel</h2>
           </div>
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 overflow-y-auto" style={{ scrollbarWidth: 'none' }}>
             <div className="p-4 space-y-2">
-              {panelSections.map((section) => {
-                const isOpen = expandedSections.includes(section.id)
-                return (
-                  <Collapsible key={section.id} open={isOpen} onOpenChange={() => toggleSection(section.id)}>
-                    <CollapsibleTrigger className="!m-0 !p-0" asChild>
-                      <Button
-                        variant="ghost"
-                        className="w-full justify-between h-12 px-0 text-gray-700 hover:bg-gray-50"
-                      >
-                        <div className="flex items-center gap-3">
-                          {section.icon}
-                          <span className="font-medium">{section.label}</span>
-                        </div>
-                        {isOpen ? (
-                          <ChevronUp className="h-4 w-4 text-gray-400" />
-                        ) : (
-                          <ChevronDown className="h-4 w-4 text-gray-400" />
-                        )}
-                      </Button>
-                    </CollapsibleTrigger>
-                    {section.hasContent && (
-                      <CollapsibleContent className="">
-                        <Card className="!border-none !m-0 !p-0 !shadow-none">
-                          <CardContent className="border-none px-4 py-2 m-0 p-0">
-                            {renderSectionContent(section.id)}
-                          </CardContent>
-                        </Card>
-                      </CollapsibleContent>
-                    )}
-                  </Collapsible>
-                )
-              })}
+              {(() => {
+                // Sort sections to put active section at the top
+                const sortedSections = [...panelSections].sort((a, b) => {
+                  if (a.id === activeSection) return -1
+                  if (b.id === activeSection) return 1
+                  return 0
+                })
+                
+                return sortedSections.map((section) => {
+                  const isOpen = expandedSections.includes(section.id)
+                  const isActive = activeSection === section.id
+                  return (
+                    <Collapsible key={section.id} open={isOpen} onOpenChange={() => toggleSection(section.id)}>
+                      <CollapsibleTrigger className="!m-0 px-4 !py-0" asChild>
+                        <Button
+                          variant="ghost"
+                          className={cn(
+                            "w-full justify-between h-12 px-0 text-muted-foreground hover:bg-accent",
+                            isActive && "bg-accent"
+                          )}
+                        >
+                          <div className="flex items-center gap-3">
+                            {section.icon}
+                            <span className="font-medium">{section.label}</span>
+                          </div>
+                          {isOpen ? (
+                            <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                          ) : (
+                            <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                          )}
+                        </Button>
+                      </CollapsibleTrigger>
+                      {section.hasContent && (
+                        <CollapsibleContent className="">
+                          <Card className="!border-none !m-0 !p-0 !shadow-none">
+                            <CardContent className="border-none px-4 py-2 m-0 p-0">
+                              {renderSectionContent(section.id)}
+                            </CardContent>
+                          </Card>
+                        </CollapsibleContent>
+                      )}
+                    </Collapsible>
+                  )
+                })
+              })()}
             </div>
           </div>
         </div>
@@ -301,9 +316,13 @@ export function ElementsPanel() {
 
         <div className="flex-1 flex flex-col gap-4 px-2 py-4">
           {panelSections.map((section) => {
+            const isActive = activeSection === section.id
             return (
               <span key={section.id} 
-                className="flex items-center justify-center hover:bg-gray-100  p-2"
+                className={cn(
+                  "flex items-center justify-center hover:bg-gray-100 p-2 rounded-lg cursor-pointer transition-colors",
+                  isActive && "bg-blue-100 text-blue-600"
+                )}
                 onClick={() => handleIconClick(section.id)}
                 title={section.label}
               >
