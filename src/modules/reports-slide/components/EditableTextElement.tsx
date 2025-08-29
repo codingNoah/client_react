@@ -62,6 +62,7 @@ export function EditableTextElement({
   const [forceRender, setForceRender] = useState(0);
   const isUpdatingRef = useRef(false);
   const isDraggingRef = useRef(false);
+  const [isTransforming, setIsTransforming] = useState(false);
   const transformStartFontSizeRef = useRef<number>(style.fontSize || 14);
   // Keep around in case future logic needs hysteresis; currently unused
   // const lastBoxRef = useRef<{ w: number; h: number }>({ w: size.width, h: size.height });
@@ -397,11 +398,11 @@ export function EditableTextElement({
         x={position.x}
         y={position.y}
         rotation={rotation} // Use the rotation prop value
-        draggable={isSelected && !isEditing}
+        draggable={isSelected && !isEditing && !isTransforming}
         onDragStart={handleDragStart}
         onDragMove={handleDragMove}
         onDragEnd={handleDragEnd}
-        onTransformEnd={handleTransform}
+        onTransformEnd={() => { setIsTransforming(false); handleTransform(); }}
         onTransform={() => {
           // Keep transformer responsive during transform interactions
           if (transformerRef.current) {
@@ -426,6 +427,7 @@ export function EditableTextElement({
             }
           } catch (_) {}
         }}
+        onTransformStart={() => { setIsTransforming(true); transformStartFontSizeRef.current = style.fontSize || 14; }}
         // Remove transform="" as it interferes with proper transform handling
         id={`text-group-${id}`}
       >
@@ -479,10 +481,13 @@ export function EditableTextElement({
           onTransformStart={handleTransformStart}
           boundBoxFunc={(oldBox, newBox) => {
             const { minWidth, minHeight } = getMinimumBoxSize();
-            if (newBox.width < minWidth || newBox.height < minHeight) {
-              return oldBox;
-            }
-            return newBox;
+            // Clamp instead of rejecting to avoid occasional no-op when resizing horizontally
+            const clamped = {
+              ...newBox,
+              width: Math.max(minWidth, newBox.width),
+              height: Math.max(minHeight, newBox.height),
+            };
+            return clamped;
           }}
           // Horizontal/vertical resize anchors; rotation via handle
           enabledAnchors={['middle-left', 'middle-right', 'top-center', 'bottom-center', 'top-left', 'top-right', 'bottom-left', 'bottom-right']}
