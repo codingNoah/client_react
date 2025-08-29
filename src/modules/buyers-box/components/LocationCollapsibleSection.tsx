@@ -7,7 +7,7 @@ import {
 import { cn } from "@/lib/utils";
 import { ChevronDown, ChevronRight, MapPin } from "lucide-react";
 import React from "react";
-
+import MapIcon from "@/assets/icons/map.svg?react"
 interface LocationCollapsibleSectionProps {
   location: string;
   buyBoxCount: number;
@@ -32,7 +32,7 @@ export default function LocationCollapsibleSection({
       <CollapsibleTrigger className="w-full">
         <div className="hover:bg-muted/50 flex cursor-pointer items-center justify-between p-3 sm:p-4 transition-colors bg-muted">
           <div className="flex items-center gap-2 sm:gap-3">
-            <MapPin className="h-4 w-4 sm:h-5 sm:w-5 text-red-500" />
+            <MapIcon className="h-4 w-4 sm:h-5 sm:w-5 text-red-500" />
             <h3 className="font-poppins text-base sm:text-lg font-semibold text-foreground">{location}</h3>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
