@@ -58,13 +58,13 @@ export function FormSelect<TFieldValues extends FieldValues>({
       render={({ field }) => (
         <FormItem>
           {label && (
-            <FormLabel className="text-muted-foreground text-sm">
+            <FormLabel className="text-muted-foreground text-sm text-nowrap">
               {label}
             </FormLabel>
           )}
           <Select onValueChange={field.onChange} defaultValue={field.value}>
             <FormControl>
-              <SelectTrigger className={cn("w-full", className)}>
+              <SelectTrigger className={cn("bg-input/20 w-full", className)}>
                 <SelectValue placeholder={placeholder} />
               </SelectTrigger>
             </FormControl>
