@@ -17,7 +17,7 @@ import { MenuBar } from './MenuBar';
 
 interface AppHeaderProps{
   setTitle: (title: string) => void; // ✅ Correct function type
-  title: string;
+  title: string | undefined;
   onInsertText?: () => void;
   onInsertImage?: () => void;
   onInsertShape?: (shape: 'rectangle' | 'circle' | 'triangle' | 'line') => void;
