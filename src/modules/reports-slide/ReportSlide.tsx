@@ -1,4 +1,5 @@
 import { useCallback, useState, useRef, useEffect } from 'react';
+import { Loader2 } from 'lucide-react';
 import { useTheme } from '@/components/theme-provider';
 import { cn } from '@/lib/utils';
 import { SlideSidebar, EditorToolbar, CanvasEditor, AppHeader, Rulers, ElementsPanel} from './components';
@@ -47,17 +48,23 @@ export default function ReportSlide() {
   // Load presentation by id from querystring: /reports?presentationId=...
   const [params] = useSearchParams();
   const presentationId = params.get('presentationId') || undefined;
-  const { data: contentMeta } = useGetPresentationContentUrlQuery(presentationId!, { skip: !presentationId });
-  const { data: presentationMeta } = useGetPresentationByIdQuery(presentationId!, { skip: !presentationId });
+  const { data: contentMeta, isFetching: isFetchingContentMeta } = useGetPresentationContentUrlQuery(presentationId!, { skip: !presentationId });
+  const { data: presentationMeta, isFetching: isFetchingPresentationMeta } = useGetPresentationByIdQuery(presentationId!, { skip: !presentationId });
   const dispatch = useAppDispatch();
+  const [isLoadingSlides, setIsLoadingSlides] = useState(false);
 
   useEffect(() => {
     const fetchAndLoad = async () => {
       if (presentationId && contentMeta?.url) {
-        const res = await fetch(contentMeta.url);
-        const json = await res.json();
-        const slidesFromServer = (json?.slides || []) as any[];
-        dispatch(loadFromServer({ presentationId, s3VersionId: contentMeta.s3VersionId, slides: slidesFromServer }));
+        try {
+          setIsLoadingSlides(true);
+          const res = await fetch(contentMeta.url);
+          const json = await res.json();
+          const slidesFromServer = (json?.slides || []) as any[];
+          dispatch(loadFromServer({ presentationId, s3VersionId: contentMeta.s3VersionId, slides: slidesFromServer }));
+        } finally {
+          setIsLoadingSlides(false);
+        }
       }
     };
     fetchAndLoad();
@@ -134,8 +141,10 @@ export default function ReportSlide() {
     }
   }, [presentationId, presentationMeta?.name, contentMeta?.s3VersionId, s3VersionId, setPresentationMeta]);
 
+  const isOpening = Boolean(presentationId) && (isFetchingContentMeta || isFetchingPresentationMeta || isLoadingSlides);
+
   return (
-    <div className="flex flex-row gap-2 overflow-hidden h-full rounded-lg">
+    <div className="flex flex-row gap-2 overflow-hidden h-full rounded-lg relative">
       <div className={cn(
         "flex h-full flex-1 min-w-0 p-4 flex-col bg-card rounded-lg",
         theme === 'dark' ? 'dark' : 'light'
@@ -283,6 +292,15 @@ export default function ReportSlide() {
       </div>
 
       <ElementsPanel />
+
+      {isOpening && (
+        <div className="absolute inset-0 z-50 bg-background/70 backdrop-blur-sm flex items-center justify-center">
+          <div className="flex items-center gap-3 text-muted-foreground">
+            <Loader2 className="h-6 w-6 animate-spin" />
+            <span>Loading presentation…</span>
+          </div>
+        </div>
+      )}
   </div>
   );
 }

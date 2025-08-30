@@ -36,7 +36,7 @@ interface PresentationsModalProps {
 export function PresentationsModal({ open, onOpenChange }: PresentationsModalProps) {
   const [activeTab, setActiveTab] = useState("generated")
   const [isTemplateLibraryOpen, setIsTemplateLibraryOpen] = useState(false)
-  const { data: serverPresentations } = useListPresentationsQuery()
+  const { data: serverPresentations, isLoading: isLoadingPresentations } = useListPresentationsQuery()
   const { data: propertyDataValue } = usePropertyData()
   const presentations = useMemo<PresentationItem[]>(() => {
     return (serverPresentations || []).map(p => ({
@@ -72,6 +72,7 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
   ]
 
   const [createPresentation] = useCreatePresentationMutation()
+  const [isGenerating, setIsGenerating] = useState(false)
   const onSubmit = async (values: z.infer<typeof presentationSchema>) => {
     await createPresentation({ name: values.name }).unwrap()
     form.reset()
@@ -112,11 +113,14 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
     const hydrationData = buildHydrationFromProperty(propertyDataValue || {})
     const name = propertyDataValue?.location ? `${propertyDataValue.location} Presentation` : "Generated Presentation"
     try {
+      setIsGenerating(true)
       await createPresentation({ name, sourceTemplateId: templateId, hydrationData, idempotencyKey: crypto.randomUUID() }).unwrap()
       setIsTemplateLibraryOpen(false)
       setActiveTab("generated")
     } catch (err) {
       console.error("Failed to generate from template", err)
+    } finally {
+      setIsGenerating(false)
     }
   }
 
@@ -146,7 +150,7 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
               </div>
 
               <TabsContent value="generated" className="space-y-6">
-                <PresentationList items={presentations} />
+                <PresentationList items={presentations} isLoading={isLoadingPresentations} />
               </TabsContent>
 
               <TabsContent value="drafts" className="space-y-6">
@@ -229,6 +233,7 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
         onOpenChange={setIsTemplateLibraryOpen}
         onBack={handleTemplateLibraryBack}
         onTemplateGenerate={handleTemplateGenerate}
+        isGenerating={isGenerating}
       />
     </>
   )

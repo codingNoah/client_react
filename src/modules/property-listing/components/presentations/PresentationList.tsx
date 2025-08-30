@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Calendar, Download, Eye, FileText, MoreVertical, Share2, Trash } from "lucide-react";
 import type { PresentationItem } from "./presentationUtils";
 import { Separator } from "@radix-ui/react-separator";
@@ -72,7 +73,33 @@ export function PresentationRow({ item }: { item: PresentationItem }) {
   );
 }
 
-export function PresentationList({ items }: { items: PresentationItem[] }) {
+export function PresentationList({ items, isLoading = false }: { items: PresentationItem[]; isLoading?: boolean }) {
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        {[...Array(4)].map((_, idx) => (
+          <div key={idx} className="flex items-center gap-4 p-4 border border-border rounded-[0.5rem]">
+            <Skeleton className="w-[8.4375rem] h-[4.375rem] rounded" />
+            <div className="flex-1 min-w-0 space-y-3">
+              <Skeleton className="h-4 w-1/3" />
+              <div className="flex items-center gap-4">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className="h-4 w-20" />
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <Skeleton className="h-6 w-6" />
+              <Skeleton className="h-6 w-6" />
+              <Skeleton className="h-6 w-6" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   if (items.length === 0) {
     return (
       <div className="text-center py-12">

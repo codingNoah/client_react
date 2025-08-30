@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { X, Undo2, ChevronLeft, ChevronRight } from "lucide-react"
+import { X, Undo2, ChevronLeft, ChevronRight, Loader2 } from "lucide-react"
 
 interface TemplatePreviewModalProps {
   open: boolean
@@ -15,6 +15,7 @@ interface TemplatePreviewModalProps {
   slidesOverride?: TemplateSlide[]
   titleOverride?: string
   hideActions?: boolean
+  isGenerating?: boolean
 }
 
 interface TemplateSlide {
@@ -39,6 +40,7 @@ export function TemplatePreviewModal({
   slidesOverride,
   titleOverride,
   hideActions,
+  isGenerating,
 }: TemplatePreviewModalProps) {
   // Always start with the first slide as the main preview
   const [selectedSlide, setSelectedSlide] = useState(0)
@@ -205,7 +207,10 @@ export function TemplatePreviewModal({
                 <Button variant="outline" onClick={handleCancel}>
                   Cancel
                 </Button>
-                <Button onClick={handleGenerate}>Generate this Template</Button>
+                <Button onClick={handleGenerate} disabled={!!isGenerating}>
+                  {isGenerating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Generate this Template
+                </Button>
               </div>
             )}
           </div>
