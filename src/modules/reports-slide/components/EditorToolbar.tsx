@@ -403,8 +403,7 @@ export function EditorToolbar({
 
   return (
     <div className={cn(
-      "flex h-12 items-center justify-start border-b bg-card gap-2",
-      theme === 'dark' ? 'border-border' : 'border-gray-200'
+      "flex h-16 items-center justify-start  bg-card gap-2"
     )}>
       {/* Basic Tools Section - Always Visible */}
       <div className="flex items-center gap-1">

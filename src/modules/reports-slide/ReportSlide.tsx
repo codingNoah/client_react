@@ -230,7 +230,7 @@ export default function ReportSlide() {
           onUpdateSlide={(id, updates) => updateSlide(id, updates)}
         />
 
-        <div className="flex flex-1 overflow-hidden">
+        <div className="flex flex-1 overflow-hidden border border-border rounded-[0.5rem]">
           <SlideSidebar
             slides={slides}
             selectedSlideIndex={currentSlideIndex}
