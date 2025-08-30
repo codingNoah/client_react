@@ -15,7 +15,7 @@ import { BuyBoxCriteria } from "./BuyboxCriteria";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
-export function Wrapper() {
+export function BuyboxWrapper() {
   const [currentStep, setCurrentStep] = useState(1);
   return (
     <Sheet>

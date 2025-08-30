@@ -2,8 +2,8 @@
 
 import { useFormContext } from "react-hook-form";
 import type { TDealStructure } from "@/modules/property-listing/lib/dealStructureType";
-import { FormInput } from "@/components/shared/FormInput";
-import { FormSelect } from "@/components/shared/FormSelect";
+import { FormInput } from "@/components/shared/form_state/FormInput";
+import { FormSelect } from "@/components/shared/form_state/FormSelect";
 
 // Options for loan duration (months or years) and amortization examples
 const LOAN_DURATION_OPTIONS = [

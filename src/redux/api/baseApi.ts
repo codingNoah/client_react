@@ -107,7 +107,7 @@ export const baseApi = createApi({
     "User",
     "Post",
     "Auth",
-    // Property Presentation domain tags
+    "Property",
     "Templates",
     "Presentations",
     "Favorites",

@@ -24,6 +24,14 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import ContractDetailsSection from "./components/ContractDetails";
 import { useDealStructureCalculations } from "./hooks/useDealStructureCalculations";
 import HOASection from "./components/HOASection";
+import {
+  useGetPropertyDealStructureQuery,
+  useUpdatePropertyDealStructureMutation,
+} from "@/redux/api/property/propertyApi";
+import { usePropertyData } from "../../context/usePropertyData";
+import { useApiMutation } from "@/hooks/useApiMutation";
+import { appToast } from "@/lib/appToast";
+import { LoadingButton } from "@/components/shared/LoadingButton";
 
 interface DealStructureModalProps {
   open: boolean;
@@ -36,14 +44,15 @@ export function DealStructureModal({
 }: DealStructureModalProps) {
   // (Lien logic removed for now; add back when implementing Liens section)
 
-  const form = useForm<TDealStructure>({
-    resolver: zodResolver(DealStructureSchema),
-    defaultValues: {
-      dealType: "creative",
-      creativeStructure: "subject_to",
-    },
-  });
+  const { data } = usePropertyData();
 
+  const {
+    data: dealStructureData,
+    isLoading: isLoadingDealStructure,
+    isFetching: isFetchingDealStructure,
+  } = useGetPropertyDealStructureQuery(data?.propertyID || "", {
+    skip: !open,
+  });
   // Utility date helpers removed (unused in current scope)
 
   return (
@@ -65,47 +74,16 @@ export function DealStructureModal({
             </div>
           </div>
           <PropertyLocation />
+
+          <DealStructureComponent
+            key={dealStructureData?.data?.id}
+            data={{
+              ...(dealStructureData?.data?.dealStructure || {
+                dealType: "cash",
+              }),
+            }}
+          />
         </DialogHeader>
-
-        <ScrollArea className="max-h-[70vh]">
-          <Form {...form}>
-            {/** Invoke calculation hook once inside RHF context */}
-            <DealStructureCalculationsActivator />
-            {/* Contract Details Section */}
-            <div className="flex flex-col gap-4">
-              <ContractDetailsSection />
-              {/* Liens Section */}
-              <BankLoanInformation />
-              <div className="">
-                <SellerFinance />
-              </div>
-              <div className="">
-                <Liens />
-              </div>
-              <div className="">
-                <HOASection />
-              </div>
-              {/* Seller Finance Section */}
-            </div>
-            <div></div>
-
-            {/* Title Company / Attorney Section */}
-            {/* Action Buttons */}
-          </Form>
-        </ScrollArea>
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            className="px-6"
-          >
-            Cancel
-          </Button>
-          <Button type="submit" className="bg-blue-600 px-6 hover:bg-blue-700">
-            Save
-          </Button>
-        </div>
       </DialogContent>
     </Dialog>
   );
@@ -116,3 +94,211 @@ function DealStructureCalculationsActivator() {
   useDealStructureCalculations();
   return null;
 }
+
+const DealStructureComponent = ({ data }: { data?: TDealStructure }) => {
+  const form = useForm<TDealStructure>({
+    resolver: zodResolver(DealStructureSchema),
+    defaultValues: {
+      // Discriminator
+      dealType: data?.dealType ?? "cash",
+      creativeStructure:
+        data?.dealType === "creative"
+          ? (data?.creativeStructure ?? "subject_to")
+          : undefined,
+
+      // Common
+      listingPrice: data?.listingPrice,
+      buyItNowPrice: data?.buyItNowPrice,
+      minOffersPrice: data?.minOffersPrice,
+
+      // HOA
+      hoaAmountMonthly: data?.hoaAmountMonthly,
+      hoaHead: data?.hoaHead,
+      hoaName: data?.hoaName,
+
+      // Liens
+      liens:
+        data?.liens?.map((l) => ({
+          category: l.category,
+          customTypeName: l.customTypeName,
+          loanAmount: l.loanAmount,
+          monthlyPayment: l.monthlyPayment,
+          maturityDate: l.maturityDate,
+          uniqueId: l.uniqueId,
+        })) ?? [],
+
+      // Cash only
+      wholesaleContractAmt: data?.wholesaleContractAmt,
+      repairValue: data?.repairValue,
+      inspectionPeriodDays: data?.inspectionPeriodDays,
+
+      // Creative only
+      contractPrice: data?.contractPrice,
+      assignmentFee: data?.assignmentFee,
+      cashToSeller: data?.cashToSeller,
+      agentCommission: data?.agentCommission,
+      totalEntryFee: data?.totalEntryFee,
+
+      bankLoanInfo: data?.bankLoanInfo
+        ? {
+            loanBalance: data.bankLoanInfo.loanBalance,
+            loanType: data.bankLoanInfo.loanType,
+            loanMaturityDate: data.bankLoanInfo.loanMaturityDate,
+            loanInterestRate: data.bankLoanInfo.loanInterestRate,
+            arrears: data.bankLoanInfo.arrears,
+            arrearsObligation: data.bankLoanInfo.arrearsObligation,
+            arrearsSplit: data.bankLoanInfo.arrearsSplit
+              ? {
+                  sellerSharePercentage:
+                    data.bankLoanInfo.arrearsSplit.sellerSharePercentage,
+                  sellerShareAmount:
+                    data.bankLoanInfo.arrearsSplit.sellerShareAmount,
+                  buyerSharePercentage:
+                    data.bankLoanInfo.arrearsSplit.buyerSharePercentage,
+                  buyerShareAmount:
+                    data.bankLoanInfo.arrearsSplit.buyerShareAmount,
+                  wholesalerSharePercentage:
+                    data.bankLoanInfo.arrearsSplit.wholesalerSharePercentage,
+                  wholesalerShareAmount:
+                    data.bankLoanInfo.arrearsSplit.wholesalerShareAmount,
+                }
+              : undefined,
+            lenderBankName: data.bankLoanInfo.lenderBankName,
+            piti: data.bankLoanInfo.piti
+              ? {
+                  principal: data.bankLoanInfo.piti.principal,
+                  interest: data.bankLoanInfo.piti.interest,
+                  taxes: data.bankLoanInfo.piti.taxes,
+                  insurance: data.bankLoanInfo.piti.insurance,
+                  escrow: data.bankLoanInfo.piti.escrow,
+                  pmi: data.bankLoanInfo.piti.pmi,
+                  pitiTotal: data.bankLoanInfo.piti.pitiTotal,
+                  escrowShortage: data.bankLoanInfo.piti.escrowShortage
+                    ? {
+                        monthlyEscrowShortage:
+                          data.bankLoanInfo.piti.escrowShortage
+                            .monthlyEscrowShortage,
+                        totalEscrowShortage:
+                          data.bankLoanInfo.piti.escrowShortage
+                            .totalEscrowShortage,
+                      }
+                    : undefined,
+                }
+              : undefined,
+            secondPositionLoan: data.bankLoanInfo.secondPositionLoan
+              ? {
+                  loanAmount: data.bankLoanInfo.secondPositionLoan.loanAmount,
+                  principal: data.bankLoanInfo.secondPositionLoan.principal,
+                  interestAmount:
+                    data.bankLoanInfo.secondPositionLoan.interestAmount,
+                  interestRate:
+                    data.bankLoanInfo.secondPositionLoan.interestRate,
+                }
+              : undefined,
+            thirdPositionLoan: data.bankLoanInfo.thirdPositionLoan
+              ? {
+                  loanAmount: data.bankLoanInfo.thirdPositionLoan.loanAmount,
+                  principal: data.bankLoanInfo.thirdPositionLoan.principal,
+                  interestAmount:
+                    data.bankLoanInfo.thirdPositionLoan.interestAmount,
+                  interestRate:
+                    data.bankLoanInfo.thirdPositionLoan.interestRate,
+                }
+              : undefined,
+          }
+        : undefined,
+
+      sellerFinance: data?.sellerFinance
+        ? {
+            loanAmount: data.sellerFinance.loanAmount,
+            loanDurationMonths: data.sellerFinance.loanDurationMonths,
+            monthlyPayment: data.sellerFinance.monthlyPayment,
+            balloonAmount: data.sellerFinance.balloonAmount,
+            balloonDueDate: data.sellerFinance.balloonDueDate,
+            interestRate: data.sellerFinance.interestRate,
+            amortization: data.sellerFinance.amortization,
+            sellerCarryTerms: data.sellerFinance.sellerCarryTerms,
+          }
+        : undefined,
+    },
+  });
+  const [updatePropertyDealStructure] =
+    useUpdatePropertyDealStructureMutation();
+
+  const [
+    executeUpdatePropertyDealStructure,
+    { isLoading: updatingDealStructure },
+  ] = useApiMutation(updatePropertyDealStructure, {
+    onSuccess: () => {
+      appToast.success("Deal structure updated successfully");
+    },
+    onApiError: (response) => {
+      if (response && response.message) {
+        appToast.error("", {
+          description: response.message || "Please try again later.",
+        });
+      }
+    },
+  });
+
+  const { data: propertyData } = usePropertyData();
+
+  const handleUpdate = async (data: TDealStructure) => {
+    await executeUpdatePropertyDealStructure({
+      id: propertyData?.propertyID || "",
+      data: { dealStructure: data },
+    });
+  };
+
+  return (
+    <>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(handleUpdate)}>
+          <div className="max-h-[70vh] overflow-auto">
+            {/** Invoke calculation hook once inside RHF context */}
+            <DealStructureCalculationsActivator />
+            {/* Contract Details Section */}
+            <div className="flex flex-col gap-4">
+              <ContractDetailsSection />
+              {/* Liens Section */}
+              {data?.dealType === "creative" &&
+                (data.creativeStructure === "subject_to" ||
+                  data.creativeStructure === "hybrid") && (
+                  <BankLoanInformation />
+                )}
+              {data?.dealType === "creative" &&
+                (data.creativeStructure === "seller_finance" ||
+                  data.creativeStructure === "hybrid") && (
+                  <div className="">
+                    <SellerFinance />
+                  </div>
+                )}
+              <div className="">
+                <Liens />
+              </div>
+              <div className="">
+                <HOASection />
+              </div>
+              {/* Seller Finance Section */}
+            </div>
+            <div></div>
+            {/* Title Company / Attorney Section */}
+            {/* Action Buttons */}
+          </div>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
+            <Button type="button" variant="outline" className="px-6">
+              Cancel
+            </Button>
+            <LoadingButton
+              isLoading={updatingDealStructure}
+              loadingText="Saving..."
+              type="submit"
+            >
+              Save
+            </LoadingButton>
+          </div>
+        </form>
+      </Form>
+    </>
+  );
+};

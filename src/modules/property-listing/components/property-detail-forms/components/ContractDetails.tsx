@@ -2,7 +2,7 @@
 
 import { useFormContext, useWatch } from "react-hook-form";
 import type { TDealStructure } from "@/modules/property-listing/lib/dealStructureType";
-import { FormInput } from "@/components/shared/FormInput";
+import { FormInput } from "@/components/shared/form_state/FormInput";
 import { HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useDealStructureCalcAPI } from "../hooks/useDealStructureCalculations";

@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { Plus, Trash2 } from "lucide-react";
 
-import { FormInput } from "@/components/shared/FormInput";
-import { FormSelect } from "@/components/shared/FormSelect";
+import { FormInput } from "@/components/shared/form_state/FormInput";
+import { FormSelect } from "@/components/shared/form_state/FormSelect";
 import type { TDealStructure } from "@/modules/property-listing/lib/dealStructureType";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";

@@ -1,6 +1,11 @@
 import { baseApi } from "@/redux/api/baseApi"; // 1. Import the central API
 import type { ApiResponse } from "../type";
-import type { CorePropertyType, PropertyDocuments } from "./propertyTypes";
+import type {
+  CorePropertyType,
+  DealStructureAPI,
+  PropertyDocuments,
+} from "./propertyTypes";
+import type { TDealStructure } from "@/modules/property-listing/lib/dealStructureType";
 
 // Define the type for the property data
 type PropertyData = {
@@ -75,6 +80,32 @@ export const PropertyApi = baseApi.injectEndpoints({
         ],
       },
     ),
+
+    getPropertyDealStructure: builder.query<
+      ApiResponse<DealStructureAPI>,
+      string
+    >({
+      query: (id) => ({
+        url: `/property-deal-structure/${id}`,
+        method: "GET",
+      }),
+      providesTags: (_, __, id) => [
+        { type: "Property", id: `DEAL_STRUCTURE_${id}` },
+      ],
+    }),
+    updatePropertyDealStructure: builder.mutation<
+      ApiResponse<DealStructureAPI>,
+      { id: string; data: Partial<DealStructureAPI> }
+    >({
+      query: ({ id, data }) => ({
+        url: `/property-deal-structure/${id}`,
+        method: "PATCH",
+        body: data,
+      }),
+      invalidatesTags: (_, __, { id }) => [
+        { type: "Property", id: `DEAL_STRUCTURE_${id}` },
+      ],
+    }),
   }),
 });
 
@@ -84,4 +115,6 @@ export const {
   usePropertyCoreUpdateMutation,
   useGetPropertyDocumentsQuery,
   usePropertyDocumentUploadMutation,
+  useGetPropertyDealStructureQuery,
+  useUpdatePropertyDealStructureMutation,
 } = PropertyApi;

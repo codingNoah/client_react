@@ -30,12 +30,12 @@ import {
 } from "@/modules/property-listing/lib/propertyDetailData";
 
 import { Form } from "@/components/ui/form";
-import { FormSelect } from "@/components/shared/FormSelect";
-import { FormMultiSelect } from "@/components/shared/FormMultiSelect";
+import { FormSelect } from "@/components/shared/form_state/FormSelect";
+import { FormMultiSelect } from "@/components/shared/form_state/FormMultiSelect";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@radix-ui/react-separator";
-import { FormInput } from "@/components/shared/FormInput";
-import { FormAnimatedToggle } from "@/components/shared/FormAnimatedToggle";
+import { FormInput } from "@/components/shared/form_state/FormInput";
+import { FormAnimatedToggle } from "@/components/shared/form_state/FormAnimatedToggle";
 import { Button } from "@/components/ui/button";
 import { usePageModal } from "../context/PropertyModalContext";
 import { cn } from "@/lib/utils";

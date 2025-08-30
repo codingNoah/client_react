@@ -243,7 +243,7 @@ export type BankLoanInfo = z.infer<typeof BankLoanInfoSchema>;
 
 export const SellerFinanceInfoSchema = z.object({
   loanAmount: z.number().nonnegative().optional(),
-  loanDurationMonths: z.number().int().positive().optional(),
+  loanDurationMonths: z.string().optional(),
   monthlyPayment: z.number().nonnegative().optional(),
   balloonAmount: z.number().nonnegative().optional(),
   balloonDueDate: z.string().optional(),
@@ -256,7 +256,7 @@ export type SellerFinanceInfo = z.infer<typeof SellerFinanceInfoSchema>;
 export const DealStructureSchema = z
   .object({
     // Discriminator
-    dealType: DealTypeSchema,
+    dealType: DealTypeSchema.optional(),
 
     // Only when dealType = 'Creative'
     creativeStructure: CreativeStructureSchema.optional(),
@@ -279,7 +279,7 @@ export const DealStructureSchema = z
     totalEntryFee: z.number().nonnegative().optional(),
 
     // HOA (common)
-    hoaAmountMonthly: z.number().nonnegative().optional(),
+    hoaAmountMonthly: z.string().optional(),
     hoaHead: z.string().optional(),
     hoaName: z.string().optional(),
 

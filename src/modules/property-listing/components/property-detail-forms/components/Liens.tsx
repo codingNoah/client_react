@@ -3,8 +3,8 @@
 import { useEffect } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import type { TDealStructure } from "@/modules/property-listing/lib/dealStructureType";
-import { FormSelect } from "@/components/shared/FormSelect";
-import { FormInput } from "@/components/shared/FormInput";
+import { FormSelect } from "@/components/shared/form_state/FormSelect";
+import { FormInput } from "@/components/shared/form_state/FormInput";
 import { Button } from "@/components/ui/button";
 import { Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";

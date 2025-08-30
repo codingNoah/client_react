@@ -2,7 +2,7 @@
 
 import { useFormContext } from "react-hook-form";
 import type { TDealStructure } from "@/modules/property-listing/lib/dealStructureType";
-import { FormInput } from "@/components/shared/FormInput";
+import { FormInput } from "@/components/shared/form_state/FormInput";
 
 export function HOASection() {
   const { control } = useFormContext<TDealStructure>();
