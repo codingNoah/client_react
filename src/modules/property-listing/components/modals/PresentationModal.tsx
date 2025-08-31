@@ -17,6 +17,7 @@ import { usePropertyData } from "@/modules/property-listing/context/usePropertyD
 import TemplatePreview  from "@/assets/images/templates_preview.svg"
 import PresentationIcon from "@/assets/images/presentation_icon.svg?react"
 import BlankPresentation from "@/assets/images/blank_presentation.svg?react"
+import { Loader2 } from "lucide-react"
 
 // import { Plus } from "lucide-react"
 
@@ -37,6 +38,9 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
   const [activeTab, setActiveTab] = useState("generated")
   const [isTemplateLibraryOpen, setIsTemplateLibraryOpen] = useState(false)
   const { propertyId, data: propertyDataValue } = usePropertyData()
+  console.log("''''''''''''''''''''''''''''''''''propertyId''''''''''''''''''''''''''''''''''''", propertyId)
+  console.log("''''''''''''''''''''''''''''''''''propertyDataValue''''''''''''''''''''''''''''''''''", propertyDataValue)
+
   const { data: serverPresentations, isLoading: isLoadingPresentations } = useListPresentationsQuery(
     propertyId ? { propertyId } : undefined,
   )
@@ -75,9 +79,14 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
 
   const [createPresentation] = useCreatePresentationMutation()
   const [isGenerating, setIsGenerating] = useState(false)
+  const [isCreatingFromScratch, setIsCreatingFromScratch] = useState(false) 
   const onSubmit = async (values: z.infer<typeof presentationSchema>) => {
+    setIsCreatingFromScratch(true)
     await createPresentation({ name: values.name, propertyId, idempotencyKey: crypto.randomUUID() }).unwrap()
+    setIsCreatingFromScratch(false)
+
     form.reset()
+    setActiveTab("generated")
   }
 
   const handleTemplateLibrary = () => {
@@ -219,8 +228,8 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
                         </FormItem>
                       )}
                     />
-                    <Button type="submit" className="w-full">
-                      Create New Presentation
+                    <Button type="submit" className="w-full" disabled={isCreatingFromScratch} >
+                      {isCreatingFromScratch ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create New Presentation"}
                     </Button>
                   </form>
                 </Form>
