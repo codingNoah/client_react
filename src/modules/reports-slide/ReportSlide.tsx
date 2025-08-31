@@ -3,7 +3,8 @@ import { Loader2 } from 'lucide-react';
 import { useTheme } from '@/components/theme-provider';
 import { cn } from '@/lib/utils';
 import { SlideSidebar, EditorToolbar, CanvasEditor, AppHeader, Rulers, ElementsPanel} from './components';
-import { useReportsStore } from './hooks/useReportsStore';
+import { useReportsActions } from './hooks/useReportsActions';
+import { useSlides, useCurrentSlideIndex, useSelectedElementIds, useSettings, usePresentationMeta } from './hooks/useReportsSelectors';
 import { useSidebar } from '@/context/SidebarContext';
 import { useGetPresentationContentUrlQuery, useGetPresentationByIdQuery } from '@/redux/api/presentations/presentationsApi';
 import { useSearchParams } from 'react-router';
@@ -23,14 +24,15 @@ export default function ReportSlide() {
   const [isTextInsertionMode, setIsTextInsertionMode] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   
+  // Select only the slices we need
+  const slides = useSlides();
+  const currentSlideIndex = useCurrentSlideIndex();
+  const selectedElementIds = useSelectedElementIds();
+  const settings = useSettings();
+  const { presentationName, s3VersionId } = usePresentationMeta();
+
+  // Stable action creators
   const {
-    slides,
-    currentSlideIndex,
-    selectedElementIds,
-    settings,
-    presentationName,
-    s3VersionId,
-    // isLoading,
     addSlide,
     updateSlide,
     deleteSlide,
@@ -41,7 +43,7 @@ export default function ReportSlide() {
     setSelectedElements,
     updateSettings,
     setPresentationMeta,
-  } = useReportsStore();
+  } = useReportsActions();
 
   const selectedSlide = slides[currentSlideIndex];
 
@@ -51,7 +53,13 @@ export default function ReportSlide() {
   const { data: contentMeta, isFetching: isFetchingContentMeta } = useGetPresentationContentUrlQuery(presentationId!, { skip: !presentationId });
   const { data: presentationMeta, isFetching: isFetchingPresentationMeta } = useGetPresentationByIdQuery(presentationId!, { skip: !presentationId });
   const dispatch = useAppDispatch();
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [isLoadingSlides, setIsLoadingSlides] = useState(false);
+
+  // Reset initial-load flag when switching to a new presentation
+  useEffect(() => {
+    setHasLoadedOnce(false);
+  }, [presentationId]);
 
   useEffect(() => {
     const fetchAndLoad = async () => {
@@ -61,7 +69,19 @@ export default function ReportSlide() {
           const res = await fetch(contentMeta.url);
           const json = await res.json();
           const slidesFromServer = (json?.slides || []) as any[];
+          // Preserve currently selected slide id if possible
+          const currentSlide = slides[currentSlideIndex];
           dispatch(loadFromServer({ presentationId, s3VersionId: contentMeta.s3VersionId, slides: slidesFromServer }));
+          if (currentSlide) {
+            const idx = slidesFromServer.findIndex((s: any) => s.id === currentSlide.id);
+            if (idx >= 0) {
+              setCurrentSlide(idx);
+            }
+          }
+          setHasLoadedOnce(true);
+        } 
+        catch (error) {
+          console.error('Error loading presentation:', error);
         } finally {
           setIsLoadingSlides(false);
         }
@@ -69,6 +89,9 @@ export default function ReportSlide() {
     };
     fetchAndLoad();
   }, [presentationId, contentMeta?.url, contentMeta?.s3VersionId, dispatch]);
+
+  // Note: do not mark loaded based solely on having any slides in store,
+  // because the default state contains a placeholder slide.
 
   // Get the actual selected elements from the current slide
   const selectedElements = selectedSlide 
@@ -139,9 +162,9 @@ export default function ReportSlide() {
         presentationName: presentationMeta.name,
       });
     }
-  }, [presentationId, presentationMeta?.name, contentMeta?.s3VersionId, s3VersionId, setPresentationMeta]);
+  }, [presentationId, presentationMeta?.name]);
 
-  const isOpening = Boolean(presentationId) && (isFetchingContentMeta || isFetchingPresentationMeta || isLoadingSlides);
+  const isOpening = Boolean(presentationId) && !hasLoadedOnce && (isFetchingContentMeta || isFetchingPresentationMeta || isLoadingSlides);
 
   return (
     <div className="flex flex-row gap-2 overflow-hidden h-full rounded-lg relative">
