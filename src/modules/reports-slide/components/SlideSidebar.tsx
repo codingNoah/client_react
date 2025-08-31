@@ -89,9 +89,15 @@ export function SlideSidebar({
       alert('No slides to export!');
       return;
     }
- 
-  
-    const pdf = new jsPDF("landscape", "mm", "a4"); // Specify units and page size for better control
+    // Determine intrinsic slide size and aspect ratio
+    const baseWidthPx = slides[0]?.size?.width || 1920;
+    const baseHeightPx = slides[0]?.size?.height || 1080;
+    // Convert CSS px (assumed 96 DPI) to points (72 pt/in). This keeps output size reasonable
+    const pxToPt = (px: number) => (px / 96) * 72;
+    const pageWidthPt = pxToPt(baseWidthPx);
+    const pageHeightPt = pxToPt(baseHeightPx);
+    const orientation = pageWidthPt >= pageHeightPt ? "landscape" : "portrait";
+    const pdf = new jsPDF({ orientation, unit: "pt", format: [pageWidthPt, pageHeightPt] });
     
     // Create a hidden container for high-quality rendering
     const exportContainer = document.createElement('div');
@@ -185,20 +191,25 @@ export function SlideSidebar({
         await new Promise(resolve => setTimeout(resolve, 100));
         
         const canvas = await html2canvas(slideContainer, {
-          scale: 1, // Reduced from 2 to 1 for smaller file size
+          scale: 2, // higher scale for sharper output while keeping file size reasonable
           useCORS: true,
           logging: false, // Disabled logging to reduce overhead
           allowTaint: true, // Allow tainted canvas for better performance
           backgroundColor: slide.background.type === 'color' ? slide.background.value : '#ffffff'
         });
-        
-        // Use JPEG instead of PNG for much smaller file size
-        const imgData = canvas.toDataURL("image/jpeg", 0.85); // 85% quality for good balance
-        const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight = pdf.internal.pageSize.getHeight();
-        
-        if (i > 0) pdf.addPage();
-        pdf.addImage(imgData, "JPEG", 0, 0, pdfWidth, pdfHeight);
+        // Build image data and fit to page preserving aspect ratio
+        const imgData = canvas.toDataURL("image/jpeg", 0.9);
+        const pdfW = pdf.internal.pageSize.getWidth();
+        const pdfH = pdf.internal.pageSize.getHeight();
+        const imgW = canvas.width;
+        const imgH = canvas.height;
+        const scale = Math.min(pdfW / imgW, pdfH / imgH);
+        const drawW = imgW * scale;
+        const drawH = imgH * scale;
+        const offsetX = (pdfW - drawW) / 2;
+        const offsetY = (pdfH - drawH) / 2;
+        if (i > 0) pdf.addPage([pageWidthPt, pageHeightPt], orientation as any);
+        pdf.addImage(imgData, "JPEG", offsetX, offsetY, drawW, drawH);
       }
       
       pdf.save((slideName || "Untitled") + ".pdf");
