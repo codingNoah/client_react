@@ -7,6 +7,7 @@ import { useReportsActions } from './hooks/useReportsActions';
 import { useSlides, useCurrentSlideIndex, useSelectedElementIds, useSettings, usePresentationMeta } from './hooks/useReportsSelectors';
 import { useSidebar } from '@/context/SidebarContext';
 import { useGetPresentationContentUrlQuery, useGetPresentationByIdQuery } from '@/redux/api/presentations/presentationsApi';
+import { PropertyDataProvider } from '@/modules/property-listing/context/PropertyDataContext';
 import { useSearchParams } from 'react-router';
 import { useAppDispatch } from '@/redux/hook';
 import { loadFromServer } from '@/redux/api/reports/reportsSlice';
@@ -166,6 +167,12 @@ export default function ReportSlide() {
 
   const isOpening = Boolean(presentationId) && !hasLoadedOnce && (isFetchingContentMeta || isFetchingPresentationMeta || isLoadingSlides);
 
+  const propertyId = (presentationMeta as any)?.propertyId as string | undefined;
+
+  const PanelWithContext = (
+    <ElementsPanel />
+  );
+
   return (
     <div className="flex flex-row gap-2 overflow-hidden h-full rounded-lg relative">
       <div className={cn(
@@ -314,7 +321,13 @@ export default function ReportSlide() {
         </div>
       </div>
 
-      <ElementsPanel />
+      {propertyId ? (
+        <PropertyDataProvider propertyId={propertyId}>
+          {PanelWithContext}
+        </PropertyDataProvider>
+      ) : (
+        PanelWithContext
+      )}
 
       {isOpening && (
         <div className="absolute inset-0 z-50 bg-background/70 backdrop-blur-sm flex items-center justify-center">

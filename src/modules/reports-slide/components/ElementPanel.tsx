@@ -1,4 +1,4 @@
-import { useState, useRef } from "react"
+import { useState, useRef, useMemo, useContext } from "react"
 import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -8,12 +8,15 @@ import { PropertyDetail } from "./draggable-elements/PropertyDetail"
 import { propertyDetailDragData } from "../data/data"
 import { panelSections } from "../data/data"
 
-import {
-  Images,
-  Zap,
-  User,
-  FileText,
-} from "lucide-react"
+import { Zap, User, FileText } from "lucide-react"
+import { setDragData } from "./dnd/payload"
+import { PropertyDataContext } from "@/modules/property-listing/context/PropertyDataContext"
+import { useDemographicData, DemographicCharts, RaceDistribution, PopulationPyramid } from "@/modules/property-listing/components/demographic"
+import type { DemographicData } from "@/modules/property-listing/components/demographic"
+import { formatCurrency, getBurdenChartData, getBurdenChartOptions, getIncomeChartData, getIncomeChartOptions, getUnemploymentGaugeData, getUnemploymentGaugeOptions } from "@/modules/property-listing/components/demographic"
+import { Doughnut, Bar } from 'react-chartjs-2'
+import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, ArcElement, BarElement, RadialLinearScale } from 'chart.js'
+import { createRoot } from "react-dom/client"
 
 
 export function ElementsPanel() {
@@ -23,12 +26,205 @@ export function ElementsPanel() {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({})
 
+  // Property context (may not be available if ReportSlide isn't within provider)
+  const propertyCtx = useContext(PropertyDataContext) as any
+  const propertyData = propertyCtx?.data as any
+  let propertyImages: string[] = []
+  let propertyStats: { price?: string; bedrooms?: string | number; bathrooms?: string | number; sqft?: string | number } = {}
+  if (propertyData) {
+    propertyImages = Array.isArray(propertyData?.images) ? propertyData.images.map((img: any) => img?.preview_url || img?.url || "") : []
+    propertyStats = {
+      price: propertyData?.price,
+      bedrooms: propertyData?.bedrooms,
+      bathrooms: propertyData?.bathrooms,
+      sqft: propertyData?.squareFeet,
+    }
+  }
+
+  const demoImages = useMemo(() => {
+    const sources = (propertyImages || []).filter(Boolean)
+    while (sources.length < 4) {
+      sources.push(`https://picsum.photos/seed/${Math.random().toString(36).slice(2)}/320/200`)
+    }
+    return sources.slice(0, 8)
+  }, [propertyImages])
+
+  // ---------------- Demographics previews (HQ images) ----------------
+  const { data: demoData } = useDemographicData()
+  const [demoPreviews, setDemoPreviews] = useState<Record<string, string>>({})
+  const ensurePreview = async (key: string, factory: () => React.ReactElement) => {
+    if (demoPreviews[key]) return demoPreviews[key]
+    const { default: html2canvas } = await import('html2canvas')
+    const container = document.createElement('div')
+    container.style.position = 'fixed'
+    container.style.left = '-99999px'
+    container.style.top = '-99999px'
+    container.style.width = '800px'
+    container.style.height = '400px'
+    container.style.background = '#ffffff'
+    container.style.padding = '12px'
+    document.body.appendChild(container)
+    // Render inside a fixed-size inner wrapper to stabilize charts
+    const wrapper = document.createElement('div')
+    wrapper.style.width = '100%'
+    wrapper.style.height = '100%'
+    container.appendChild(wrapper)
+    const offscreenRoot = createRoot(wrapper)
+    offscreenRoot.render(factory())
+    // give charts a moment to render
+    await new Promise((r) => setTimeout(r, 450))
+    const canvas = await html2canvas(container, { backgroundColor: '#ffffff', scale: 3, useCORS: true, allowTaint: true })
+    const dataUrl = canvas.toDataURL('image/png', 1.0)
+    offscreenRoot.unmount()
+    document.body.removeChild(container)
+    setDemoPreviews((prev) => ({ ...prev, [key]: dataUrl }))
+    return dataUrl
+  }
+
+  // Register Chart.js elements (guarded to avoid duplicate registration)
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-ignore
+  if (!(window as any).__reiChartsRegistered) {
+    try {
+      ChartJS.register(
+        CategoryScale,
+        LinearScale,
+        PointElement,
+        LineElement,
+        Title,
+        Tooltip,
+        Legend,
+        ArcElement,
+        BarElement,
+        RadialLinearScale,
+      )
+      try { (ChartJS as any).defaults.devicePixelRatio = 2 } catch {}
+      ;(window as any).__reiChartsRegistered = true
+    } catch {}
+  }
+
+  const renderHomeValueCard = (data: DemographicData) => {
+    const ownerData = getBurdenChartData(data as any, true, false)
+    const options = {
+      ...getBurdenChartOptions(false) as any,
+      animation: { duration: 0 },
+      events: [],
+      responsive: true,
+      maintainAspectRatio: false,
+    }
+    return (
+      <div className="rounded-2xl border border-[#ECEDF3] p-3 w-[640px] h-[360px] bg-white">
+        <div className="text-[#121521] text-lg font-medium mb-2">Median Home Value</div>
+        <div className="flex items-center gap-6">
+          <div className="text-[#121521] text-xl font-medium">{formatCurrency((data as any).housing_data.costs.median_home_value)}</div>
+          <div className="relative w-[160px] h-[160px]">
+            <Doughnut data={ownerData as any} options={options as any} />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center text-sm text-[#2c3e50]">
+              Owner<br />
+              {(data as any).housing_data.costs.owner_cost_burden}%
+            </div>
+          </div>
+          <div className="text-green-600">↑ {((data as any).housing_data.costs.median_home_percentage_increase || 0).toFixed(1)}%</div>
+        </div>
+      </div>
+    )
+  }
+
+  const renderRentCard = (data: DemographicData) => {
+    const renterData = getBurdenChartData(data as any, false, false)
+    const options = {
+      ...getBurdenChartOptions(false) as any,
+      animation: { duration: 0 },
+      events: [],
+      responsive: true,
+      maintainAspectRatio: false,
+    }
+    return (
+      <div className="rounded-2xl border border-[#ECEDF3] p-3 w-[640px] h-[360px] bg-white">
+        <div className="text-[#121521] text-lg font-medium mb-2">Median Rent</div>
+        <div className="flex items-center gap-6 justify-around">
+          <div className="text-[#121521] text-xl font-medium">{formatCurrency((data as any).housing_data.costs.median_rent)}</div>
+          <div className="relative w-[160px] h-[160px]">
+            <Doughnut data={renterData as any} options={options as any} />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center text-sm text-[#2c3e50]">
+              Renter<br />
+              {(data as any).housing_data.costs.renter_cost_burden}%
+            </div>
+          </div>
+          <div className="text-green-600">↑ {((data as any).housing_data.costs.median_rent_percentage_increase || 0).toFixed(1)}%</div>
+        </div>
+      </div>
+    )
+  }
+
+  const renderIncomeCard = (data: DemographicData) => {
+    const incData = getIncomeChartData(data as any, false)
+    const incOpts = getIncomeChartOptions(false)
+    return (
+      <div className="rounded-2xl border border-[#ECEDF3] p-3 w-[640px] h-[360px] bg-white">
+        <div className="text-[#121521] text-lg font-medium mb-2">Income Distribution</div>
+        <div className="h-[220px]"><Bar data={incData as any} options={incOpts as any} /></div>
+      </div>
+    )
+  }
+
+  const renderUnemploymentCard = (data: DemographicData) => {
+    const gData = getUnemploymentGaugeData(data as any, false)
+    const gOpts = getUnemploymentGaugeOptions(false)
+    return (
+      <div className="rounded-2xl border border-[#ECEDF3] p-3 w-[640px] h-[360px] bg-white">
+        <div className="text-[#121521] text-lg font-medium mb-2">Unemployment Rate</div>
+        <div className="relative w-[320px] h-[200px] mx-auto">
+          <Doughnut data={gData as any} options={gOpts as any} />
+          <div className="absolute top-[65%] left-1/2 -translate-x-1/2 text-xl font-bold text-[#2c3e50]">{(data as any).economic_data.unemployment.rate}%</div>
+          <div className="absolute top-[90%] left-1/2 -translate-x-1/2 text-sm text-[#6c757d]">Unemployment</div>
+        </div>
+      </div>
+    )
+  }
+
+  const resolvePropertyDetailDescription = (binding?: string): string | undefined => {
+    if (!binding) return undefined
+    try {
+      // Map known bindings to property data fields
+      switch (binding) {
+        case 'property.address.full':
+          return propertyData?.location || undefined
+        case 'property.price':
+          return propertyData?.price != null ? formatCurrency(Number(propertyData.price)) : undefined
+        case 'property.bedrooms':
+          return propertyData?.bedrooms != null ? String(propertyData.bedrooms) : undefined
+        case 'property.bathrooms':
+          return propertyData?.bathrooms != null ? String(propertyData.bathrooms) : undefined
+        case 'property.squareFeet':
+          return propertyData?.squareFeet != null ? String(propertyData.squareFeet) : undefined
+        case 'property.lotSize':
+          return propertyData?.lotSize != null ? String(propertyData.lotSize) : undefined
+        case 'property.description':
+          return propertyData?.description || undefined
+        case 'property.contactInfo.name':
+          return propertyData?.agent?.name || undefined
+        case 'property.contactInfo.phone':
+          return propertyData?.agent?.phone || undefined
+        case 'property.contactInfo.email':
+          return propertyData?.agent?.email || undefined
+        case 'property.comparables.count':
+          return Array.isArray(propertyData?.comparables) ? String(propertyData.comparables.length) : undefined
+        default:
+          return undefined
+      }
+    } catch {
+      return undefined
+    }
+  }
+
   // Toggle helper is no longer used; open/close is handled inline via onOpenChange
 
   const handleIconClick = (sectionId: string) => {
     setIsExpanded(true)
     setActiveSection(sectionId)
-    setExpandedSections((prev) => (prev.includes(sectionId) ? prev : [...prev, sectionId]))
+    // ensure single-open behavior
+    setExpandedSections([sectionId])
     // Smoothly scroll the corresponding section near the top of the scroll container
     requestAnimationFrame(() => {
       const container = containerRef.current
@@ -49,23 +245,38 @@ export function ElementsPanel() {
       case "property-details":
         return (
           <div className="space-y-2">
-            {propertyDetailDragData.map((item) => (
-              <PropertyDetail key={item.title} title={item.title} description={item.description} icon={item.icon} binding={item.binding} />
-            ))}
+            {propertyDetailDragData.map((item) => {
+              const resolved = resolvePropertyDetailDescription(item.binding as string | undefined)
+              return (
+                <PropertyDetail
+                  key={item.title}
+                  title={item.title}
+                  description={resolved ?? item.description}
+                  icon={item.icon}
+                  binding={item.binding}
+                />
+              )
+            })}
           </div>
         )
 
       case "property-images":
         return (
           <div className="space-y-3">
-            <p className="text-sm text-gray-600">Upload and manage property images</p>
+            <p className="text-sm text-gray-600">Drag an image to the canvas</p>
             <div className="grid grid-cols-2 gap-2">
-              <div className="aspect-square bg-gray-100 rounded-lg flex items-center justify-center">
-                <Images className="h-8 w-8 text-gray-400" />
-              </div>
-              <div className="aspect-square bg-gray-100 rounded-lg flex items-center justify-center">
-                <Images className="h-8 w-8 text-gray-400" />
-              </div>
+              {demoImages.map((src, idx) => (
+                <div
+                  key={idx}
+                  className="aspect-square bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing"
+                  draggable
+                  onDragStart={(e) => setDragData(e, { kind: 'element', element: { type: 'image', src, alt: `Property Image ${idx + 1}`, defaultSize: { width: 0.45, height: 0.3 } } })}
+                  title="Drag to canvas"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={src} alt={`img-${idx}`} className="w-full h-full object-cover" />
+                </div>
+              ))}
             </div>
           </div>
         )
@@ -73,20 +284,38 @@ export function ElementsPanel() {
       case "deal-structure":
         return (
           <div className="space-y-3">
-            <p className="text-sm text-gray-600">Configure deal terms and structure</p>
+            <p className="text-sm text-gray-600">Drag key deal values</p>
             <div className="space-y-2">
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Purchase Price:</span>
-                <span className="font-medium">$50,000</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Down Payment:</span>
-                <span className="font-medium">$10,000 (20%)</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Financing:</span>
-                <span className="font-medium">$40,000</span>
-              </div>
+              {[{
+                title: 'Listing Price',
+                value: (propertyStats.price ? `$${propertyStats.price}` : '$—'),
+                binding: 'property.price',
+              }, {
+                title: 'Bedrooms',
+                value: String(propertyStats.bedrooms ?? '—'),
+                binding: 'property.bedrooms',
+              }, {
+                title: 'Bathrooms',
+                value: String(propertyStats.bathrooms ?? '—'),
+                binding: 'property.bathrooms',
+              }, {
+                title: 'Square Feet',
+                value: String(propertyStats.sqft ?? '—'),
+                binding: 'property.squareFeet',
+              }].map((row) => (
+                <div
+                  key={row.title}
+                  className="space-y-2 border border-border rounded-[0.5rem] p-2 cursor-grab active:cursor-grabbing select-none"
+                  draggable
+                  onDragStart={(e) => setDragData(e, { kind: 'element', element: { type: 'text', binding: row.binding, placeholder: `${row.title}: ${row.value}`, defaultStyle: { fontSize: 24, fontFamily: 'Inter', fontWeight: 'bold' }, defaultSize: { width: 0.4, height: 0.08 } } })}
+                  title="Drag to canvas"
+                >
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-gray-600">{row.title}:</span>
+                    <span className="font-medium">{row.value}</span>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )
@@ -131,20 +360,137 @@ export function ElementsPanel() {
       case "demographics":
         return (
           <div className="space-y-3">
-            <p className="text-sm text-gray-600">Area demographics and statistics</p>
+            <p className="text-sm text-gray-600">Drag a chart or stat to the canvas</p>
             <div className="space-y-2">
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Median Income:</span>
-                <span className="font-medium">$65,000</span>
+              {/* Summary Cards */}
+              <div
+                className="border border-border rounded-[0.5rem] p-2 cursor-grab active:cursor-grabbing select-none overflow-hidden"
+                draggable
+                onMouseEnter={async () => { if (!demoPreviews['homeValue'] && demoData) await ensurePreview('homeValue', () => renderHomeValueCard(demoData as any)) }}
+                onDragStart={async (e) => {
+                  const src = demoPreviews['homeValue'] || (demoData ? await ensurePreview('homeValue', () => renderHomeValueCard(demoData as any)) : '')
+                  setDragData(e, { kind: 'element', element: { type: 'image', src, alt: 'Median Home Value', defaultSize: { width: 0.5, height: 0.26 } } })
+                }}
+                title="Drag card to canvas"
+              >
+                <div className="text-xs text-gray-600 mb-1">Median Home Value</div>
+                {demoPreviews['homeValue'] ? (
+                  <img src={demoPreviews['homeValue']} alt="homeValue" className="w-full h-auto rounded" />
+                ) : (
+                  <div className="bg-gray-100 h-24 rounded animate-pulse" />
+                )}
               </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Population:</span>
-                <span className="font-medium">12,450</span>
+
+              <div
+                className="border border-border rounded-[0.5rem] p-2 cursor-grab active:cursor-grabbing select-none overflow-hidden"
+                draggable
+                onMouseEnter={async () => { if (!demoPreviews['rent'] && demoData) await ensurePreview('rent', () => renderRentCard(demoData as any)) }}
+                onDragStart={async (e) => {
+                  const src = demoPreviews['rent'] || (demoData ? await ensurePreview('rent', () => renderRentCard(demoData as any)) : '')
+                  setDragData(e, { kind: 'element', element: { type: 'image', src, alt: 'Median Rent', defaultSize: { width: 0.5, height: 0.26 } } })
+                }}
+                title="Drag card to canvas"
+              >
+                <div className="text-xs text-gray-600 mb-1">Median Rent</div>
+                {demoPreviews['rent'] ? (
+                  <img src={demoPreviews['rent']} alt="rent" className="w-full h-auto rounded" />
+                ) : (
+                  <div className="bg-gray-100 h-24 rounded animate-pulse" />
+                )}
               </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Avg Age:</span>
-                <span className="font-medium">34 years</span>
+
+              <div
+                className="border border-border rounded-[0.5rem] p-2 cursor-grab active:cursor-grabbing select-none overflow-hidden"
+                draggable
+                onMouseEnter={async () => { if (!demoPreviews['income'] && demoData) await ensurePreview('income', () => renderIncomeCard(demoData as any)) }}
+                onDragStart={async (e) => {
+                  const src = demoPreviews['income'] || (demoData ? await ensurePreview('income', () => renderIncomeCard(demoData as any)) : '')
+                  setDragData(e, { kind: 'element', element: { type: 'image', src, alt: 'Income Distribution', defaultSize: { width: 0.6, height: 0.3 } } })
+                }}
+                title="Drag card to canvas"
+              >
+                <div className="text-xs text-gray-600 mb-1">Income Distribution</div>
+                {demoPreviews['income'] ? (
+                  <img src={demoPreviews['income']} alt="income" className="w-full h-auto rounded" />
+                ) : (
+                  <div className="bg-gray-100 h-24 rounded animate-pulse" />
+                )}
               </div>
+
+              <div
+                className="border border-border rounded-[0.5rem] p-2 cursor-grab active:cursor-grabbing select-none overflow-hidden"
+                draggable
+                onMouseEnter={async () => { if (!demoPreviews['unemployment'] && demoData) await ensurePreview('unemployment', () => renderUnemploymentCard(demoData as any)) }}
+                onDragStart={async (e) => {
+                  const src = demoPreviews['unemployment'] || (demoData ? await ensurePreview('unemployment', () => renderUnemploymentCard(demoData as any)) : '')
+                  setDragData(e, { kind: 'element', element: { type: 'image', src, alt: 'Unemployment Rate', defaultSize: { width: 0.5, height: 0.26 } } })
+                }}
+                title="Drag card to canvas"
+              >
+                <div className="text-xs text-gray-600 mb-1">Unemployment Rate</div>
+                {demoPreviews['unemployment'] ? (
+                  <img src={demoPreviews['unemployment']} alt="unemployment" className="w-full h-auto rounded" />
+                ) : (
+                  <div className="bg-gray-100 h-24 rounded animate-pulse" />
+                )}
+              </div>
+              {/* HQ Charts generated offscreen */}
+              <div
+                className="border border-border rounded-[0.5rem] p-2 cursor-grab active:cursor-grabbing select-none overflow-hidden"
+                draggable
+                onMouseEnter={async () => { if (!demoPreviews['trend'] && demoData) await ensurePreview('trend', () => <DemographicCharts data={demoData} />) }}
+                onDragStart={async (e) => {
+                  const src = demoPreviews['trend'] || (demoData ? await ensurePreview('trend', () => <DemographicCharts data={demoData} />) : '')
+                  setDragData(e, { kind: 'element', element: { type: 'image', src, alt: 'All Demographics Chart', defaultSize: { width: 0.6, height: 0.35 } } })
+                }}
+                title="Drag chart to canvas"
+              >
+                <div className="text-xs text-gray-600 mb-1">All Demographics Chart</div>
+                {demoPreviews['trend'] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={demoPreviews['trend']} alt="trend" className="w-full h-auto rounded" />
+                ) : (
+                  <div className="bg-gray-100 h-24 rounded animate-pulse" />
+                )}
+              </div>
+
+              <div
+                className="border border-border rounded-[0.5rem] p-2 cursor-grab active:cursor-grabbing select-none overflow-hidden"
+                draggable
+                onMouseEnter={async () => { if (!demoPreviews['race'] && demoData) await ensurePreview('race', () => <RaceDistribution data={demoData} />) }}
+                onDragStart={async (e) => {
+                  const src = demoPreviews['race'] || (demoData ? await ensurePreview('race', () => <RaceDistribution data={demoData} />) : '')
+                  setDragData(e, { kind: 'element', element: { type: 'image', src, alt: 'Population by Race', defaultSize: { width: 0.5, height: 0.32 } } })
+                }}
+                title="Drag chart to canvas"
+              >
+                <div className="text-xs text-gray-600 mb-1">Population by Race</div>
+                {demoPreviews['race'] ? (
+                  <img src={demoPreviews['race']} alt="race" className="w-full h-auto rounded" />
+                ) : (
+                  <div className="bg-gray-100 h-24 rounded animate-pulse" />
+                )}
+              </div>
+
+              <div
+                className="border border-border rounded-[0.5rem] p-2 cursor-grab active:cursor-grabbing select-none overflow-hidden"
+                draggable
+                onMouseEnter={async () => { if (!demoPreviews['age'] && demoData) await ensurePreview('age', () => <PopulationPyramid data={demoData} />) }}
+                onDragStart={async (e) => {
+                  const src = demoPreviews['age'] || (demoData ? await ensurePreview('age', () => <PopulationPyramid data={demoData} />) : '')
+                  setDragData(e, { kind: 'element', element: { type: 'image', src, alt: 'Population by Age', defaultSize: { width: 0.58, height: 0.38 } } })
+                }}
+                title="Drag chart to canvas"
+              >
+                <div className="text-xs text-gray-600 mb-1">Population by Age</div>
+                {demoPreviews['age'] ? (
+                  <img src={demoPreviews['age']} alt="age" className="w-full h-auto rounded" />
+                ) : (
+                  <div className="bg-gray-100 h-24 rounded animate-pulse" />
+                )}
+              </div>
+
+             
             </div>
           </div>
         )
@@ -264,9 +610,10 @@ export function ElementsPanel() {
                       <Collapsible open={isOpen} onOpenChange={(open) => {
                         if (open) {
                           setActiveSection(section.id)
-                          setExpandedSections(prev => (prev.includes(section.id) ? prev : [...prev, section.id]))
+                          // only this section open
+                          setExpandedSections([section.id])
                         } else {
-                          setExpandedSections(prev => prev.filter(id => id !== section.id))
+                          setExpandedSections([])
                           setActiveSection(prev => (prev === section.id ? null : prev))
                         }
                       }}>
@@ -277,7 +624,10 @@ export function ElementsPanel() {
                               "w-full justify-between h-12 px-0 text-muted-foreground hover:bg-accent",
                               isActive && "bg-accent"
                             )}
-                            onClick={() => setActiveSection(section.id)}
+                            onClick={() => {
+                              setActiveSection(section.id)
+                              setExpandedSections([section.id])
+                            }}
                           >
                             <div className="flex items-center gap-3">
                               {section.icon}

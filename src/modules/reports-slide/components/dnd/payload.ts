@@ -1,6 +1,6 @@
 import { DRAG_MIME } from './constants';
 
-export type ElementKind = 'text';
+export type ElementKind = 'text' | 'image';
 
 export interface TextDragData {
   kind: 'element';
@@ -24,13 +24,24 @@ export interface TextDragData {
   };
 }
 
-export type ReiDragPayload = TextDragData;
+export interface ImageDragData {
+  kind: 'element';
+  element: {
+    type: 'image';
+    src?: string; // optional placeholder image
+    alt?: string;
+    defaultSize?: { width: number; height: number }; // normalized 0..1
+    style?: Partial<{ opacity: number; brightness: number; contrast: number; saturation: number; blur: number }>;
+  };
+}
+
+export type ReiDragPayload = TextDragData | ImageDragData;
 
 export const serializePayload = (p: ReiDragPayload): string => JSON.stringify(p);
 export const parsePayload = (raw: string): ReiDragPayload | null => {
   try {
     const obj = JSON.parse(raw);
-    if (obj && obj.kind === 'element' && obj.element && obj.element.type === 'text') return obj;
+    if (obj && obj.kind === 'element' && obj.element && (obj.element.type === 'text' || obj.element.type === 'image')) return obj;
     return null;
   } catch {
     return null;
