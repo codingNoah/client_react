@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import {
   FormNumericInput,
   type FormNumericInputProps,
-} from "@/components/shared/form_state/FormNumericInput";
+} from "@/components/shared/FormNumericInput";
 
 // Helper Hook: Detects clicks outside of a specified element
 function useClickOutside(

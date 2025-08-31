@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { FormNumericInput } from "@/components/shared/form_state/FormNumericInput";
+import { FormNumericInput } from "@/components/shared/FormNumericInput";
 import { cn } from "@/lib/utils";
 
 /**
