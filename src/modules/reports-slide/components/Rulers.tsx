@@ -124,7 +124,7 @@ export function Rulers({ width, height, zoom, mousePosition, stageSize, contentP
 
         {/* Mouse position indicator */}
         <div
-          className="absolute top-0 w-px bg-blue-500 z-20"
+          className="absolute top-0 w-px bg-red-500 z-20"
           style={{
             left: mousePosition.x,
             height: rulerSize,
@@ -194,7 +194,7 @@ export function Rulers({ width, height, zoom, mousePosition, stageSize, contentP
         })}
 
         <div
-          className="absolute left-0 h-px bg-blue-500 z-20"
+          className="absolute left-0 h-px bg-red-500 z-20"
           style={{
             top: mousePosition.y,
             width: rulerSize,
