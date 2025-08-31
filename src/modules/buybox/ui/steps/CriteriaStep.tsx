@@ -21,6 +21,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import type { MergedFormData } from "../../context/buyboxWizardSchemas";
+import { Badge } from "@/components/ui/badge";
 
 const Section: React.FC<{
   title?: string;
@@ -40,6 +41,7 @@ const Section: React.FC<{
 export const CriteriaStep: React.FC = () => {
   const { control, watch } = useFormContext<MergedFormData>();
   const dealType = watch("buyboxSection.dealType");
+  const formLocations = watch("locationSection.locations") || [];
 
   return (
     <div className="grid grid-cols-2 gap-x-8 gap-y-6">
@@ -53,6 +55,21 @@ export const CriteriaStep: React.FC = () => {
               label: v.charAt(0).toUpperCase() + v.slice(1),
             }))}
           />
+        </Section>
+      </div>
+      <div className="col-span-2">
+        <Section title="Locations">
+          <div className="bg-muted flex flex-wrap gap-2 rounded-lg p-3">
+            {formLocations.map((location) => (
+              <Badge
+                key={location}
+                variant="secondary"
+                className="bg-accent p-2"
+              >
+                {location} ({dealType === "cash" ? "Cash" : "Creative"})
+              </Badge>
+            ))}
+          </div>
         </Section>
       </div>
       <Section title="Property Type">

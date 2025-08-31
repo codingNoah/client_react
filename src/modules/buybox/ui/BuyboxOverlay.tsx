@@ -23,7 +23,7 @@ export const BuyboxOverlay: React.FC = () => {
       {open && state && (
         <SheetContent
           side="right"
-          className="bg-card flex w-full min-w-screen flex-col p-0 md:min-w-xl [&>button]:hidden"
+          className="bg-card flex w-full min-w-screen flex-col p-0 md:min-w-[40rem] [&>button]:hidden"
         >
           <BuyboxWizardProvider
             config={{

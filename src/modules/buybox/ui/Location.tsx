@@ -2,48 +2,37 @@
 
 import * as React from "react";
 import { MapPin, X } from "lucide-react";
-
-// Assuming EnhancedInput is in the same directory or a components folder
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EnhancedInput } from "@/components/shared/EnhancedInput";
 import {
   useRegionAutocomplete,
   type RegionSelection,
-  buildRegion,
 } from "@/hooks/useRegionAutocomplete";
 import { useGoogleMaps } from "@/hooks/useGoogleMaps";
+import { useFormContext } from "react-hook-form";
+import type { MergedFormData } from "../context/buyboxWizardSchemas";
 
-/**
- * A component for adding and displaying desirable locations, using a
- * custom EnhancedInput for the search field.
- *
- * This component follows shadcn/ui conventions and the semantic color guide.
- * It manages a list of locations, allowing users to add new ones via the
- * input and remove existing ones by clicking the 'x' on a badge.
- */
+// Plain-string location selector integrated with RHF form.
 export function BuyboxLocation() {
-  const [regions, setRegions] = React.useState<RegionSelection[]>([]);
+  const { watch, setValue } = useFormContext<MergedFormData>();
+  const locations: string[] = watch("locationSection.locations") || [];
   const [inputValue, setInputValue] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const inputRef = React.useRef<HTMLInputElement>(null!);
   const [suggestions, setSuggestions] = React.useState<
-    {
-      description: string;
-      place_id: string;
-    }[]
+    { description: string; place_id: string }[]
   >([]);
-  const [activeIndex, setActiveIndex] = React.useState<number>(-1);
+  const [activeIndex, setActiveIndex] = React.useState(-1);
   const [open, setOpen] = React.useState(false);
   const containerRef = React.useRef<HTMLDivElement>(null);
 
-  // Ensure Google Places library is loaded (was missing, causing no requests)
   const apiKey = (import.meta as any).env.VITE_GOOGLE_MAPS_API_KEY as
     | string
     | undefined;
   const mapsReady = useGoogleMaps(apiKey);
 
-  // Lightweight prediction fetch using AutocompleteService so we can control list & hover styles.
+  // Fetch predictions
   React.useEffect(() => {
     const val = inputValue.trim();
     if (!val) {
@@ -53,17 +42,15 @@ export function BuyboxLocation() {
     if (
       !mapsReady ||
       !(window as any).google?.maps?.places?.AutocompleteService
-    ) {
-      // Library not yet ready; skip until loaded
+    )
       return;
-    }
     const service = new (
       window as any
     ).google.maps.places.AutocompleteService();
     service.getPlacePredictions(
       {
         input: val,
-        types: ["(regions)"], // restrict to regions; we'll still post-filter in UI
+        types: ["(regions)"],
         componentRestrictions: { country: "us" },
       },
       (preds: any[], status: string) => {
@@ -71,7 +58,6 @@ export function BuyboxLocation() {
           setSuggestions([]);
           return;
         }
-        // Keep only those that look like city, county, or zip (postal_code, locality, admin_area_level_2)
         const filtered = preds
           .filter((p) =>
             p.types?.some((t: string) =>
@@ -89,29 +75,37 @@ export function BuyboxLocation() {
           }));
         setSuggestions(filtered);
         setActiveIndex(-1);
-        if (filtered.length) setOpen(true);
+        setOpen(filtered.length > 0);
       },
     );
   }, [inputValue, mapsReady]);
 
-  const addRegion = (r: RegionSelection) => {
-    setRegions((prev) => {
-      if (prev.some((p) => p.label === r.label)) return prev; // dedupe
-      return [...prev, r];
+  const addLabel = (label: string) => {
+    const trimmed = label.trim();
+    if (!trimmed || locations.includes(trimmed)) return;
+    setValue("locationSection.locations", [...locations, trimmed], {
+      shouldDirty: true,
+      shouldTouch: true,
     });
     setInputValue("");
-    setError(null);
     if (inputRef.current) inputRef.current.value = "";
     setSuggestions([]);
+    setOpen(false);
+    setError(null);
   };
 
-  const removeRegion = (label: string) => {
-    setRegions((prev) => prev.filter((r) => r.label !== label));
+  const removeLabel = (label: string) => {
+    setValue(
+      "locationSection.locations",
+      locations.filter((l) => l !== label),
+      { shouldDirty: true, shouldTouch: true },
+    );
   };
 
+  // Manual patterns via Enter / native disabled autocomplete
   useRegionAutocomplete(inputRef, {
     country: "us",
-    onRegion: addRegion,
+    onRegion: (r: RegionSelection) => addLabel(r.label),
     onInvalid: (msg) => setError(msg),
     disableNative: true,
   });
@@ -119,53 +113,39 @@ export function BuyboxLocation() {
   const handleSuggestionClick = (idx: number) => {
     const item = suggestions[idx];
     if (!item) return;
-    const display = item.description;
-    if (inputRef.current) inputRef.current.value = display;
-    setInputValue(display);
-    if ((window as any).google?.maps?.Geocoder) {
-      const geocoder = new (window as any).google.maps.Geocoder();
-      geocoder.geocode(
-        { placeId: item.place_id },
-        (results: any, status: string) => {
-          if (status === "OK" && results?.[0]) {
-            const region = buildRegion(results[0]);
-            if (region) addRegion(region);
-          }
-        },
-      );
-    }
-    setSuggestions([]);
-    setOpen(false);
+    addLabel(item.description);
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (!suggestions.length) return;
-    if (e.key === "ArrowDown") {
+    if (e.key === "Enter") {
+      if (activeIndex >= 0 && suggestions[activeIndex]) {
+        e.preventDefault();
+        handleSuggestionClick(activeIndex);
+        return;
+      }
+      if (inputValue.trim()) {
+        e.preventDefault();
+        addLabel(inputValue);
+      }
+    } else if (e.key === "ArrowDown" && suggestions.length) {
       e.preventDefault();
       setActiveIndex((i) => (i + 1) % suggestions.length);
-    } else if (e.key === "ArrowUp") {
+    } else if (e.key === "ArrowUp" && suggestions.length) {
       e.preventDefault();
       setActiveIndex((i) => (i - 1 + suggestions.length) % suggestions.length);
-    } else if (e.key === "Enter" && activeIndex >= 0) {
-      e.preventDefault();
-      handleSuggestionClick(activeIndex);
     } else if (e.key === "Escape") {
       setOpen(false);
     }
   };
 
-  // show dropdown on focus
   const onFocus = () => {
     if (suggestions.length) setOpen(true);
   };
 
-  // outside click to close
   React.useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (!containerRef.current) return;
-      if (!containerRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
+      if (!containerRef.current.contains(e.target as Node)) setOpen(false);
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
@@ -177,7 +157,6 @@ export function BuyboxLocation() {
         <CardTitle>Add Desirable Location</CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
-        {/* Input with custom suggestions dropdown */}
         <div className="relative" ref={containerRef}>
           <EnhancedInput
             ref={inputRef}
@@ -231,23 +210,21 @@ export function BuyboxLocation() {
             {error}
           </p>
         )}
-
-        {/* Display area for selected locations */}
         <div className="border-border min-h-[100px] rounded-md border bg-white/40 p-4">
           <h4 className="text-card-foreground mb-3 text-sm font-medium">
             Desirable
           </h4>
           <div className="flex flex-wrap gap-2">
-            {regions.map((r) => (
+            {locations.map((label) => (
               <Badge
-                key={r.label}
+                key={label}
                 variant="secondary"
                 className="bg-accent py-1 pr-1 pl-2"
               >
-                <span className="mr-1.5">{r.label}</span>
+                <span className="mr-1.5">{label}</span>
                 <button
-                  onClick={() => removeRegion(r.label)}
-                  aria-label={`Remove ${r.label}`}
+                  onClick={() => removeLabel(label)}
+                  aria-label={`Remove ${label}`}
                   className="text-secondary-foreground/70 hover:bg-background/50 hover:text-secondary-foreground rounded-full p-0.5 transition-colors"
                 >
                   <X className="h-3.5 w-3.5" />
