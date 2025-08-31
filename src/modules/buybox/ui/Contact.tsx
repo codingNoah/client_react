@@ -4,16 +4,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { EnhancedInput } from "@/components/shared/EnhancedInput";
+import { Form } from "@/components/ui/form";
+import { FormInput } from "@/components/shared/form_state/FormInput";
 
 // 1. Define the form schema with Zod.
 // This defines the validation rules for each field.
@@ -22,6 +14,7 @@ const formSchema = z.object({
   lastName: z.string().min(1, { message: "Last name is required." }),
   phoneNo: z.string().min(10, { message: "A valid phone number is required." }),
   email: z.string().email({ message: "Please enter a valid email." }),
+  isForSelf: z.boolean().default(false),
 });
 
 /**
@@ -42,11 +35,15 @@ export function BuyerForm() {
       lastName: "",
       phoneNo: "(123) 234 8900", // Pre-filled from the image
       email: "",
+      isForSelf: false,
     },
   });
 
   // 3. Define a submit handler.
-  function onSubmit(values: z.infer<typeof formSchema>) {}
+  function onSubmit(values: z.infer<typeof formSchema>) {
+    // TODO: integrate with API
+    console.log("Buyer form submit", values);
+  }
 
   return (
     // The <Form> component from shadcn/ui connects the form definition
@@ -55,61 +52,43 @@ export function BuyerForm() {
       <div className="flex flex-col gap-4">
         {/* First Name and Last Name fields in a flex container */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <FormField
+          <FormInput
             control={form.control}
             name="firstName"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>First Name</FormLabel>
-                <FormControl>
-                  <Input placeholder="Enter First Name" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+            label="First Name"
+            placeholder="Enter First Name"
           />
-          <FormField
+          <FormInput
             control={form.control}
             name="lastName"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Last Name</FormLabel>
-                <FormControl>
-                  <Input placeholder="Enter Last Name" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+            label="Last Name"
+            placeholder="Enter Last Name"
           />
         </div>
-        {/* Phone Number field */}
-        <FormField
+        <FormInput
           control={form.control}
           name="phoneNo"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Phone No.</FormLabel>
-              <FormControl>
-                <Input {...field} placeholder="Enter Phone Number" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
+          label="Phone No."
+          placeholder="Enter Phone Number"
         />
-        {/* Email field */}
-        <FormField
+        <FormInput
           control={form.control}
           name="email"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Email</FormLabel>
-              <FormControl>
-                <EnhancedInput placeholder="Enter Buyer's Email" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
+          label="Email"
+          placeholder="Enter Buyer's Email"
         />
+        {/* isForSelf toggle (checkbox rendered via FormInput for now or could swap to FormSwitch) */}
+        <div className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            id="isForSelf"
+            {...form.register("isForSelf")}
+            className="h-4 w-4 rounded border-muted-foreground/40"
+          />
+          <label htmlFor="isForSelf" className="select-none">
+            This buyer is myself
+          </label>
+        </div>
       </div>
     </Form>
   );

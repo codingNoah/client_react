@@ -11,7 +11,22 @@ import { Check, X } from "lucide-react";
  * - Incomplete steps and separators use `muted` and `border` colors to de-emphasize them.
  * - Icons are from `lucide-react` for consistency with the shadcn/ui ecosystem.
  */
-export function BuyBoxHeader() {
+export interface BuyBoxHeaderProps {
+  currentStep: number; // 1-based
+  onStepClick?: (step: number) => void;
+  buyerName?: string; // dynamic name for step 1 label
+  completedSteps?: number; // highest completed step index
+}
+
+export function BuyBoxHeader({
+  currentStep,
+  onStepClick,
+  buyerName,
+  completedSteps,
+}: BuyBoxHeaderProps) {
+  const step1Done = (completedSteps ?? 0) >= 1 || currentStep > 1;
+  const step2Done = (completedSteps ?? 0) >= 2 || currentStep > 2;
+  const nameLabel = buyerName || "Albert F."; // fallback preserves original look
   return (
     // The main container's job is to be a temporary surface on top of other content.
     // Per the guide, this role is filled by `bg-popover`.
@@ -34,47 +49,97 @@ export function BuyBoxHeader() {
 
       {/* Stepper Steps */}
       <div className="flex w-full items-center justify-between">
-        {/* --- Step 1: Completed --- */}
-        <div className="flex min-w-0 flex-1 items-center">
-          {/* This circle's job is to show a completed primary step. */}
+        {/* --- Step 1: Completed / Active --- */}
+        <button
+          type="button"
+          onClick={() => onStepClick?.(1)}
+          className="flex min-w-0 flex-1 items-center text-left"
+        >
           <div className="bg-primary text-primary-foreground flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full sm:h-7 sm:w-7">
-            <Check className="h-3 w-3 sm:h-5 sm:w-5" />
+            {step1Done ? (
+              <Check className="h-3 w-3 sm:h-5 sm:w-5" />
+            ) : (
+              <span className="text-[10px] font-semibold sm:text-xs">1</span>
+            )}
           </div>
           <span className="text-foreground ml-2 truncate text-sm font-medium sm:text-base">
-            Albert F.
+            {nameLabel}
           </span>
-        </div>
+        </button>
 
         {/* --- Connector 1 -> 2: Completed --- */}
         {/* This line connects a completed step, so its job is to extend the primary visual indicator. */}
-        <div className="bg-primary mx-2 h-0.5 w-5 sm:mx-4 md:flex-1"></div>
+        <div
+          className={
+            (step1Done ? "bg-primary" : "bg-primary") +
+            " mx-2 h-0.5 w-5 sm:mx-4 md:flex-1"
+          }
+        ></div>
 
-        {/* --- Step 2: Active --- */}
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          {/* This circle's job is to show the current, active primary step. */}
-          <div className="bg-primary text-primary-foreground flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold sm:h-7 sm:w-7 sm:text-sm">
+        {/* --- Step 2: Active / Future --- */}
+        <button
+          type="button"
+          onClick={() => onStepClick?.(2)}
+          className="flex min-w-0 flex-1 items-center gap-2 text-left"
+        >
+          <div
+            className={
+              (currentStep === 2 || step2Done
+                ? "bg-primary text-primary-foreground"
+                : "border-border text-muted-foreground border-2") +
+              " flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-bold sm:h-7 sm:w-7 sm:text-sm"
+            }
+          >
             2
           </div>
-          <span className="text-foreground truncate text-sm font-medium sm:ml-2.5 sm:text-base">
+          <span
+            className={
+              (currentStep === 2 || step2Done
+                ? "text-foreground"
+                : "text-muted-foreground") +
+              " truncate text-sm font-medium sm:ml-2.5 sm:text-base"
+            }
+          >
             Location
           </span>
-        </div>
+        </button>
 
         {/* --- Connector 2 -> 3: Incomplete --- */}
         {/* This line's job is to be a simple separator for a future step, so it uses `border`. */}
-        <div className="bg-border mx-2 h-0.5 w-5 sm:mx-4 md:flex-1"></div>
+        <div
+          className={
+            (step2Done || currentStep === 3 ? "bg-primary" : "bg-border") +
+            " mx-2 h-0.5 w-5 sm:mx-4 md:flex-1"
+          }
+        ></div>
 
-        {/* --- Step 3: Inactive/Future --- */}
-        <div className="flex min-w-0 flex-1 items-center">
-          {/* This circle represents a de-emphasized future step. Its job is to be muted. */}
-          <div className="border-border text-muted-foreground flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold sm:h-7 sm:w-7 sm:text-sm">
+        {/* --- Step 3: Future / Active --- */}
+        <button
+          type="button"
+          onClick={() => onStepClick?.(3)}
+          className="flex min-w-0 flex-1 items-center text-left"
+        >
+          <div
+            className={
+              (currentStep === 3
+                ? "bg-primary text-primary-foreground"
+                : "border-border text-muted-foreground border-2") +
+              " flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold sm:h-7 sm:w-7 sm:text-sm"
+            }
+          >
             3
           </div>
-          {/* The text is also de-emphasized because it's for a non-active step. */}
-          <span className="text-muted-foreground ml-2 truncate text-sm font-medium sm:ml-2.5 sm:text-base">
+          <span
+            className={
+              (currentStep === 3
+                ? "text-foreground"
+                : "text-muted-foreground") +
+              " ml-2 truncate text-sm font-medium sm:ml-2.5 sm:text-base"
+            }
+          >
             Buy Box
           </span>
-        </div>
+        </button>
       </div>
     </div>
   );
