@@ -21,6 +21,19 @@ import DetailItem from "./DetailItem";
 import Tag from "./Tag";
 import CriteriaCard from "./CriteriaCard";
 
+// Import custom icons from assets
+import TownHomeIcon from "@/assets/icons/town_home.svg?react";
+import BuyingTimelineIcon from "@/assets/icons/buying_timeline.svg?react";
+import PriceRangeIcon from "@/assets/icons/price_range.svg?react";
+import SqftIcon from "@/assets/icons/sqft_buyers.svg?react";
+import ExitStrategiesIcon from "@/assets/icons/exit_strategies.svg?react";
+import OccupancyIcon from "@/assets/icons/occupancy.svg?react";
+import RehabLevelIcon from "@/assets/icons/rehab_level.svg?react";
+import FinancingIcon from "@/assets/icons/financing.svg?react";
+import BedIcon from "@/assets/icons/bed.svg?react";
+import BathIcon from "@/assets/icons/bath.svg?react";
+import BuiltIcon from "@/assets/icons/year_built.svg?react";
+import ParkingIcon from "@/assets/icons/car.svg?react";
 interface BuyBoxCriteria {
   propertyType: string;
   beds: string;
@@ -90,17 +103,17 @@ export default function BuyBoxCard({
         {/* Property Criteria Cards - 3 horizontal cards as shown in the image */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
           <CriteriaCard
-            icon={<Home className="h-5 w-5" />}
+            icon={<TownHomeIcon className="h-5 w-5" />}
             primaryText={criteria.propertyType}
             secondaryText="Property Type"
           />
           <CriteriaCard
-            icon={<DollarSign className="h-5 w-5" />}
+            icon={<PriceRangeIcon className="h-5 w-5" />}
             primaryText={criteria.priceRange}
             secondaryText="Property Price Range"
           />
           <CriteriaCard
-            icon={<Clock className="h-5 w-5" />}
+            icon={<BuyingTimelineIcon className="h-5 w-5" />}
             primaryText={criteria.timeline}
             secondaryText="Buying Timeline"
           />
@@ -109,32 +122,32 @@ export default function BuyBoxCard({
         {/* Property Details Grid - 3 columns for other criteria */}
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-1 sm:gap-0 lg:gap-4">
           <DetailItem
-            icon={<img src="/src/assets/icons/bed.svg" alt="Beds" className="h-4 w-4" />}
+            icon={<BedIcon className="h-4 w-4" />}
             label="Beds"
             value={criteria.beds}
           />
           <DetailItem
-            icon={<img src="/src/assets/icons/bath.svg" alt="Baths" className="h-4 w-4" />}
+            icon={<BathIcon className="h-4 w-4" />}
             label="Baths"
             value={criteria.baths}
           />
           <DetailItem
-            icon={<img src="/src/assets/icons/year_built.svg" alt="Built" className="h-4 w-4" />}
+            icon={<BuiltIcon className="h-4 w-4" />}
             label="Built"
             value={criteria.built}
           />
           <DetailItem
-            icon={<img src="/src/assets/icons/sqft.svg" alt="Sqft" className="h-4 w-4" />}
+            icon={<SqftIcon className="h-4 w-4" />}
             label="Sqft"
             value={criteria.sqft}
           />
           <DetailItem
-            icon={<img src="/src/assets/icons/car.svg" alt="Parking" className="h-4 w-4" />}
+            icon={<ParkingIcon className="h-4 w-4" />}
             label="Parking"
             value={criteria.parking}
           />
           <DetailItem
-            icon={<img src="/src/assets/icons/user.svg" alt="Occupancy" className="h-4 w-4" />}
+            icon={<OccupancyIcon className="h-4 w-4" />}
             label="Occupancy"
             value={criteria.occupancy}
           />
@@ -144,7 +157,7 @@ export default function BuyBoxCard({
         <div className="space-y-3 pt-2 items-start">
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
             <div className="flex items-center gap-2">
-              <DoorOpen className="h-4 w-4" />
+              <ExitStrategiesIcon className="h-4 w-4" />
               <span className="font-poppins text-sm font-medium text-muted-foreground">Exit Strategies:</span>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -169,7 +182,7 @@ export default function BuyBoxCard({
           <div className="flex flex-col lg:flex-row lg:items-start gap-3 lg:gap-4 rounded-md justify-between w-full">
             <div className="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-4 rounded-md w-full">
                 <div className="flex items-center gap-2 bg-[var(--Component-colors-Utility-Brand-utility-brand-50_alt,#E6F0FF)] gap-2 px-2 py-1 rounded-lg min-w-0 dark:bg-background">
-                    <Warehouse className="h-4 w-4 text-foreground flex-shrink-0" />
+                    <RehabLevelIcon className="h-4 w-4 flex-shrink-0" />
                     <span className="font-poppins text-sm text-muted-foreground whitespace-nowrap">Rehab Level:</span>
                     <span className="font-poppins inline-flex items-center justify-center rounded-md px-2 py-1 text-sm font-semibold text-[var(--colors-text-text-primary-900,#121521)] min-w-0 dark:text-foreground">
                     {strategy.rehabLevel}
@@ -177,7 +190,7 @@ export default function BuyBoxCard({
                 </div>
                 
                 <div className="flex items-center gap-2 bg-[var(--Component-colors-Utility-Brand-utility-brand-50_alt,#E6F0FF)] gap-2 px-2 py-1 rounded-lg min-w-0 dark:bg-background">
-                    <Handshake className="h-4 w-4 text-foreground flex-shrink-0" />
+                    <FinancingIcon className="h-4 w-4 flex-shrink-0" />
                     <span className="font-poppins text-sm text-muted-foreground whitespace-nowrap">Financing:</span>
                     <span className="font-poppins inline-flex items-center justify-center rounded-md px-2 py-1 text-sm font-semibold text-[var(--colors-text-text-primary-900,#121521)] min-w-0 dark:text-foreground">
                     {strategy.financing}
