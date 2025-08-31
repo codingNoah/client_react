@@ -36,8 +36,10 @@ interface PresentationsModalProps {
 export function PresentationsModal({ open, onOpenChange }: PresentationsModalProps) {
   const [activeTab, setActiveTab] = useState("generated")
   const [isTemplateLibraryOpen, setIsTemplateLibraryOpen] = useState(false)
-  const { data: serverPresentations, isLoading: isLoadingPresentations } = useListPresentationsQuery()
-  const { data: propertyDataValue } = usePropertyData()
+  const { propertyId, data: propertyDataValue } = usePropertyData()
+  const { data: serverPresentations, isLoading: isLoadingPresentations } = useListPresentationsQuery(
+    propertyId ? { propertyId } : undefined,
+  )
   const presentations = useMemo<PresentationItem[]>(() => {
     return (serverPresentations || []).map(p => ({
       id: p.id,
@@ -74,7 +76,7 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
   const [createPresentation] = useCreatePresentationMutation()
   const [isGenerating, setIsGenerating] = useState(false)
   const onSubmit = async (values: z.infer<typeof presentationSchema>) => {
-    await createPresentation({ name: values.name }).unwrap()
+    await createPresentation({ name: values.name, propertyId, idempotencyKey: crypto.randomUUID() }).unwrap()
     form.reset()
   }
 
@@ -114,7 +116,7 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
     const name = propertyDataValue?.location ? `${propertyDataValue.location} Presentation` : "Generated Presentation"
     try {
       setIsGenerating(true)
-      await createPresentation({ name, sourceTemplateId: templateId, hydrationData, idempotencyKey: crypto.randomUUID() }).unwrap()
+      await createPresentation({ name, propertyId, sourceTemplateId: templateId, hydrationData, idempotencyKey: crypto.randomUUID() }).unwrap()
       setIsTemplateLibraryOpen(false)
       setActiveTab("generated")
     } catch (err) {

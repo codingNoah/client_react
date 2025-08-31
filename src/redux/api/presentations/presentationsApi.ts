@@ -135,7 +135,7 @@ export const presentationsApi = createApi({
 			}
 		),
 
-		createPresentation: builder.mutation<PresentationItemMeta, { name: string; sourceTemplateId?: string; hydrationData?: Record<string, any>; idempotencyKey?: string }>(
+		createPresentation: builder.mutation<PresentationItemMeta, { name: string; propertyId?: string; sourceTemplateId?: string; hydrationData?: Record<string, any>; idempotencyKey?: string }>(
 			{
 				query: ({ idempotencyKey, ...body }) => ({
 					url: `presentations`,
