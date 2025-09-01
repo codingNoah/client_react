@@ -1,7 +1,7 @@
 import { useCallback, useState, useRef, useEffect } from 'react';
 import { useTheme } from '@/components/theme-provider';
 import { cn } from '@/lib/utils';
-import { SlideSidebar, EditorToolbar, CanvasEditor, MenuBar, AppHeader, Rulers, ElementsPanel} from './components';
+import { SlideSidebar, EditorToolbar, CanvasEditor, AppHeader, Rulers, ElementsPanel} from './components';
 import { useReportsStore } from './hooks/useReportsStore';
 import { useSidebar } from '@/context/SidebarContext';
 import { useGetPresentationContentUrlQuery, useGetPresentationByIdQuery } from '@/redux/api/presentations/presentationsApi';
@@ -29,7 +29,7 @@ export default function ReportSlide() {
     settings,
     presentationName,
     s3VersionId,
-    isLoading,
+    // isLoading,
     addSlide,
     updateSlide,
     deleteSlide,
@@ -116,7 +116,7 @@ export default function ReportSlide() {
       window.removeEventListener('resize', updateContainerSize);
     };
   }, [isCollapsed]); 
-  const [title, setTitle] = useState(presentationName);
+  const [title, setTitle] = useState(presentationName || "Untitled Presentation");
   // Sync local title with store/name updates
   useEffect(() => {
     if (presentationName) setTitle(presentationName);
@@ -142,10 +142,8 @@ export default function ReportSlide() {
       )}>
         
         <AppHeader 
-        setTitle={setTitle}
-        title={title || "Untitled Presentation"}/>
-        
-        <MenuBar
+          setTitle={setTitle}
+          title={title}
           onInsertText={() => setIsTextInsertionMode(true)}
           onInsertImage={() => {
             const clickInput = () => {
@@ -232,14 +230,14 @@ export default function ReportSlide() {
           onUpdateSlide={(id, updates) => updateSlide(id, updates)}
         />
 
-        <div className="flex flex-1 overflow-hidden">
+        <div className="flex flex-1 overflow-hidden border border-border rounded-[0.5rem]">
           <SlideSidebar
             slides={slides}
             selectedSlideIndex={currentSlideIndex}
             onSlideSelect={handleSlideSelect}
             onAddSlide={addSlide}
             onDeleteSlide={deleteSlide}
-            slideName={title || "Untitled Presentation"}
+            slideName={title}
           />
 
           <div className="relative flex flex-1 overflow-hidden min-w-0">

@@ -8,7 +8,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import type { Control, FieldPath, FieldValues } from "react-hook-form";
-import { AnimatedToggle } from "./AnimatedToggle";
+import { AnimatedToggle } from "../AnimatedToggle";
 interface ToggleOption {
   value: string; // ToggleGroup requires string values
   label: string;

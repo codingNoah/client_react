@@ -52,7 +52,7 @@ export function FormInput<TFieldValues extends FieldValues>({
       render={({ field, fieldState }) => (
         <FormItem>
           {label && (
-            <FormLabel className="text-muted-foreground text-sm">
+            <FormLabel className="text-muted-foreground text-sm text-nowrap">
               {label}
             </FormLabel>
           )}
@@ -63,17 +63,16 @@ export function FormInput<TFieldValues extends FieldValues>({
                 type={type}
                 {...props}
                 {...field}
-                className={cn("w-full", className)}
+                className={cn("bg-input/20 w-full", className)}
                 value={field.value || ""}
               />
             ) : inputType === "textarea" ? (
               // --- Case 2: Textarea (min 2 lines by default) ---
               <Textarea
-                {...props}
+                {...(props as React.TextareaHTMLAttributes<HTMLTextAreaElement>)}
                 {...field}
                 rows={1}
-                ref={field.ref}
-                className={cn("w-full", className)}
+                className={cn("bg-input/20 w-full", className)}
                 value={field.value || ""}
               />
             ) : (
@@ -87,7 +86,7 @@ export function FormInput<TFieldValues extends FieldValues>({
                   field.onChange(values.floatValue ?? undefined);
                 }}
                 onBlur={field.onBlur}
-                className={cn("w-full", className)}
+                className={cn("bg-input/20 w-full", className)}
                 // Apply specific formatting based on the inputType prop
                 {...(inputType === "number" && {
                   thousandSeparator: true,

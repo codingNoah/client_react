@@ -19,8 +19,6 @@ interface TemplateLibraryModalProps {
   onTemplateGenerate?: (templateId: string) => void
 }
 
-// Types moved to presentations/types.ts
-
 export function TemplateLibraryModal({ open, onOpenChange, onBack, onTemplateGenerate }: TemplateLibraryModalProps) {
   const [selectedCategory, setSelectedCategory] = useState("all")
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
