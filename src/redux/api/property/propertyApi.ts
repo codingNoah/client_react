@@ -4,6 +4,7 @@ import type {
   CorePropertyType,
   DealStructureAPI,
   PropertyDocuments,
+  Property
 } from "./propertyTypes";
 import type { TDealStructure } from "@/modules/property-listing/lib/dealStructureType";
 
@@ -15,6 +16,18 @@ type PropertyData = {
   zipCode: string;
   dealType: string;
   location: string;
+};
+
+type PropertyStatistics = {
+  draftCount: { count: number };
+  publishedCount: { count: number };
+  savedPropertyCount: { count: number };
+  sharedPropertyCount: { count: number };
+};
+
+type GetPropertiesQueryParams = {
+  status?: string;
+  limit?: number;
 };
 
 // 2. Enhance the baseApi by injecting new endpoints
@@ -106,6 +119,25 @@ export const PropertyApi = baseApi.injectEndpoints({
         { type: "Property", id: `DEAL_STRUCTURE_${id}` },
       ],
     }),
+    getMyProperties: builder.query<
+      ApiResponse<[Property]>,
+      GetPropertiesQueryParams
+    >({
+      query: (params) => ({
+        url: `/core-property`,
+        method: "GET",
+        params,
+      }),
+    }),
+    getMyPropertiesStatistics: builder.query<
+      ApiResponse<PropertyStatistics>,
+      void
+    >({
+      query: () => ({
+        url: `/property-statistics`,
+        method: "GET",
+      }),
+    }),
   }),
 });
 
@@ -117,4 +149,6 @@ export const {
   usePropertyDocumentUploadMutation,
   useGetPropertyDealStructureQuery,
   useUpdatePropertyDealStructureMutation,
+  useGetMyPropertiesQuery,
+  useGetMyPropertiesStatisticsQuery,
 } = PropertyApi;
