@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import type { PropertyOffersData } from './types';
 import PropertyOffersCard from './components/PropertyOffersCard';
+import AllOffersImage from '@/assets/all-offers.jpg';
+import Profile1Image from '@/assets/profile-1.jpg';
+
 
 const mockData: PropertyOffersData[] = [
   {
@@ -11,7 +14,7 @@ const mockData: PropertyOffersData[] = [
       state: 'Kentucky',
       zipCode: '39495',
       price: '$219,000',
-      image: '/src/assets/all-offers.jpg',
+      image: AllOffersImage,
       status: 'published',
       offers: [
         {
@@ -19,7 +22,7 @@ const mockData: PropertyOffersData[] = [
           buyer: {
             id: 'buyer-1',
             name: 'John Smith',
-            avatar: '/src/assets/profile-1.jpg',
+            avatar: Profile1Image,
             location: 'Manchester, KY',
             role: 'Acquisitions',
             connectionDegree: '1st'
@@ -34,7 +37,7 @@ const mockData: PropertyOffersData[] = [
           buyer: {
             id: 'buyer-3',
             name: 'Curl Murphy',
-            avatar: '/src/assets/profile-1.jpg',
+            avatar: Profile1Image,
             location: 'Manchester, KY',
             role: 'Acquisitions',
             connectionDegree: '1st'
@@ -49,7 +52,7 @@ const mockData: PropertyOffersData[] = [
           buyer: {
             id: 'buyer-4',
             name: 'Alfred Smith',
-            avatar: '/src/assets/profile-1.jpg',
+            avatar: Profile1Image,
             location: 'Manchester, KY',
             role: 'Acquisitions',
             connectionDegree: '1st' as const
@@ -64,7 +67,7 @@ const mockData: PropertyOffersData[] = [
           buyer: {
             id: 'buyer-2',
             name: 'Sarah Johnson',
-            avatar: '/src/assets/profile-1.jpg',
+            avatar: Profile1Image,
             location: 'Louisville, KY',
             role: 'Acquisitions',
             connectionDegree: '2nd'
@@ -79,7 +82,7 @@ const mockData: PropertyOffersData[] = [
             buyer: {
               id: 'buyer-9',
               name: 'Michael Brown',
-              avatar: '/src/assets/profile-1.jpg',
+              avatar: Profile1Image,
               location: 'Manchester, KY',
               role: 'Acquisitions',
               connectionDegree: '3rd' as const
@@ -102,7 +105,7 @@ const mockData: PropertyOffersData[] = [
       state: 'Kentucky',
       zipCode: '40502',
       price: '$185,000',
-      image: '/src/assets/all-offers.jpg',
+      image: AllOffersImage,
       status: 'published',
       offers: [
         {
@@ -110,7 +113,7 @@ const mockData: PropertyOffersData[] = [
           buyer: {
             id: 'buyer-3',
             name: 'Mike Davis',
-            avatar: '/src/assets/profile-1.jpg',
+            avatar: Profile1Image,
             location: 'Lexington, KY',
             role: 'Acquisitions',
             connectionDegree: '1st'
@@ -125,7 +128,7 @@ const mockData: PropertyOffersData[] = [
           buyer: {
             id: 'buyer-5',
             name: 'Ronald Richards',
-            avatar: '/src/assets/profile-1.jpg',
+            avatar: Profile1Image,
             location: 'Lexington, KY',
             role: 'Acquisitions',
             connectionDegree: '2nd'
@@ -140,7 +143,7 @@ const mockData: PropertyOffersData[] = [
           buyer: {
             id: 'buyer-6',
             name: 'Jennifer Wilson',
-            avatar: '/src/assets/profile-1.jpg',
+            avatar: Profile1Image,
             location: 'Lexington, KY',
             role: 'Acquisitions',
             connectionDegree: '1st'
@@ -155,7 +158,7 @@ const mockData: PropertyOffersData[] = [
           buyer: {
             id: 'buyer-7',
             name: 'David Brown',
-            avatar: '/src/assets/profile-1.jpg',
+            avatar: Profile1Image,
             location: 'Lexington, KY',
             role: 'Acquisitions',
             connectionDegree: '3rd'
@@ -178,7 +181,7 @@ const mockData: PropertyOffersData[] = [
       state: 'Kentucky',
       zipCode: '42101',
       price: '$245,000',
-      image: '/src/assets/all-offers.jpg',
+      image: AllOffersImage,
       status: 'published',
       offers: [
         {
@@ -186,7 +189,7 @@ const mockData: PropertyOffersData[] = [
           buyer: {
             id: 'buyer-4',
             name: 'Lisa Wilson',
-            avatar: '/src/assets/profile-1.jpg',
+            avatar: Profile1Image,
             location: 'Bowling Green, KY',
             role: 'Acquisitions',
             connectionDegree: '3rd'
@@ -209,7 +212,7 @@ const mockData: PropertyOffersData[] = [
       state: 'Kentucky',
       zipCode: '42001',
       price: '$195,000',
-      image: '/src/assets/all-offers.jpg',
+      image: AllOffersImage,
       status: 'published',
       offers: [
         {
@@ -217,7 +220,7 @@ const mockData: PropertyOffersData[] = [
           buyer: {
             id: 'buyer-5',
             name: 'Robert Brown',
-            avatar: '/src/assets/profile-1.jpg',
+            avatar: Profile1Image,
             location: 'Paducah, KY',
             role: 'Buyer',
             connectionDegree: '1st'
@@ -240,7 +243,7 @@ const mockData: PropertyOffersData[] = [
       state: 'Michigan',
       zipCode: '48910',
       price: '$250,000',
-      image: '/src/assets/all-offers.jpg',
+      image: AllOffersImage,
       status: 'published',
       offers: [
         {
@@ -248,7 +251,7 @@ const mockData: PropertyOffersData[] = [
           buyer: {
             id: 'buyer-6',
             name: 'Carl Murphy',
-            avatar: '/src/assets/profile-1.jpg',
+            avatar: Profile1Image,
             location: 'Lansing, MI',
             role: 'Acquisitions',
             connectionDegree: '2nd'
@@ -271,7 +274,7 @@ const mockData: PropertyOffersData[] = [
       state: 'Michigan',
       zipCode: '48912',
       price: '$190,000',
-      image: '/src/assets/all-offers.jpg',
+      image: AllOffersImage,
       status: 'published',
       offers: [
         {
@@ -279,7 +282,7 @@ const mockData: PropertyOffersData[] = [
           buyer: {
             id: 'buyer-7',
             name: 'Alfred Smith',
-            avatar: '/src/assets/profile-1.jpg',
+            avatar: Profile1Image,
             location: 'Lansing, MI',
             role: 'Acquisitions',
             connectionDegree: '2nd'
