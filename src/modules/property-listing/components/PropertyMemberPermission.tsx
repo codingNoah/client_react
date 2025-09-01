@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -26,6 +25,16 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 // Permission keys represented in table columns (order matters for rendering)
 const PERMISSION_KEYS = [
@@ -45,7 +54,6 @@ interface MemberPermission {
   id: string;
   name: string;
   avatar?: string;
-  role: "agent" | "broker" | "member";
   permissions: Record<PermissionKey, boolean>;
 }
 
@@ -61,7 +69,6 @@ const INITIAL_MEMBERS: MemberPermission[] = [
     id: "1",
     name: "James Phillips",
     avatar: "https://i.pravatar.cc/80?img=11",
-    role: "agent",
     permissions: {
       view: true,
       edit: false,
@@ -77,7 +84,6 @@ const INITIAL_MEMBERS: MemberPermission[] = [
     id: "2",
     name: "Andrew Chapman",
     avatar: "https://i.pravatar.cc/80?img=12",
-    role: "agent",
     permissions: {
       view: true,
       edit: true,
@@ -93,7 +99,6 @@ const INITIAL_MEMBERS: MemberPermission[] = [
     id: "3",
     name: "Juan Attwood",
     avatar: "https://i.pravatar.cc/80?img=13",
-    role: "agent",
     permissions: {
       view: true,
       edit: false,
@@ -109,7 +114,6 @@ const INITIAL_MEMBERS: MemberPermission[] = [
     id: "4",
     name: "Robbie Fleming",
     avatar: "https://i.pravatar.cc/80?img=14",
-    role: "broker",
     permissions: {
       view: true,
       edit: false,
@@ -130,36 +134,75 @@ export function PropertyMemberPermission({
 }: PropertyMemberPermissionProps) {
   const [members, setMembers] = useState<MemberPermission[]>(INITIAL_MEMBERS);
   const [saving, setSaving] = useState(false);
+  const [memberToRemove, setMemberToRemove] = useState<MemberPermission | null>(
+    null,
+  );
   const isMobile = useMediaQuery("(max-width: 1024px)");
 
   const togglePermission = useCallback(
     (memberId: string, key: PermissionKey) => {
-      setMembers((prev) =>
-        prev.map((m) =>
+      setMembers((prev) => {
+        const member = prev.find((m) => m.id === memberId);
+        if (!member) return prev;
+
+        if (key === "view") {
+          if (member.permissions.view) {
+            // open confirm removal dialog instead of unchecking
+            setMemberToRemove(member);
+            return prev;
+          }
+          // enforce view true if somehow false
+          return prev.map((m) =>
+            m.id === memberId
+              ? { ...m, permissions: { ...m.permissions, view: true } }
+              : m,
+          );
+        }
+
+        const isChecked = member.permissions[key];
+        if (!isChecked) {
+          // enabling: cascade enable all previous permissions including this
+          const idx = PERMISSION_KEYS.indexOf(key);
+          return prev.map((m) => {
+            if (m.id !== memberId) return m;
+            const newPerms = { ...m.permissions };
+            for (let i = 0; i <= idx; i++) newPerms[PERMISSION_KEYS[i]] = true;
+            return { ...m, permissions: newPerms };
+          });
+        }
+        // disabling: only this permission
+        return prev.map((m) =>
           m.id === memberId
-            ? {
-                ...m,
-                permissions: {
-                  ...m.permissions,
-                  [key]: !m.permissions[key],
-                },
-              }
+            ? { ...m, permissions: { ...m.permissions, [key]: false } }
             : m,
-        ),
-      );
+        );
+      });
     },
     [],
   );
 
   const removeMember = useCallback((id: string) => {
     setMembers((prev) => prev.filter((m) => m.id !== id));
+    setMemberToRemove(null);
   }, []);
+
+  const confirmRemove = useCallback(() => {
+    if (memberToRemove) removeMember(memberToRemove.id);
+  }, [memberToRemove, removeMember]);
 
   const handleSave = async () => {
     setSaving(true);
     try {
       // Placeholder for API call
       await new Promise((r) => setTimeout(r, 600));
+      console.log(
+        "Updated member permissions:",
+        members.map((m) => ({
+          id: m.id,
+          name: m.name,
+          permissions: m.permissions,
+        })),
+      );
       onSave?.(members);
     } finally {
       setSaving(false);
@@ -228,7 +271,7 @@ export function PropertyMemberPermission({
                     <DropdownMenuItem
                       onSelect={(e) => {
                         e.preventDefault();
-                        removeMember(member.id);
+                        setMemberToRemove(member);
                       }}
                       variant="destructive"
                     >
@@ -251,7 +294,7 @@ export function PropertyMemberPermission({
           key={member.id}
           member={member}
           togglePermission={togglePermission}
-          removeMember={removeMember}
+          requestRemove={(m) => setMemberToRemove(m)}
         />
       ))}
     </div>
@@ -296,6 +339,30 @@ export function PropertyMemberPermission({
           {saving ? "Saving..." : "Save"}
         </Button>
       </div>
+      <AlertDialog
+        open={!!memberToRemove}
+        onOpenChange={(open) => !open && setMemberToRemove(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove collaborator</AlertDialogTitle>
+            <AlertDialogDescription>
+              {memberToRemove
+                ? `Are you sure you want to remove ${memberToRemove.name} from this deal? This action cannot be undone.`
+                : "Are you sure you want to remove this collaborator?"}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => confirmRemove()}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
@@ -303,13 +370,13 @@ export function PropertyMemberPermission({
 interface MobileMemberItemProps {
   member: MemberPermission;
   togglePermission: (memberId: string, key: PermissionKey) => void;
-  removeMember: (id: string) => void;
+  requestRemove: (member: MemberPermission) => void;
 }
 
 function MobileMemberItem({
   member,
   togglePermission,
-  removeMember,
+  requestRemove,
 }: MobileMemberItemProps) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -355,7 +422,7 @@ function MobileMemberItem({
               <DropdownMenuItem
                 onSelect={(e) => {
                   e.preventDefault();
-                  removeMember(member.id);
+                  requestRemove(member);
                 }}
                 variant="destructive"
               >
@@ -398,10 +465,8 @@ function labelForPermission(key: PermissionKey) {
       return "Messages";
     case "addressRequest":
       return (
-        <span className="inline-block leading-tight">
-          Address
-          <br />
-          Request
+        <span className="inline-block leading-tight text-nowrap">
+          Address Request
         </span>
       );
     case "offers":
