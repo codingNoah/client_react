@@ -1,3 +1,6 @@
+import type { TDealStructure } from "@/modules/property-listing/lib/dealStructureType";
+import { ToyBrick } from "lucide-react";
+
 export interface CorePropertyType {
   propertyID: string; // uuid, rangeKey, required
   userID: string; // hashKey, required
@@ -91,3 +94,18 @@ export interface customDocuments {
   label: string;
   docs: DocumentStructure[];
 }
+/*
+
+createdAt	"2025-08-29T21:26:23.276Z"
+dealStructure	{ dealType: "cash" }
+propertyID	"114c7c92-01d3-4694-81da-7ad9c8d0c4c0"
+id	"574a59a8-38e2-4c56-a817-e19b58ba8632"
+userID	"912b6570-d001-701f-0d76-20fa8024fb2b"
+updatedAt	"2025-08-29T21:26:23.276Z"*/
+
+export type DealStructureAPI = {
+  dealStructure: TDealStructure;
+  propertyID: string;
+  id: string;
+  userID: string;
+};

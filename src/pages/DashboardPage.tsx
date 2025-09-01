@@ -1,11 +1,52 @@
 import { Card } from "@/components/ui/card";
 import UploadExperiments from "@/experiments/uploads/UploadExperiments";
+import { useBuyboxSheet } from "@/modules/buybox/context/BuyboxSheetContext";
+import BuyboxSection from "@/modules/profile/components/BuyboxSection";
 
 function DashboardPage() {
+  const { openBuybox } = useBuyboxSheet();
+
   return (
     <div className="h-full w-full space-y-6 overflow-y-auto p-4">
       <Card className="bg-card p-4">Dashboard</Card>
-      <UploadExperiments entityId="demo-entity" />
+      <button
+        className="bg-primary text-primary-foreground mr-2 rounded px-3 py-1"
+        onClick={() => {
+          openBuybox({ mode: "NEW_BUYER", isForSelf: false });
+        }}
+      >
+        Open Buybox (New Buyer)
+      </button>
+      <button
+        className="bg-secondary text-secondary-foreground mr-2 rounded px-3 py-1"
+        onClick={() => {
+          openBuybox({
+            mode: "ADD_TO_EXISTING",
+            isForSelf: false,
+            existingBuyer: { id: "buyer-123", name: "Jane Doe" },
+          });
+        }}
+      >
+        Add to Existing Buyer (Jane Doe)
+      </button>
+      <button
+        className="bg-accent text-accent-foreground rounded px-3 py-1"
+        onClick={() => {
+          openBuybox({
+            mode: "EDIT",
+            isForSelf: false,
+            existingBuyer: { id: "buyer-456", name: "John Smith" },
+            preloadBuybox: {
+              locationSection: {
+                locations: ["Dallas, TX", "Maricopa County, AZ"],
+              },
+              buyboxSection: { dealType: "creative" },
+            },
+          });
+        }}
+      >
+        Edit Existing Buyer (John Smith)
+      </button>
     </div>
   );
 }

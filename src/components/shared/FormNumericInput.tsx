@@ -31,7 +31,7 @@ const FormNumericInput = React.forwardRef<
       // Pass the ref down to the underlying input element.
       getInputRef={ref}
       // Combine the default input styles with any custom classes passed in.
-      className={cn(...inputVariants, className)}
+      className={cn(...inputVariants, "bg-input/20", className)}
       // Pass all other props through to the NumericFormat component.
       {...props}
     />
