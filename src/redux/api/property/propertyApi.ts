@@ -1,6 +1,12 @@
 import { baseApi } from "@/redux/api/baseApi"; // 1. Import the central API
 import type { ApiResponse } from "../type";
-import type { CorePropertyType, PropertyDocuments } from "./propertyTypes";
+import type {
+  CorePropertyType,
+  DealStructureAPI,
+  PropertyDocuments,
+  Property
+} from "./propertyTypes";
+import type { TDealStructure } from "@/modules/property-listing/lib/dealStructureType";
 
 // Define the type for the property data
 type PropertyData = {
@@ -10,6 +16,18 @@ type PropertyData = {
   zipCode: string;
   dealType: string;
   location: string;
+};
+
+type PropertyStatistics = {
+  draftCount: { count: number };
+  publishedCount: { count: number };
+  savedPropertyCount: { count: number };
+  sharedPropertyCount: { count: number };
+};
+
+type GetPropertiesQueryParams = {
+  status?: string;
+  limit?: number;
 };
 
 // 2. Enhance the baseApi by injecting new endpoints
@@ -75,6 +93,51 @@ export const PropertyApi = baseApi.injectEndpoints({
         ],
       },
     ),
+
+    getPropertyDealStructure: builder.query<
+      ApiResponse<DealStructureAPI>,
+      string
+    >({
+      query: (id) => ({
+        url: `/property-deal-structure/${id}`,
+        method: "GET",
+      }),
+      providesTags: (_, __, id) => [
+        { type: "Property", id: `DEAL_STRUCTURE_${id}` },
+      ],
+    }),
+    updatePropertyDealStructure: builder.mutation<
+      ApiResponse<DealStructureAPI>,
+      { id: string; data: Partial<DealStructureAPI> }
+    >({
+      query: ({ id, data }) => ({
+        url: `/property-deal-structure/${id}`,
+        method: "PATCH",
+        body: data,
+      }),
+      invalidatesTags: (_, __, { id }) => [
+        { type: "Property", id: `DEAL_STRUCTURE_${id}` },
+      ],
+    }),
+    getMyProperties: builder.query<
+      ApiResponse<[Property]>,
+      GetPropertiesQueryParams
+    >({
+      query: (params) => ({
+        url: `/core-property`,
+        method: "GET",
+        params,
+      }),
+    }),
+    getMyPropertiesStatistics: builder.query<
+      ApiResponse<PropertyStatistics>,
+      void
+    >({
+      query: () => ({
+        url: `/property-statistics`,
+        method: "GET",
+      }),
+    }),
   }),
 });
 
@@ -84,4 +147,8 @@ export const {
   usePropertyCoreUpdateMutation,
   useGetPropertyDocumentsQuery,
   usePropertyDocumentUploadMutation,
+  useGetPropertyDealStructureQuery,
+  useUpdatePropertyDealStructureMutation,
+  useGetMyPropertiesQuery,
+  useGetMyPropertiesStatisticsQuery,
 } = PropertyApi;
