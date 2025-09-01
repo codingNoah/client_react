@@ -91,3 +91,86 @@ export interface customDocuments {
   label: string;
   docs: DocumentStructure[];
 }
+
+export interface PropertyDetails {
+  apn?: string;
+  hoaDuesFrequency?: string;
+  hoaDues?: number;
+  legalDescription?: string;
+  subdivisionName?: string;
+  waterType?: "municipal" | "well";
+  wasteType?: "sewer" | "septic";
+  electricSupply?: "yes" | "no";
+}
+
+export interface InteriorInfo {
+  appliances?: string[];
+  basement?: string;
+  flooring?: string[];
+}
+
+export interface UtilityDetails {
+  cooling?: string[];
+  heating?: string[];
+  heatingFuel?: string[];
+}
+
+export interface OtherInfo {
+  indoorFeatures?: string[];
+  exteriorMaterial?: string[];
+  roofAge?: string;
+  foundation?: string;
+}
+
+export interface PropertyAdditionalInfo {
+  interior?: InteriorInfo;
+  utilityDetails?: UtilityDetails;
+  others?: OtherInfo;
+}
+
+export interface ContractDetails {
+  listingPrice?: number;
+  buyItNowPrice?: number;
+  minimumOffersPrice?: number;
+  wholesaleContractPurchaseAmount?: number;
+  afterRepairValue?: number;
+}
+
+export interface AttorneyDetails {
+  escrowOfficer?: string;
+  closeOfEscrowDate?: string;
+  earnestMoneyDeposit?: number;
+  companyName?: string;
+}
+
+export interface ImageObject {
+  url?: string;
+  s3_key: string;
+  createdAt?: Date;
+}
+
+export interface Property {
+  propertyID: string;
+  userID: string;
+  dealType: "cash" | "creative";
+  creativeStructure?: "subject_to" | "hybrid" | "seller_finance" | "";
+  propertyStatus: "draft" | "published" | "archived" | "deleted";
+  location: string;
+  street: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  propertyType?: string;
+  yearBuilt?: string;
+  bedrooms?: string;
+  bathrooms?: string;
+  propertySize?: number;
+  lotSize?: number;
+  images?: ImageObject[];
+  propertyDetails?: PropertyDetails;
+  additionalInfo?: PropertyAdditionalInfo;
+
+  // Dynamoose timestamps
+  createdAt?: Date;
+  updatedAt?: Date;
+}
