@@ -156,6 +156,8 @@ export default function BankLoanInformation() {
             control={control}
             name="bankLoanInfo.loanMaturityDate"
             label="Loan Maturity Date"
+            className="min-w-[10rem]"
+            type="date"
             placeholder="MM / DD / YYYY"
             inputType="text"
           />
