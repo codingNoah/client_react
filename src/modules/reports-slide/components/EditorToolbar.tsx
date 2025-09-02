@@ -227,8 +227,8 @@ export function EditorToolbar({
         value: '#ffffff',
       },
       size: {
-        width: slideWidth,
-        height: slideHeight,
+        width: 1920,
+        height: 1080,
       },
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
