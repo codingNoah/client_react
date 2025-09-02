@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo, useContext, useEffect } from "react"
+import { useState, useRef, useMemo, useEffect } from "react"
 import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -11,7 +11,7 @@ import { panelSections } from "../data/data"
 
 import { Zap, User, FileText, Expand, Shrink } from "lucide-react"
 import { setDragData } from "./dnd/payload"
-import { PropertyDataContext } from "@/modules/property-listing/context/PropertyDataContext"
+import { usePropertyData } from "@/modules/property-listing/context/usePropertyData"
 import { useDemographicData, DemographicCharts, RaceDistribution, PopulationPyramid } from "@/modules/property-listing/components/demographic"
 import type { DemographicData } from "@/modules/property-listing/components/demographic"
 import { formatCurrency, getBurdenChartData, getBurdenChartOptions, getIncomeChartData, getIncomeChartOptions, getUnemploymentGaugeData, getUnemploymentGaugeOptions } from "@/modules/property-listing/components/demographic"
@@ -29,13 +29,10 @@ export function ElementsPanel() {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({})
 
-  // Read optional context; provider may mount later
-  const propertyCtx = useContext(PropertyDataContext) as any
-  const propertyData = propertyCtx?.data as any
-  const previews = propertyCtx?.imagePreviews as any[] | undefined
-  const getPreviews = propertyCtx?.getPreviews as (() => { items: any[]; isLoading: boolean }) | undefined
-  // kick off preview fetch once
-  useEffect(() => { try { getPreviews?.() } catch {} }, [getPreviews])
+  // Use shared property data hook
+  const { data: propertyData, getPreviews, imagePreviews: previews } = usePropertyData() as any
+  // kick off preview fetch when data or getter changes
+  useEffect(() => { try { getPreviews?.() } catch {} }, [getPreviews, propertyData])
 
   let propertyImages: string[] = []
   let isLoadingImages = false
@@ -45,6 +42,14 @@ export function ElementsPanel() {
     propertyImages = previews
       .filter((p: any) => p?.status === 'ready' && (p?.previewUrl || p?.downloadUrl))
       .map((p: any) => p.previewUrl || p.downloadUrl)
+  }
+  // Fallback: if no previews resolved yet, show any direct URLs on the property
+  if ((propertyImages?.length ?? 0) === 0 && Array.isArray(propertyData?.images)) {
+    try {
+      propertyImages = (propertyData.images as any[])
+        .map((img: any) => img?.url)
+        .filter(Boolean)
+    } catch {}
   }
   if (propertyData) {
     propertyStats = {
