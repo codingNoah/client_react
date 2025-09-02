@@ -46,7 +46,7 @@ export function PropertyListing({
 }: {
   propertyId: string;
 }) {
-  const { openModal: _openModal } = usePageModal();
+  const { openModal: _openModal, pushModal } = usePageModal();
   const {
     data: propertyDataValue,
     isLoading: isLoadingPropertyData,
@@ -103,6 +103,7 @@ export function PropertyListing({
               onSettings={() =>
                 _openModal("member-permission", { propertyId: "abc123" })
               }
+              onAdd={() => pushModal("add-member", { propertyId: "abc123" })}
             />
           </div>
           <div className="property-notes">
@@ -235,21 +236,18 @@ export function PropertyListing({
                   defaultValue={tabs[0].value}
                   className="h-full w-full p-0"
                 >
-                    <TabsList className="flex w-full justify-start gap-6 border-0 border-b border-solid border-b-[hsl(218_26%_92%)] dark:border-b-white !bg-transparent p-0">
+                  <TabsList className="flex w-full justify-start gap-6 border-0 border-b border-solid border-b-[hsl(218_26%_92%)] !bg-transparent p-0 dark:border-b-white">
                     {tabs.map((tab) => (
                       <TabsTrigger
                         key={tab.value}
                         value={tab.value}
-                        className="flex max-w-fit items-center gap-2 rounded-none border-0 border-b-2 border-transparent px-0 pb-2 !shadow-none text-muted-foreground
-                                  !bg-transparent hover:bg-none !hover:bg-transparent    focus-visible:ring-0 focus-visible:!bg-transparent
-                                   data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:!bg-none
-                                   dark:!bg-transparent dark:hover:!bg-transparent dark:active:!bg-transparent dark:data-[state=active]:border-white dark:data-[state=active]:text-white dark:data-[state=active]:!bg-transparent"
+                        className="text-muted-foreground !hover:bg-transparent data-[state=active]:border-primary data-[state=active]:text-primary flex max-w-fit items-center gap-2 rounded-none border-0 border-b-2 border-transparent !bg-transparent px-0 pb-2 !shadow-none hover:bg-none focus-visible:!bg-transparent focus-visible:ring-0 data-[state=active]:!bg-none dark:!bg-transparent dark:hover:!bg-transparent dark:active:!bg-transparent dark:data-[state=active]:border-white dark:data-[state=active]:!bg-transparent dark:data-[state=active]:text-white"
                       >
                         {tab.icon}
                         {tab.label}
                       </TabsTrigger>
                     ))}
-                    </TabsList>
+                  </TabsList>
                   {tabs.map((tab) => (
                     <TabsContent
                       key={tab.value}

@@ -71,6 +71,8 @@ export function SellerFinance() {
           name="sellerFinance.balloonDueDate"
           label="Balloon Due Date"
           inputType="text"
+          className="min-w-[10rem]"
+          type="date"
           placeholder="MM / DD / YYYY"
         />
         <FormInput

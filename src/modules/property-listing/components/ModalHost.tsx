@@ -45,78 +45,94 @@ const ReportDataReviewModal = React.lazy(
       "@/modules/property-listing/components/modals/ReportDataReviewModal"
     ),
 );
+const AddMemberModal = React.lazy(
+  () => import("@/modules/property-listing/components/modals/AddMemberModal"),
+);
 export function ModalHost() {
-  const { active, closeModal } = usePageModal();
-  if (!active) return null;
+  const { stack, closeModal } = usePageModal();
+  if (!stack.length) return null;
 
-  const onOpenChange = (open: boolean) => {
-    if (!open) closeModal();
-  };
-
-  switch (active.id) {
-    case "property-detail": {
-      const payload = active.payload as { propertyId: string };
-      return (
-        <Suspense fallback={null}>
-          <PropertyDetailModal
-            open
-            onOpenChange={onOpenChange}
-            payload={payload}
-          />
-        </Suspense>
-      );
-    }
-    case "image-gallery": {
-      return (
-        <Suspense fallback={null}>
-          <ImageGallery open onOpenChange={onOpenChange} images={[]} />
-        </Suspense>
-      );
-    }
-    case "image-gallery-update": {
-      return (
-        <Suspense fallback={null}>
-          <ImageGalleryModal open onOpenChange={onOpenChange} />
-        </Suspense>
-      );
-    }
-    case "deal-structure": {
-      return (
-        <Suspense fallback={null}>
-          <DealStructureModal open onOpenChange={onOpenChange} />
-        </Suspense>
-      );
-    }
-    case "upload-documents": {
-      return (
-        <Suspense fallback={null}>
-          <UploadDocumentsModal open onOpenChange={onOpenChange} />
-        </Suspense>
-      );
-    }
-    case "member-permission": {
-      return (
-        <Suspense fallback={null}>
-          <MemberPermissionModal open onOpenChange={onOpenChange} />
-        </Suspense>
-      );
-    }
-    case "report-data-review": {
-      return (
-        <Suspense fallback={null}>
-          <ReportDataReviewModal open onOpenChange={onOpenChange} />
-        </Suspense>
-      );
-    }
-
-    case "presentations": {
-      return (
-        <Suspense fallback={null}>
-          <PresentationModal open onOpenChange={onOpenChange} />
-        </Suspense>
-      );
-    }
-    default:
-      return null;
-  }
+  return (
+    <>
+      {stack.map((modal, idx) => {
+        const onOpenChange = (open: boolean) => {
+          if (!open) closeModal(modal.id);
+        };
+        switch (modal.id) {
+          case "property-detail": {
+            const payload = (modal.payload as
+              | { propertyId: string }
+              | undefined) || { propertyId: "" };
+            return (
+              <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
+                <PropertyDetailModal
+                  open
+                  onOpenChange={onOpenChange}
+                  payload={payload}
+                />
+              </Suspense>
+            );
+          }
+          case "image-gallery": {
+            return (
+              <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
+                <ImageGallery open onOpenChange={onOpenChange} images={[]} />
+              </Suspense>
+            );
+          }
+          case "image-gallery-update": {
+            return (
+              <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
+                <ImageGalleryModal open onOpenChange={onOpenChange} />
+              </Suspense>
+            );
+          }
+          case "deal-structure": {
+            return (
+              <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
+                <DealStructureModal open onOpenChange={onOpenChange} />
+              </Suspense>
+            );
+          }
+          case "presentations": {
+            return (
+              <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
+                <PresentationModal open onOpenChange={onOpenChange} />
+              </Suspense>
+            );
+          }
+          case "upload-documents": {
+            return (
+              <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
+                <UploadDocumentsModal open onOpenChange={onOpenChange} />
+              </Suspense>
+            );
+          }
+          case "member-permission": {
+            return (
+              <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
+                <MemberPermissionModal open onOpenChange={onOpenChange} />
+              </Suspense>
+            );
+          }
+          case "report-data-review": {
+            return (
+              <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
+                <ReportDataReviewModal open onOpenChange={onOpenChange} />
+              </Suspense>
+            );
+          }
+          case "add-member": {
+            return (
+              <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
+                <AddMemberModal open onOpenChange={onOpenChange} />
+              </Suspense>
+            );
+          }
+          default:
+            return null;
+        }
+      })}
+    </>
+  );
 }

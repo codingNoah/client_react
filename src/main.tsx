@@ -12,10 +12,12 @@ import { SidebarProvider as UISidebarProvider } from "@/components/ui/sidebar";
 import { Provider } from "react-redux";
 import { store } from "@/redux/store";
 import { PropertyViewProvider } from "@/modules/properties-view/context/PropertyViewContext";
+import { GoogleMapsProvider } from "@/context/GoogleMapsProvider";
 // Upload system configuration
 import { configureUploader } from "@/lib/upload";
 import { mediaApi } from "@/redux/api/media/mediaApi";
 import { BuyboxSheetProvider } from "./modules/buybox/context/BuyboxSheetContext";
+import { BuyboxOverlay } from "./modules/buybox/ui/BuyboxOverlay";
 
 // Configure the global uploader BEFORE React renders anything that may call uploadFile / hooks.
 configureUploader({
@@ -64,12 +66,15 @@ createRoot(document.getElementById("root")!).render(
         <BuyboxSheetProvider>
           <UISidebarProvider>
             <AppSidebarProvider>
-              <PropertyViewProvider>
-                <WebSocketProvider>
-                  <Toaster richColors />
-                  <RouterProvider router={router} />
-                </WebSocketProvider>
-              </PropertyViewProvider>
+              <GoogleMapsProvider>
+                <PropertyViewProvider>
+                  <WebSocketProvider>
+                    <Toaster richColors />
+                    <BuyboxOverlay />
+                    <RouterProvider router={router} />
+                  </WebSocketProvider>
+                </PropertyViewProvider>
+              </GoogleMapsProvider>
             </AppSidebarProvider>
           </UISidebarProvider>
         </BuyboxSheetProvider>

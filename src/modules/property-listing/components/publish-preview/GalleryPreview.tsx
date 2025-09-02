@@ -25,7 +25,7 @@ const images: string[] = [
   "https://images.unsplash.com/photo-1502673530728-f79b4cab31b1?auto=format&fit=crop&w=1600&q=80",
 ];
 
-export default function GalleryPreview() {
+export default function GalleryPreview({ images }: { images: string[] }) {
   if (!images.length) return null;
   return (
     <div className="mx-auto w-full max-w-[1500px]">

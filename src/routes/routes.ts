@@ -31,8 +31,10 @@ import BuyersBoxPage from "@/modules/buyers-box/BuyersBoxPage";
 import OffersAndRequestsLayout from "@/modules/properties-view/OffersAndRequestsLayout";
 import OffersPage from "@/modules/properties-view/Pages/OffersPage";
 import AddressRequestsPage from "@/modules/properties-view/Pages/AddressRequestsPage";
+import MarketplacePage from "@/pages/MarketplacePage";
+import BuyersPage from "@/pages/BuyersPage";
 import OffersManagementPage from "@/modules/offers-management/OffersManagementPage";
-
+import AllAddressRequestsPage from "@/modules/address-request/AddressRequestsPage";
 export const router = createBrowserRouter([
   {
     Component: SideImageLayout,
@@ -98,6 +100,14 @@ export const router = createBrowserRouter([
         Component: BuyersBoxPage,
       },
       {
+        path: "/home-dispo",
+        Component: MarketplacePage,
+      },
+      {
+        path: "/buyers",
+        Component: BuyersPage,
+      },
+      {
         Component: SettingLayout,
         children: [
           {
@@ -134,7 +144,11 @@ export const router = createBrowserRouter([
           {
             path: "offers",
             Component: OffersManagementPage,
-          }
+          },
+          {
+            path: "requests",
+            Component: AllAddressRequestsPage,
+          },
         ],
       },
       {
@@ -171,7 +185,6 @@ export const router = createBrowserRouter([
         path: "user/:id",
         Component: UserProfilePage,
       },
-
     ],
   },
 ]);

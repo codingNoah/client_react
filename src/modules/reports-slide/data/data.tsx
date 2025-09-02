@@ -11,48 +11,46 @@ import Logo from "@/assets/reports_slide_icons/logo.svg?react"
 import Signature from "@/assets/reports_slide_icons/signature.svg?react"
 import Credibility from "@/assets/reports_slide_icons/credibility.svg?react"
 import Offers from "@/assets/reports_slide_icons/offers.svg?react"
-
-
 export const propertyDetailDragData = [
   {
     title: "Property Address",
-    description: "4323 West Rose Lane, Glendale TX 85301",
+    description: "Address",
     icon: <MapPin className="h-4 w-4" />,
     binding: "property.address.full",
   },
   {
     title: "Listings Price",
-    description: "$50,000",
+    description: "No listing price",
     icon: <DollarSign className="h-4 w-4" />,
     binding: "property.price",
   },
   {
     title: "Bedrooms",
-    description: "4",
+    description: "Bedrooms",
     icon: <Bed className="h-4 w-4" />,
     binding: "property.bedrooms",
   },
   {
     title: "Bathrooms",
-    description: "3.5",
+    description: "Bathrooms",
     icon: <Bath className="h-4 w-4" />,
     binding: "property.bathrooms",
   },
   {
     title: "Area",
-    description: "2,025 sqft",
+    description: "Square Feet",
     icon: <Square className="h-4 w-4" />,
     binding: "property.squareFeet",
   },
   {
     title: "Lot",
-    description: "3,200 sqft",
+    description: "Lot Size",
     icon: <Square className="h-4 w-4" />,
     binding: "property.lotSize",
   },
   {
     title: "Description",
-    description: "Stunning Contemporary home in prime",
+    description: "No description",
     icon: <House className="h-4 w-4" />,
     binding: "property.description",
   },
@@ -81,6 +79,8 @@ export const propertyDetailDragData = [
     binding: "property.comparables.count",
   },
 ]
+
+
 
 
 
