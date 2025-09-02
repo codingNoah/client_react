@@ -9,21 +9,21 @@ interface PropertyDetailProps {
 
 export function PropertyDetail({ title, description, icon, binding }: PropertyDetailProps) {
   const handleDragStart = (e: React.DragEvent) => {
-    if (!binding) return;
+    
+    const valueText = String(description ?? '—');
     setDragData(e, {
       kind: 'element',
       element: {
         type: 'text',
-        binding,
-        placeholder: title + " : " + description,
-        defaultStyle: {
-          fontSize: 30,
-          fontFamily: 'poppins',
-          fontWeight: 'bold',
-          textAlign: 'left',
-          lineHeight: 1.2,
-        },
+        isLabelValuePair: true,
+        pairLabel: title,
+        pairValue: valueText,
+        pairValueBinding: binding,
         defaultSize: { width: 0.38, height: 0.08 },
+        
+        defaultStyle: {
+          fontFamily: 'poppins',
+        },
       },
     });
   };

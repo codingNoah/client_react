@@ -233,6 +233,10 @@ export default function ReportSlide() {
       (async () => {
         const envelope = buildPresentationContent(rehydrated as any);
         const resp = await putContent({ id: presentationId, content: envelope as any, s3VersionId: (s3VersionId || contentMeta?.s3VersionId || ''), idempotencyKey: crypto.randomUUID() }).unwrap();
+        // Update local store slides immediately so UI reflects latest values
+        try {
+          dispatch(loadFromServer({ presentationId, s3VersionId: resp?.s3VersionId || (s3VersionId || ''), slides: rehydrated as any }));
+        } catch (_) {}
         if (resp?.s3VersionId) dispatch(setServerVersion(resp.s3VersionId));
       })();
     } catch (e) {
