@@ -405,7 +405,7 @@ export function EditorToolbar({
     <div className={cn(
       "flex h-16 items-center justify-start  bg-card gap-2"
     )}>
-      {/* Basic Tools Section - Always Visible */}
+      
       <div className="flex items-center gap-1">
         <div className="flex items-center gap-2 bg-background rounded-[0.5rem] border border-border  w-70 justify-between">
           <div className="pl-2 flex items-center gap-1 bg-white rounded-[0.5rem] rounded-tr-[0.7rem] rounded-tl-[0.7rem]">
@@ -414,7 +414,7 @@ export function EditorToolbar({
               type="text"
               placeholder="Search"
               className="h-8 px-2 rounded bg-white outline-none text-sm w-32"
-              // onChange={handleSearchChange} // Add handler if needed
+              // onChange={handleSearchChange} 
             />
           </div>
           <Button
