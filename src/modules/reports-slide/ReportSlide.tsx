@@ -190,17 +190,13 @@ export default function ReportSlide() {
 
   const isOpening = Boolean(presentationId) && !hasLoadedOnce && (isFetchingContentMeta || isFetchingPresentationMeta || isLoadingSlides);
 
-  const propertyId = (presentationMeta as any)?.propertyId as string | undefined;
+  const propertyId = (presentationMeta as any)?.propertyId as string | "";
   const { data: propertyResp } = useGetPropertyCoreForEditQuery(propertyId!, { skip: !propertyId });
 
   const PanelWithContext = (
-    propertyId ? (
-      <PropertyDataProvider key={`prop-${propertyId}`} propertyId={propertyId}>
-        <ElementsPanel />
-      </PropertyDataProvider>
-    ) : (
+    <PropertyDataProvider key={`prop-${propertyId}`} propertyId={propertyId}>
       <ElementsPanel />
-    )
+    </PropertyDataProvider>
   );
 
   // Rehydrate from latest property data once slides are loaded and property is available

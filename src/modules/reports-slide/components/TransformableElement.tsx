@@ -49,15 +49,31 @@ export function TransformableElement({
   }, [isSelected, element.id]);
 
   useEffect(() => {
-    if (element.type === 'image' && 'src' in element && element.src) {
-      const img = new window.Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        setImage(img);
-      };
-      img.src = element.src;
+    if (element.type !== 'image' || !('src' in element) || !element.src) {
+      return;
     }
-  }, [element.type, element]);
+    let isCancelled = false;
+    const src = element.src as string;
+
+    const load = (withCors: boolean) => {
+      const img = new window.Image();
+      if (withCors && !src.startsWith('data:')) {
+        try { img.crossOrigin = 'anonymous'; } catch { /* ignore */ }
+      }
+      img.onload = () => { if (!isCancelled) setImage(img); };
+      img.onerror = () => {
+        // Retry once without CORS headers if initial attempt fails
+        if (withCors) {
+          load(false);
+        }
+      };
+      img.src = src;
+    };
+
+    // First try with CORS to keep canvas untainted; fallback if server disallows it
+    load(true);
+    return () => { isCancelled = true; };
+  }, [element.type, (element as any).src]);
 
   // Function to normalize rotation to 0-360 range
   const normalizeRotation = (rotation: number): number => {
