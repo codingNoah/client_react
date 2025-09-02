@@ -17,13 +17,46 @@ export function rehydrateSlides<TSlide extends { elements: any[] }>(
   property: any
 ): RehydrateResult<TSlide> {
   let changed = false;
+
+  const inferBindingFromContent = (text: string): string | undefined => {
+    const candidates: Array<{ binding: string; value: any; toString: string[] }> = [];
+    const get = (p: any, path: string) => getByPath({ property: p }, path.replace(/^property\./, 'property.'));
+    const push = (binding: string) => {
+      const val = get(property, binding);
+      if (val === undefined || val === null) return;
+      const raw = String(val);
+      const numeric = raw.replace(/[,\s]/g, '');
+      const maybeCurrency = raw.startsWith('$') ? raw : `$${raw}`;
+      candidates.push({ binding: binding, value: val, toString: [raw, numeric, maybeCurrency] });
+    };
+    // Whitelist of supported bindings
+    ['property.address.full','property.price','property.bedrooms','property.bathrooms','property.squareFeet','property.lotSize','property.description'].forEach(push);
+
+    const trimmed = text.trim();
+    // Try label pattern "Label: value"
+    let probe = trimmed;
+    const m = trimmed.match(/^([^:]+):\s*(.*)$/);
+    if (m) probe = m[2].trim();
+
+    for (const c of candidates) {
+      if (c.toString.some(s => s && s.toString().trim() === probe)) return c.binding;
+    }
+    return undefined;
+  };
   const nextSlides = slides.map((slide) => {
     const nextEls = slide.elements.map((el: any) => {
-      // Skip label/value pairs (dropped as fixed text from panel)
-      if (el?.type === 'text' && (el as any).templateBinding == null && typeof el.content === 'string') {
-        return el;
+      if (el?.type !== 'text') return el;
+      // If missing binding, try to infer from current content and attach it for future updates
+      if (!el.templateBinding && typeof el.content === 'string') {
+        const inferred = inferBindingFromContent(el.content);
+        if (inferred) {
+          el = { ...el, templateBinding: inferred };
+          changed = true;
+        } else {
+          return el;
+        }
       }
-      if (el?.type !== 'text' || !el?.templateBinding) return el;
+      if (!el.templateBinding) return el;
       const raw = getByPath({ property }, el.templateBinding);
       const hasValue = !(raw === null || raw === undefined || raw === '');
       const str = hasValue ? String(raw) : 'NaN';

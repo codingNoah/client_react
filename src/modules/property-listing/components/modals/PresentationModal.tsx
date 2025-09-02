@@ -30,16 +30,13 @@ interface PresentationsModalProps {
   onOpenChange: (open: boolean) => void
 }
 
-// PresentationItem moved to presentationUtils
 
-// getRandomImageUrl moved to presentationUtils
 
 export function PresentationsModal({ open, onOpenChange }: PresentationsModalProps) {
   const [activeTab, setActiveTab] = useState("generated")
   const [isTemplateLibraryOpen, setIsTemplateLibraryOpen] = useState(false)
   const { propertyId, data: propertyDataValue } = usePropertyData()
-  console.log("''''''''''''''''''''''''''''''''''propertyId''''''''''''''''''''''''''''''''''''", propertyId)
-  console.log("''''''''''''''''''''''''''''''''''propertyDataValue''''''''''''''''''''''''''''''''''", propertyDataValue)
+
 
   const { data: serverPresentations, isLoading: isLoadingPresentations } = useGetPresentationByPropertyIdQuery(
     propertyId,
