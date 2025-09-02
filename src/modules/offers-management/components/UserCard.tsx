@@ -96,7 +96,7 @@ export default function UserCard({
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1">
             <MapPin className={cn(
-              'text-muted-foreground dark:text-muted-foreground',
+              'text-muted-foreground dark:text-muted-foreground text-red-600',
               size === 'sm' ? 'w-3 h-3' : size === 'lg' ? 'w-4 h-4' : 'w-3.5 h-3.5'
             )} />
             <span className={cn(

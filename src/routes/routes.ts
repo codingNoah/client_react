@@ -32,7 +32,7 @@ import OffersAndRequestsLayout from "@/modules/properties-view/OffersAndRequests
 import OffersPage from "@/modules/properties-view/Pages/OffersPage";
 import AddressRequestsPage from "@/modules/properties-view/Pages/AddressRequestsPage";
 import OffersManagementPage from "@/modules/offers-management/OffersManagementPage";
-
+import AllAddressRequestsPage from "@/modules/address-request/AddressRequestsPage";
 export const router = createBrowserRouter([
   {
     Component: SideImageLayout,
@@ -134,6 +134,10 @@ export const router = createBrowserRouter([
           {
             path: "offers",
             Component: OffersManagementPage,
+          },
+          {
+            path: "requests",
+            Component: AllAddressRequestsPage,
           }
         ],
       },
