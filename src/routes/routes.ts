@@ -32,6 +32,7 @@ import OffersAndRequestsLayout from "@/modules/properties-view/OffersAndRequests
 import OffersPage from "@/modules/properties-view/Pages/OffersPage";
 import AddressRequestsPage from "@/modules/properties-view/Pages/AddressRequestsPage";
 import MarketplacePage from "@/pages/MarketplacePage";
+import BuyersPage from "@/pages/BuyersPage";
 
 export const router = createBrowserRouter([
   {
@@ -100,6 +101,10 @@ export const router = createBrowserRouter([
       {
         path: "/home-dispo",
         Component: MarketplacePage,
+      },
+      {
+        path: "/buyers",
+        Component: BuyersPage,
       },
       {
         Component: SettingLayout,

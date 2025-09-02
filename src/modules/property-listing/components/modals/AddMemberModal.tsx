@@ -11,7 +11,8 @@ import { EnhancedInput } from "@/components/shared/EnhancedInput";
 import { UserCard } from "@/components/shared/UserCard";
 import { ExpertiseBadge } from "@/components/shared/ExpertiseBadge";
 import { Separator } from "@/components/ui/separator";
-import { X, Search } from "lucide-react";
+import { X, Search, User } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 // NOTE: This is a static design demo (no interactive state). Replace placeholders with real data / hooks later.
 export default function AddMemberModal({
@@ -37,12 +38,21 @@ export default function AddMemberModal({
       location: "Lansing, MI",
       connection: "1st",
       expertise: "acquisition",
+      selected: true,
+    },
+    {
+      id: "u2",
+      name: "Mike Fisher",
+      location: "Lansing, MI",
+      connection: "1st",
+      expertise: "lender",
+      selected: false,
     },
   ];
   const directoryResults = [
     {
       id: "u2",
-      name: "Abraham Fisher",
+      name: "Jane Males",
       location: "Dallas, TX",
       connection: "2nd",
       expertise: "disposition",
@@ -51,7 +61,7 @@ export default function AddMemberModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl min-w-[68vw] gap-0 p-0">
+      <DialogContent className="max-w-4xl min-w-[40vw] gap-0 p-0 [&>button]:hidden">
         <DialogHeader className="px-6 pt-6 pb-4">
           <DialogTitle className="text-xl font-semibold">
             Add Members
@@ -66,22 +76,23 @@ export default function AddMemberModal({
           </DialogClose>
         </DialogHeader>
 
-        <div className="flex max-h-[70vh] flex-col overflow-y-auto px-6 pb-2">
+        <div className="flex max-h-[70vh] flex-col gap-4 overflow-y-auto px-6 py-2">
           {/* Search */}
           <EnhancedInput
             placeholder="Search for Member"
-            leftElement={<Search className="h-4 w-4" />}
-            className="placeholder:text-muted-foreground"
-            containerClassName="h-14 rounded-xl bg-muted/30"
+            leftElement={<User className="h-6 w-6" />}
+            showLeftSeparator
+            rightElement={<Search className="h-6 w-6" />}
+            containerClassName="h-14 "
           />
 
           {/* Selected Chip List (shows when there are selected users) */}
           {selectedUsers.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2">
               {selectedUsers.map((u) => (
                 <div
                   key={u.id}
-                  className="bg-muted text-foreground inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm"
+                  className="bg-muted text-foreground inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm"
                 >
                   <span className="font-medium">{u.name}</span>
                   <button
@@ -96,7 +107,7 @@ export default function AddMemberModal({
           )}
 
           {/* Results Sections */}
-          <div className="mt-6 space-y-6">
+          <div className="space-y-4">
             {/* My Network */}
             <div className="space-y-3">
               <h4 className="text-muted-foreground text-sm font-semibold tracking-wide">
@@ -105,7 +116,10 @@ export default function AddMemberModal({
               {networkResults.map((u) => (
                 <div
                   key={u.id}
-                  className="border-primary focus-visible:ring-ring bg-background relative flex items-center justify-between gap-4 rounded-xl border-2 px-4 py-3 transition-colors"
+                  className={cn(
+                    "bg-background relative flex items-center justify-between gap-4 rounded-xl border-2 px-4 py-3 transition-colors",
+                    { "border-primary focus-visible:ring-ring": u.selected },
+                  )}
                 >
                   <div className="flex items-center gap-4">
                     <UserCard

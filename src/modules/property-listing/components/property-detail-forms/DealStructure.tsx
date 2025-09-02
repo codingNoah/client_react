@@ -21,18 +21,11 @@ import {
 import BankLoanInformation from "./components/BankLoanInformation";
 import { SellerFinance } from "./components/SellerFinance";
 import Liens from "./components/Liens";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import ContractDetailsSection from "./components/ContractDetails";
 import { useDealStructureCalculations } from "./hooks/useDealStructureCalculations";
 import HOASection from "./components/HOASection";
-import {
-  useGetPropertyDealStructureQuery,
-  useUpdatePropertyDealStructureMutation,
-} from "@/redux/api/property/propertyApi";
-import { usePropertyData } from "../../context/usePropertyData";
-import { useApiMutation } from "@/hooks/useApiMutation";
-import { appToast } from "@/lib/appToast";
 import { LoadingButton } from "@/components/shared/LoadingButton";
+import { usePropertyDealStructureContext } from "../../context/PropertyDealStructureContext";
 import { DialogClose } from "@radix-ui/react-dialog";
 
 interface DealStructureModalProps {
@@ -46,15 +39,10 @@ export function DealStructureModal({
 }: DealStructureModalProps) {
   // (Lien logic removed for now; add back when implementing Liens section)
 
-  const { data } = usePropertyData();
-
-  const {
-    data: dealStructureData,
-    isLoading: isLoadingDealStructure,
-    isFetching: isFetchingDealStructure,
-  } = useGetPropertyDealStructureQuery(data?.propertyID || "", {
-    skip: !open,
-  });
+  // propertyId available via provider higher in tree if needed; no direct usage here
+  const dealCtx = usePropertyDealStructureContext();
+  // lazily start fetching when modal opens
+  if (open && !dealCtx.activated) dealCtx.startFetching();
   // Utility date helpers removed (unused in current scope)
 
   return (
@@ -78,12 +66,16 @@ export function DealStructureModal({
           <PropertyLocation />
 
           <DealStructureComponent
-            key={dealStructureData?.data?.id}
-            data={{
-              ...(dealStructureData?.data?.dealStructure || {
+            key={dealCtx.recordId}
+            data={
+              dealCtx.dealStructure || {
                 dealType: "cash",
-              }),
-            }}
+              }
+            }
+            loading={dealCtx.loading}
+            fetching={dealCtx.fetching}
+            updating={dealCtx.updating}
+            onUpdate={dealCtx.update}
           />
         </DialogHeader>
       </DialogContent>
@@ -97,7 +89,21 @@ function DealStructureCalculationsActivator() {
   return null;
 }
 
-const DealStructureComponent = ({ data }: { data?: TDealStructure }) => {
+interface DealStructureComponentProps {
+  data?: TDealStructure;
+  loading?: boolean;
+  fetching?: boolean;
+  updating?: boolean;
+  onUpdate?: (data: TDealStructure) => Promise<void>;
+}
+
+const DealStructureComponent = ({
+  data,
+  loading,
+  fetching,
+  updating,
+  onUpdate,
+}: DealStructureComponentProps) => {
   const form = useForm<TDealStructure>({
     resolver: zodResolver(DealStructureSchema),
     defaultValues: {
@@ -224,32 +230,8 @@ const DealStructureComponent = ({ data }: { data?: TDealStructure }) => {
         : undefined,
     },
   });
-  const [updatePropertyDealStructure] =
-    useUpdatePropertyDealStructureMutation();
-
-  const [
-    executeUpdatePropertyDealStructure,
-    { isLoading: updatingDealStructure },
-  ] = useApiMutation(updatePropertyDealStructure, {
-    onSuccess: () => {
-      appToast.success("Deal structure updated successfully");
-    },
-    onApiError: (response) => {
-      if (response) {
-        appToast.error("", {
-          description: response.message || "Please try again later.",
-        });
-      }
-    },
-  });
-
-  const { data: propertyData } = usePropertyData();
-
-  const handleUpdate = async (data: TDealStructure) => {
-    await executeUpdatePropertyDealStructure({
-      id: propertyData?.propertyID || "",
-      data: { dealStructure: data },
-    });
+  const handleUpdate = async (formData: TDealStructure) => {
+    if (onUpdate) await onUpdate(formData);
   };
 
   return (
@@ -295,9 +277,10 @@ const DealStructureComponent = ({ data }: { data?: TDealStructure }) => {
                 </Button>
               </DialogClose>
               <LoadingButton
-                isLoading={updatingDealStructure}
+                isLoading={!!updating}
                 loadingText="Saving..."
                 type="submit"
+                disabled={loading || fetching}
               >
                 Save
               </LoadingButton>

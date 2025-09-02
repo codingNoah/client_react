@@ -24,6 +24,8 @@ import PropertyLocation from "../PropertyLocation";
 import PropertyAccordion from "@/components/shared/PropertyAccordion";
 import { PublishAgreement } from "./PublishAgreement";
 import { DemographicAccordion } from "@/components/shared/DemographicAccordion";
+import { usePropertyData } from "../../context/usePropertyData";
+import { useEffect } from "react";
 
 export default function PublishPreviewModal() {
   const handleEditComps = (compType: string) => {
@@ -34,6 +36,18 @@ export default function PublishPreviewModal() {
     console.log("Edit Demographics clicked");
     // TODO: Implement edit demographics functionality
   };
+
+  const {
+    data: propertyDataValue,
+    isLoading: isLoadingPropertyData,
+    getPreviews,
+
+    imagePreviews,
+  } = usePropertyData();
+
+  useEffect(() => {
+    getPreviews();
+  }, [getPreviews, propertyDataValue]);
 
   return (
     <Dialog>
@@ -48,10 +62,12 @@ export default function PublishPreviewModal() {
           <div className="flex flex-col gap-4">
             <PropertyLocation />
             <PreviewSectionContainer title="Gallery" onEdit={() => {}}>
-              <GalleryPreview />
+              <GalleryPreview
+                images={imagePreviews.map((img) => img.previewUrl || "")}
+              />
             </PreviewSectionContainer>
             <PreviewSectionContainer title="Property Details" onEdit={() => {}}>
-              <PropertyDetailPreview />
+              <PropertyDetailPreview propertyData={propertyDataValue} />
             </PreviewSectionContainer>
             <PreviewSectionContainer title="Deal Structure" onEdit={() => {}}>
               <DealStructurePreview />

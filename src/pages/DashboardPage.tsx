@@ -46,7 +46,6 @@ function DashboardPage() {
       >
         Edit Existing Buyer (John Smith)
       </button>
-      <BuyboxOverlay />
     </div>
   );
 }
