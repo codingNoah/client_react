@@ -1,4 +1,3 @@
-// no explicit React import needed for JSX runtime
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -23,7 +22,7 @@ export function MenuBar({ onInsertText, onInsertImage, onInsertShape }: MenuBarP
 
   return (
     <div className={cn(
-      "flex h-6 items-center bg-card text-sm"
+      "flex h-6 items-center bg-card text-sm ml-[-0.5rem]"
     )}>
       {menuItems.map((item) => {
         if (item !== 'Insert') {

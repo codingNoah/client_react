@@ -129,6 +129,14 @@ export function ModalHost() {
               </Suspense>
             );
           }
+
+          case "presentations": {
+            return (
+              <Suspense fallback={null}>
+                <PresentationModal open onOpenChange={onOpenChange} />
+              </Suspense>
+            );
+          }
           default:
             return null;
         }

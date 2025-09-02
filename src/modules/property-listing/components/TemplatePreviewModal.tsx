@@ -3,7 +3,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { X, Undo2, ChevronLeft, ChevronRight } from "lucide-react"
+import { X, Undo2, ChevronLeft, ChevronRight, Loader2 } from "lucide-react"
+import { useGetTemplateByIdQuery } from "@/redux/api/presentations/presentationsApi"
 
 interface TemplatePreviewModalProps {
   open: boolean
@@ -15,6 +16,7 @@ interface TemplatePreviewModalProps {
   slidesOverride?: TemplateSlide[]
   titleOverride?: string
   hideActions?: boolean
+  isGenerating?: boolean
 }
 
 interface TemplateSlide {
@@ -39,55 +41,29 @@ export function TemplatePreviewModal({
   slidesOverride,
   titleOverride,
   hideActions,
+  isGenerating,
 }: TemplatePreviewModalProps) {
   // Always start with the first slide as the main preview
   const [selectedSlide, setSelectedSlide] = useState(0)
 
-  // Support external slides when provided, otherwise fall back to mock data
+  // Fetch real template meta when applicable
+  const { data: templateMeta, isLoading: isLoadingTemplate } = useGetTemplateByIdQuery(templateId!, { skip: !templateId || !!slidesOverride })
+
+  // Build page list from backend meta when available; if no per-page thumbs provided, use template thumbnail
+  const serverSlides: TemplateSlide[] | undefined = templateMeta?.pageCount
+    ? Array.from({ length: templateMeta.pageCount }).map((_, i) => ({
+        id: `${templateMeta.id}-page-${i + 1}`,
+        thumbnail: templateMeta.thumbnailUrl || "",
+        title: `Page ${i + 1}`,
+      }))
+    : undefined
+
+  // Robust priority: explicit overrides > real backend > minimal fallback
   const templateData: TemplateData = slidesOverride && slidesOverride.length > 0
-    ? {
-        id: templateId || "custom-preview",
-        title: titleOverride || "Presentation Preview",
-        category: "Preview",
-        slides: slidesOverride,
-      }
-    : {
-        id: templateId || "acq-1",
-        title: "Acquisition Presentation",
-        category: "Acquisition",
-        slides: [
-          {
-            id: "slide-1",
-            thumbnail: "https://picsum.photos/600/400?random=1",
-            title: "Cover Slide",
-          },
-          {
-            id: "slide-2",
-            thumbnail: "https://picsum.photos/600/400?random=2",
-            title: "Property Details",
-          },
-          {
-            id: "slide-3",
-            thumbnail: "https://picsum.photos/600/400?random=3",
-            title: "Financial Analysis",
-          },
-          {
-            id: "slide-4",
-            thumbnail: "https://picsum.photos/600/400?random=4",
-            title: "Market Comparison",
-          },
-          {
-            id: "slide-5",
-            thumbnail: "https://picsum.photos/600/400?random=5",
-            title: "Investment Summary",
-          },
-          {
-            id: "slide-6",
-            thumbnail: "https://picsum.photos/600/400?random=6",
-            title: "Contact Information",
-          },
-        ],
-      }
+    ? { id: templateId || "custom-preview", title: titleOverride || "Presentation Preview", category: "Preview", slides: slidesOverride }
+    : (templateId && serverSlides)
+      ? { id: templateId, title: templateMeta?.name || "Template", category: templateMeta?.category || "Template", slides: serverSlides }
+      : { id: templateId || "preview", title: titleOverride || "Preview", category: "Preview", slides: [{ id: "p-1", thumbnail: "", title: "Page 1" }] }
   const totalSlides = templateData.slides.length
   const goPrev = () => setSelectedSlide((prev) => (prev - 1 + totalSlides) % totalSlides)
   const goNext = () => setSelectedSlide((prev) => (prev + 1) % totalSlides)
@@ -137,12 +113,16 @@ export function TemplatePreviewModal({
 
             {/* Main Preview - just show the selected slide image, default to slide 1 */}
             <div className="relative bg-muted rounded-lg overflow-hidden flex items-center justify-center" style={{ minHeight: 360 }}>
-              <img
-                src={mainSlide?.thumbnail || "https://picsum.photos/600/400"}
-                alt={mainSlide?.title || "Slide Preview"}
-                className="object-contain"
-                style={{ display: "block", maxWidth: "100%", maxHeight: "100%" }}
-              />
+              {isLoadingTemplate && !slidesOverride ? (
+                <div className="w-full h-[360px] animate-pulse bg-muted" />
+              ) : (
+                <img
+                  src={mainSlide?.thumbnail || templateMeta?.thumbnailUrl || ""}
+                  alt={mainSlide?.title || "Slide Preview"}
+                  className="object-contain"
+                  style={{ display: "block", maxWidth: "100%,", maxHeight: "100%" }}
+                />
+              )}
               <div className="absolute bottom-4 right-4">
                 <Badge variant="secondary" className="bg-black text-white">
                   {selectedSlide + 1} of {templateData.slides.length} Pages
@@ -166,11 +146,15 @@ export function TemplatePreviewModal({
                       }`}
                     >
                       <div className="w-32 h-24 bg-muted">
-                        <img
-                          src={slide.thumbnail || "https://picsum.photos/320/240"}
-                          alt={slide.title}
-                          className="w-full h-full object-contain"
-                        />
+                        {isLoadingTemplate && !slidesOverride ? (
+                          <div className="w-full h-full animate-pulse bg-muted" />
+                        ) : (
+                          <img
+                            src={slide.thumbnail || templateMeta?.thumbnailUrl || ""}
+                            alt={slide.title}
+                            className="w-full h-full object-contain"
+                          />
+                        )}
                       </div>
                     </button>
                   ))}
@@ -205,7 +189,10 @@ export function TemplatePreviewModal({
                 <Button variant="outline" onClick={handleCancel}>
                   Cancel
                 </Button>
-                <Button onClick={handleGenerate}>Generate this Template</Button>
+                <Button onClick={handleGenerate} disabled={!!isGenerating}>
+                  {isGenerating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Generate this Template
+                </Button>
               </div>
             )}
           </div>

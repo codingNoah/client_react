@@ -556,6 +556,53 @@ export function CanvasEditor({
           },
         } as any;
         onAddElement(element);
+      } else if (payload.kind === 'element' && payload.element && payload.element.type === 'image') {
+        const elPayload = payload.element as any;
+        const norm = elPayload.defaultSize || { width: 0.4, height: 0.3 };
+        const desiredWidth = Math.max(60, norm.width * slideWidth);
+        const fallbackHeight = Math.max(60, norm.height * slideHeight);
+
+        const makeAndAdd = (w: number, h: number) => {
+          const clampedX = Math.max(0, Math.min(slideWidth - w, slideX - w / 2));
+          const clampedY = Math.max(0, Math.min(slideHeight - h, slideY - h / 2));
+          const element = {
+            id: `element-${Date.now()}`,
+            type: 'image',
+            position: { x: clampedX, y: clampedY },
+            size: { width: w, height: h },
+            rotation: 0,
+            zIndex: (slide?.elements.length || 0) + 1,
+            locked: false,
+            visible: true,
+            src: elPayload.src || '',
+            alt: elPayload.alt || 'Image',
+            style: { opacity: 1, brightness: 1, contrast: 1, saturation: 1, blur: 0, ...(elPayload.style || {}) },
+          } as any;
+          onAddElement(element);
+        };
+
+        const src = elPayload.src || '';
+        if (src) {
+          const img = new window.Image();
+          // helps avoid taint if remote allows CORS
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            const naturalW = img.naturalWidth || img.width;
+            const naturalH = img.naturalHeight || img.height;
+            if (naturalW > 0 && naturalH > 0) {
+              const aspect = naturalW / naturalH;
+              const width = desiredWidth;
+              const height = Math.max(1, width / aspect);
+              makeAndAdd(width, height);
+            } else {
+              makeAndAdd(desiredWidth, fallbackHeight);
+            }
+          };
+          img.onerror = () => makeAndAdd(desiredWidth, fallbackHeight);
+          img.src = src;
+        } else {
+          makeAndAdd(desiredWidth, fallbackHeight);
+        }
       }
     } catch (_) {}
   };

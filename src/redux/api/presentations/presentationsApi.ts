@@ -42,7 +42,7 @@ export interface PresentationContentEnvelope {
 export const presentationsApi = createApi({
 	reducerPath: 'presentationsApi',
 	baseQuery: fetchBaseQuery({
-		baseUrl: 'https://tq7gptzbx7.execute-api.us-east-2.amazonaws.com',
+		baseUrl: 'https://zov84imhub.execute-api.us-east-2.amazonaws.com',
 		prepareHeaders: (headers, { getState }) => {
 			const token = (getState() as RootState).auth.token?.idToken;
 			if (token) {
@@ -119,6 +119,17 @@ export const presentationsApi = createApi({
 			providesTags: ["Presentations"],
 		}),
 
+		getPresentationByPropertyId: builder.query<PresentationItemMeta[], string>({
+			query: (propertyId) => `presentations?propertyId=${encodeURIComponent(propertyId)}`,
+			transformResponse: (response: any): PresentationItemMeta[] => {
+				if (Array.isArray(response)) return response as PresentationItemMeta[];
+				if (response && Array.isArray(response.items)) return response.items as PresentationItemMeta[];
+				if (response && Array.isArray(response.data)) return response.data as PresentationItemMeta[];
+				return [];
+			},
+			providesTags: ["Presentations"],
+		}),
+
 		updatePresentation: builder.mutation<PresentationItemMeta, { id: string; patch: Partial<Pick<PresentationItemMeta, "name" | "propertyId" | "isArchived" | "version" >>; expectedVersion: number; idempotencyKey?: string }>(
 			{
 				query: ({ id, patch, expectedVersion, idempotencyKey }) => ({
@@ -135,7 +146,7 @@ export const presentationsApi = createApi({
 			}
 		),
 
-		createPresentation: builder.mutation<PresentationItemMeta, { name: string; sourceTemplateId?: string; hydrationData?: Record<string, any>; idempotencyKey?: string }>(
+		createPresentation: builder.mutation<PresentationItemMeta, { name: string; propertyId?: string; sourceTemplateId?: string; hydrationData?: Record<string, any>; idempotencyKey?: string }>(
 			{
 				query: ({ idempotencyKey, ...body }) => ({
 					url: `presentations`,
@@ -233,6 +244,7 @@ export const {
 	 useGetPresentationContentUrlQuery,
 	 usePutPresentationContentMutation,
 	 useUpdatePresentationMutation,
+	 useGetPresentationByPropertyIdQuery,
 	 useArchivePresentationMutation,
 	 useFavoriteTemplateMutation,
 	 useUnfavoriteTemplateMutation,

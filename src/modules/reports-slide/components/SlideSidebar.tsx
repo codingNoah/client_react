@@ -89,9 +89,15 @@ export function SlideSidebar({
       alert('No slides to export!');
       return;
     }
- 
-  
-    const pdf = new jsPDF("landscape", "mm", "a4"); // Specify units and page size for better control
+    // Determine intrinsic slide size and aspect ratio
+    const baseWidthPx = slides[0]?.size?.width || 1920;
+    const baseHeightPx = slides[0]?.size?.height || 1080;
+    // Convert CSS px (assumed 96 DPI) to points (72 pt/in). This keeps output size reasonable
+    const pxToPt = (px: number) => (px / 96) * 72;
+    const pageWidthPt = pxToPt(baseWidthPx);
+    const pageHeightPt = pxToPt(baseHeightPx);
+    const orientation = pageWidthPt >= pageHeightPt ? "landscape" : "portrait";
+    const pdf = new jsPDF({ orientation, unit: "pt", format: [pageWidthPt, pageHeightPt] });
     
     // Create a hidden container for high-quality rendering
     const exportContainer = document.createElement('div');
@@ -185,20 +191,25 @@ export function SlideSidebar({
         await new Promise(resolve => setTimeout(resolve, 100));
         
         const canvas = await html2canvas(slideContainer, {
-          scale: 1, // Reduced from 2 to 1 for smaller file size
+          scale: 2, // higher scale for sharper output while keeping file size reasonable
           useCORS: true,
           logging: false, // Disabled logging to reduce overhead
           allowTaint: true, // Allow tainted canvas for better performance
           backgroundColor: slide.background.type === 'color' ? slide.background.value : '#ffffff'
         });
-        
-        // Use JPEG instead of PNG for much smaller file size
-        const imgData = canvas.toDataURL("image/jpeg", 0.85); // 85% quality for good balance
-        const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight = pdf.internal.pageSize.getHeight();
-        
-        if (i > 0) pdf.addPage();
-        pdf.addImage(imgData, "JPEG", 0, 0, pdfWidth, pdfHeight);
+        // Build image data and fit to page preserving aspect ratio
+        const imgData = canvas.toDataURL("image/jpeg", 0.9);
+        const pdfW = pdf.internal.pageSize.getWidth();
+        const pdfH = pdf.internal.pageSize.getHeight();
+        const imgW = canvas.width;
+        const imgH = canvas.height;
+        const scale = Math.min(pdfW / imgW, pdfH / imgH);
+        const drawW = imgW * scale;
+        const drawH = imgH * scale;
+        const offsetX = (pdfW - drawW) / 2;
+        const offsetY = (pdfH - drawH) / 2;
+        if (i > 0) pdf.addPage([pageWidthPt, pageHeightPt], orientation as any);
+        pdf.addImage(imgData, "JPEG", offsetX, offsetY, drawW, drawH);
       }
       
       pdf.save((slideName || "Untitled") + ".pdf");
@@ -640,80 +651,80 @@ function SlideThumbnail({
 
   return (
     <div className="flex items-start gap-3">
-      {/* Slide Number on Left Side */}
-      <div className={cn(
-        "flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full text-sm font-medium transition-all",
-        isSelected
-          ? "bg-blue-600 text-white"
-          : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300"
-      )}>
-        {index + 1}
-      </div>
-
-      {/* Slide Content */}
-      <div
-        className={cn(
-          "group relative cursor-pointer rounded-lg border-2 transition-all duration-200 hover:shadow-lg overflow-hidden",
-          isSelected
-            ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20 shadow-md"
-            : "border-transparent hover:border-gray-300 dark:hover:border-gray-600"
-        )}
-        onClick={onSelect}
-      >
-        {/* Slide Preview */}
-        <div className="relative aspect-[16/9] h-32 overflow-hidden rounded-md">
-          {slide.thumbnail ? (
-            <img
-              src={slide.thumbnail}
-              alt={`Slide ${index + 1}`}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <SlidePreview slide={slide} />
-          )}
-
-          {/* Hover Overlay */}
-          <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/20" />
+      <div className="flex items-center gap-2">
+        {/* Slide Number on Left Side */}
+        <span className={cn(
+          "flex-shrink-0  flex items-center justify-center rounded-full text-sm font-medium transition-all",
           
-          {/* Selection Indicator */}
-          {isSelected && (
-            <div className="absolute inset-0 border-2 border-blue-500 rounded-md pointer-events-none" />
+        )}>
+          {index + 1}
+        </span>
+
+        {/* Slide Content */}
+        <div
+          className={cn(
+            "group relative cursor-pointer rounded-lg border-2 transition-all duration-200 hover:shadow-lg overflow-hidden",
+            isSelected
+              ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20 shadow-md"
+              : "border-transparent hover:border-gray-300 dark:hover:border-gray-600"
           )}
-        </div>
-        {/* Action Menu */}
-        <div className="absolute top-2 right-2 z-10 opacity-0 transition-opacity group-hover:opacity-100">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="secondary"
-                size="sm"
-                className="h-7 w-7 p-0 shadow-lg bg-white/90 dark:bg-gray-800/90 hover:bg-white dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-600"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <MoreVertical className="h-3 w-3" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem onClick={onDuplicate} className="cursor-pointer">
-                <Copy className="mr-2 h-4 w-4" />
-                Duplicate
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={onExport} className="cursor-pointer">
-                <Download className="mr-2 h-4 w-4" />
-                Export
-              </DropdownMenuItem>
-              <Separator />
-              {canDelete && (
-                <DropdownMenuItem
-                  onClick={onDelete}
-                  className="text-destructive focus:text-destructive cursor-pointer"
+          onClick={onSelect}
+        >
+          {/* Slide Preview */}
+          <div className="relative aspect-[16/9] h-32 overflow-hidden rounded-md">
+            {slide.thumbnail ? (
+              <img
+                src={slide.thumbnail}
+                alt={`Slide ${index + 1}`}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <SlidePreview slide={slide} />
+            )}
+
+            {/* Hover Overlay */}
+            <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/20" />
+            
+            {/* Selection Indicator */}
+            {isSelected && (
+              <div className="absolute inset-0 border-2 border-blue-500 rounded-md pointer-events-none" />
+            )}
+          </div>
+          {/* Action Menu */}
+          <div className="absolute top-2 right-2 z-10 opacity-0 transition-opacity group-hover:opacity-100">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="h-7 w-7 p-0 shadow-lg bg-white/90 dark:bg-gray-800/90 hover:bg-white dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-600"
+                  onClick={(e) => e.stopPropagation()}
                 >
-                  <Trash2 className="mr-2 h-4 w-4" />
-                  Delete
+                  <MoreVertical className="h-3 w-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem onClick={onDuplicate} className="cursor-pointer">
+                  <Copy className="mr-2 h-4 w-4" />
+                  Duplicate
                 </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+                <DropdownMenuItem onClick={onExport} className="cursor-pointer">
+                  <Download className="mr-2 h-4 w-4" />
+                  Export
+                </DropdownMenuItem>
+                <Separator />
+                {canDelete && (
+                  <DropdownMenuItem
+                    onClick={onDelete}
+                    className="text-destructive focus:text-destructive cursor-pointer"
+                  >
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    Delete
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
       </div>
     </div>

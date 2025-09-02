@@ -17,11 +17,10 @@ interface TemplateLibraryModalProps {
   onOpenChange: (open: boolean) => void
   onBack?: () => void
   onTemplateGenerate?: (templateId: string) => void
+  isGenerating?: boolean
 }
 
-// Types moved to presentations/types.ts
-
-export function TemplateLibraryModal({ open, onOpenChange, onBack, onTemplateGenerate }: TemplateLibraryModalProps) {
+export function TemplateLibraryModal({ open, onOpenChange, onBack, onTemplateGenerate, isGenerating }: TemplateLibraryModalProps) {
   const [selectedCategory, setSelectedCategory] = useState("all")
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>("")
@@ -32,7 +31,7 @@ export function TemplateLibraryModal({ open, onOpenChange, onBack, onTemplateGen
     { id: "favorites", name: "Favorites", count: 5 },
   ]
 
-  const { data: templatesServer } = useListTemplatesQuery({ scope: selectedCategory === "my" ? "mine" : selectedCategory === "favorites" ? "mine" : "public" })
+  const { data: templatesServer, isLoading: isLoadingTemplates } = useListTemplatesQuery({ scope: selectedCategory === "my" ? "mine" : selectedCategory === "favorites" ? "mine" : "public" })
   const [favoriteTemplate] = useFavoriteTemplateMutation()
 
   const browseCategories: CatType[] = useMemo(() => {
@@ -205,6 +204,7 @@ export function TemplateLibraryModal({ open, onOpenChange, onBack, onTemplateGen
                         onPreview={handleTemplateClick}
                         onToggleFavorite={toggleFavorite}
                         onToggleBookmark={toggleBookmark}
+                        isLoading={isLoadingTemplates}
                       />
                     </div>
                   )}
@@ -221,6 +221,7 @@ export function TemplateLibraryModal({ open, onOpenChange, onBack, onTemplateGen
         onBack={handlePreviewBack}
         templateId={selectedTemplateId}
         onGenerate={handleTemplateGenerate}
+        isGenerating={isGenerating}
       />
     </>
   )

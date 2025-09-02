@@ -1,13 +1,19 @@
 import { useCallback, useState, useRef, useEffect } from 'react';
+import { Loader2 } from 'lucide-react';
 import { useTheme } from '@/components/theme-provider';
 import { cn } from '@/lib/utils';
-import { SlideSidebar, EditorToolbar, CanvasEditor, MenuBar, AppHeader, Rulers, ElementsPanel} from './components';
-import { useReportsStore } from './hooks/useReportsStore';
+import { SlideSidebar, EditorToolbar, CanvasEditor, AppHeader, Rulers, ElementsPanel} from './components';
+import { useReportsActions } from './hooks/useReportsActions';
+import { useSlides, useCurrentSlideIndex, useSelectedElementIds, useSettings, usePresentationMeta } from './hooks/useReportsSelectors';
 import { useSidebar } from '@/context/SidebarContext';
-import { useGetPresentationContentUrlQuery, useGetPresentationByIdQuery } from '@/redux/api/presentations/presentationsApi';
+import { useGetPresentationContentUrlQuery, useGetPresentationByIdQuery, usePutPresentationContentMutation } from '@/redux/api/presentations/presentationsApi';
+import { PropertyDataProvider } from '@/modules/property-listing/context/PropertyDataContext';
 import { useSearchParams } from 'react-router';
 import { useAppDispatch } from '@/redux/hook';
-import { loadFromServer } from '@/redux/api/reports/reportsSlice';
+import { loadFromServer, setServerVersion } from '@/redux/api/reports/reportsSlice';
+import { useGetPropertyCoreForEditQuery } from '@/redux/api/property/propertyApi';
+import { rehydrateSlides } from './utils/rehydrate';
+import { buildPresentationContent } from './utils/normalize';
 
 //
 
@@ -22,14 +28,15 @@ export default function ReportSlide() {
   const [isTextInsertionMode, setIsTextInsertionMode] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   
+  // Select only the slices we need
+  const slides = useSlides();
+  const currentSlideIndex = useCurrentSlideIndex();
+  const selectedElementIds = useSelectedElementIds();
+  const settings = useSettings();
+  const { presentationName, s3VersionId } = usePresentationMeta();
+
+  // Stable action creators
   const {
-    slides,
-    currentSlideIndex,
-    selectedElementIds,
-    settings,
-    presentationName,
-    s3VersionId,
-    isLoading,
     addSlide,
     updateSlide,
     deleteSlide,
@@ -40,28 +47,75 @@ export default function ReportSlide() {
     setSelectedElements,
     updateSettings,
     setPresentationMeta,
-  } = useReportsStore();
+  } = useReportsActions();
 
   const selectedSlide = slides[currentSlideIndex];
 
   // Load presentation by id from querystring: /reports?presentationId=...
   const [params] = useSearchParams();
   const presentationId = params.get('presentationId') || undefined;
-  const { data: contentMeta } = useGetPresentationContentUrlQuery(presentationId!, { skip: !presentationId });
-  const { data: presentationMeta } = useGetPresentationByIdQuery(presentationId!, { skip: !presentationId });
+  const { data: contentMeta, isFetching: isFetchingContentMeta } = useGetPresentationContentUrlQuery(presentationId!, { skip: !presentationId });
+  const { data: presentationMeta, isFetching: isFetchingPresentationMeta } = useGetPresentationByIdQuery(presentationId!, { skip: !presentationId });
+  const [putContent] = usePutPresentationContentMutation();
   const dispatch = useAppDispatch();
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
+  const [isLoadingSlides, setIsLoadingSlides] = useState(false);
+
+  // Reset initial-load flag when switching to a new presentation
+  useEffect(() => {
+    setHasLoadedOnce(false);
+  }, [presentationId]);
 
   useEffect(() => {
     const fetchAndLoad = async () => {
       if (presentationId && contentMeta?.url) {
-        const res = await fetch(contentMeta.url);
-        const json = await res.json();
-        const slidesFromServer = (json?.slides || []) as any[];
-        dispatch(loadFromServer({ presentationId, s3VersionId: contentMeta.s3VersionId, slides: slidesFromServer }));
+        try {
+          setIsLoadingSlides(true);
+          const res = await fetch(contentMeta.url);
+          const json = await res.json();
+          const slidesFromServer = (json?.slides || []) as any[];
+          // Preserve currently selected slide id if possible
+          const currentSlide = slides[currentSlideIndex];
+          dispatch(loadFromServer({ presentationId, s3VersionId: contentMeta.s3VersionId, slides: slidesFromServer }));
+          if (currentSlide) {
+            const idx = slidesFromServer.findIndex((s: any) => s.id === currentSlide.id);
+            if (idx >= 0) {
+              setCurrentSlide(idx);
+            }
+          }
+          // Attempt client-side rehydrate when propertyId is present in metadata
+          const propId = (presentationMeta as any)?.propertyId as string | undefined;
+          const propertyData = (presentationMeta as any)?.propertyData || undefined; // optional future optimization
+          if (propId) {
+            try {
+              // Prefer context provider on the right panel if available later; for now, rely on backend meta or skip
+              // If no property snapshot, we leave rehydrate to the right panel manual refresh
+              if (propertyData) {
+                const { slides: rehydrated, changed } = rehydrateSlides(slidesFromServer, propertyData);
+                if (changed) {
+                  const envelope = buildPresentationContent(rehydrated);
+                  await putContent({ id: presentationId, content: envelope as any, s3VersionId: contentMeta.s3VersionId, idempotencyKey: crypto.randomUUID() }).unwrap();
+                }
+              }
+            } catch (e) {
+              // non-blocking
+              console.warn('rehydrate-on-open failed', e);
+            }
+          }
+          setHasLoadedOnce(true);
+        } 
+        catch (error) {
+          console.error('Error loading presentation:', error);
+        } finally {
+          setIsLoadingSlides(false);
+        }
       }
     };
     fetchAndLoad();
   }, [presentationId, contentMeta?.url, contentMeta?.s3VersionId, dispatch]);
+
+  // Note: do not mark loaded based solely on having any slides in store,
+  // because the default state contains a placeholder slide.
 
   // Get the actual selected elements from the current slide
   const selectedElements = selectedSlide 
@@ -116,7 +170,7 @@ export default function ReportSlide() {
       window.removeEventListener('resize', updateContainerSize);
     };
   }, [isCollapsed]); 
-  const [title, setTitle] = useState(presentationName);
+  const [title, setTitle] = useState(presentationName || "Untitled Presentation");
   // Sync local title with store/name updates
   useEffect(() => {
     if (presentationName) setTitle(presentationName);
@@ -132,20 +186,70 @@ export default function ReportSlide() {
         presentationName: presentationMeta.name,
       });
     }
-  }, [presentationId, presentationMeta?.name, contentMeta?.s3VersionId, s3VersionId, setPresentationMeta]);
+  }, [presentationId, presentationMeta?.name]);
+
+  const isOpening = Boolean(presentationId) && !hasLoadedOnce && (isFetchingContentMeta || isFetchingPresentationMeta || isLoadingSlides);
+
+  const propertyId = (presentationMeta as any)?.propertyId as string | undefined;
+  const { data: propertyResp } = useGetPropertyCoreForEditQuery(propertyId!, { skip: !propertyId });
+
+  const PanelWithContext = (
+    propertyId ? (
+      <PropertyDataProvider key={`prop-${propertyId}`} propertyId={propertyId}>
+        <ElementsPanel />
+      </PropertyDataProvider>
+    ) : (
+      <ElementsPanel />
+    )
+  );
+
+  // Rehydrate from latest property data once slides are loaded and property is available
+  useEffect(() => {
+    if (!presentationId) return;
+    if (!hasLoadedOnce) return; // wait until slides loaded
+    if (!propertyId || !propertyResp?.data) return;
+    try {
+      const p = propertyResp.data as any;
+      const buildHydrationFromProperty = (prop: any) => ({
+        property: {
+          address: { full: prop?.location || '' },
+          images: Array.isArray(prop?.images) ? prop.images : [],
+          price: prop?.price ?? undefined,
+          bedrooms: prop?.bedrooms ?? undefined,
+          bathrooms: prop?.bathrooms ?? undefined,
+          squareFeet: prop?.squareFeet ?? undefined,
+          description: prop?.description ?? undefined,
+          features: Array.isArray(prop?.features) ? prop.features : undefined,
+          agent: prop?.agent ? {
+            name: prop.agent.name ?? undefined,
+            phone: prop.agent.phone ?? undefined,
+            email: prop.agent.email ?? undefined,
+          } : undefined,
+        },
+      });
+      const hydration = buildHydrationFromProperty(p);
+      const { slides: rehydrated, changed } = rehydrateSlides(slides as any, hydration.property);
+      if (!changed) return;
+      (async () => {
+        const envelope = buildPresentationContent(rehydrated as any);
+        const resp = await putContent({ id: presentationId, content: envelope as any, s3VersionId: (s3VersionId || contentMeta?.s3VersionId || ''), idempotencyKey: crypto.randomUUID() }).unwrap();
+        if (resp?.s3VersionId) dispatch(setServerVersion(resp.s3VersionId));
+      })();
+    } catch (e) {
+      console.warn('rehydrate failed', e);
+    }
+  }, [presentationId, hasLoadedOnce, propertyId, propertyResp?.data, slides, s3VersionId]);
 
   return (
-    <div className="flex flex-row gap-2 overflow-hidden h-full rounded-lg">
+    <div className="flex flex-row gap-2 overflow-hidden h-full rounded-lg relative">
       <div className={cn(
         "flex h-full flex-1 min-w-0 p-4 flex-col bg-card rounded-lg",
         theme === 'dark' ? 'dark' : 'light'
       )}>
         
         <AppHeader 
-        setTitle={setTitle}
-        title={title || "Untitled Presentation"}/>
-        
-        <MenuBar
+          setTitle={setTitle}
+          title={title}
           onInsertText={() => setIsTextInsertionMode(true)}
           onInsertImage={() => {
             const clickInput = () => {
@@ -232,14 +336,14 @@ export default function ReportSlide() {
           onUpdateSlide={(id, updates) => updateSlide(id, updates)}
         />
 
-        <div className="flex flex-1 overflow-hidden">
+        <div className="flex flex-1 overflow-hidden border border-border rounded-[0.5rem]">
           <SlideSidebar
             slides={slides}
             selectedSlideIndex={currentSlideIndex}
             onSlideSelect={handleSlideSelect}
             onAddSlide={addSlide}
             onDeleteSlide={deleteSlide}
-            slideName={title || "Untitled Presentation"}
+            slideName={title}
           />
 
           <div className="relative flex flex-1 overflow-hidden min-w-0">
@@ -284,7 +388,22 @@ export default function ReportSlide() {
         </div>
       </div>
 
-      <ElementsPanel />
+      {propertyId ? (
+        <PropertyDataProvider propertyId={propertyId}>
+          {PanelWithContext}
+        </PropertyDataProvider>
+      ) : (
+        PanelWithContext
+      )}
+
+      {isOpening && (
+        <div className="absolute inset-0 z-50 bg-background/70 backdrop-blur-sm flex items-center justify-center">
+          <div className="flex items-center gap-3 text-muted-foreground">
+            <Loader2 className="h-6 w-6 animate-spin" />
+            <span>Loading presentation…</span>
+          </div>
+        </div>
+      )}
   </div>
   );
 }

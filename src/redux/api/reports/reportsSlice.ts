@@ -324,10 +324,16 @@ const reportsSlice = createSlice({
 
         // Server integration helpers
         loadFromServer: (state, action: PayloadAction<{ presentationId: string; s3VersionId: string; slides: Slide[] }>) => {
+            const prevIndex = state.currentSlideIndex;
             state.presentationId = action.payload.presentationId;
             state.s3VersionId = action.payload.s3VersionId;
             state.slides = action.payload.slides;
-            state.currentSlideIndex = 0;
+            // Preserve current slide index if still valid; fallback to first slide
+            if (prevIndex >= 0 && prevIndex < state.slides.length) {
+                state.currentSlideIndex = prevIndex;
+            } else {
+                state.currentSlideIndex = 0;
+            }
             state.history.past = [];
             state.history.future = [];
         },
