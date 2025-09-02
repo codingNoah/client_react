@@ -22,6 +22,7 @@ export function ElementsPanel() {
   const [isExpanded, setIsExpanded] = useState(false)
   const [panelWidth, setPanelWidth] = useState<string>("100%")
   const [panelPreviousWidth, setpanelPreviousWidth] = useState<string>("100%")
+  const isInital = useRef(true)
   const [expandedSections, setExpandedSections] = useState<string[]>([])
   const [activeSection, setActiveSection] = useState<string | null>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -30,7 +31,6 @@ export function ElementsPanel() {
   // Read optional context; provider may mount later
   const propertyCtx = useContext(PropertyDataContext) as any
   const propertyData = propertyCtx?.data as any
-  console.log("propertyData from element panel", propertyCtx)
   const previews = propertyCtx?.imagePreviews as any[] | undefined
   const getPreviews = propertyCtx?.getPreviews as (() => { items: any[] }) | undefined
   // ensure previews kick off when panel mounts
@@ -80,7 +80,13 @@ export function ElementsPanel() {
     const offscreenRoot = createRoot(wrapper)
     offscreenRoot.render(factory())
     await new Promise((r) => setTimeout(r, 450))
-    const canvas = await html2canvas(container, { backgroundColor: '#ffffff', scale: 3, useCORS: true, allowTaint: true })
+    const canvas = await html2canvas(container, {
+      backgroundColor: '#ffffff',
+      scale: 3,
+      useCORS: true,
+      allowTaint: true,
+      foreignObjectRendering: true,
+    })
     const dataUrl = canvas.toDataURL('image/png', 1.0)
     offscreenRoot.unmount()
     document.body.removeChild(container)
@@ -579,13 +585,14 @@ export function ElementsPanel() {
       const parent = containerRef.current.parentElement
       if (parent) {
         const parentWidth = parent.getBoundingClientRect().width
-        if (parseFloat(panelPreviousWidth) > parseFloat(panelWidth)) {
+        if (isInital.current || parseFloat(panelPreviousWidth) > parseFloat(panelWidth)) {
           setpanelPreviousWidth(`${parentWidth - 100}px`)
           setPanelWidth(`${parentWidth + 100}px`)
         } else {
           setpanelPreviousWidth(`${parentWidth + 100}px`)
           setPanelWidth(`${parentWidth - 100}px`)
         }
+        isInital.current = false
       }
     }
   }
@@ -636,7 +643,8 @@ export function ElementsPanel() {
             style={{
               scrollbarWidth: 'none',
               width: panelWidth,
-              transition: 'width 0.2s cubic-bezier(.4,1,.4,1)'
+              transition: 'width 0.2s cubic-bezier(.4,1,.4,1)',
+              minWidth: '16vw',
             }}
           >
             <div className="p-4 space-y-2">
