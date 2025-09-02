@@ -12,7 +12,7 @@ import { TemplateLibraryModal } from "@/modules/property-listing/components/Temp
 import { PresentationHeader } from "@/modules/property-listing/components/presentations/PresentationHeader"
 import { PresentationList } from "@/modules/property-listing/components/presentations/PresentationList"
 import { getRandomImageUrl, type PresentationItem } from "@/modules/property-listing/components/presentations/presentationUtils"
-import { useCreatePresentationMutation, useListPresentationsQuery } from "@/redux/api/presentations/presentationsApi"
+import { useCreatePresentationMutation, useGetPresentationByPropertyIdQuery } from "@/redux/api/presentations/presentationsApi"
 import { usePropertyData } from "@/modules/property-listing/context/usePropertyData"
 import TemplatePreview  from "@/assets/images/templates_preview.svg"
 import PresentationIcon from "@/assets/images/presentation_icon.svg?react"
@@ -41,8 +41,8 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
   console.log("''''''''''''''''''''''''''''''''''propertyId''''''''''''''''''''''''''''''''''''", propertyId)
   console.log("''''''''''''''''''''''''''''''''''propertyDataValue''''''''''''''''''''''''''''''''''", propertyDataValue)
 
-  const { data: serverPresentations, isLoading: isLoadingPresentations } = useListPresentationsQuery(
-    propertyId ? { propertyId } : undefined,
+  const { data: serverPresentations, isLoading: isLoadingPresentations } = useGetPresentationByPropertyIdQuery(
+    propertyId,
   )
   const presentations = useMemo<PresentationItem[]>(() => {
     return (serverPresentations || []).map(p => ({

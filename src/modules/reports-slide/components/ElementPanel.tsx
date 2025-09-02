@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo, useContext, useEffect } from "react"
+import { useState, useRef, useMemo, useContext } from "react"
 import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -27,17 +27,27 @@ export function ElementsPanel() {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({})
 
+  // Read optional context; provider may mount later
   const propertyCtx = useContext(PropertyDataContext) as any
   const propertyData = propertyCtx?.data as any
+  console.log("propertyData from element panel", propertyCtx)
+  const previews = propertyCtx?.imagePreviews as any[] | undefined
+  const getPreviews = propertyCtx?.getPreviews as (() => { items: any[] }) | undefined
+  // ensure previews kick off when panel mounts
+  try { getPreviews?.() } catch {}
+
   let propertyImages: string[] = []
-  let propertyStats: { price?: string; bedrooms?: string | number; bathrooms?: string | number; sqft?: string | number } = {}
+  let propertyStats: { price?: string | number; bedrooms?: string | number; bathrooms?: string | number; sqft?: string | number } = {}
+  if (previews && Array.isArray(previews)) {
+    propertyImages = previews.map((p: any) => p?.previewUrl || p?.downloadUrl || "").filter(Boolean)
+  }
   if (propertyData) {
-    propertyImages = Array.isArray(propertyData?.images) ? propertyData.images.map((img: any) => img?.preview_url || img?.url || "") : []
     propertyStats = {
-      price: propertyData?.price,
+      // price may not exist on CorePropertyType; keep if present
+      price: (propertyData as any)?.price,
       bedrooms: propertyData?.bedrooms,
       bathrooms: propertyData?.bathrooms,
-      sqft: propertyData?.squareFeet,
+      sqft: propertyData?.propertySize ?? (propertyData as any)?.squareFeet,
     }
   }
 
@@ -194,7 +204,7 @@ export function ElementsPanel() {
         case 'property.bathrooms':
           return propertyData?.bathrooms != null ? String(propertyData.bathrooms) : undefined
         case 'property.squareFeet':
-          return propertyData?.squareFeet != null ? String(propertyData.squareFeet) : undefined
+          return (propertyData?.propertySize != null ? String(propertyData.propertySize) : ((propertyData as any)?.squareFeet != null ? String((propertyData as any).squareFeet) : undefined))
         case 'property.lotSize':
           return propertyData?.lotSize != null ? String(propertyData.lotSize) : undefined
         case 'property.description':
@@ -670,7 +680,7 @@ export function ElementsPanel() {
                       {section.hasContent && (
                         <CollapsibleContent className="">
                           <Card className="!border-none !m-0 !p-0 !shadow-none">
-                            <CardContent className="border-none px-4 py-2 m-0 p-0">
+                            <CardContent className="border-none px-4 py-2 !my-2 m-0 p-0">
                               {renderSectionContent(section.id)}
                             </CardContent>
                           </Card>

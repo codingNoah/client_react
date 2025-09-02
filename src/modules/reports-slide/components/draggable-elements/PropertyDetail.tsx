@@ -2,7 +2,7 @@ import { setDragData } from "../dnd/payload";
 
 interface PropertyDetailProps {
   title: string;
-  description: string;
+  description: string | number | undefined;
   icon: React.ReactNode;
   binding?: string;
 }
