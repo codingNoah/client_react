@@ -78,19 +78,30 @@ export function ElementsPanel() {
     container.appendChild(wrapper)
     const offscreenRoot = createRoot(wrapper)
     offscreenRoot.render(factory())
-    await new Promise((r) => setTimeout(r, 450))
-    const canvas = await html2canvas(container, {
-      backgroundColor: '#ffffff',
-      scale: 3,
-      useCORS: true,
-      allowTaint: true,
-      foreignObjectRendering: true,
-    })
-    const dataUrl = canvas.toDataURL('image/png', 1.0)
-    offscreenRoot.unmount()
-    document.body.removeChild(container)
-    setDemoPreviews((prev) => ({ ...prev, [key]: dataUrl }))
-    return dataUrl
+    // give Chart.js time to render
+    await new Promise((r) => setTimeout(r, 700))
+    try {
+      const hasCanvas = !!wrapper.querySelector('canvas')
+      const canvas = await html2canvas(container, {
+        backgroundColor: '#ffffff',
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        // Chart.js content inside <canvas> often renders blank with foreignObjectRendering
+        foreignObjectRendering: hasCanvas ? false : true,
+      })
+      const dataUrl = canvas.toDataURL('image/png', 1.0)
+      setDemoPreviews((prev) => ({ ...prev, [key]: dataUrl }))
+      return dataUrl
+    } catch {
+      // fall back to a blank image to avoid white flash without crashing
+      const fallback = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHWgK5r8w6owAAAABJRU5ErkJggg=='
+      setDemoPreviews((prev) => ({ ...prev, [key]: fallback }))
+      return fallback
+    } finally {
+      offscreenRoot.unmount()
+      document.body.removeChild(container)
+    }
   }
 
   // Register Chart.js elements (guarded to avoid duplicate registration)
@@ -373,12 +384,16 @@ export function ElementsPanel() {
           <div className="space-y-3">
             <p className="text-sm text-gray-600">Drag a chart or stat to the canvas</p>
             <div className="space-y-2">
+              {!demoData && (
+                <div className="text-xs text-muted-foreground px-1 py-2">Demographic data is not available for this property.</div>
+              )}
               <div
                 className="border border-border rounded-[0.5rem] p-2 cursor-grab active:cursor-grabbing select-none overflow-hidden"
                 draggable
-                onMouseEnter={async () => { if (!demoPreviews['homeValue'] && demoData) await ensurePreview('homeValue', () => renderHomeValueCard(demoData as any)) }}
+                onMouseEnter={async () => { if (demoData && !demoPreviews['homeValue']) await ensurePreview('homeValue', () => renderHomeValueCard(demoData as any)) }}
                 onDragStart={async (e) => {
-                  const src = demoPreviews['homeValue'] || (demoData ? await ensurePreview('homeValue', () => renderHomeValueCard(demoData as any)) : '')
+                  if (!demoData) return
+                  const src = demoPreviews['homeValue'] || await ensurePreview('homeValue', () => renderHomeValueCard(demoData as any))
                   setDragData(e, { kind: 'element', element: { type: 'image', src, alt: 'Median Home Value', defaultSize: { width: 0.5, height: 0.26 } } })
                 }}
                 title="Drag card to canvas"
@@ -387,15 +402,16 @@ export function ElementsPanel() {
                 {demoPreviews['homeValue'] ? (
                   <img src={demoPreviews['homeValue']} alt="homeValue" className="w-full h-auto rounded" />
                 ) : (
-                  <div className="bg-gray-100 h-24 rounded animate-pulse" />
+                  <div className="bg-gray-100 h-24 rounded" />
                 )}
               </div>
               <div
                 className="border border-border rounded-[0.5rem] p-2 cursor-grab active:cursor-grabbing select-none overflow-hidden"
                 draggable
-                onMouseEnter={async () => { if (!demoPreviews['rent'] && demoData) await ensurePreview('rent', () => renderRentCard(demoData as any)) }}
+                onMouseEnter={async () => { if (demoData && !demoPreviews['rent']) await ensurePreview('rent', () => renderRentCard(demoData as any)) }}
                 onDragStart={async (e) => {
-                  const src = demoPreviews['rent'] || (demoData ? await ensurePreview('rent', () => renderRentCard(demoData as any)) : '')
+                  if (!demoData) return
+                  const src = demoPreviews['rent'] || await ensurePreview('rent', () => renderRentCard(demoData as any))
                   setDragData(e, { kind: 'element', element: { type: 'image', src, alt: 'Median Rent', defaultSize: { width: 0.5, height: 0.26 } } })
                 }}
                 title="Drag card to canvas"
@@ -404,15 +420,16 @@ export function ElementsPanel() {
                 {demoPreviews['rent'] ? (
                   <img src={demoPreviews['rent']} alt="rent" className="w-full h-auto rounded" />
                 ) : (
-                  <div className="bg-gray-100 h-24 rounded animate-pulse" />
+                  <div className="bg-gray-100 h-24 rounded" />
                 )}
               </div>
               <div
                 className="border border-border rounded-[0.5rem] p-2 cursor-grab active:cursor-grabbing select-none overflow-hidden"
                 draggable
-                onMouseEnter={async () => { if (!demoPreviews['income'] && demoData) await ensurePreview('income', () => renderIncomeCard(demoData as any)) }}
+                onMouseEnter={async () => { if (demoData && !demoPreviews['income']) await ensurePreview('income', () => renderIncomeCard(demoData as any)) }}
                 onDragStart={async (e) => {
-                  const src = demoPreviews['income'] || (demoData ? await ensurePreview('income', () => renderIncomeCard(demoData as any)) : '')
+                  if (!demoData) return
+                  const src = demoPreviews['income'] || await ensurePreview('income', () => renderIncomeCard(demoData as any))
                   setDragData(e, { kind: 'element', element: { type: 'image', src, alt: 'Income Distribution', defaultSize: { width: 0.6, height: 0.3 } } })
                 }}
                 title="Drag card to canvas"
@@ -421,15 +438,16 @@ export function ElementsPanel() {
                 {demoPreviews['income'] ? (
                   <img src={demoPreviews['income']} alt="income" className="w-full h-auto rounded" />
                 ) : (
-                  <div className="bg-gray-100 h-24 rounded animate-pulse" />
+                  <div className="bg-gray-100 h-24 rounded" />
                 )}
               </div>
               <div
                 className="border border-border rounded-[0.5rem] p-2 cursor-grab active:cursor-grabbing select-none overflow-hidden"
                 draggable
-                onMouseEnter={async () => { if (!demoPreviews['unemployment'] && demoData) await ensurePreview('unemployment', () => renderUnemploymentCard(demoData as any)) }}
+                onMouseEnter={async () => { if (demoData && !demoPreviews['unemployment']) await ensurePreview('unemployment', () => renderUnemploymentCard(demoData as any)) }}
                 onDragStart={async (e) => {
-                  const src = demoPreviews['unemployment'] || (demoData ? await ensurePreview('unemployment', () => renderUnemploymentCard(demoData as any)) : '')
+                  if (!demoData) return
+                  const src = demoPreviews['unemployment'] || await ensurePreview('unemployment', () => renderUnemploymentCard(demoData as any))
                   setDragData(e, { kind: 'element', element: { type: 'image', src, alt: 'Unemployment Rate', defaultSize: { width: 0.5, height: 0.26 } } })
                 }}
                 title="Drag card to canvas"
@@ -438,15 +456,16 @@ export function ElementsPanel() {
                 {demoPreviews['unemployment'] ? (
                   <img src={demoPreviews['unemployment']} alt="unemployment" className="w-full h-auto rounded" />
                 ) : (
-                  <div className="bg-gray-100 h-24 rounded animate-pulse" />
+                  <div className="bg-gray-100 h-24 rounded" />
                 )}
               </div>
               <div
                 className="border border-border rounded-[0.5rem] p-2 cursor-grab active:cursor-grabbing select-none overflow-hidden"
                 draggable
-                onMouseEnter={async () => { if (!demoPreviews['trend'] && demoData) await ensurePreview('trend', () => <DemographicCharts data={demoData} />) }}
+                onMouseEnter={async () => { if (demoData && !demoPreviews['trend']) await ensurePreview('trend', () => <DemographicCharts data={demoData} />) }}
                 onDragStart={async (e) => {
-                  const src = demoPreviews['trend'] || (demoData ? await ensurePreview('trend', () => <DemographicCharts data={demoData} />) : '')
+                  if (!demoData) return
+                  const src = demoPreviews['trend'] || await ensurePreview('trend', () => <DemographicCharts data={demoData} />)
                   setDragData(e, { kind: 'element', element: { type: 'image', src, alt: 'All Demographics Chart', defaultSize: { width: 0.6, height: 0.35 } } })
                 }}
                 title="Drag chart to canvas"
@@ -456,15 +475,16 @@ export function ElementsPanel() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={demoPreviews['trend']} alt="trend" className="w-full h-auto rounded" />
                 ) : (
-                  <div className="bg-gray-100 h-24 rounded animate-pulse" />
+                  <div className="bg-gray-100 h-24 rounded" />
                 )}
               </div>
               <div
                 className="border border-border rounded-[0.5rem] p-2 cursor-grab active:cursor-grabbing select-none overflow-hidden"
                 draggable
-                onMouseEnter={async () => { if (!demoPreviews['race'] && demoData) await ensurePreview('race', () => <RaceDistribution data={demoData} />) }}
+                onMouseEnter={async () => { if (demoData && !demoPreviews['race']) await ensurePreview('race', () => <RaceDistribution data={demoData} />) }}
                 onDragStart={async (e) => {
-                  const src = demoPreviews['race'] || (demoData ? await ensurePreview('race', () => <RaceDistribution data={demoData} />) : '')
+                  if (!demoData) return
+                  const src = demoPreviews['race'] || await ensurePreview('race', () => <RaceDistribution data={demoData} />)
                   setDragData(e, { kind: 'element', element: { type: 'image', src, alt: 'Population by Race', defaultSize: { width: 0.5, height: 0.32 } } })
                 }}
                 title="Drag chart to canvas"
@@ -473,15 +493,16 @@ export function ElementsPanel() {
                 {demoPreviews['race'] ? (
                   <img src={demoPreviews['race']} alt="race" className="w-full h-auto rounded" />
                 ) : (
-                  <div className="bg-gray-100 h-24 rounded animate-pulse" />
+                  <div className="bg-gray-100 h-24 rounded" />
                 )}
               </div>
               <div
                 className="border border-border rounded-[0.5rem] p-2 cursor-grab active:cursor-grabbing select-none overflow-hidden"
                 draggable
-                onMouseEnter={async () => { if (!demoPreviews['age'] && demoData) await ensurePreview('age', () => <PopulationPyramid data={demoData} />) }}
+                onMouseEnter={async () => { if (demoData && !demoPreviews['age']) await ensurePreview('age', () => <PopulationPyramid data={demoData} />) }}
                 onDragStart={async (e) => {
-                  const src = demoPreviews['age'] || (demoData ? await ensurePreview('age', () => <PopulationPyramid data={demoData} />) : '')
+                  if (!demoData) return
+                  const src = demoPreviews['age'] || await ensurePreview('age', () => <PopulationPyramid data={demoData} />)
                   setDragData(e, { kind: 'element', element: { type: 'image', src, alt: 'Population by Age', defaultSize: { width: 0.58, height: 0.38 } } })
                 }}
                 title="Drag chart to canvas"
@@ -490,7 +511,7 @@ export function ElementsPanel() {
                 {demoPreviews['age'] ? (
                   <img src={demoPreviews['age']} alt="age" className="w-full h-auto rounded" />
                 ) : (
-                  <div className="bg-gray-100 h-24 rounded animate-pulse" />
+                  <div className="bg-gray-100 h-24 rounded" />
                 )}
               </div>
             </div>
