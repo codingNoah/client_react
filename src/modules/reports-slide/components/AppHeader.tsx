@@ -77,7 +77,7 @@ export function AppHeader({ setTitle, title, onInsertText, onInsertImage, onInse
       return result;
     };
     try {
-      setLoading(true);
+      // setLoading(true);
       if (!presentationId) {
         const name = title || 'Untitled Presentation';
         const meta = await createPresentation({ name, idempotencyKey: crypto.randomUUID() }).unwrap();
@@ -108,7 +108,7 @@ export function AppHeader({ setTitle, title, onInsertText, onInsertImage, onInse
       setError('Failed to save. Please refresh and try again.');
       console.error('Save failed', err);
     } finally {
-      setLoading(false);
+      // setLoading(false);
     }
   };
 

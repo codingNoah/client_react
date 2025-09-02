@@ -1,4 +1,3 @@
-// no explicit React import needed for JSX runtime
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,

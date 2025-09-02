@@ -90,6 +90,8 @@ export function buildPresentationContent(slides: Slide[], derivedFromTemplateId?
       };
       if (el.type === "text") {
         base.content = el.content ?? "";
+        // Persist binding so we can rehydrate on open
+        if (el.templateBinding) base.templateBinding = el.templateBinding;
         base.style = sanitizeStyle(el.style);
       } else if (el.type === "image") {
         base.src = el.src;
