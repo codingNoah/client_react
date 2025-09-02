@@ -104,20 +104,20 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
       const images = (p?.images && Array.isArray(p.images)) ? p.images : []
       return {
         property: {
-          address: { full: addressFull },
+          address: { full: addressFull || 'NaN' },
           images,
-          price: p?.price ?? undefined,
-          bedrooms: p?.bedrooms ?? undefined,
-          bathrooms: p?.bathrooms ?? undefined,
-          squareFeet: (p?.propertySize ?? p?.squareFeet) ?? undefined,
-          lotSize: p?.lotSize ?? undefined,
-          description: p?.description ?? undefined,
+          price: (p?.price ?? 'NaN'),
+          bedrooms: (p?.bedrooms ?? 'NaN'),
+          bathrooms: (p?.bathrooms ?? 'NaN'),
+          squareFeet: ((p?.propertySize ?? p?.squareFeet) ?? 'NaN'),
+          lotSize: (p?.lotSize ?? 'NaN'),
+          description: (p?.description ?? 'NaN'),
           features: Array.isArray(p?.features) ? p.features : undefined,
           agent: p?.agent ? {
-            name: p.agent.name ?? undefined,
-            phone: p.agent.phone ?? undefined,
-            email: p.agent.email ?? undefined,
-          } : undefined,
+            name: (p.agent.name ?? 'NaN'),
+            phone: (p.agent.phone ?? 'NaN'),
+            email: (p.agent.email ?? 'NaN'),
+          } : { name: 'NaN', phone: 'NaN', email: 'NaN' },
         },
       }
     }
