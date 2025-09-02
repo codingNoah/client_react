@@ -649,24 +649,37 @@ export function CanvasEditor({
         };
 
         const src = elPayload.src || '';
+        const loadNaturalSize = (url: string) => new Promise<{ w: number; h: number }>((resolve, reject) => {
+          const tryLoad = (withCors: boolean) => {
+            const img = new window.Image();
+            if (withCors && !url.startsWith('data:')) {
+              try { img.crossOrigin = 'anonymous'; } catch {}
+            }
+            img.onload = () => {
+              const w = img.naturalWidth || img.width;
+              const h = img.naturalHeight || img.height;
+              if (w > 0 && h > 0) resolve({ w, h }); else reject(new Error('zero-size'));
+            };
+            img.onerror = () => {
+              if (withCors) tryLoad(false); else reject(new Error('load-failed'));
+            };
+            img.src = url;
+          };
+          tryLoad(true);
+        });
+
         if (src) {
-          const img = new window.Image();
-          // helps avoid taint if remote allows CORS
-          img.crossOrigin = 'anonymous';
-          img.onload = () => {
-            const naturalW = img.naturalWidth || img.width;
-            const naturalH = img.naturalHeight || img.height;
-            if (naturalW > 0 && naturalH > 0) {
-              const aspect = naturalW / naturalH;
+          loadNaturalSize(src)
+            .then(({ w, h }) => {
+              const aspect = w / Math.max(1, h);
               const width = desiredWidth;
               const height = Math.max(1, width / aspect);
               makeAndAdd(width, height);
-            } else {
+            })
+            .catch(() => {
+              // Fallback to provided default ratio
               makeAndAdd(desiredWidth, fallbackHeight);
-            }
-          };
-          img.onerror = () => makeAndAdd(desiredWidth, fallbackHeight);
-          img.src = src;
+            });
         } else {
           makeAndAdd(desiredWidth, fallbackHeight);
         }

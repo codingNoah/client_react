@@ -323,10 +323,26 @@ export function EditorToolbar({
         const reader = new FileReader();
         reader.onload = (event) => {
           const imageSrc = event.target?.result as string;
-          const imageElement = createDefaultElement('image') as any;
-          imageElement.src = imageSrc;
-          imageElement.alt = file.name;
-          onAddElement(imageElement);
+          // Read natural size first to keep aspect ratio
+          const probe = new window.Image();
+          probe.onload = () => {
+            const nw = probe.naturalWidth || probe.width || 1;
+            const nh = probe.naturalHeight || probe.height || 1;
+            const aspect = nw / Math.max(1, nh);
+            const desiredWidth = Math.max(180, Math.min(slideWidth * 0.45, nw));
+            const desiredHeight = Math.max(120, Math.round(desiredWidth / aspect));
+            const imageElement = createDefaultElement('image') as any;
+            imageElement.src = imageSrc;
+            imageElement.alt = file.name;
+            imageElement.size = { width: desiredWidth, height: desiredHeight };
+            // Center it reasonably
+            imageElement.position = {
+              x: Math.max(0, Math.min(slideWidth - desiredWidth, (slideWidth - desiredWidth) / 2)),
+              y: Math.max(0, Math.min(slideHeight - desiredHeight, (slideHeight - desiredHeight) / 2)),
+            };
+            onAddElement(imageElement);
+          };
+          probe.src = imageSrc;
         };
         reader.readAsDataURL(file);
       }
