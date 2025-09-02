@@ -1,6 +1,7 @@
-import { useState, useRef, useMemo, useContext } from "react"
+import { useState, useRef, useMemo, useContext, useEffect } from "react"
 import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent } from "@/components/ui/card"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { cn } from "@/lib/utils"
@@ -32,14 +33,18 @@ export function ElementsPanel() {
   const propertyCtx = useContext(PropertyDataContext) as any
   const propertyData = propertyCtx?.data as any
   const previews = propertyCtx?.imagePreviews as any[] | undefined
-  const getPreviews = propertyCtx?.getPreviews as (() => { items: any[] }) | undefined
-  // ensure previews kick off when panel mounts
-  try { getPreviews?.() } catch {}
+  const getPreviews = propertyCtx?.getPreviews as (() => { items: any[]; isLoading: boolean }) | undefined
+  // kick off preview fetch once
+  useEffect(() => { try { getPreviews?.() } catch {} }, [getPreviews])
 
   let propertyImages: string[] = []
+  let isLoadingImages = false
   let propertyStats: { price?: string | number; bedrooms?: string | number; bathrooms?: string | number; sqft?: string | number } = {}
   if (previews && Array.isArray(previews)) {
-    propertyImages = previews.map((p: any) => p?.previewUrl || p?.downloadUrl || "").filter(Boolean)
+    isLoadingImages = previews.some((p: any) => p?.status === 'loading')
+    propertyImages = previews
+      .filter((p: any) => p?.status === 'ready' && (p?.previewUrl || p?.downloadUrl))
+      .map((p: any) => p.previewUrl || p.downloadUrl)
   }
   if (propertyData) {
     propertyStats = {
@@ -51,13 +56,7 @@ export function ElementsPanel() {
     }
   }
 
-  const demoImages = useMemo(() => {
-    const sources = (propertyImages || []).filter(Boolean)
-    while (sources.length < 4) {
-      sources.push(`https://picsum.photos/seed/${Math.random().toString(36).slice(2)}/320/200`)
-    }
-    return sources.slice(0, 8)
-  }, [propertyImages])
+  const readyImages = useMemo(() => (propertyImages || []).filter(Boolean), [propertyImages])
 
   const { data: demoData } = useDemographicData()
   const [demoPreviews, setDemoPreviews] = useState<Record<string, string>>({})
@@ -270,21 +269,30 @@ export function ElementsPanel() {
       case "property-images":
         return (
           <div className="space-y-3">
-            <p className="text-sm text-gray-600">Drag an image to the canvas</p>
-            <div className="grid grid-cols-2 gap-2">
-              {demoImages.map((src, idx) => (
-                <div
-                  key={idx}
-                  className="aspect-square bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing"
-                  draggable
-                  onDragStart={(e) => setDragData(e, { kind: 'element', element: { type: 'image', src, alt: `Property Image ${idx + 1}`, defaultSize: { width: 0.45, height: 0.3 } } })}
-                  title="Drag to canvas"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt={`img-${idx}`} className="w-full h-full object-cover" />
-                </div>
-              ))}
-            </div>
+            {isLoadingImages && readyImages.length === 0 ? (
+              <div className="grid grid-cols-2 gap-2">
+                {[0,1,2,3].map(i => (
+                  <Skeleton key={i} className="aspect-square rounded-lg" />
+                ))}
+              </div>
+            ) : readyImages.length === 0 ? (
+              <div className="text-sm text-muted-foreground px-1 py-2">No images available for this property.</div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                {readyImages.map((src, idx) => (
+                  <div
+                    key={idx}
+                    className="aspect-square bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing"
+                    draggable
+                    onDragStart={(e) => setDragData(e, { kind: 'element', element: { type: 'image', src, alt: `Property Image ${idx + 1}`, defaultSize: { width: 0.45, height: 0.3 } } })}
+                    title="Drag to canvas"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt={`img-${idx}`} className="w-full h-full object-cover" />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )
       case "deal-structure":
@@ -645,6 +653,7 @@ export function ElementsPanel() {
               width: panelWidth,
               transition: 'width 0.2s cubic-bezier(.4,1,.4,1)',
               minWidth: '16vw',
+              maxWidth: '25vw',
             }}
           >
             <div className="p-4 space-y-2">
