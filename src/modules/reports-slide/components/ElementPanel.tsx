@@ -18,6 +18,7 @@ import { formatCurrency, getBurdenChartData, getBurdenChartOptions, getIncomeCha
 import { Doughnut, Bar } from 'react-chartjs-2'
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, ArcElement, BarElement, RadialLinearScale } from 'chart.js'
 import { createRoot } from "react-dom/client"
+import { useGetPropertyDealStructureQuery } from "@/redux/api/property/propertyApi"
 
 export function ElementsPanel() {
   const [isExpanded, setIsExpanded] = useState(false)
@@ -31,6 +32,8 @@ export function ElementsPanel() {
 
   // Use shared property data hook
   const { data: propertyData, getPreviews, imagePreviews: previews } = usePropertyData() as any
+  const propertyId = (propertyData?.propertyID as string) || ""
+  const { data: dealStructureResp } = useGetPropertyDealStructureQuery(propertyId, { skip: !propertyId }) as any
   // kick off preview fetch when data or getter changes
   useEffect(() => { try { getPreviews?.() } catch {} }, [getPreviews, propertyData])
 
@@ -316,36 +319,31 @@ export function ElementsPanel() {
           <div className="space-y-3">
             <p className="text-sm text-gray-600">Drag key deal values</p>
             <div className="space-y-2">
-              {[{
-                title: 'Listing Price',
-                value: (propertyStats.price ? `$${propertyStats.price}` : '$—'),
-                binding: 'property.price',
-              }, {
-                title: 'Bedrooms',
-                value: String(propertyStats.bedrooms ?? '—'),
-                binding: 'property.bedrooms',
-              }, {
-                title: 'Bathrooms',
-                value: String(propertyStats.bathrooms ?? '—'),
-                binding: 'property.bathrooms',
-              }, {
-                title: 'Square Feet',
-                value: String(propertyStats.sqft ?? '—'),
-                binding: 'property.squareFeet',
-              }].map((row) => (
-                <div
-                  key={row.title}
-                  className="space-y-2 border border-border rounded-[0.5rem] p-2 cursor-grab active:cursor-grabbing select-none"
-                  draggable
-                  onDragStart={(e) => setDragData(e, { kind: 'element', element: { type: 'text', binding: row.binding, placeholder: `${row.title}: ${row.value}`, defaultStyle: { fontSize: 24, fontFamily: 'Inter', fontWeight: 'bold' }, defaultSize: { width: 0.4, height: 0.08 } } })}
-                  title="Drag to canvas"
-                >
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600">{row.title}:</span>
-                    <span className="font-medium">{row.value}</span>
+              {(() => {
+                const ds = (dealStructureResp?.data?.dealStructure || {}) as any
+                const items = [
+                  { label: 'Listing Price', value: ds.listingPrice, fmt: (v: any) => formatCurrency(Number(v)), placeholder: 'Listing Price', weight: '700' },
+                  { label: 'Contract Price', value: ds.contractPrice, fmt: (v: any) => formatCurrency(Number(v)), placeholder: 'Contract Price', weight: '700' },
+                  { label: 'Assignment Fee', value: ds.assignmentFee, fmt: (v: any) => formatCurrency(Number(v)), placeholder: 'Assignment Fee', weight: '600' },
+                  { label: 'Cash To Seller', value: ds.cashToSeller, fmt: (v: any) => formatCurrency(Number(v)), placeholder: 'Cash To Seller', weight: '600' },
+                  { label: 'Agent Commission', value: ds.agentCommission, fmt: (v: any) => formatCurrency(Number(v)), placeholder: 'Agent Commission', weight: '600' },
+                  { label: 'Total Entry Fee', value: ds.totalEntryFee, fmt: (v: any) => formatCurrency(Number(v)), placeholder: 'Total Entry Fee', weight: '700' },
+                ] as const
+                return items.map((row) => (
+                  <div
+                    key={row.label}
+                    className="space-y-2 border border-border rounded-[0.5rem] p-2 cursor-grab active:cursor-grabbing select-none"
+                    draggable
+                    onDragStart={(e) => setDragData(e, { kind: 'element', element: { type: 'text', placeholder: `${row.label}: ${row.value != null ? row.fmt(row.value) : '—'}`, defaultStyle: { fontSize: 24, fontFamily: 'Inter', fontWeight: row.weight }, defaultSize: { width: 0.5, height: 0.08 } } })}
+                    title="Drag to canvas"
+                  >
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-gray-600">{row.label}:</span>
+                      <span className="font-medium">{row.value != null ? row.fmt(row.value) : '—'}</span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))
+              })()}
             </div>
           </div>
         )
