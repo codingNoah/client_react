@@ -19,6 +19,7 @@ export const BuyboxSheetProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [state, setState] = React.useState<SheetState | null>(null);
+  console.info("state", state);
   const openBuybox = React.useCallback(
     (config: OpenBuyboxConfig) => setState({ open: true, ...config }),
     [],
@@ -34,7 +35,6 @@ export const BuyboxSheetProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 };
 
-// eslint-disable-next-line react-refresh/only-export-components
 export const useBuyboxSheet = () => {
   const ctx = React.useContext(SheetContext);
   if (!ctx)

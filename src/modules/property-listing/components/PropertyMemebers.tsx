@@ -97,7 +97,7 @@ export default function PropertyMemebers({
               type="button"
               variant="ghost"
               size="icon"
-              onClick={onShare}
+              onClick={onAdd}
               className="h-10 w-10 text-blue-600 hover:text-blue-700"
             >
               <Share2 className="h-6 w-6" />

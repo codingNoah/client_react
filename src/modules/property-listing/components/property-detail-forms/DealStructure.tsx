@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -32,6 +33,7 @@ import { usePropertyData } from "../../context/usePropertyData";
 import { useApiMutation } from "@/hooks/useApiMutation";
 import { appToast } from "@/lib/appToast";
 import { LoadingButton } from "@/components/shared/LoadingButton";
+import { DialogClose } from "@radix-ui/react-dialog";
 
 interface DealStructureModalProps {
   open: boolean;
@@ -233,7 +235,7 @@ const DealStructureComponent = ({ data }: { data?: TDealStructure }) => {
       appToast.success("Deal structure updated successfully");
     },
     onApiError: (response) => {
-      if (response && response.message) {
+      if (response) {
         appToast.error("", {
           description: response.message || "Please try again later.",
         });
@@ -285,18 +287,22 @@ const DealStructureComponent = ({ data }: { data?: TDealStructure }) => {
             {/* Title Company / Attorney Section */}
             {/* Action Buttons */}
           </div>
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
-            <Button type="button" variant="outline" className="px-6">
-              Cancel
-            </Button>
-            <LoadingButton
-              isLoading={updatingDealStructure}
-              loadingText="Saving..."
-              type="submit"
-            >
-              Save
-            </LoadingButton>
-          </div>
+          <DialogFooter>
+            <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
+              <DialogClose>
+                <Button type="button" variant="outline" className="px-6">
+                  Cancel
+                </Button>
+              </DialogClose>
+              <LoadingButton
+                isLoading={updatingDealStructure}
+                loadingText="Saving..."
+                type="submit"
+              >
+                Save
+              </LoadingButton>
+            </div>
+          </DialogFooter>
         </form>
       </Form>
     </>

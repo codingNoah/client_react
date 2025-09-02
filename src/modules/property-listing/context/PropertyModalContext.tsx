@@ -19,7 +19,8 @@ export type ModalId =
   | "image-gallery-update"
   | "upload-documents"
   | "member-permission"
-  | "report-data-review"; // NEW: report data review modal
+  | "report-data-review"
+  | "add-member"; // NEW: add member modal
 
 export type ModalPayload = {
   "deal-structure": { propertyId: string };
@@ -31,14 +32,24 @@ export type ModalPayload = {
   "upload-documents": { propertyId?: string } | null;
   "member-permission": { propertyId?: string } | null; // optional property scope
   "report-data-review": { propertyId?: string } | null; // optional property scope
+  "add-member": { propertyId?: string } | null; // optional property scope
 };
 
-type ActiveModal = { id: ModalId; payload?: unknown } | null;
+type ActiveModal = { id: ModalId; payload?: any }; // payload kept loose at runtime
 
 type ModalCtx = {
-  active: ActiveModal;
+  /** Top-most modal (back-compat with previous single-modal API) */
+  active: ActiveModal | null;
+  /** Full stack (bottom -> top) */
+  stack: ActiveModal[];
+  /** Open (or replace) a primary modal; clears existing stack */
   openModal: <T extends ModalId>(id: T, payload?: ModalPayload[T]) => void;
-  closeModal: () => void;
+  /** Push a secondary modal on top of current stack */
+  pushModal: <T extends ModalId>(id: T, payload?: ModalPayload[T]) => void;
+  /** Close top-most, or a specific id if provided */
+  closeModal: (id?: ModalId) => void;
+  /** Close everything */
+  closeAll: () => void;
 };
 
 const Ctx = createContext<ModalCtx | null>(null);
@@ -57,20 +68,38 @@ export function PropertyListingModalProvider({
 }: {
   children: ReactNode;
 }) {
-  const [active, setActive] = useState<ActiveModal>(null);
+  const [stack, setStack] = useState<ActiveModal[]>([]);
 
   const openModal = useCallback(
     <T extends ModalId>(id: T, payload?: ModalPayload[T]) => {
-      setActive({ id, payload });
+      setStack([{ id, payload }]);
     },
     [],
   );
 
-  const closeModal = useCallback(() => setActive(null), []);
+  const pushModal = useCallback(
+    <T extends ModalId>(id: T, payload?: ModalPayload[T]) => {
+      setStack((prev) => [...prev, { id, payload }]);
+    },
+    [],
+  );
+
+  const closeModal = useCallback((id?: ModalId) => {
+    setStack((prev) => {
+      if (!prev.length) return prev;
+      if (!id) return prev.slice(0, -1); // pop top
+      // remove all with that id (should usually be max 1)
+      return prev.filter((m) => m.id !== id);
+    });
+  }, []);
+
+  const closeAll = useCallback(() => setStack([]), []);
+
+  const active = stack.length ? stack[stack.length - 1] : null;
 
   const value = useMemo(
-    () => ({ active, openModal, closeModal }),
-    [active, openModal, closeModal],
+    () => ({ active, stack, openModal, pushModal, closeModal, closeAll }),
+    [active, stack, openModal, pushModal, closeModal, closeAll],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

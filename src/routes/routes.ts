@@ -31,6 +31,7 @@ import BuyersBoxPage from "@/modules/buyers-box/BuyersBoxPage";
 import OffersAndRequestsLayout from "@/modules/properties-view/OffersAndRequestsLayout";
 import OffersPage from "@/modules/properties-view/Pages/OffersPage";
 import AddressRequestsPage from "@/modules/properties-view/Pages/AddressRequestsPage";
+import MarketplacePage from "@/pages/MarketplacePage";
 
 export const router = createBrowserRouter([
   {
@@ -95,6 +96,10 @@ export const router = createBrowserRouter([
       {
         path: "/buyers-box",
         Component: BuyersBoxPage,
+      },
+      {
+        path: "/home-dispo",
+        Component: MarketplacePage,
       },
       {
         Component: SettingLayout,

@@ -1,7 +1,6 @@
 import { Card } from "@/components/ui/card";
-import UploadExperiments from "@/experiments/uploads/UploadExperiments";
 import { useBuyboxSheet } from "@/modules/buybox/context/BuyboxSheetContext";
-import BuyboxSection from "@/modules/profile/components/BuyboxSection";
+import { BuyboxOverlay } from "@/modules/buybox/ui/BuyboxOverlay";
 
 function DashboardPage() {
   const { openBuybox } = useBuyboxSheet();
@@ -47,6 +46,7 @@ function DashboardPage() {
       >
         Edit Existing Buyer (John Smith)
       </button>
+      <BuyboxOverlay />
     </div>
   );
 }

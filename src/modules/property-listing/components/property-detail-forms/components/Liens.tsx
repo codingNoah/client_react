@@ -170,6 +170,8 @@ export default function Liens() {
                         name={`liens.${index}.maturityDate` as const}
                         label={index === 0 ? "Maturity Date" : undefined}
                         inputType="text"
+                        className="min-w-[10rem]"
+                        type="date"
                         placeholder="mm / dd / yyyy"
                       />
                     </div>
