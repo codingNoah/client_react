@@ -24,9 +24,9 @@ export function rehydrateSlides<TSlide extends { elements: any[] }>(
         return el;
       }
       if (el?.type !== 'text' || !el?.templateBinding) return el;
-      const value = getByPath({ property }, el.templateBinding);
-      if (value == null) return el;
-      const str = String(value);
+      const raw = getByPath({ property }, el.templateBinding);
+      const hasValue = !(raw === null || raw === undefined || raw === '');
+      const str = hasValue ? String(raw) : 'NaN';
       // Replace only the token if present to preserve labels (e.g., "Bedrooms: {{property.bedrooms}}")
       const token = `{{${el.templateBinding}}}`;
       if (typeof el.content === 'string' && el.content.includes(token)) {

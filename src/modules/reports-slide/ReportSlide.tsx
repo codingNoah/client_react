@@ -217,7 +217,9 @@ export default function ReportSlide() {
           price: prop?.price ?? undefined,
           bedrooms: prop?.bedrooms ?? undefined,
           bathrooms: prop?.bathrooms ?? undefined,
-          squareFeet: prop?.squareFeet ?? undefined,
+          // Backend bindings expect property.squareFeet; our data uses propertySize
+          squareFeet: (prop?.propertySize ?? prop?.squareFeet) ?? undefined,
+          lotSize: prop?.lotSize ?? undefined,
           description: prop?.description ?? undefined,
           features: Array.isArray(prop?.features) ? prop.features : undefined,
           agent: prop?.agent ? {

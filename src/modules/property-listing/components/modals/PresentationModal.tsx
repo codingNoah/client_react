@@ -109,7 +109,8 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
           price: p?.price ?? undefined,
           bedrooms: p?.bedrooms ?? undefined,
           bathrooms: p?.bathrooms ?? undefined,
-          squareFeet: p?.squareFeet ?? undefined,
+          squareFeet: (p?.propertySize ?? p?.squareFeet) ?? undefined,
+          lotSize: p?.lotSize ?? undefined,
           description: p?.description ?? undefined,
           features: Array.isArray(p?.features) ? p.features : undefined,
           agent: p?.agent ? {

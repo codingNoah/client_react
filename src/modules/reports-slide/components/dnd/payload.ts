@@ -6,16 +6,13 @@ export interface TextDragData {
   kind: 'element';
   element: {
     type: 'text';
-    // optional binding (legacy). When omitted, the content is treated as plain text
-    binding?: string; // e.g., property.address.full
-    // Label/Value pair drop (no binding/rehydrate). If present, CanvasEditor will create two text nodes
+    binding?: string; 
     isLabelValuePair?: boolean;
     pairLabel?: string;
     pairValue?: string;
     pairValueBinding?: string;
     pairBinding?: string;
     placeholder?: string;
-    // Whether to hydrate from backend data immediately (presentation) or keep as placeholder
     showResolvedValue?: boolean;
     defaultStyle?: Partial<{
       fontSize: number;
