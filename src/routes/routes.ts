@@ -96,7 +96,7 @@ export const router = createBrowserRouter([
         Component: NetworkingPage,
       },
       {
-        path: "/buyers-box",
+        path: "/buyers-box/:buyerID",
         Component: BuyersBoxPage,
       },
       {

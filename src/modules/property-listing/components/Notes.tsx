@@ -10,6 +10,14 @@ import { Edit, Save, Expand, MoreVertical, Plus } from "lucide-react";
 import { useState } from "react";
 import { formatTime } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
+import {
+  useCreatePropertyNoteMutation,
+  useGetPropertyNotesQuery,
+  useUpdatePropertyNoteMutation,
+} from "@/redux/api/property/propertyApi";
+import { useSelector } from "react-redux";
+import { selectCurrentUser } from "@/redux/api/auth/userSlice";
+import { useApiMutation } from "@/hooks/useApiMutation";
 
 interface Note {
   id: string;
@@ -91,6 +99,7 @@ const mockNotes: Note[] = [
 interface NotesProps {
   mode?: "inline" | "modal";
   open?: boolean;
+  propertyID?: string;
   onOpenChange?: (open: boolean) => void;
 }
 
@@ -98,34 +107,44 @@ export function Notes({
   mode = "inline",
   open = false,
   onOpenChange,
+  propertyID,
 }: NotesProps) {
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [editContent, setEditContent] = useState("");
+  const [noteContent, setNoteContent] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [pendingNewId, setPendingNewId] = useState<string | null>(null);
   const [notes, setNotes] = useState(() =>
     [...mockNotes].sort((a, b) => b.timestamp - a.timestamp),
   );
 
+  const user = useSelector(selectCurrentUser);
+
+  const { data: noteData } = useGetPropertyNotesQuery(propertyID || "");
+  const [createPropertyNoteTrigger] = useCreatePropertyNoteMutation();
+
+  const [createNote, { isLoading, isError, data }] =
+    useCreatePropertyNoteMutation();
+  const [updateNote] = useUpdatePropertyNoteMutation();
+
+  console.log("noteData", noteData);
   const isMobile = useIsMobile();
 
-  const startEditing = (noteId: string, content: string) => {
-    setEditingNoteId(noteId);
-    setEditContent(content);
+  const startEditing = async (noteId: string, content: string) => {
+    const resp = await updateNote({
+      id: noteId,
+      propertyID: propertyID ?? "",
+      text: content,
+    });
+    console.log(resp);
   };
 
-  const saveNote = (noteId: string) => {
-    setNotes((prevNotes) => {
-      const updatedNotes = prevNotes.map((note) =>
-        note.id === noteId
-          ? { ...note, content: editContent, timestamp: Date.now() }
-          : note,
-      );
-      return updatedNotes.sort((a, b) => b.timestamp - a.timestamp);
+  const saveNote = async () => {
+    const response = await createNote({
+      text: noteContent,
+      propertyID: propertyID ?? "",
     });
-    setEditingNoteId(null);
-    setEditContent("");
-    if (pendingNewId === noteId) setPendingNewId(null);
+    console.log("response", response);
   };
 
   const cancelEditing = () => {
@@ -179,19 +198,19 @@ export function Notes({
     setPendingNewId(id);
     handleModalToggle(true);
   };
-
+  console.log("user", user);
   const renderNotesList = (isModal = false) => {
     const displayedNotes = isModal ? notes : notes.slice(0, 3);
 
     return (
       <div className="space-y-0">
-        {displayedNotes.map((note, index) => (
+        {noteData?.data?.map((note, index) => (
           <div key={note.id}>
             <div className="relative flex items-start gap-3 py-2">
               {/* Avatar */}
               <div className="flex-shrink-0">
                 <img
-                  src={note.avatar || "/placeholder.svg"}
+                  src={note?.user?.j || "/placeholder.svg"}
                   alt="User avatar"
                   className="h-8 w-8 rounded-full object-cover"
                 />
@@ -212,7 +231,7 @@ export function Notes({
                   />
                 ) : (
                   <p className="text-sm leading-relaxed text-gray-700">
-                    {note.content}
+                    {note.text}
                   </p>
                 )}
               </div>
@@ -220,19 +239,22 @@ export function Notes({
               {/* Timestamp and Edit Button */}
               <div className="flex flex-shrink-0 items-start gap-2">
                 <span className="text-xs font-medium text-gray-500">
-                  {formatTime(note.timestamp)}
+                  {formatTime(note.updatedAt || "")}
                 </span>
 
-                {note.author === "test_user" && (
+                {note.user.id === user?.id && (
                   <Button
                     variant="ghost"
                     size="sm"
                     className="h-6 w-6 p-1 hover:bg-gray-200"
-                    onClick={() => {
+                    onClick={async () => {
                       if (editingNoteId === note.id) {
-                        saveNote(note.id);
+                        // console.log();
+                        await startEditing(note.id, editContent);
+                        setEditingNoteId(null);
                       } else {
-                        startEditing(note.id, note.content);
+                        setEditingNoteId(note.id);
+                        setEditContent(note.text);
                       }
                     }}
                   >
@@ -302,7 +324,7 @@ export function Notes({
                 onClick={() => handleModalToggle(true)}
                 className="text-gray-600 hover:text-gray-800"
               >
-                View All {notes.length} Notes
+                View All {noteData?.data?.length} Notes
               </Button>
             </div>
           )}
@@ -325,9 +347,45 @@ export function Notes({
                   <DialogTitle className="text-[1.25rem] font-semibold text-gray-800">
                     Notes
                   </DialogTitle>
+
                   <div className="flex items-center gap-2">
                     <Button variant="ghost" size="sm" className="p-1">
                       <MoreVertical className="h-5 w-5 text-gray-600" />
+                    </Button>
+                  </div>
+                </div>
+                <div className="relative flex items-start gap-3 py-2">
+                  {/* Avatar */}
+                  <div className="flex-shrink-0">
+                    <img
+                      src={"/placeholder.svg"}
+                      alt="User avatar"
+                      className="h-8 w-8 rounded-full object-cover"
+                    />
+                  </div>
+
+                  {/* Content */}
+                  <div className="min-w-0 flex-1">
+                    <Textarea
+                      value={noteContent}
+                      onChange={(e) => setNoteContent(e.target.value)}
+                      className="min-h-[60px] resize-none border-gray-300 bg-[#F0F7C399] text-sm leading-relaxed text-gray-700"
+                    />
+                  </div>
+
+                  <div className="flex flex-shrink-0 items-start gap-2">
+                    <span className="text-xs font-medium text-gray-500">
+                      {formatTime(new Date())}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 w-6 p-1 hover:bg-gray-200"
+                      onClick={async () => {
+                        await saveNote();
+                      }}
+                    >
+                      <Save className="h-3 w-3 text-green-600" />
                     </Button>
                   </div>
                 </div>

@@ -38,6 +38,7 @@ import ExpandableTabs, {
 import PublishPreviewModal from "./components/publish-preview/PublishPreviewModal";
 import { useEffect } from "react";
 import ImageGalleryDialog from "./components/ImageGalleryDialog";
+import { useGetSharedPropertyUsersQuery } from "@/redux/api/property/propertyApi";
 
 // removed unsupported `inspector/promises` import for browser compatibility
 // Modals will be opened via ModalHost using context
@@ -54,6 +55,11 @@ export function PropertyListing({
 
     imagePreviews,
   } = usePropertyData();
+
+  const { data: sharedUsersData } = useGetSharedPropertyUsersQuery(
+    _propertyId || "",
+  );
+  console.log("sharedUsersData", sharedUsersData);
 
   useEffect(() => {
     getPreviews();
@@ -101,14 +107,16 @@ export function PropertyListing({
           <div className="shared-with-people">
             <PropertyMemebers
               onSettings={() =>
-                _openModal("member-permission", { propertyId: "abc123" })
+                _openModal("member-permission", { propertyId: _propertyId })
               }
               onAdd={() => pushModal("add-member", { propertyId: "abc123" })}
+              sharedPropertyUsers={sharedUsersData?.data || []}
+              propertyID={_propertyId}
             />
           </div>
           <div className="property-notes">
             <div className="flex h-73 w-full items-center justify-center overflow-hidden rounded-[1.25rem] bg-white">
-              <Notes />
+              <Notes propertyID={_propertyId} />
             </div>
           </div>
         </div>
@@ -321,7 +329,10 @@ export function PropertyListing({
         </div>
       </div>
 
-      <ModalHost />
+      <ModalHost
+        propertyID={_propertyId}
+        sharedPropertyUsers={sharedUsersData?.data || []}
+      />
     </div>
   );
 }

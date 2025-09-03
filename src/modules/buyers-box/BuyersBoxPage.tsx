@@ -7,24 +7,31 @@ import BuyerProfileHeader from "./components/BuyerProfileHeader";
 import BuyBoxCard from "./components/BuyBoxCard";
 import LocationCollapsibleSection from "./components/LocationCollapsibleSection";
 import AnimatedToggle from "@/components/shared/AnimatedToggle";
+import {
+  useGetBuyerDetailQuery,
+  useGetBuyerStatesQuery,
+} from "@/redux/api/buybox/buyboxAPI";
+import { useSelector } from "react-redux";
+import { selectCurrentUser } from "@/redux/api/auth/userSlice";
+import { useParams } from "react-router";
 
 // Custom 4-line icon component
 const FourLinesIcon = () => (
-  <div className="flex flex-col gap-0.5 justify-center items-center">
-    <div className="w-[18px] h-[2px] bg-[#1179EC] rounded-sm"></div>
-    <div className="w-[18px] h-[2px] bg-[#1179EC] rounded-sm"></div>
-    <div className="w-[18px] h-[2px] bg-[#1179EC] rounded-sm"></div>
-    <div className="w-[18px] h-[2px] bg-[#1179EC] rounded-sm"></div>
+  <div className="flex flex-col items-center justify-center gap-0.5">
+    <div className="h-[2px] w-[18px] rounded-sm bg-[#1179EC]"></div>
+    <div className="h-[2px] w-[18px] rounded-sm bg-[#1179EC]"></div>
+    <div className="h-[2px] w-[18px] rounded-sm bg-[#1179EC]"></div>
+    <div className="h-[2px] w-[18px] rounded-sm bg-[#1179EC]"></div>
   </div>
 );
 
 // Custom 2x2 grid of squares component
 const FourSquaresIcon = () => (
-  <div className="grid grid-cols-2 gap-0.5 justify-center items-center">
-    <div className="w-2 h-2 bg-[#898989] rounded-sm"></div>
-    <div className="w-2 h-2 bg-[#898989] rounded-sm"></div>
-    <div className="w-2 h-2 bg-[#898989] rounded-sm"></div>
-    <div className="w-2 h-2 bg-[#898989] rounded-sm"></div>
+  <div className="grid grid-cols-2 items-center justify-center gap-0.5">
+    <div className="h-2 w-2 rounded-sm bg-[#898989]"></div>
+    <div className="h-2 w-2 rounded-sm bg-[#898989]"></div>
+    <div className="h-2 w-2 rounded-sm bg-[#898989]"></div>
+    <div className="h-2 w-2 rounded-sm bg-[#898989]"></div>
   </div>
 );
 
@@ -49,7 +56,7 @@ interface BuyBoxStrategy {
 interface BuyBox {
   city: string;
   state: string;
-  status: 'active' | 'pending' | 'inactive';
+  status: "active" | "pending" | "inactive";
   priceRange: string;
   criteria: BuyBoxCriteria;
   strategy: BuyBoxStrategy;
@@ -80,7 +87,8 @@ interface BuyerProfile {
 // Mock data - in a real app this would come from an API
 const mockBuyerData: BuyerProfile = {
   name: "Smentha Diamond",
-  avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=face",
+  avatar:
+    "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=face",
   location: "Akron, OH",
   phone: "(555) 123-4567",
   email: "SamanthaDiamond@example.com",
@@ -112,7 +120,6 @@ const mockLocationData: LocationData[] = [
           occupancy: "Vacant",
           priceRange: "Up to $200K",
           timeline: "Ready to buy in 30 days",
-          
         },
         strategy: {
           exitStrategies: ["Co-living", "Short Term Rental", "Mid Term Rental"],
@@ -275,7 +282,9 @@ const mockLocationData: LocationData[] = [
 ];
 
 export default function BuyersBoxPage() {
-  const [buyerType, setBuyerType] = useState<'cash' | 'creative'>('cash');
+  const [buyerType, setBuyerType] = useState<"cash" | "creative">("cash");
+  const user = useSelector(selectCurrentUser);
+  const { buyerID } = useParams();
 
   const handleMoreDetails = (city: string, state: string) => {
     console.log(`More details for ${city}, ${state}`);
@@ -283,105 +292,119 @@ export default function BuyersBoxPage() {
   };
 
   const handleAddBuyBoxes = () => {
-    console.log('Add Buy Boxes clicked');
+    console.log("Add Buy Boxes clicked");
     // In a real app, this would open a form to create new buy boxes
   };
 
   const handleBuyerTypeChange = (value: string) => {
-    setBuyerType(value as 'cash' | 'creative');
+    setBuyerType(value as "cash" | "creative");
     console.log(`Buyer type changed to: ${value}`);
     // In a real app, this would filter the data based on buyer type
   };
 
+  const { data: buyerStates } = useGetBuyerStatesQuery(buyerID || "");
+  const { data: buyerDetail } = useGetBuyerDetailQuery(buyerID || "");
+
+  console.log("buyerStates", buyerStates?.data);
+  console.log("buyerDetail", buyerDetail?.data);
   return (
-    <div className="w-full px-3 sm:px-4 md:px-6 py-4 sm:py-6 max-w-none bg-white dark:bg-background">
+    <div className="dark:bg-background w-full max-w-none bg-white px-3 py-4 sm:px-4 sm:py-6 md:px-6">
       {/* Top Navigation - Fixed to match the image */}
       <div className="mb-4 sm:mb-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           {/* Top row on mobile: Buyers text and Add Buy Boxes button */}
           <div className="flex items-center justify-between sm:hidden">
-            <h1 className="font-poppins text-xl sm:text-2xl font-medium text-foreground">Buyers</h1>
-            <Button onClick={handleAddBuyBoxes} className="flex items-center gap-2">
+            <h1 className="font-poppins text-foreground text-xl font-medium sm:text-2xl">
+              Buyers
+            </h1>
+            <Button
+              onClick={handleAddBuyBoxes}
+              className="flex items-center gap-2"
+            >
               <Plus className="h-4 w-4" />
               Add Buy Boxes
             </Button>
           </div>
-          
+
           {/* Left side: Buyers text and Cash/Creative pills (hidden on mobile) */}
-          <div className="hidden sm:flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-            <h1 className="font-poppins text-xl sm:text-2xl font-medium text-foreground">Buyers</h1>
+          <div className="hidden flex-col gap-3 sm:flex sm:flex-row sm:items-center sm:gap-4">
+            <h1 className="font-poppins text-foreground text-xl font-medium sm:text-2xl">
+              Buyers
+            </h1>
             <AnimatedToggle
               options={[
-                { value: 'cash', label: 'Cash' },
-                { value: 'creative', label: 'Creative' }
+                { value: "cash", label: "Cash" },
+                { value: "creative", label: "Creative" },
               ]}
               value={buyerType}
               onChange={handleBuyerTypeChange}
-              className="w-auto gap-2 dark:gap-0 "
+              className="w-auto gap-2 dark:gap-0"
               itemClassName="h-6 px-2 text-xs font-medium cursor-pointer  data-[state=on]:bg-white dark:data-[state=on]:bg-background"
             />
           </div>
-          
+
           {/* Right side: Add Buy Boxes button and view toggles (hidden on mobile) */}
-          <div className="hidden sm:flex flex-col sm:flex-row items-start sm:items-center gap-3">
-            <Button onClick={handleAddBuyBoxes} className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="hidden flex-col items-start gap-3 sm:flex sm:flex-row sm:items-center">
+            <Button
+              onClick={handleAddBuyBoxes}
+              className="flex w-full items-center gap-2 sm:w-auto"
+            >
               <Plus className="h-4 w-4" />
-                Add Buy Boxes
+              Add Buy Boxes
             </Button>
-            
-            <div className="hidden sm:flex border border-border rounded-lg w-full sm:w-auto">
+
+            <div className="border-border hidden w-full rounded-lg border sm:flex sm:w-auto">
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-8 w-8 p-0 flex-1 sm:flex-none rounded-r-none"
+                className="h-8 w-8 flex-1 rounded-r-none p-0 sm:flex-none"
               >
                 <FourLinesIcon />
               </Button>
-              
-              <div className="w-[1px] h-[19px] bg-[#BBBDC5] rounded-[10px] self-center"></div>
-              
+
+              <div className="h-[19px] w-[1px] self-center rounded-[10px] bg-[#BBBDC5]"></div>
+
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-8 w-8 p-0 flex-1 sm:flex-none rounded-l-none"
+                className="h-8 w-8 flex-1 rounded-l-none p-0 sm:flex-none"
               >
                 <FourSquaresIcon />
               </Button>
             </div>
           </div>
-          
         </div>
       </div>
 
       {/* Buyer Profile Header */}
-      <BuyerProfileHeader {...mockBuyerData} />
+      <BuyerProfileHeader buyer={buyerDetail?.data} />
 
       {/* Cash/Creative toggle on mobile (below Profile Header) */}
-      <div className="flex sm:hidden w-full mb-4 sticky top-0 z-10 bg-white dark:bg-background py-2">
+      <div className="dark:bg-background sticky top-0 z-10 mb-4 flex w-full bg-white py-2 sm:hidden">
         <AnimatedToggle
           options={[
-            { value: 'cash', label: 'Cash' },
-            { value: 'creative', label: 'Creative' }
+            { value: "cash", label: "Cash" },
+            { value: "creative", label: "Creative" },
           ]}
           value={buyerType}
           onChange={handleBuyerTypeChange}
-          className="w-full gap-2 dark:gap-0 "
+          className="w-full gap-2 dark:gap-0"
           itemClassName="h-6 px-2 text-xs font-medium cursor-pointer  data-[state=on]:bg-white dark:data-[state=on]:bg-background"
         />
       </div>
 
       {/* Location Sections */}
       <div className="space-y-4">
-        {mockLocationData.map((locationData) => (
+        {buyerStates?.data?.map((locationData) => (
           <LocationCollapsibleSection
-            key={locationData.location}
-            location={locationData.location}
+            key={locationData.id}
+            location={locationData.state}
             buyBoxCount={locationData.buyBoxCount}
-            defaultOpen={locationData.location === "Texas"} // Texas expanded by default
+            defaultOpen={locationData.state === "Texas"} // Texas expanded by default
           >
-            <div className={`grid gap-3 sm:gap-4 ${
-              'grid-cols-1 md:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1 2xl:grid-cols-2' 
-            }`}>
+            {/* <div
+              className={`grid gap-3 sm:gap-4 ${"grid-cols-1 md:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1 2xl:grid-cols-2"}`}
+            >
               {locationData.buyBoxes.map((buyBox) => (
                 <BuyBoxCard
                   key={`${buyBox.city}-${buyBox.state}`}
@@ -391,10 +414,12 @@ export default function BuyersBoxPage() {
                   priceRange={buyBox.priceRange}
                   criteria={buyBox.criteria}
                   strategy={buyBox.strategy}
-                  onMoreDetails={() => handleMoreDetails(buyBox.city, buyBox.state)}
+                  onMoreDetails={() =>
+                    handleMoreDetails(buyBox.city, buyBox.state)
+                  }
                 />
               ))}
-            </div>
+            </div> */}
           </LocationCollapsibleSection>
         ))}
       </div>
