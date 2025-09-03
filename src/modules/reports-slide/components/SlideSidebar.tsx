@@ -218,6 +218,20 @@ export function SlideSidebar({
         const offsetY = (pdfH - drawH) / 2;
         if (i > 0) pdf.addPage([pageWidthPt, pageHeightPt], orientation as any);
         pdf.addImage(imgData, "JPEG", offsetX, offsetY, drawW, drawH);
+
+        // Add hyperlink over the bottom-right watermark area
+        try {
+          const logicalLogoW = 1920 * 0.2; // matches DOM width basis
+          const logicalLogoH = logicalLogoW * (canvas.height / Math.max(1, canvas.width)); // approximate, small variance is fine for link area
+          const logoPxW = logicalLogoW * scale;
+          const logoPxH = logicalLogoH * scale;
+          const logoX = offsetX + drawW - logoPxW - (12 * scale);
+          const logoY = offsetY + drawH - logoPxH - (12 * scale);
+          // Place a link rectangle over the watermark
+          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+          // @ts-ignore
+          pdf.link(logoX, logoY, logoPxW, logoPxH, { url: 'https://dev.reisearch.com/' });
+        } catch {}
       }
       
       pdf.save((slideName || "Untitled") + ".pdf");
@@ -679,7 +693,7 @@ function SlideThumbnail({
           onClick={onSelect}
         >
           {/* Slide Preview */}
-          <div className="relative aspect-[16/9] h-32 overflow-hidden rounded-md">
+          <div className="relative aspect-[16/9] h-24 overflow-hidden rounded-md">
             {slide.thumbnail ? (
               <img
                 src={slide.thumbnail}

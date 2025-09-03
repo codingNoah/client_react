@@ -695,7 +695,7 @@ export function ElementsPanel() {
                         setActiveSection(prev => (prev === section.id ? null : prev))
                       }
                     }}>
-                      <CollapsibleTrigger className="!m-0 px-4 !py-0" asChild>
+                      <CollapsibleTrigger className="!m-0 px-4 !py-0 border-b border-border" asChild>
                         <Button
                           variant="ghost"
                           className={cn(
