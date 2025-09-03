@@ -12,7 +12,28 @@ interface DealStructureBadgesProps {
   className?: string;
 }
 
-// Single badge variant (mimics ExpertiseBadge pattern) showing only the active type/structure
+const COLORS = {
+  cash: { bg: "#F1FCF3", border: "#34C759", text: "#34C759", label: "Cash" },
+  subject_to: {
+    bg: "#F1FAFE",
+    border: "#24B7F5",
+    text: "#24B7F5",
+    label: "SubTo",
+  },
+  hybrid: {
+    bg: "#E6F0FF",
+    border: "#3385FF",
+    text: "#3385FF",
+    label: "Hybrid",
+  },
+  seller_finance: {
+    bg: "#E6F0FF",
+    border: "#005CE6",
+    text: "#005CE6",
+    label: "Seller Finance",
+  },
+} as const;
+
 export const DealStructureBadges: React.FC<DealStructureBadgesProps> = ({
   dealType,
   creativeStructure,
@@ -20,39 +41,26 @@ export const DealStructureBadges: React.FC<DealStructureBadgesProps> = ({
 }) => {
   if (!dealType) return null;
 
-  let label = "";
-  let classes = "";
-
-  if (dealType === "cash") {
-    label = "Cash";
-    classes = "bg-emerald-50 text-emerald-600 border-emerald-500 border";
-  } else {
-    switch (creativeStructure) {
-      case "subject_to":
-        label = "SubTo";
-        break;
-      case "hybrid":
-        label = "Hybrid";
-        break;
-      case "seller_finance":
-        label = "Seller Finance";
-        break;
-      default:
-        label = "Creative"; // fallback
-    }
-    classes = "bg-blue-50 text-blue-600 border-blue-500 border";
-  }
+  const config =
+    dealType === "cash"
+      ? COLORS.cash
+      : (creativeStructure && COLORS[creativeStructure]) || COLORS.subject_to;
 
   return (
     <Badge
       variant="outline"
       className={cn(
-        "rounded-xl px-4 py-2 text-sm font-semibold",
-        classes,
+        // rx in figma is 5 -> rounded-md is closest (rounded-lg = 8, rounded = 4)
+        "rounded-lg border-2 px-4 py-2 text-sm font-semibold",
         className,
       )}
+      style={{
+        backgroundColor: config.bg,
+        color: config.text,
+        borderColor: config.border,
+      }}
     >
-      {label}
+      {config.label}
     </Badge>
   );
 };

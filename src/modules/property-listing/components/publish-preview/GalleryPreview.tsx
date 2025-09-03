@@ -1,5 +1,9 @@
 "use client";
 
+import ExternalLinks, {
+  type ExternalLinkItem,
+} from "@/components/shared/ExternalLinks";
+
 // Ordered image list. First = hero, rest flow right then wrap below automatically.
 const images: string[] = [
   "https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1600&q=80",
@@ -25,6 +29,18 @@ const images: string[] = [
   "https://images.unsplash.com/photo-1502673530728-f79b4cab31b1?auto=format&fit=crop&w=1600&q=80",
 ];
 
+const externalLinks: ExternalLinkItem[] = [
+  {
+    type: "zillow",
+    url: `https://www.zillow.com/homedetails/`,
+    label: "View on Zillow",
+  },
+  {
+    type: "google-maps",
+    url: `https://www.google.com/maps/search/`,
+    label: "View on Google Maps",
+  },
+];
 export default function GalleryPreview({ images }: { images: string[] }) {
   if (!images.length) return null;
   return (
@@ -47,15 +63,8 @@ export default function GalleryPreview({ images }: { images: string[] }) {
                 />
               </div>
               {i === 0 && (
-                <div className="pointer-events-none absolute right-2 bottom-3 flex gap-2">
-                  {["G", "Z", "2", "R"].map((ic) => (
-                    <span
-                      key={ic}
-                      className="flex h-8 w-8 items-center justify-center rounded-md bg-white/90 text-xs font-semibold text-gray-800 shadow backdrop-blur"
-                    >
-                      {ic}
-                    </span>
-                  ))}
+                <div>
+                  <ExternalLinks links={externalLinks} />
                 </div>
               )}
             </div>

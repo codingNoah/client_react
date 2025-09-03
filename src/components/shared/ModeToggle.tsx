@@ -1,38 +1,32 @@
 import { Moon, Sun } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { useTheme } from "@/components/theme-provider";
 
-export function ModeToggle() {
-  const { setTheme } = useTheme();
+// Simple one-click theme toggle (light <-> dark)
+export function ModeToggle({ size = "icon" }: { size?: "icon" | "default" }) {
+  const { setTheme, theme } = useTheme() as {
+    setTheme: (t: string) => void;
+    theme?: string;
+  };
+
+  const handleToggle = () => {
+    // Treat any non-dark (including system) as light -> switch to dark
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+  };
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline" className="flex gap-2">
-          <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all dark:hidden dark:scale-0 dark:-rotate-90" />
-          <Moon className="hidden h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:block dark:scale-100 dark:rotate-0" />
-          <span className="sr-only">Toggle theme</span>
-          <span className="md:hidden">Theme</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => setTheme("light")}>
-          Light
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme("dark")}>
-          Dark
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme("system")}>
-          System
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Button
+      variant="outline"
+      size={size}
+      onClick={handleToggle}
+      aria-label="Toggle theme"
+      className="relative overflow-hidden"
+    >
+      {/* Sun (shown in light) */}
+      <Sun className="h-5 w-5 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
+      {/* Moon (shown in dark) */}
+      <Moon className="absolute h-5 w-5 scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+    </Button>
   );
 }
