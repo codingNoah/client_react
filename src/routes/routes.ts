@@ -35,6 +35,7 @@ import MarketplacePage from "@/pages/MarketplacePage";
 import BuyersPage from "@/pages/BuyersPage";
 import OffersManagementPage from "@/modules/offers-management/OffersManagementPage";
 import AllAddressRequestsPage from "@/modules/address-request/AddressRequestsPage";
+import ConnectionPage from "@/modules/connection/ConnectionPage";
 export const router = createBrowserRouter([
   {
     Component: SideImageLayout,
@@ -185,6 +186,11 @@ export const router = createBrowserRouter([
         path: "user/:id",
         Component: UserProfilePage,
       },
+      {
+        path: "/connections",
+        Component: ConnectionPage,
+      },
+
     ],
   },
 ]);
