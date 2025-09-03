@@ -632,7 +632,7 @@ export function ElementsPanel() {
   return (
     <div className="h-full rounded-[1rem] bg-card flex flex-row items-stretch flex-none">
       {isExpanded && (
-        <div className="h-full bg-card flex flex-col flex-none rounded-l-lg">
+        <div className="h-full bg-card flex flex-col flex-none rounded-l-lg basis-1/5">
           <div className="flex items-center justify-between p-4 border-b border-gray-200">
             <h2 className="text-lg font-semibold text-gray-900">Elements Panel</h2>
             <div className="flex items-center gap-2">

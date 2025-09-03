@@ -693,7 +693,7 @@ function SlideThumbnail({
           onClick={onSelect}
         >
           {/* Slide Preview */}
-          <div className="relative aspect-[16/9] h-32 overflow-hidden rounded-md">
+          <div className="relative aspect-[16/9] h-24 overflow-hidden rounded-md">
             {slide.thumbnail ? (
               <img
                 src={slide.thumbnail}
