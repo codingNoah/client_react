@@ -20,6 +20,9 @@ import { createRoot } from "react-dom/client"
 import { useGetPropertyDealStructureQuery } from "@/redux/api/property/propertyApi"
 import { mapLabel, getIcon, isHiddenField } from './utils/propertyFieldMapping'
 import { formatValue } from "@/modules/reports-slide/utils/lib/utils"
+import { buildDealStructureItems } from './utils/dealStructureMapping'
+import DealStructureIcon from '@/assets/icons/invoice_ds.svg?react'
+import { DealStructureItem } from './draggable-elements/DealStructureItem'
 
 export function ElementsPanel() {
   const [isExpanded, setIsExpanded] = useState(false)
@@ -35,12 +38,10 @@ export function ElementsPanel() {
   const { data: propertyData, getPreviews, imagePreviews: previews } = usePropertyData() as any
   const propertyId = (propertyData?.propertyID as string) || ""
   const { data: dealStructureResp } = useGetPropertyDealStructureQuery(propertyId, { skip: !propertyId }) as any
-  // kick off preview fetch when data or getter changes
   useEffect(() => { try { getPreviews?.() } catch {} }, [getPreviews, propertyData])
 
   let propertyImages: string[] = []
   let isLoadingImages = false
-  let propertyStats: { price?: string | number; bedrooms?: string | number; bathrooms?: string | number; sqft?: string | number } = {}
   if (previews && Array.isArray(previews)) {
     isLoadingImages = previews.some((p: any) => p?.status === 'loading')
     propertyImages = previews
@@ -54,15 +55,6 @@ export function ElementsPanel() {
         .map((img: any) => img?.url)
         .filter(Boolean)
     } catch {}
-  }
-  if (propertyData) {
-    propertyStats = {
-      // price may not exist on CorePropertyType; keep if present
-      price: (propertyData as any)?.price,
-      bedrooms: propertyData?.bedrooms,
-      bathrooms: propertyData?.bathrooms,
-      sqft: propertyData?.propertySize ?? (propertyData as any)?.squareFeet,
-    }
   }
 
   const readyImages = useMemo(() => (propertyImages || []).filter(Boolean), [propertyImages])
@@ -359,31 +351,23 @@ export function ElementsPanel() {
       case "deal-structure":
         return (
           <div className="space-y-3">
-            <p className="text-sm text-gray-600">Drag key deal values</p>
+          
             <div className="space-y-2">
               {(() => {
-                const ds = (dealStructureResp?.data?.dealStructure || {}) as any
-                const items = [
-                  { label: 'Listing Price', value: ds.listingPrice, fmt: (v: any) => formatCurrency(Number(v)), placeholder: 'Listing Price', weight: '700' },
-                  { label: 'Contract Price', value: ds.contractPrice, fmt: (v: any) => formatCurrency(Number(v)), placeholder: 'Contract Price', weight: '700' },
-                  { label: 'Assignment Fee', value: ds.assignmentFee, fmt: (v: any) => formatCurrency(Number(v)), placeholder: 'Assignment Fee', weight: '600' },
-                  { label: 'Cash To Seller', value: ds.cashToSeller, fmt: (v: any) => formatCurrency(Number(v)), placeholder: 'Cash To Seller', weight: '600' },
-                  { label: 'Agent Commission', value: ds.agentCommission, fmt: (v: any) => formatCurrency(Number(v)), placeholder: 'Agent Commission', weight: '600' },
-                  { label: 'Total Entry Fee', value: ds.totalEntryFee, fmt: (v: any) => formatCurrency(Number(v)), placeholder: 'Total Entry Fee', weight: '700' },
-                ] as const
+                const ds = (dealStructureResp?.data?.dealStructure || null) as any
+                const items = buildDealStructureItems(ds)
+                if (items.length === 0) {
+                  return <div className="text-sm text-muted-foreground px-1 py-2">No deal structure values available.</div>
+                }
                 return items.map((row) => (
-                  <div
-                    key={row.label}
-                    className="space-y-2 border border-border rounded-[0.5rem] p-2 cursor-grab active:cursor-grabbing select-none"
-                    draggable
-                    onDragStart={(e) => setDragData(e, { kind: 'element', element: { type: 'text', placeholder: `${row.label}: ${row.value != null ? row.fmt(row.value) : '—'}`, defaultStyle: { fontSize: 24, fontFamily: 'Inter', fontWeight: row.weight }, defaultSize: { width: 0.5, height: 0.08 } } })}
-                    title="Drag to canvas"
-                  >
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-gray-600">{row.label}:</span>
-                      <span className="font-medium">{row.value != null ? row.fmt(row.value) : '—'}</span>
-                    </div>
-                  </div>
+                  <DealStructureItem
+                    key={row.binding}
+                    label={row.label}
+                    value={row.value}
+                    binding={row.binding}
+                    weight={row.weight}
+                    icon={<DealStructureIcon />}
+                  />
                 ))
               })()}
             </div>
