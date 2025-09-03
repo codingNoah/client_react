@@ -20,7 +20,8 @@ export type ModalId =
   | "upload-documents"
   | "member-permission"
   | "report-data-review"
-  | "add-member"; // NEW: add member modal
+  | "add-member"
+  | "publish-preview"; // NEW: publish preview modal
 
 export type ModalPayload = {
   "deal-structure": { propertyId: string };
@@ -33,6 +34,7 @@ export type ModalPayload = {
   "member-permission": { propertyId?: string } | null; // optional property scope
   "report-data-review": { propertyId?: string } | null; // optional property scope
   "add-member": { propertyId?: string } | null; // optional property scope
+  "publish-preview": null;
 };
 
 type ActiveModal = { id: ModalId; payload?: any }; // payload kept loose at runtime
