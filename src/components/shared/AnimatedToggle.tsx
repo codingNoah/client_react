@@ -99,7 +99,7 @@ function AnimatedToggleComponent({
       type="single"
       value={currentValue}
       onValueChange={handleValueChange}
-      className={`bg-input/30 dark:bg-input relative grid w-full rounded-lg p-1 ${className ?? ""}`}
+      className={`bg-input/30 dark:bg-input relative grid w-full gap-2 rounded-lg p-1 ${className ?? ""}`}
       style={{
         gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))`,
       }}
