@@ -16,6 +16,7 @@ export function DocumentsPreviewModal({
   previews,
   onView,
   onDelete,
+  readOnly = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -23,6 +24,7 @@ export function DocumentsPreviewModal({
   previews: string[];
   onView: (index: number) => void;
   onDelete: (index: number) => void;
+  readOnly?: boolean;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -62,22 +64,28 @@ export function DocumentsPreviewModal({
                     variant="ghost"
                     className="text-card"
                     onClick={() => onView(idx)}
+                    title="View"
                   >
                     <Eye className="h-4 w-4" />
                   </Button>
-                  <Separator
-                    orientation="vertical"
-                    className="bg-card h-6 w-[1px]"
-                  />
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    className="text-card"
-                    onClick={() => onDelete(idx)}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                  {!readOnly && (
+                    <>
+                      <Separator
+                        orientation="vertical"
+                        className="bg-card h-6 w-[1px]"
+                      />
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="text-card"
+                        onClick={() => onDelete(idx)}
+                        title="Delete"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </>
+                  )}
                 </div>
               </div>
             ))}

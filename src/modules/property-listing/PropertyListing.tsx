@@ -9,9 +9,7 @@ import {
   FileText,
   Handshake,
   Home,
-  HouseIcon,
   MapPin,
-  MapPinHouseIcon,
   Network,
   Presentation,
   Route,
@@ -31,13 +29,10 @@ import { DemographicDashboard } from "./components/demographic";
 import { usePropertyData } from "@/modules/property-listing/context/usePropertyData";
 
 import { PropertyListingSkeleton } from "./components/propListingSkalaton";
-import { PropertyDocumentsProvider } from "./context/PropertyDocumentsContext";
 import ExpandableTabs, {
   type ExpandableTab,
 } from "@/components/shared/ExpandableTabs";
-import PublishPreviewModal from "./components/publish-preview/PublishPreviewModal";
 import { useEffect } from "react";
-import ImageGalleryDialog from "./components/ImageGalleryDialog";
 
 // removed unsupported `inspector/promises` import for browser compatibility
 // Modals will be opened via ModalHost using context
@@ -114,7 +109,7 @@ export function PropertyListing({
         </div>
 
         <div className="property-detail-right-side flex flex-[63%] flex-col gap-4">
-          <PublishPreviewModal />
+          {/* Publish Preview now opened via modal context */}
 
           <div className="property-action-buttons hidden items-center justify-between lg:flex">
             <span className="text-muted-foreground text-sm">
@@ -148,7 +143,9 @@ export function PropertyListing({
               >
                 <Presentation className="mr-2 h-4 w-4" /> Presentations
               </Button>
-              <Button>Publish</Button>
+              <Button onClick={() => _openModal("publish-preview")}>
+                Publish
+              </Button>
             </div>
           </div>
           <div className="property-detail-data flex-1">

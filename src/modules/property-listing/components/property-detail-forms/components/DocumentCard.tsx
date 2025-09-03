@@ -13,6 +13,7 @@ export function DocumentCard({
   onPreview,
   onDelete,
   count,
+  readOnly = false,
 }: {
   title: string;
   isCustom?: boolean;
@@ -22,6 +23,7 @@ export function DocumentCard({
   onPreview?: () => void;
   onDelete?: () => void;
   count?: number;
+  readOnly?: boolean;
 }) {
   return (
     <div
@@ -55,32 +57,61 @@ export function DocumentCard({
             alt={`${title} preview`}
             className="h-full w-full object-cover"
           />
-          <div className="text-card absolute right-0 bottom-0 left-0 flex items-center justify-between bg-black/50 px-2 py-1.5">
-            <button
-              type="button"
-              className="hover:bg-card/10 cursor-pointer rounded p-1 transition-colors"
-              onClick={onUpload}
-            >
-              <Plus className="h-4 w-4" />
-            </button>
-            <div className="bg-card/30 h-4 w-px" />
-            <button
-              type="button"
-              className="hover:bg-card/10 cursor-pointer rounded p-1 transition-colors"
-              onClick={onPreview}
-            >
-              <Eye className="h-4 w-4" />
-            </button>
-            <div className="bg-card/30 h-4 w-px" />
-            <button
-              type="button"
-              className="hover:bg-card/10 cursor-pointer rounded p-1 transition-colors"
-              onClick={onDelete}
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
+          <div className="text-card absolute right-0 bottom-0 left-0 flex items-center justify-center gap-2 bg-black/50 px-2 py-1.5">
+            {readOnly ? (
+              <button
+                type="button"
+                className="hover:bg-card/10 cursor-pointer rounded p-1 transition-colors"
+                onClick={onPreview}
+                title="View"
+              >
+                <Eye className="h-4 w-4" />
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="hover:bg-card/10 cursor-pointer rounded p-1 transition-colors"
+                  onClick={onUpload}
+                  title="Add"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+                <div className="bg-card/30 h-4 w-px" />
+                <button
+                  type="button"
+                  className="hover:bg-card/10 cursor-pointer rounded p-1 transition-colors"
+                  onClick={onPreview}
+                  title="Preview"
+                >
+                  <Eye className="h-4 w-4" />
+                </button>
+                <div className="bg-card/30 h-4 w-px" />
+                <button
+                  type="button"
+                  className="hover:bg-card/10 cursor-pointer rounded p-1 transition-colors"
+                  onClick={onDelete}
+                  title="Delete"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </>
+            )}
           </div>
         </div>
+      ) : readOnly ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-8 w-8 p-0"
+          onClick={onPreview}
+          title="View"
+        >
+          <div className="border-border flex h-8 w-8 items-center justify-center rounded-full border-2">
+            <Eye className="text-muted-foreground h-4 w-4" />
+          </div>
+        </Button>
       ) : (
         <Button
           type="button"

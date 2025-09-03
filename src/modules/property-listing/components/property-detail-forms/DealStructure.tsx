@@ -1,6 +1,7 @@
 "use client";
 
 import { useForm } from "react-hook-form";
+import React, { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Dialog,
@@ -26,7 +27,18 @@ import { useDealStructureCalculations } from "./hooks/useDealStructureCalculatio
 import HOASection from "./components/HOASection";
 import { LoadingButton } from "@/components/shared/LoadingButton";
 import { usePropertyDealStructureContext } from "../../context/PropertyDealStructureContext";
-import { DialogClose } from "@radix-ui/react-dialog";
+// Removed DialogClose to manually control close w/ dirty confirmation
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogCancel,
+  AlertDialogAction,
+} from "@/components/ui/alert-dialog";
 
 interface DealStructureModalProps {
   open: boolean;
@@ -45,41 +57,95 @@ export function DealStructureModal({
   if (open && !dealCtx.activated) dealCtx.startFetching();
   // Utility date helpers removed (unused in current scope)
 
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        showCloseButton={false}
-        className="bg-card text-card-foreground max-h-[100dvh] min-h-[100dvh] w-[100vw] max-w-4xl overflow-y-auto p-4 sm:w-[90vw] sm:p-6 md:min-h-[73vh] lg:min-w-[60vw]"
-      >
-        <DialogHeader className="flex flex-col gap-1">
-          <div className="mb-4 flex flex-col gap-3 space-y-0 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-4">
-              <DialogTitle className="text-xl font-[500]">
-                Deal Structure
-              </DialogTitle>
-              <span className="text-muted-foreground flex items-center gap-1 text-sm">
-                <Dot className="h-4 w-4" />
-                Saved 2 Minutes Ago
-              </span>
-            </div>
-          </div>
-          <PropertyLocation />
+  const [formDirty, setFormDirty] = useState(false);
+  const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
 
-          <DealStructureComponent
-            key={dealCtx.recordId}
-            data={
-              dealCtx.dealStructure || {
-                dealType: "cash",
+  const attemptClose = (next: boolean) => {
+    if (!next) {
+      if (formDirty) {
+        setShowDiscardConfirm(true);
+        return;
+      }
+    }
+    onOpenChange(next);
+  };
+
+  const interceptOutside = (e: any) => {
+    if (formDirty) {
+      e.preventDefault();
+      setShowDiscardConfirm(true);
+    }
+  };
+
+  return (
+    <>
+      <Dialog open={open} onOpenChange={attemptClose}>
+        <DialogContent
+          showCloseButton={false}
+          onPointerDownOutside={interceptOutside}
+          onInteractOutside={interceptOutside}
+          onEscapeKeyDown={interceptOutside}
+          className="bg-card text-card-foreground max-h-[100dvh] min-h-[100dvh] w-[100vw] max-w-4xl overflow-y-auto p-4 sm:w-[90vw] sm:p-6 md:min-h-[73vh] lg:min-w-[60vw]"
+        >
+          <DialogHeader className="flex flex-col gap-1">
+            <div className="mb-4 flex flex-col gap-3 space-y-0 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-4">
+                <DialogTitle className="text-xl font-[500]">
+                  Deal Structure
+                </DialogTitle>
+                <span className="text-muted-foreground flex items-center gap-1 text-sm">
+                  <Dot className="h-4 w-4" />
+                  Saved 2 Minutes Ago
+                </span>
+              </div>
+            </div>
+            <PropertyLocation />
+
+            <DealStructureComponent
+              key={JSON.stringify(dealCtx.dealStructure)}
+              data={
+                dealCtx.dealStructure || {
+                  dealType: "cash",
+                }
               }
-            }
-            loading={dealCtx.loading}
-            fetching={dealCtx.fetching}
-            updating={dealCtx.updating}
-            onUpdate={dealCtx.update}
-          />
-        </DialogHeader>
-      </DialogContent>
-    </Dialog>
+              loading={dealCtx.loading}
+              fetching={dealCtx.fetching}
+              updating={dealCtx.updating}
+              onUpdate={dealCtx.update}
+              onDirtyChange={setFormDirty}
+              onCancel={() => attemptClose(false)}
+            />
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
+      <AlertDialog
+        open={showDiscardConfirm}
+        onOpenChange={setShowDiscardConfirm}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Discard changes?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You have unsaved changes to the deal structure. Discard them?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setShowDiscardConfirm(false)}>
+              Keep Editing
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setShowDiscardConfirm(false);
+                setFormDirty(false);
+                onOpenChange(false);
+              }}
+            >
+              Discard
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
 
@@ -95,6 +161,8 @@ interface DealStructureComponentProps {
   fetching?: boolean;
   updating?: boolean;
   onUpdate?: (data: TDealStructure) => Promise<void>;
+  onDirtyChange?: (dirty: boolean) => void;
+  onCancel?: () => void;
 }
 
 const DealStructureComponent = ({
@@ -103,6 +171,8 @@ const DealStructureComponent = ({
   fetching,
   updating,
   onUpdate,
+  onDirtyChange,
+  onCancel,
 }: DealStructureComponentProps) => {
   const form = useForm<TDealStructure>({
     resolver: zodResolver(DealStructureSchema),
@@ -232,50 +302,108 @@ const DealStructureComponent = ({
   });
   const handleUpdate = async (formData: TDealStructure) => {
     if (onUpdate) await onUpdate(formData);
+    // reset to current values to clear dirty state after save
+    form.reset(form.getValues());
   };
+
+  const { isDirty } = form.formState;
+  React.useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
 
   return (
     <>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(handleUpdate)}>
-          <div className="max-h-[70vh] overflow-auto">
+          <div className="relative max-h-[70vh] overflow-auto">
+            {fetching && !loading && (
+              <div className="bg-background/40 pointer-events-none absolute inset-0 z-20 flex items-start justify-center backdrop-blur-[2px]">
+                <div className="bg-card/90 ring-border mt-8 inline-flex items-center gap-3 rounded-full px-5 py-2 text-sm font-medium shadow-md ring-1">
+                  <span className="relative flex h-4 w-4">
+                    <span className="bg-primary/30 absolute inline-flex h-full w-full animate-ping rounded-full" />
+                    <span className="border-primary relative inline-flex h-4 w-4 animate-spin rounded-full border-2 border-t-transparent" />
+                  </span>
+                  Syncing deal structure...
+                </div>
+              </div>
+            )}
             {/** Invoke calculation hook once inside RHF context */}
             <DealStructureCalculationsActivator />
             {/* Contract Details Section */}
-            <div className="flex flex-col gap-4">
-              <ContractDetailsSection />
-              {/* Liens Section */}
-              {data?.dealType === "creative" &&
-                (data.creativeStructure === "subject_to" ||
-                  data.creativeStructure === "hybrid") && (
-                  <BankLoanInformation />
-                )}
-              {data?.dealType === "creative" &&
-                (data.creativeStructure === "seller_finance" ||
-                  data.creativeStructure === "hybrid") && (
-                  <div className="">
-                    <SellerFinance />
+            {loading ? (
+              <div className="flex flex-col gap-6">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="flex flex-col gap-3 rounded-md border p-4 shadow-sm"
+                    >
+                      <Skeleton className="h-4 w-40" />
+                      <Skeleton className="h-9 w-full" />
+                      <Skeleton className="h-9 w-5/6" />
+                    </div>
+                  ))}
+                </div>
+                <div className="flex flex-col gap-3 rounded-md border p-4 shadow-sm">
+                  <Skeleton className="h-4 w-48" />
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                      <Skeleton key={i} className="h-9 w-full" />
+                    ))}
                   </div>
-                )}
-              <div className="">
-                <Liens />
+                </div>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {Array.from({ length: 2 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="flex flex-col gap-3 rounded-md border p-4"
+                    >
+                      <Skeleton className="h-4 w-32" />
+                      <Skeleton className="h-9 w-full" />
+                      <Skeleton className="h-9 w-2/3" />
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="">
-                <HOASection />
+            ) : (
+              <div className="flex flex-col gap-4">
+                <ContractDetailsSection />
+                {/* Liens Section */}
+                {data?.dealType === "creative" &&
+                  (data.creativeStructure === "subject_to" ||
+                    data.creativeStructure === "hybrid") && (
+                    <BankLoanInformation />
+                  )}
+                {data?.dealType === "creative" &&
+                  (data.creativeStructure === "seller_finance" ||
+                    data.creativeStructure === "hybrid") && (
+                    <div className="">
+                      <SellerFinance />
+                    </div>
+                  )}
+                <div className="">
+                  <Liens />
+                </div>
+                <div className="">
+                  <HOASection />
+                </div>
+                {/* Seller Finance Section */}
               </div>
-              {/* Seller Finance Section */}
-            </div>
+            )}
             <div></div>
             {/* Title Company / Attorney Section */}
             {/* Action Buttons */}
           </div>
           <DialogFooter>
             <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
-              <DialogClose>
-                <Button type="button" variant="outline" className="px-6">
-                  Cancel
-                </Button>
-              </DialogClose>
+              <Button
+                type="button"
+                variant="outline"
+                className="px-6"
+                onClick={onCancel}
+              >
+                Cancel
+              </Button>
               <LoadingButton
                 isLoading={!!updating}
                 loadingText="Saving..."
