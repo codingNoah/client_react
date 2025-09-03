@@ -7,13 +7,13 @@ import { useReportsActions } from './hooks/useReportsActions';
 import { useSlides, useCurrentSlideIndex, useSelectedElementIds, useSettings, usePresentationMeta } from './hooks/useReportsSelectors';
 import { useSidebar } from '@/context/SidebarContext';
 import { useGetPresentationContentUrlQuery, useGetPresentationByIdQuery, usePutPresentationContentMutation } from '@/redux/api/presentations/presentationsApi';
-import { PropertyDataProvider } from '@/modules/property-listing/context/PropertyDataContext';
 import { useSearchParams } from 'react-router';
 import { useAppDispatch } from '@/redux/hook';
 import { loadFromServer, setServerVersion } from '@/redux/api/reports/reportsSlice';
 import { useGetPropertyCoreForEditQuery } from '@/redux/api/property/propertyApi';
 import { rehydrateSlides } from './utils/rehydrate';
 import { buildPresentationContent } from './utils/normalize';
+import { usePropertyData } from '@/modules/property-listing/context/usePropertyData'; 
 
 //
 
@@ -191,42 +191,19 @@ export default function ReportSlide() {
   const isOpening = Boolean(presentationId) && !hasLoadedOnce && (isFetchingContentMeta || isFetchingPresentationMeta || isLoadingSlides);
 
   const propertyId = (presentationMeta as any)?.propertyId as string | "";
-  const { data: propertyResp } = useGetPropertyCoreForEditQuery(propertyId!, { skip: !propertyId });
+  const { data: propertyResp } = usePropertyData();
+  
 
-  const PanelWithContext = (
-    <PropertyDataProvider key={`prop-${propertyId}`} propertyId={propertyId}>
-      <ElementsPanel />
-    </PropertyDataProvider>
-  );
 
   // Rehydrate from latest property data once slides are loaded and property is available
   useEffect(() => {
     if (!presentationId) return;
     if (!hasLoadedOnce) return; // wait until slides loaded
-    if (!propertyId || !propertyResp?.data) return;
+    if (!propertyId ) return;
     try {
-      const p = propertyResp.data as any;
-      const buildHydrationFromProperty = (prop: any) => ({
-        property: {
-          address: { full: prop?.location || '' },
-          images: Array.isArray(prop?.images) ? prop.images : [],
-          price: prop?.price ?? undefined,
-          bedrooms: prop?.bedrooms ?? undefined,
-          bathrooms: prop?.bathrooms ?? undefined,
-          // Backend bindings expect property.squareFeet; our data uses propertySize
-          squareFeet: (prop?.propertySize ?? prop?.squareFeet) ?? undefined,
-          lotSize: prop?.lotSize ?? undefined,
-          description: prop?.description ?? undefined,
-          features: Array.isArray(prop?.features) ? prop.features : undefined,
-          agent: prop?.agent ? {
-            name: prop.agent.name ?? undefined,
-            phone: prop.agent.phone ?? undefined,
-            email: prop.agent.email ?? undefined,
-          } : undefined,
-        },
-      });
-      const hydration = buildHydrationFromProperty(p);
-      const { slides: rehydrated, changed } = rehydrateSlides(slides as any, hydration.property);
+      
+      const hydration = propertyResp;
+      const { slides: rehydrated, changed } = rehydrateSlides(slides as any, hydration);
       if (!changed) return;
       (async () => {
         const envelope = buildPresentationContent(rehydrated as any);
@@ -240,7 +217,7 @@ export default function ReportSlide() {
     } catch (e) {
       console.warn('rehydrate failed', e);
     }
-  }, [presentationId, hasLoadedOnce, propertyId, propertyResp?.data, slides, s3VersionId]);
+  }, [presentationId, hasLoadedOnce, propertyId, propertyResp, slides, s3VersionId]);
 
   return (
     <div className="flex flex-row gap-2 overflow-hidden h-full rounded-lg relative">
@@ -390,13 +367,7 @@ export default function ReportSlide() {
         </div>
       </div>
 
-      {propertyId ? (
-        <PropertyDataProvider propertyId={propertyId}>
-          {PanelWithContext}
-        </PropertyDataProvider>
-      ) : (
-        PanelWithContext
-      )}
+      <ElementsPanel />
 
       {isOpening && (
         <div className="absolute inset-0 z-50 bg-background/70 backdrop-blur-sm flex items-center justify-center">

@@ -6,7 +6,6 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { cn } from "@/lib/utils"
 import { PropertyDetail } from "./draggable-elements/PropertyDetail"
-import { propertyDetailDragData } from "../data/data"
 import { panelSections } from "../data/data"
 
 import { Zap, User, FileText, Expand, Shrink } from "lucide-react"
@@ -19,6 +18,8 @@ import { Doughnut, Bar } from 'react-chartjs-2'
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, ArcElement, BarElement, RadialLinearScale } from 'chart.js'
 import { createRoot } from "react-dom/client"
 import { useGetPropertyDealStructureQuery } from "@/redux/api/property/propertyApi"
+import { mapLabel, getIcon, isHiddenField } from './utils/propertyFieldMapping'
+import { formatValue } from "@/modules/reports-slide/utils/lib/utils"
 
 export function ElementsPanel() {
   const [isExpanded, setIsExpanded] = useState(false)
@@ -217,37 +218,77 @@ export function ElementsPanel() {
   const resolvePropertyDetailDescription = (binding?: string): string | undefined => {
     if (!binding) return undefined
     try {
-      // Map known bindings to property data fields
+      // Backward-compat for older fixed bindings
       switch (binding) {
         case 'property.address.full':
           return propertyData?.location || undefined
-        case 'property.price':
-          return propertyData?.price != null ? formatCurrency(Number(propertyData.price)) : undefined
-        case 'property.bedrooms':
-          return propertyData?.bedrooms != null ? String(propertyData.bedrooms) : undefined
-        case 'property.bathrooms':
-          return propertyData?.bathrooms != null ? String(propertyData.bathrooms) : undefined
-        case 'property.squareFeet':
-          return (propertyData?.propertySize != null ? String(propertyData.propertySize) : ((propertyData as any)?.squareFeet != null ? String((propertyData as any).squareFeet) : undefined))
-        case 'property.lotSize':
-          return propertyData?.lotSize != null ? String(propertyData.lotSize) : undefined
-        case 'property.description':
-          return propertyData?.description || undefined
-        case 'property.contactInfo.name':
-          return propertyData?.agent?.name || undefined
-        case 'property.contactInfo.phone':
-          return propertyData?.agent?.phone || undefined
-        case 'property.contactInfo.email':
-          return propertyData?.agent?.email || undefined
-        case 'property.comparables.count':
-          return Array.isArray(propertyData?.comparables) ? String(propertyData.comparables.length) : undefined
-        default:
-          return undefined
       }
+      // Generic binding resolver: e.g. property.city, property.propertyDetails.apn
+      if (binding.startsWith('property.')) {
+        const path = binding.replace(/^property\./, '')
+        const value = path.split('.').reduce<any>((acc, key) => (acc == null ? acc : acc[key as keyof typeof acc]), propertyData as any)
+        if (Array.isArray(value)) return value.filter(Boolean).join(', ')
+        if (value == null) return undefined
+        return String(value)
+      }
+      return undefined
     } catch {
       return undefined
     }
   }
+
+  const toTitleCase = (key: string) =>
+    key
+      .replace(/_/g, ' ')
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .replace(/^\w/, (c) => c.toUpperCase())
+      .replace(/\b\w/g, (c) => c.toUpperCase())
+
+  type DetailItem = { title: string; description?: string | number; icon: React.ReactNode; binding?: string }
+
+  const generatedPropertyItems = useMemo<DetailItem[]>(() => {
+    const items: DetailItem[] = []
+    if (!propertyData) return items
+    const addItem = (label: string, val: any, binding: string) => {
+      if (isHiddenField(binding)) return
+      const formatted = formatValue(val)
+      if (formatted === undefined) return
+      items.push({ title: mapLabel(binding, label), description: formatted as any, icon: getIcon(binding), binding })
+    }
+    const skipKeys = new Set(['images'])
+    // Top-level primitives
+    Object.entries(propertyData as any).forEach(([k, v]) => {
+      if (skipKeys.has(k)) return
+      if (v == null) return
+      if (typeof v === 'object') return
+      if (/id$/i.test(k)) return
+      if (k === 'createdAt' || k === 'updatedAt') return
+      addItem(toTitleCase(k), v, `property.${k}`)
+    })
+    // propertyDetails
+    const pd = (propertyData as any).propertyDetails || (propertyData as any).property_details
+    if (pd && typeof pd === 'object') {
+      Object.entries(pd).forEach(([k, v]) => {
+        if (v == null || v === '') return
+        addItem(`Property Details: ${toTitleCase(k)}`, v, `property.propertyDetails.${k}`)
+      })
+    }
+    // additionalInfo (interior, utilityDetails, others)
+    const ai = (propertyData as any).additionalInfo || (propertyData as any).additional_info
+    if (ai && typeof ai === 'object') {
+      const addNested = (groupKey: string, obj: any, prefix: string) => {
+        if (!obj || typeof obj !== 'object') return
+        Object.entries(obj).forEach(([k, v]) => {
+          if (v == null || v === '' || (Array.isArray(v) && v.length === 0)) return
+          addItem(`${toTitleCase(groupKey)}: ${toTitleCase(k)}`, v, `property.${prefix}.${k}`)
+        })
+      }
+      addNested('Interior', ai.interior, 'additionalInfo.interior')
+      addNested('Utility Details', ai.utilityDetails, 'additionalInfo.utilityDetails')
+      addNested('Others', ai.others, 'additionalInfo.others')
+    }
+    return items
+  }, [propertyData])
 
   const handleIconClick = (sectionId: string) => {
     setIsExpanded(true)
@@ -271,18 +312,19 @@ export function ElementsPanel() {
       case "property-details":
         return (
           <div className="space-y-2">
-            {propertyDetailDragData.map((item) => {
-              const resolved = resolvePropertyDetailDescription(item.binding as string | undefined)
-              return (
+            {generatedPropertyItems.length > 0 ? (
+              generatedPropertyItems.map((it, idx) => (
                 <PropertyDetail
-                  key={item.title}
-                  title={item.title}
-                  description={resolved ?? item.description}
-                  icon={item.icon}
-                  binding={item.binding}
+                  key={`${it.binding || it.title}-${idx}`}
+                  title={it.title}
+                  description={(it.description as any) ?? "—"}
+                  icon={it.icon}
+                  binding={it.binding}
                 />
-              )
-            })}
+              ))
+            ) : (
+              <div className="text-sm text-muted-foreground px-1 py-2">No property details with values available.</div>
+            )}
           </div>
         )
       case "property-images":

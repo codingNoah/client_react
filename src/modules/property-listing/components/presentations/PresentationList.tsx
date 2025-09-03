@@ -10,7 +10,7 @@ export function PresentationRow({ item }: { item: PresentationItem }) {
   const navigate = useNavigate();
   return (
     <div
-      onClick={() => navigate(`/reports?presentationId=${encodeURIComponent(item.id)}`)}
+      onClick={() => navigate(`/reports?propertyId=${encodeURIComponent(item.propertyId)}&presentationId=${encodeURIComponent(item.id)}`)}
       className="flex items-center gap-4 p-4 border border-border rounded-[0.5rem] hover:bg-muted/50 transition-colors group cursor-pointer"
     >
       <img
