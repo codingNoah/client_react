@@ -35,6 +35,8 @@ import MarketplacePage from "@/pages/MarketplacePage";
 import BuyersPage from "@/pages/BuyersPage";
 import OffersManagementPage from "@/modules/offers-management/OffersManagementPage";
 import AllAddressRequestsPage from "@/modules/address-request/AddressRequestsPage";
+import CrmIntegrationPage from "@/pages/CrmIntegrationPage";
+import CrmCallbackPage from "@/pages/CrmCallbackPage";
 export const router = createBrowserRouter([
   {
     Component: SideImageLayout,
@@ -54,6 +56,7 @@ export const router = createBrowserRouter([
     Component: ReiSearchPage,
     path: "/rei-search",
   },
+  
   {
     Component: NoSideImageLayout,
     children: [
@@ -71,6 +74,10 @@ export const router = createBrowserRouter([
       },
     ],
   },
+  
+  
+
+
   {
     Component: AppLayout,
     children: [
@@ -185,6 +192,15 @@ export const router = createBrowserRouter([
         path: "user/:id",
         Component: UserProfilePage,
       },
+      {
+      path: "/integration/crm",
+      Component: CrmIntegrationPage,
+    },
+    {
+    Component: CrmCallbackPage,
+    path: "/crm",
+  },
+      
     ],
   },
 ]);
