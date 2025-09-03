@@ -2,7 +2,13 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useState,
+  forwardRef,
+  useImperativeHandle,
+  useCallback,
+} from "react";
 import {
   propertyListingSchema,
   type PropertyListingFormValues,
@@ -46,7 +52,15 @@ import { usePropertyCoreUpdateMutation } from "@/redux/api/property/propertyApi"
 import { LoadingButton } from "@/components/shared/LoadingButton";
 import { usePropertyData } from "../context/usePropertyData";
 
-export function PropertyDetail({ isModal }: { isModal?: boolean }) {
+export interface PropertyDetailHandle {
+  submit: () => Promise<void>;
+  isSubmitting: boolean;
+}
+
+export const PropertyDetail = forwardRef<
+  PropertyDetailHandle,
+  { isModal?: boolean }
+>(({ isModal }, ref) => {
   const { data: propertyCore } = usePropertyData();
   const { openModal } = usePageModal();
   const [updateProperty, { isLoading }] = usePropertyCoreUpdateMutation();
@@ -99,7 +113,7 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
   const [showDetails, setShowDetails] = useState(true);
   const [showAdditional, setShowAdditional] = useState(true);
 
-  const handleSubmit = async () => {
+  const handleSubmit = useCallback(async () => {
     const raw = form.getValues();
     // Pick only schema-defined keys (defensive in case stale fields linger)
     const {
@@ -139,7 +153,7 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
     } else {
       console.log("Property updated successfully:", result.data);
     }
-  };
+  }, [form, updateProperty, propertyCore?.propertyID]);
 
   // When switching to mobile/tablet, collapse by default. On desktop always expand.
   useEffect(() => {
@@ -190,6 +204,13 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
         )}
       </div>
     </button>
+  );
+
+  // Expose imperative handle to parent
+  useImperativeHandle(
+    ref,
+    () => ({ submit: handleSubmit, isSubmitting: isLoading }),
+    [handleSubmit, isLoading],
   );
 
   return (
@@ -460,16 +481,20 @@ export function PropertyDetail({ isModal }: { isModal?: boolean }) {
             </div>
           </div>
         </div>
-        <div className="mt-4">
-          <LoadingButton
-            isLoading={isLoading}
-            type="button"
-            onClick={handleSubmit}
-          >
-            Save Changes
-          </LoadingButton>
-        </div>
+        {isModal && (
+          <div className="mt-4">
+            <LoadingButton
+              isLoading={isLoading}
+              type="button"
+              onClick={handleSubmit}
+            >
+              Save Changes
+            </LoadingButton>
+          </div>
+        )}
       </Form>
     </Card>
   );
-}
+});
+
+PropertyDetail.displayName = "PropertyDetail";
