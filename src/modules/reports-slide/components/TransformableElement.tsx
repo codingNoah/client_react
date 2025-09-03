@@ -248,7 +248,7 @@ export function TransformableElement({
       width: element.size.width,
       height: element.size.height,
       rotation: element.rotation,
-      draggable: !element.locked,
+      draggable: isSelected && !element.locked,
       onClick: onSelect,
       onTap: onSelect,
       onTransformEnd: handleTransform,
