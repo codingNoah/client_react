@@ -190,17 +190,13 @@ export default function ReportSlide() {
 
   const isOpening = Boolean(presentationId) && !hasLoadedOnce && (isFetchingContentMeta || isFetchingPresentationMeta || isLoadingSlides);
 
-  const propertyId = (presentationMeta as any)?.propertyId as string | undefined;
+  const propertyId = (presentationMeta as any)?.propertyId as string | "";
   const { data: propertyResp } = useGetPropertyCoreForEditQuery(propertyId!, { skip: !propertyId });
 
   const PanelWithContext = (
-    propertyId ? (
-      <PropertyDataProvider key={`prop-${propertyId}`} propertyId={propertyId}>
-        <ElementsPanel />
-      </PropertyDataProvider>
-    ) : (
+    <PropertyDataProvider key={`prop-${propertyId}`} propertyId={propertyId}>
       <ElementsPanel />
-    )
+    </PropertyDataProvider>
   );
 
   // Rehydrate from latest property data once slides are loaded and property is available
@@ -217,7 +213,9 @@ export default function ReportSlide() {
           price: prop?.price ?? undefined,
           bedrooms: prop?.bedrooms ?? undefined,
           bathrooms: prop?.bathrooms ?? undefined,
-          squareFeet: prop?.squareFeet ?? undefined,
+          // Backend bindings expect property.squareFeet; our data uses propertySize
+          squareFeet: (prop?.propertySize ?? prop?.squareFeet) ?? undefined,
+          lotSize: prop?.lotSize ?? undefined,
           description: prop?.description ?? undefined,
           features: Array.isArray(prop?.features) ? prop.features : undefined,
           agent: prop?.agent ? {
@@ -233,6 +231,10 @@ export default function ReportSlide() {
       (async () => {
         const envelope = buildPresentationContent(rehydrated as any);
         const resp = await putContent({ id: presentationId, content: envelope as any, s3VersionId: (s3VersionId || contentMeta?.s3VersionId || ''), idempotencyKey: crypto.randomUUID() }).unwrap();
+        // Update local store slides immediately so UI reflects latest values
+        try {
+          dispatch(loadFromServer({ presentationId, s3VersionId: resp?.s3VersionId || (s3VersionId || ''), slides: rehydrated as any }));
+        } catch (_) {}
         if (resp?.s3VersionId) dispatch(setServerVersion(resp.s3VersionId));
       })();
     } catch (e) {

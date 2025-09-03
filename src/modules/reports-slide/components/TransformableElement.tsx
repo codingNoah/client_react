@@ -49,15 +49,31 @@ export function TransformableElement({
   }, [isSelected, element.id]);
 
   useEffect(() => {
-    if (element.type === 'image' && 'src' in element && element.src) {
-      const img = new window.Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        setImage(img);
-      };
-      img.src = element.src;
+    if (element.type !== 'image' || !('src' in element) || !element.src) {
+      return;
     }
-  }, [element.type, element]);
+    let isCancelled = false;
+    const src = element.src as string;
+
+    const load = (withCors: boolean) => {
+      const img = new window.Image();
+      if (withCors && !src.startsWith('data:')) {
+        try { img.crossOrigin = 'anonymous'; } catch { /* ignore */ }
+      }
+      img.onload = () => { if (!isCancelled) setImage(img); };
+      img.onerror = () => {
+        // Retry once without CORS headers if initial attempt fails
+        if (withCors) {
+          load(false);
+        }
+      };
+      img.src = src;
+    };
+
+    // First try with CORS to keep canvas untainted; fallback if server disallows it
+    load(true);
+    return () => { isCancelled = true; };
+  }, [element.type, (element as any).src]);
 
   // Function to normalize rotation to 0-360 range
   const normalizeRotation = (rotation: number): number => {
@@ -100,7 +116,25 @@ export function TransformableElement({
         y: topLeftY,
         width: Math.max(5, node.width() * scaleX),
         height: Math.max(5, node.height() * scaleY),
-      };
+      } as { x: number; y: number; width: number; height: number };
+
+      // Preserve aspect ratio for images
+      if (element.type === 'image') {
+        const ar = (() => {
+          try {
+            if (image && image.naturalWidth && image.naturalHeight) {
+              return image.naturalWidth / Math.max(1, image.naturalHeight);
+            }
+          } catch {}
+          return (element.size.width || 1) / Math.max(1, element.size.height || 1);
+        })();
+        // Use width as primary and derive height to keep ratio
+        next.width = Math.max(5, next.width);
+        next.height = Math.max(5, next.width / ar);
+        // Reset node dimensions to the constrained values (so Konva reflects it immediately)
+        node.width(next.width);
+        node.height(next.height);
+      }
       if (onSnapRect) {
         const snapped = onSnapRect(element.id, next, { resizing: true });
         if (snapped) {
@@ -169,7 +203,14 @@ export function TransformableElement({
       try {
         const node = elementRef.current;
         const scaleX = node.scaleX();
-        const scaleY = node.scaleY();
+        let scaleY = node.scaleY();
+        // Live-enforce aspect ratio for images even if keepRatio is unsupported
+        if (element.type === 'image') {
+          if (Math.abs(scaleY - scaleX) > 0.0001) {
+            node.scaleY(scaleX);
+            scaleY = scaleX;
+          }
+        }
         const next = {
           x: node.x() - (node.offsetX ? node.offsetX() : 0),
           y: node.y() - (node.offsetY ? node.offsetY() : 0),
@@ -384,6 +425,7 @@ export function TransformableElement({
       {isSelected && (
         <Transformer
           ref={transformerRef}
+          keepRatio={element.type === 'image'}
           boundBoxFunc={(oldBox, newBox) => {
             const minWidth = 5;
             const minHeight = 5;
@@ -393,7 +435,9 @@ export function TransformableElement({
             if (newBox.width > maxWidth || newBox.height > maxHeight) return oldBox;
             return newBox;
           }}
-          enabledAnchors={['middle-left', 'middle-right', 'top-center', 'bottom-center', 'top-left', 'top-right', 'bottom-left', 'bottom-right']}
+          enabledAnchors={element.type === 'image'
+            ? ['top-left', 'top-right', 'bottom-left', 'bottom-right']
+            : ['middle-left', 'middle-right', 'top-center', 'bottom-center', 'top-left', 'top-right', 'bottom-left', 'bottom-right']}
           rotateEnabled
           rotationSnaps={[0, 90, 180, 270]}
           rotationSnapTolerance={5}

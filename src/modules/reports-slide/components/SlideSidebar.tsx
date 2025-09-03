@@ -157,6 +157,7 @@ export function SlideSidebar({
             img.style.width = '100%';
             img.style.height = '100%';
             img.style.objectFit = 'contain';
+            try { (img as any).crossOrigin = 'anonymous'; } catch {}
             elementDiv.appendChild(img);
           }
           else if (element.type === 'shape') {
@@ -187,8 +188,15 @@ export function SlideSidebar({
 
         exportContainer.appendChild(slideContainer);
         
-        // Wait for images to load (reduced wait time)
-        await new Promise(resolve => setTimeout(resolve, 100));
+        // Wait for all images to load in this slide to avoid blanks
+        const imgs = Array.from(slideContainer.querySelectorAll('img')) as HTMLImageElement[];
+        await Promise.all(
+          imgs.map((im) => new Promise<void>((resolve) => {
+            if ((im as any).complete && ((im as any).naturalWidth || 0) > 0) return resolve();
+            im.onload = () => resolve();
+            im.onerror = () => resolve();
+          }))
+        );
         
         const canvas = await html2canvas(slideContainer, {
           scale: 2, // higher scale for sharper output while keeping file size reasonable
@@ -240,7 +248,7 @@ export function SlideSidebar({
 
   return (
     <div className={cn(
-      "flex w-80 flex-col bg-background border-r border-gray-200 h-full min-h-0 shadow-sm",
+      "flex w-70 flex-col bg-background border-r border-gray-200 h-full min-h-0 shadow-sm",
     )}>
       {/* Header */}
       {/* <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gray-50 dark:bg-gray-800 dark:border-gray-700">

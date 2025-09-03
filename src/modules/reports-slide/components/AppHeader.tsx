@@ -4,7 +4,6 @@ import { cn } from '@/lib/utils';
 import { Star, Eye, Play, Save, ChevronDown } from 'lucide-react';
 import { usePutPresentationContentMutation, useGetPresentationContentUrlQuery, useCreateTemplateMutation, useCreatePresentationMutation, useUploadThumbnailMutation, useGetThumbnailUploadUrlMutation, useUpdatePresentationMutation, useGetPresentationByIdQuery } from '@/redux/api/presentations/presentationsApi';
 import { useReportsStore } from '@/modules/reports-slide/hooks/useReportsStore';
-import MobileLogo from "@/assets/images/homedipo_icon.svg"; 
 import Logo from "@/assets/reports_slide_icons/report_fav_icon.svg"
 import {
   DropdownMenu,
@@ -181,7 +180,7 @@ export function AppHeader({ setTitle, title, onInsertText, onInsertImage, onInse
               >
                 {title}
                 {isRenaming && (
-                  <span className="ml-2 inline-flex items-center text-[10px] text-muted-foreground">
+                  <span className="inline-flex items-center text-[10px] text-muted-foreground">
                     <svg className="h-3 w-3 animate-spin mr-1" viewBox="0 0 24 24">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
@@ -196,7 +195,7 @@ export function AppHeader({ setTitle, title, onInsertText, onInsertImage, onInse
                 <Star className="h-3 w-3" />
               </Button>
                 {isSaving && (
-                  <span className="flex items-center ml-6">
+                  <span className="flex items-center">
                     <svg className="h-3 w-3 animate-spin" viewBox="0 0 24 24">
                       <circle className="opacity-100" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                       <path className="opacity-100" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
