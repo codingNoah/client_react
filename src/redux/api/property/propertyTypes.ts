@@ -1,5 +1,5 @@
 import type { TDealStructure } from "@/modules/property-listing/lib/dealStructureType";
-import { ToyBrick } from "lucide-react";
+
 
 export interface CorePropertyType {
   propertyID: string; // uuid, rangeKey, required
