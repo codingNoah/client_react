@@ -644,7 +644,7 @@ export function CanvasEditor({
             zIndex: (slide?.elements.length || 0) + 1,
             locked: false,
             visible: true,
-            src: import.meta.env.VITE_PRESENTATIONS_API_BASE_URL + '/' + elPayload.s3Key || '',
+            src: import.meta.env.VITE_PRESENTATIONS_API_BASE_URL + '/redirect-file/' + elPayload.s3Key || '',
             alt: elPayload.alt || 'Image',
             hyperlink: elPayload.hyperlink || '',
             style: { opacity: 1, brightness: 1, contrast: 1, saturation: 1, blur: 0, ...(elPayload.style || {}) },
