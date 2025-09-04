@@ -1,5 +1,5 @@
 import { Users } from 'lucide-react';
-import type { Property } from '../types/index';
+import type { Property } from '@/modules/dashboard/types/index';
 import PropertyBaseCard from '@/modules/properties-view/components/PropertyBaseCard';
 import MoreSquareIcon from '@/assets/icons/more_square.svg';
 import NancyImage from '@/assets/nancy.png';
@@ -7,12 +7,12 @@ import RandomMImage from '@/assets/randomm.png';
 import RandomWImage from '@/assets/randomw.png';
 import ShadImage from '@/assets/shad.png';
 
-interface PropertyCardProps {
+interface DraftPropertyCardProps {
   property: Property;
   onMoreOptions: (id: string) => void;
 }
 
-export function PropertyCard({ property }: PropertyCardProps) {
+export function DraftPropertyCard({ property }: DraftPropertyCardProps) {
   // Convert dashboard Property to properties-view Property format
   const propertyViewData = {
     propertyID: property.id,

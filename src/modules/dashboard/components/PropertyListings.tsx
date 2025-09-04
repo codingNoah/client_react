@@ -9,7 +9,7 @@ import {
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import type { PropertyTab, Property } from '../types/index';
-import { PropertyCard } from './PropertyCard';
+import { DraftPropertyCard } from '@/modules/properties-view/components/DraftPropertyCard';
 import { Folder, ChevronDown } from 'lucide-react';
 import PlusIcon from '@/assets/icons/plus_icon.svg';
 import LeftArrowIcon from '@/assets/icons/left_arrow.svg';
@@ -143,7 +143,7 @@ export function PropertyListings({
       {/* Property Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-6">
         {properties.map((property) => (
-          <PropertyCard
+          <DraftPropertyCard
             key={property.id}
             property={property}
             onMoreOptions={onMoreOptions}

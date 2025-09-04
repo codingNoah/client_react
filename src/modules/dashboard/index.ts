@@ -1,4 +1,4 @@
 export { default as DashboardPage } from './DashboardPage';
 export * from './types';
 export * from './components/PropertyListings';
-export * from './components/PropertyCard';
+export { DraftPropertyCard } from '@/modules/properties-view/components/DraftPropertyCard';
