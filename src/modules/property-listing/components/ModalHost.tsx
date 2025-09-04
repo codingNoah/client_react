@@ -2,6 +2,7 @@
 
 import React, { Suspense } from "react";
 import { usePageModal } from "@/modules/property-listing/context/PropertyModalContext";
+import type { SharedPropertyUsers } from "@/redux/api/property/propertyTypes";
 // host modals opened via PropertyModalContext
 
 // Code-split heavy modals
@@ -33,6 +34,7 @@ const UploadDocumentsModal = React.lazy(() =>
     "@/modules/property-listing/components/property-detail-forms/UploadDocuments"
   ).then((m) => ({ default: m.UploadDocumentsModal })),
 );
+
 const MemberPermissionModal = React.lazy(
   () =>
     import(
@@ -45,6 +47,12 @@ const ReportDataReviewModal = React.lazy(
       "@/modules/property-listing/components/modals/ReportDataReviewModal"
     ),
 );
+
+interface ModalHostProps {
+  sharedPropertyUsers: SharedPropertyUsers[];
+  propertyID: string;
+}
+
 const AddMemberModal = React.lazy(
   () => import("@/modules/property-listing/components/modals/AddMemberModal"),
 );
@@ -54,7 +62,8 @@ const PublishPreviewModal = React.lazy(
       "@/modules/property-listing/components/publish-preview/PublishPreviewModal"
     ),
 );
-export function ModalHost() {
+
+export function ModalHost({ sharedPropertyUsers, propertyID }: ModalHostProps) {
   const { stack, closeModal } = usePageModal();
   if (!stack.length) return null;
 
@@ -117,7 +126,11 @@ export function ModalHost() {
           case "member-permission": {
             return (
               <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
-                <MemberPermissionModal open onOpenChange={onOpenChange} />
+                <MemberPermissionModal
+                  open
+                  onOpenChange={onOpenChange}
+                  propertyID={propertyID}
+                />
               </Suspense>
             );
           }

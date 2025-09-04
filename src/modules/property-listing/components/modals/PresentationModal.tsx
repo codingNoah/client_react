@@ -30,16 +30,13 @@ interface PresentationsModalProps {
   onOpenChange: (open: boolean) => void
 }
 
-// PresentationItem moved to presentationUtils
 
-// getRandomImageUrl moved to presentationUtils
 
 export function PresentationsModal({ open, onOpenChange }: PresentationsModalProps) {
   const [activeTab, setActiveTab] = useState("generated")
   const [isTemplateLibraryOpen, setIsTemplateLibraryOpen] = useState(false)
   const { propertyId, data: propertyDataValue } = usePropertyData()
-  console.log("''''''''''''''''''''''''''''''''''propertyId''''''''''''''''''''''''''''''''''''", propertyId)
-  console.log("''''''''''''''''''''''''''''''''''propertyDataValue''''''''''''''''''''''''''''''''''", propertyDataValue)
+
 
   const { data: serverPresentations, isLoading: isLoadingPresentations } = useGetPresentationByPropertyIdQuery(
     propertyId,
@@ -104,19 +101,20 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
       const images = (p?.images && Array.isArray(p.images)) ? p.images : []
       return {
         property: {
-          address: { full: addressFull },
+          address: { full: addressFull || 'NaN' },
           images,
-          price: p?.price ?? undefined,
-          bedrooms: p?.bedrooms ?? undefined,
-          bathrooms: p?.bathrooms ?? undefined,
-          squareFeet: p?.squareFeet ?? undefined,
-          description: p?.description ?? undefined,
+          price: (p?.price ?? 'NaN'),
+          bedrooms: (p?.bedrooms ?? 'NaN'),
+          bathrooms: (p?.bathrooms ?? 'NaN'),
+          squareFeet: ((p?.propertySize ?? p?.squareFeet) ?? 'NaN'),
+          lotSize: (p?.lotSize ?? 'NaN'),
+          description: (p?.description ?? 'NaN'),
           features: Array.isArray(p?.features) ? p.features : undefined,
           agent: p?.agent ? {
-            name: p.agent.name ?? undefined,
-            phone: p.agent.phone ?? undefined,
-            email: p.agent.email ?? undefined,
-          } : undefined,
+            name: (p.agent.name ?? 'NaN'),
+            phone: (p.agent.phone ?? 'NaN'),
+            email: (p.agent.email ?? 'NaN'),
+          } : { name: 'NaN', phone: 'NaN', email: 'NaN' },
         },
       }
     }

@@ -4,7 +4,10 @@ import type {
   CorePropertyType,
   DealStructureAPI,
   PropertyDocuments,
-  Property
+  Property,
+  PropertyNote,
+  SharedPropertyUsers,
+  PermissionItem,
 } from "./propertyTypes";
 import type { TDealStructure } from "@/modules/property-listing/lib/dealStructureType";
 
@@ -16,6 +19,15 @@ type PropertyData = {
   zipCode: string;
   dealType: string;
   location: string;
+};
+type CreatePropertyNote = {
+  text: string;
+  propertyID: string;
+};
+type UpdatePropertyNote = {
+  id: string;
+  text: string;
+  propertyID: string;
 };
 
 type PropertyStatistics = {
@@ -81,7 +93,6 @@ export const PropertyApi = baseApi.injectEndpoints({
         { type: "Property", id: `DOCUMENT_${id}` },
       ],
     }),
-
     getPropertyDocuments: builder.query<ApiResponse<PropertyDocuments>, string>(
       {
         query: (id) => ({
@@ -93,7 +104,6 @@ export const PropertyApi = baseApi.injectEndpoints({
         ],
       },
     ),
-
     getPropertyDealStructure: builder.query<
       ApiResponse<DealStructureAPI>,
       string
@@ -138,10 +148,69 @@ export const PropertyApi = baseApi.injectEndpoints({
         method: "GET",
       }),
     }),
+    getPropertyNotes: builder.query<ApiResponse<[PropertyNote]>, string>({
+      query: (propertyID) => ({
+        url: `/property-notes/${propertyID}`,
+        method: "GET",
+      }),
+    }),
+    createPropertyNote: builder.mutation<
+      ApiResponse<PropertyNote>,
+      CreatePropertyNote
+    >({
+      query: (data) => {
+        return {
+          url: `/property-note`,
+          method: "POST",
+          body: data,
+        };
+      },
+    }),
+    updatePropertyNote: builder.mutation<
+      ApiResponse<PropertyNote>,
+      UpdatePropertyNote
+    >({
+      query: (data) => {
+        return {
+          url: `/property-note/${data.propertyID}/${data.id}`,
+          method: "PATCH",
+          body: data,
+        };
+      },
+    }),
+    getSharedPropertyUsers: builder.query<
+      ApiResponse<[SharedPropertyUsers]>,
+      string
+    >({
+      query: (propertyID) => ({
+        url: `/shared-property/${propertyID}`,
+        method: "GET",
+      }),
+    }),
+    getPropertyUsersPermissions: builder.query<
+      ApiResponse<[PermissionItem]>,
+      string
+    >({
+      query: (propertyID) => ({
+        url: `/properties/${propertyID}/permissions`,
+        method: "GET",
+      }),
+    }),
+    deleteSharedUserProperty: builder.mutation<
+      ApiResponse<null>,
+      { propertyID: string; userID: string }
+    >({
+      query: ({ propertyID, userID }) => ({
+        url: `/shared-property/remove/${propertyID}/${userID}`,
+        method: "DELETE",
+      }),
+    }),
   }),
 });
 
 export const {
+  useCreatePropertyNoteMutation,
+  useUpdatePropertyNoteMutation,
   useCreatePropertyMutation,
   useGetPropertyCoreForEditQuery,
   usePropertyCoreUpdateMutation,
@@ -151,4 +220,8 @@ export const {
   useUpdatePropertyDealStructureMutation,
   useGetMyPropertiesQuery,
   useGetMyPropertiesStatisticsQuery,
+  useGetPropertyNotesQuery,
+  useGetSharedPropertyUsersQuery,
+  useDeleteSharedUserPropertyMutation, // 👈 added
+  useGetPropertyUsersPermissionsQuery,
 } = PropertyApi;
