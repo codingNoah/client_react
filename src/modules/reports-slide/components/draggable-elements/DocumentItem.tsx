@@ -11,8 +11,7 @@ interface DocumentItemProps {
 
 export function DocumentItem({ label, fileName, s3Key, icon, linkBase, thumbnail }: DocumentItemProps) {
   const handleDragStart = (e: React.DragEvent) => {
-    const base = linkBase || (import.meta as any).env?.VITE_API_BASE_URL;
-    const hyperlink = s3Key ? `${base}${s3Key}` : undefined;
+    const hyperlink = s3Key ? `${linkBase}${encodeURIComponent(s3Key)}` : undefined;
     setDragData(e, {
       kind: 'element',
       element: {
@@ -33,7 +32,7 @@ export function DocumentItem({ label, fileName, s3Key, icon, linkBase, thumbnail
 
   return (
     <div
-      className="flex border border-border rounded-[0.5rem] p-2 cursor-grab active:cursor-grabbing select-none"
+      className="flex border border-border rounded-[0.5rem] p-2 cursor-grab active:cursor-grabbing select-none gap-2"
       draggable
       onDragStart={handleDragStart}
       title="Drag to canvas"

@@ -389,7 +389,7 @@ export function ElementsPanel() {
             <div className="space-y-2">
               {(() => {
                 const cats = documentCategories || []
-                const base = (import.meta as any).env?.VITE_DOCUMENT_BASE_URL || 'https://docs.example.com/'
+                const base = (import.meta as any).env?.VITE_API_BASE_URL
                 const list: Array<{ label: string; file: any }> = []
                 cats.forEach((c: any) => c.files?.forEach((f: any) => list.push({ label: c.label, file: f })))
                 if (list.length === 0) return <div className="text-sm text-muted-foreground px-1 py-2">No documents uploaded.</div>
