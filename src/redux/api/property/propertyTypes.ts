@@ -192,3 +192,71 @@ export interface Property {
   createdAt?: Date;
   updatedAt?: Date;
 }
+
+export interface User {
+  is_invited: boolean;
+  subscription_type: "basic" | "premium" | "enterprise" | string; // expand as needed
+  social_media: {
+    youtube: string;
+    instagram: string;
+    linkedin: string;
+    facebook: string;
+  };
+  is_invitation_accepted: boolean;
+  created: string; // ISO timestamp
+  team_members: number;
+  email: string;
+  name: string;
+  email_verified: boolean;
+  hide_number: boolean;
+  phone_verified: boolean;
+  hide_email: boolean;
+  show_profile: boolean;
+  id: string;
+  invitation_id: string;
+  phone: string;
+  is_verified: boolean;
+  profile_upload_status: "pending" | "completed" | "failed" | string;
+  location: string;
+  updated_at: string; // ISO timestamp
+  company_name: string;
+  caption: string;
+}
+
+export interface PropertyNote {
+  id: string;
+  propertyID: string;
+  userID: string;
+  text: string;
+  user: User;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+export interface SharedPropertyUsers {
+  id: string;
+  propertyID: string;
+  ownerID: string;
+  userID: string;
+  statusSorted: string; // e.g. "draft#1756505107"
+  ownershipSorted: string; // e.g. "shared#1756505107"
+  statusOwnershipSorted: string; // e.g. "draft#shared#1756505107"
+  createdAt: string; // ISO timestamp
+  updatedAt: string;
+  user: User;
+  // ISO timestamp
+}
+export interface PermissionItem {
+  PK: string; // "principal#{PrincipalId}"
+  SK: string; // "resource#{ResourceId}"
+  PrincipalId: string;
+  PrincipalType: "user" | "role" | "service";
+  ResourceId: string;
+  ResourceType: "property";
+  Effect: "Allow" | "Deny";
+  Actions: string[];
+  CreatedAt: string; // ISO timestamp
+  CreatedBy: string;
+  Notes?: string;
+  principal: User;
+}

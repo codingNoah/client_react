@@ -37,6 +37,7 @@ import OffersManagementPage from "@/modules/offers-management/OffersManagementPa
 import AllAddressRequestsPage from "@/modules/address-request/AddressRequestsPage";
 import CrmIntegrationPage from "@/pages/CrmIntegrationPage";
 import CrmCallbackPage from "@/pages/CrmCallbackPage";
+import publishedPropertyPage from "@/pages/publishedPropertyPage";
 import ConnectionPage from "@/modules/connection/ConnectionPage";
 export const router = createBrowserRouter([
   {
@@ -104,12 +105,16 @@ export const router = createBrowserRouter([
         Component: NetworkingPage,
       },
       {
-        path: "/buyers-box",
+        path: "/buyers-box/:buyerID",
         Component: BuyersBoxPage,
       },
       {
         path: "/home-dispo",
         Component: MarketplacePage,
+      },
+      {
+        path: "/home-dispo/published-property",
+        Component: publishedPropertyPage,
       },
       {
         path: "/buyers",
