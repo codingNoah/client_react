@@ -37,8 +37,7 @@ export function ElementsPanel() {
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({})
 
   // Use shared property data hook
-  const { data: propertyData, getPreviews, imagePreviews: previews } = usePropertyData() as any
-  const propertyId = (propertyData?.propertyID as string) || ""
+  const { propertyId, data: propertyData, getPreviews, imagePreviews: previews } = usePropertyData() as any
   const { data: dealStructureApi } = useGetPropertyDealStructureQuery(propertyId, { skip: !propertyId }) as any
   const {
     startFetching: startDocsFetch,
@@ -47,7 +46,13 @@ export function ElementsPanel() {
     fetching: docsFetching,
   } = usePropertyDocumentsContext();
 
-  useEffect(() => { try { getPreviews?.() } catch {} }, [getPreviews, propertyData])
+  // Ensure previews are fetched on mount and when property changes or panel reopens
+  useEffect(() => { try { getPreviews?.() } catch {} }, [getPreviews, propertyId])
+  useEffect(() => {
+    if (isExpanded) {
+      try { getPreviews?.() } catch {}
+    }
+  }, [isExpanded, getPreviews, propertyId])
   // Start documents fetch when user expands panel or opens Documents
   useEffect(() => {
     if (isExpanded && (activeSection === 'documents' || activeSection === null)) {
@@ -60,10 +65,11 @@ export function ElementsPanel() {
   let isLoadingImages = false
   if (previews && Array.isArray(previews)) {
     isLoadingImages = previews.some((p: any) => p?.status === 'loading')
+    const base = (import.meta as any).env?.VITE_PRESENTATIONS_API_BASE_URL
     propertyImages = previews
-      .filter((p: any) => p?.status === 'ready' && (p?.previewUrl || p?.downloadUrl))
+      .filter((p: any) => p?.status === 'ready' && ((p?.previewUrl || p?.downloadUrl) || (base && (p?.s3Key || p?.s3_key))))
       .map((p: any) => ({
-        src: p.previewUrl || p.downloadUrl,
+        src: p.previewUrl || p.downloadUrl || (base && (p.s3Key || p.s3_key) ? `${base}/redirect-file/${p.s3Key || p.s3_key}` : ''),
         s3Key: p.s3Key || p.s3_key || p.downloadUrl || p.previewUrl
       }))
   }
@@ -77,6 +83,10 @@ export function ElementsPanel() {
         }))
         .filter((img: any) => !!img.src)
     } catch {}
+  }
+  // If we have images listed on the property but previews array not yet populated, show loading state
+  if (!isLoadingImages && (!previews || previews.length === 0) && Array.isArray((propertyData as any)?.images) && ((propertyData as any)?.images?.length || 0) > 0) {
+    isLoadingImages = true
   }
 
   const readyImages = useMemo(() => (propertyImages || []).filter(img => !!img.src), [propertyImages])
@@ -408,7 +418,20 @@ export function ElementsPanel() {
           <div className="space-y-3">
             
             <div className="space-y-2">
-              {(() => {
+              {(docsLoading || docsFetching) ? (
+                <div className="space-y-2">
+                  {[0,1,2].map((i) => (
+                    <div key={i} className="flex items-center gap-2 p-2 border border-border rounded">
+                      <Skeleton className="h-4 w-4 rounded" />
+                      <div className="flex-1 space-y-2">
+                        <Skeleton className="h-3 w-1/3" />
+                        <Skeleton className="h-3 w-1/2" />
+                      </div>
+                      <Skeleton className="h-10 w-16" />
+                    </div>
+                  ))}
+                </div>
+              ) : (() => {
                 const cats = documentCategories || []
                 const base = (import.meta as any).env?.VITE_PRESENTATIONS_API_BASE_URL
                 const list: Array<{ label: string; file: any }> = []
