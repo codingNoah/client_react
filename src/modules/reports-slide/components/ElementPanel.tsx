@@ -22,6 +22,8 @@ import { mapLabel, getIcon, isHiddenField } from './utils/propertyFieldMapping'
 import { formatValue } from "@/modules/reports-slide/utils/lib/utils"
 import { buildDealStructureItems } from './utils/dealStructureMapping'
 import DealStructureIcon from '@/assets/icons/invoice_ds.svg?react'
+import { usePropertyDocumentsContext } from '@/modules/property-listing/context/PropertyDocumentsContext'
+import { DocumentItem } from './draggable-elements/DocumentItem'
 import { DealStructureItem } from './draggable-elements/DealStructureItem'
 
 export function ElementsPanel() {
@@ -37,8 +39,21 @@ export function ElementsPanel() {
   // Use shared property data hook
   const { data: propertyData, getPreviews, imagePreviews: previews } = usePropertyData() as any
   const propertyId = (propertyData?.propertyID as string) || ""
-  const { data: dealStructureResp } = useGetPropertyDealStructureQuery(propertyId, { skip: !propertyId }) as any
+  const { data: dealStructureApi } = useGetPropertyDealStructureQuery(propertyId, { skip: !propertyId }) as any
+  const {
+    startFetching: startDocsFetch,
+    categories: documentCategories,
+    loading: docsLoading,
+    fetching: docsFetching,
+  } = usePropertyDocumentsContext();
+
   useEffect(() => { try { getPreviews?.() } catch {} }, [getPreviews, propertyData])
+  // Start documents fetch when user expands panel or opens Documents
+  useEffect(() => {
+    if (isExpanded && (activeSection === 'documents' || activeSection === null)) {
+      try { startDocsFetch() } catch {}
+    }
+  }, [isExpanded, activeSection, startDocsFetch])
 
   let propertyImages: string[] = []
   let isLoadingImages = false
@@ -207,28 +222,6 @@ export function ElementsPanel() {
     )
   }
 
-  const resolvePropertyDetailDescription = (binding?: string): string | undefined => {
-    if (!binding) return undefined
-    try {
-      // Backward-compat for older fixed bindings
-      switch (binding) {
-        case 'property.address.full':
-          return propertyData?.location || undefined
-      }
-      // Generic binding resolver: e.g. property.city, property.propertyDetails.apn
-      if (binding.startsWith('property.')) {
-        const path = binding.replace(/^property\./, '')
-        const value = path.split('.').reduce<any>((acc, key) => (acc == null ? acc : acc[key as keyof typeof acc]), propertyData as any)
-        if (Array.isArray(value)) return value.filter(Boolean).join(', ')
-        if (value == null) return undefined
-        return String(value)
-      }
-      return undefined
-    } catch {
-      return undefined
-    }
-  }
-
   const toTitleCase = (key: string) =>
     key
       .replace(/_/g, ' ')
@@ -354,7 +347,7 @@ export function ElementsPanel() {
           
             <div className="space-y-2">
               {(() => {
-                const ds = (dealStructureResp?.data?.dealStructure || null) as any
+                const ds = (dealStructureApi?.data?.dealStructure || null) as any
                 const items = buildDealStructureItems(ds)
                 if (items.length === 0) {
                   return <div className="text-sm text-muted-foreground px-1 py-2">No deal structure values available.</div>
@@ -392,20 +385,27 @@ export function ElementsPanel() {
       case "documents":
         return (
           <div className="space-y-3">
-            <p className="text-sm text-gray-600">Property documents and contracts</p>
+            <p className="text-sm text-gray-600">Drag a document to canvas (file name will be a link on export)</p>
             <div className="space-y-2">
-              <div className="flex items-center gap-2 p-2 bg-gray-50 rounded text-sm">
-                <FileText className="h-4 w-4 text-gray-500" />
-                <span>Purchase Agreement.pdf</span>
-              </div>
-              <div className="flex items-center gap-2 p-2 bg-gray-50 rounded text-sm">
-                <FileText className="h-4 w-4 text-gray-500" />
-                <span>Property Disclosure.pdf</span>
-              </div>
+              {(() => {
+                const cats = documentCategories || []
+                const base = (import.meta as any).env?.VITE_DOCUMENT_BASE_URL || 'https://docs.example.com/'
+                const list: Array<{ label: string; file: any }> = []
+                cats.forEach((c: any) => c.files?.forEach((f: any) => list.push({ label: c.label, file: f })))
+                if (list.length === 0) return <div className="text-sm text-muted-foreground px-1 py-2">No documents uploaded.</div>
+                return list.map((it, idx) => (
+                  <DocumentItem
+                    key={`${it.file.s3_key || it.file.url || it.file.name}-${idx}`}
+                    label={it.label}
+                    fileName={it.file.name || 'Document'}
+                    s3Key={it.file.s3_key}
+                    linkBase={base}
+                    icon={<FileText className="h-4 w-4 text-gray-500" />}
+                    thumbnail={it.file.thumbnailUrl || it.file.url || it.file.previewUrl}
+                  />
+                ))
+              })()}
             </div>
-            <Button variant="outline" size="sm" className="w-full bg-transparent">
-              Upload Document
-            </Button>
           </div>
         )
       case "demographics":

@@ -25,6 +25,7 @@ export interface TextDragData {
       lineHeight: number;
     }>;
     defaultSize?: { width: number; height: number }; // normalized 0..1
+    hyperlink?: string;
   };
 }
 
@@ -34,6 +35,7 @@ export interface ImageDragData {
     type: 'image';
     src?: string; // optional placeholder image
     alt?: string;
+    hyperlink?: string;
     defaultSize?: { width: number; height: number }; // normalized 0..1
     style?: Partial<{ opacity: number; brightness: number; contrast: number; saturation: number; blur: number }>;
   };

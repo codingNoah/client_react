@@ -149,6 +149,11 @@ export function SlideSidebar({
             elementDiv.style.fontStyle = element.style?.fontStyle || 'normal';
             elementDiv.style.textAlign = element.style?.textAlign || 'left';
             elementDiv.style.textDecoration = element.style?.textDecoration || 'none';
+            // If element carries a hyperlink, encode it into text content with an inline marker
+            if ((element as any).hyperlink) {
+              // Append a zero-width space carrying the link as data so we can detect bounds later
+              (elementDiv as any).dataset.exportLink = (element as any).hyperlink;
+            }
           } 
           else if (element.type === 'image') {
             const img = document.createElement('img');
@@ -218,6 +223,26 @@ export function SlideSidebar({
         const offsetY = (pdfH - drawH) / 2;
         if (i > 0) pdf.addPage([pageWidthPt, pageHeightPt], orientation as any);
         pdf.addImage(imgData, "JPEG", offsetX, offsetY, drawW, drawH);
+        // Add clickable rectangles for document links
+        try {
+          const linkNodes = Array.from(slideContainer.querySelectorAll('div[data-export-link]')) as HTMLDivElement[];
+          for (const node of linkNodes) {
+            const rect = node.getBoundingClientRect();
+            const containerRect = slideContainer.getBoundingClientRect();
+            const relX = rect.left - containerRect.left;
+            const relY = rect.top - containerRect.top;
+            const relW = rect.width;
+            const relH = rect.height;
+            const linkX = offsetX + (relX / slideContainer.clientWidth) * drawW;
+            const linkY = offsetY + (relY / slideContainer.clientHeight) * drawH;
+            const linkW = (relW / slideContainer.clientWidth) * drawW;
+            const linkH = (relH / slideContainer.clientHeight) * drawH;
+            const url = (node as any).dataset.exportLink as string;
+            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+            // @ts-ignore
+            pdf.link(linkX, linkY, linkW, linkH, { url });
+          }
+        } catch {}
 
         // Add hyperlink over the bottom-right watermark area
         try {
