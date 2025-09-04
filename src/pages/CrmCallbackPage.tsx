@@ -13,7 +13,7 @@ const CrmCallbackPage: React.FC = () => {
   useEffect(() => {
     const handleCallback = async () => {
       const code = searchParams.get('code');
-      const userId = user?.id || '456';
+      const userId = user?.id ;
 
       if (code) {
         try {
