@@ -33,6 +33,7 @@ export function TransformableElement({
   const elementRef = useRef<any>(null);
   const transformerRef = useRef<any>(null);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
+  const didUpgradeRef = useRef<boolean>(false);
   const ROTATION_ANCHOR_OFFSET = 24;
   const [rotationIndicator, setRotationIndicator] = useState<{ visible: boolean; x: number; y: number; angle: number }>({
     visible: false,
@@ -74,6 +75,37 @@ export function TransformableElement({
     load(true);
     return () => { isCancelled = true; };
   }, [element.type, (element as any).src]);
+
+  // Progressive upgrade: if we have an s3Key, replace preview src with a data URL from redirect-file in background
+  useEffect(() => {
+    if (element.type !== 'image') return;
+    if (didUpgradeRef.current) return;
+    const s3Key = (element as any).s3Key as string | undefined;
+    const currentSrc = (element as any).src as string | undefined;
+    const base = (import.meta as any).env?.VITE_PRESENTATIONS_API_BASE_URL as string | undefined;
+    if (!s3Key || !base) return;
+    const redirectUrl = `${base}/redirect-file/${s3Key}`;
+    if (!currentSrc || currentSrc.startsWith('data:') || currentSrc === redirectUrl) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const resp = await fetch(redirectUrl, { mode: 'cors', credentials: 'omit' });
+        const blob = await resp.blob();
+        const dataUrl = await new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.readAsDataURL(blob);
+        });
+        if (!cancelled) {
+          onUpdate({ src: dataUrl } as any);
+          didUpgradeRef.current = true;
+        }
+      } catch {
+        /* ignore */
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [element.type, (element as any).s3Key, (element as any).src, onUpdate]);
 
   // Function to normalize rotation to 0-360 range
   const normalizeRotation = (rotation: number): number => {

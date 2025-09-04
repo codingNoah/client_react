@@ -192,6 +192,29 @@ export function SlideSidebar({
         } catch {}
 
         exportContainer.appendChild(slideContainer);
+
+        // Convert all images to data URLs to avoid CORS-tainted canvas or missing content
+        const inlineAllImages = async () => {
+          const images = Array.from(slideContainer.querySelectorAll('img')) as HTMLImageElement[];
+          await Promise.all(images.map(async (node) => {
+            const url = node.src;
+            if (!url || url.startsWith('data:')) return;
+            try {
+              const resp = await fetch(url, { mode: 'cors', credentials: 'omit' });
+              const blob = await resp.blob();
+              const dataUrl = await new Promise<string>((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result as string);
+                reader.readAsDataURL(blob);
+              });
+              node.crossOrigin = 'anonymous' as any;
+              node.src = dataUrl;
+            } catch {
+              // leave original URL if fetch fails
+            }
+          }));
+        };
+        try { await inlineAllImages(); } catch {}
         
         // Wait for all images to load in this slide to avoid blanks
         const imgs = Array.from(slideContainer.querySelectorAll('img')) as HTMLImageElement[];
