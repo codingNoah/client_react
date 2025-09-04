@@ -35,6 +35,7 @@ import MarketplacePage from "@/pages/MarketplacePage";
 import BuyersPage from "@/pages/BuyersPage";
 import OffersManagementPage from "@/modules/offers-management/OffersManagementPage";
 import AllAddressRequestsPage from "@/modules/address-request/AddressRequestsPage";
+import publishedPropertyPage from "@/pages/publishedPropertyPage";
 export const router = createBrowserRouter([
   {
     Component: SideImageLayout,
@@ -102,6 +103,10 @@ export const router = createBrowserRouter([
       {
         path: "/home-dispo",
         Component: MarketplacePage,
+      },
+      {
+        path: "/home-dispo/published-property",
+        Component: publishedPropertyPage,
       },
       {
         path: "/buyers",
