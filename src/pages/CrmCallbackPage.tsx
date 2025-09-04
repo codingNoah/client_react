@@ -2,9 +2,11 @@ import React, { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useSelector, useDispatch } from 'react-redux';
 import { userApi } from '@/redux/api/user/userApi';
-import {useGetUserCoreQuery, useGetCrmConnectionStatusQuery } from "@/redux/api/user/userApi";
+import { useGetUserCoreQuery, useGetCrmConnectionStatusQuery } from "@/redux/api/user/userApi";
 import { useAppSelector } from "@/redux/hook";
 import { selectCurrentUser } from "@/redux/api/auth/userSlice";
+import { appToast } from "@/lib/appToast";
+
 const CrmCallbackPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -26,19 +28,29 @@ const CrmCallbackPage: React.FC = () => {
             method: 'GET',
             credentials: 'include'
           });
-          
+
           if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
-          // amazonq-ignore-next-line
+            // amazonq-ignore-next-line
           }
-          
+
           // Invalidate CRM status cache to refresh the UI
           dispatch(userApi.util.invalidateTags([{ type: 'User', id: 'CRM_STATUS' }]));
-          
-          alert('CRM Connected Successfully!');
+
+          appToast.success('CRM Connected Successfully!');
           navigate('/');
         } catch (error) {
-          console.error('Error connecting CRM:', error);
+          const errorMsg =
+            typeof error === "string"
+              ? error
+              : (error as any)?.message || "Unknown Error";
+
+          appToast.error("Error connecting CRM:", {
+            description: errorMsg,
+          });
+
+
+
           navigate('/');
         }
       } else {
