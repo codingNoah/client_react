@@ -10,6 +10,8 @@ import {
 } from "@/components/ui/tooltip";
 import PersonSetting from "@/assets/images/setting_human.svg?react";
 import { usePageModal } from "../context/PropertyModalContext";
+import { useGetSharedPropertyUsersQuery } from "@/redux/api/property/propertyApi";
+import type { SharedPropertyUsers } from "@/redux/api/property/propertyTypes";
 
 type Member = {
   id: string | number;
@@ -22,6 +24,8 @@ interface PropertyMemebersProps {
   onAdd?: () => void;
   onSettings?: () => void;
   onShare?: () => void;
+  propertyID: string;
+  sharedPropertyUsers: SharedPropertyUsers[];
 }
 
 const DEFAULT_MEMBERS: Member[] = [
@@ -37,23 +41,27 @@ export default function PropertyMemebers({
   onAdd,
   onSettings,
   onShare,
+  propertyID,
+  sharedPropertyUsers,
 }: PropertyMemebersProps) {
+  console.log("sharedPropertyUsers", sharedPropertyUsers);
+
   return (
     <TooltipProvider delayDuration={150}>
       <div className="flex w-full items-center justify-between">
         <div className="flex items-center">
           <div className="flex -space-x-2">
-            {members.map((m) => (
+            {sharedPropertyUsers?.map((m) => (
               <Tooltip key={m.id}>
                 <TooltipTrigger asChild>
                   <Avatar className="ring-background h-9 w-9 rounded-full ring-2 transition-all duration-300 ease-in-out hover:z-[1] hover:-translate-y-1 hover:shadow-md">
-                    <AvatarImage src={m.avatarUrl} alt={m.name} />
+                    <AvatarImage src={m?.avatarUrl} alt={m.user.name} />
                     <AvatarFallback className="text-xs">
-                      {initials(m.name)}
+                      {initials(m.user.name ?? "")}
                     </AvatarFallback>
                   </Avatar>
                 </TooltipTrigger>
-                <TooltipContent>{m.name}</TooltipContent>
+                <TooltipContent>{m.user.name}</TooltipContent>
               </Tooltip>
             ))}
           </div>

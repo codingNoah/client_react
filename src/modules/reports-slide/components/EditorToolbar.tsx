@@ -227,8 +227,8 @@ export function EditorToolbar({
         value: '#ffffff',
       },
       size: {
-        width: slideWidth,
-        height: slideHeight,
+        width: 1920,
+        height: 1080,
       },
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -323,10 +323,26 @@ export function EditorToolbar({
         const reader = new FileReader();
         reader.onload = (event) => {
           const imageSrc = event.target?.result as string;
-          const imageElement = createDefaultElement('image') as any;
-          imageElement.src = imageSrc;
-          imageElement.alt = file.name;
-          onAddElement(imageElement);
+          // Read natural size first to keep aspect ratio
+          const probe = new window.Image();
+          probe.onload = () => {
+            const nw = probe.naturalWidth || probe.width || 1;
+            const nh = probe.naturalHeight || probe.height || 1;
+            const aspect = nw / Math.max(1, nh);
+            const desiredWidth = Math.max(180, Math.min(slideWidth * 0.45, nw));
+            const desiredHeight = Math.max(120, Math.round(desiredWidth / aspect));
+            const imageElement = createDefaultElement('image') as any;
+            imageElement.src = imageSrc;
+            imageElement.alt = file.name;
+            imageElement.size = { width: desiredWidth, height: desiredHeight };
+            // Center it reasonably
+            imageElement.position = {
+              x: Math.max(0, Math.min(slideWidth - desiredWidth, (slideWidth - desiredWidth) / 2)),
+              y: Math.max(0, Math.min(slideHeight - desiredHeight, (slideHeight - desiredHeight) / 2)),
+            };
+            onAddElement(imageElement);
+          };
+          probe.src = imageSrc;
         };
         reader.readAsDataURL(file);
       }
@@ -405,25 +421,26 @@ export function EditorToolbar({
     <div className={cn(
       "flex h-16 items-center justify-start  bg-card gap-2"
     )}>
-      {/* Basic Tools Section - Always Visible */}
+      
       <div className="flex items-center gap-1">
-        <div className="flex items-center gap-1 bg-background rounded-[0.5rem] border border-border px-2">
+        <div className="flex items-center gap-2 bg-background rounded-[0.5rem] border border-border  w-70 justify-between">
+          <div className="pl-2 flex items-center gap-1 bg-white rounded-[0.5rem] rounded-tr-[0.7rem] rounded-tl-[0.7rem]">
+            <Search className="h-4 w-4 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Search"
+              className="h-8 px-2 rounded bg-white outline-none text-sm w-32"
+              // onChange={handleSearchChange} 
+            />
+          </div>
           <Button
-            variant="ghost"
+            variant="default"
             size="sm"
-            className="h-8 w-8 p-0"
-          >
-            <Search className="h-4 w-4" />
-          </Button>
-
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-8 w-8 p-0"
+            className="h-8 px-3 gap-2 rounded-[0.3rem]"
             onClick={handleAddSlide} 
             title="Add New Slide"
           >
-            <Plus className="h-4 w-4" />
+            New Slide <Plus className="h-4 w-4" />
           </Button>
         </div>
 

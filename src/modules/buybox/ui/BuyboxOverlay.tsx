@@ -8,6 +8,10 @@ import { ContactStep } from "./steps/ContactStep";
 import { BuyboxLocation } from "./Location";
 import { CriteriaStep } from "./steps/CriteriaStep";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
+import {
+  useCreateBuyerBuyBoxMutation,
+  useCreateUserBuyerMutation,
+} from "@/redux/api/buybox/buyboxAPI";
 
 // Sheet-based wizard portal controlled by BuyboxSheetContext
 export const BuyboxOverlay: React.FC = () => {
@@ -53,7 +57,8 @@ const InnerLayout: React.FC<{ buyerName?: string; onClose: () => void }> = ({
   onClose,
 }) => {
   const wizard = useBuyboxWizard();
-  const { active, index, steps, goNext, goPrev, isLast, submit, goTo } = wizard;
+  const { active, index, steps, goNext, goPrev, isLast, submit, goTo, form } =
+    wizard;
   const currentStepNum = index + 1;
   const completedSteps = index - 1;
   const StepComponent =
@@ -62,13 +67,51 @@ const InnerLayout: React.FC<{ buyerName?: string; onClose: () => void }> = ({
       : active.id === "LOCATIONS"
         ? BuyboxLocation
         : CriteriaStep;
+  const [createBuyer] = useCreateUserBuyerMutation();
+  const [createBuyerBuyBox] = useCreateBuyerBuyBoxMutation();
+
+  const handleSubmit = async () => {
+    if (!isLast) {
+      wizard.goNext();
+      return;
+    }
+
+    try {
+      const formData = form.getValues(); // or however you access collected data
+      console.log("formData", formData);
+      const buyerData = {
+        ...formData.contactSection,
+        phoneNumber: formData.contactSection.phoneNo,
+      };
+      const response = await createBuyer(buyerData).unwrap();
+
+      // const response = await createBuybox(formData).unwrap();
+      console.log("Buyer created:", response);
+
+      const buyerID = response.data?.buyerID;
+      const buyBoxData = formData.buyboxSection;
+      const locations = formData.locationSection.locations;
+
+      const completeBuyBoxData = { ...buyBoxData, buyerID, locations };
+      console.log("completeBuyBoxData created:", completeBuyBoxData);
+      const response2 = await createBuyerBuyBox(completeBuyBoxData).unwrap();
+      console.log("Buybox created:", response2);
+
+      // Call the onComplete callback
+      // wizard.config.onComplete?.(response);
+    } catch (err) {
+      console.error("Error creating buybox:", err);
+    }
+  };
+
   return (
     <form
       className="flex h-full flex-col"
       onSubmit={(e) => {
         e.preventDefault();
-        if (isLast) submit();
-        else goNext();
+        if (isLast) {
+          handleSubmit();
+        } else goNext();
       }}
     >
       <div className="px-6 pt-6">

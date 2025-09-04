@@ -10,6 +10,7 @@ export default function PropertyListingPage() {
   if (!propertyId) {
     return <div className="error">Property ID is required</div>;
   }
+
   return (
     <PropertyDataProvider propertyId={propertyId}>
       <PropertyDocumentsProvider propertyId={propertyId}>

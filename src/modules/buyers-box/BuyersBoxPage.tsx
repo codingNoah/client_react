@@ -8,6 +8,13 @@ import BuyBoxCard from "./components/BuyBoxCard";
 import LocationCollapsibleSection from "./components/LocationCollapsibleSection";
 import AnimatedToggle from "@/components/shared/AnimatedToggle";
 import { useBuyboxSheet } from "../buybox/context/BuyboxSheetContext";
+import {
+  useGetBuyerDetailQuery,
+  useGetBuyerStatesQuery,
+} from "@/redux/api/buybox/buyboxAPI";
+import { useSelector } from "react-redux";
+import { selectCurrentUser } from "@/redux/api/auth/userSlice";
+import { useParams } from "react-router";
 
 // Custom 4-line icon component
 const FourLinesIcon = () => (
@@ -279,6 +286,9 @@ export default function BuyersBoxPage() {
   const [buyerType, setBuyerType] = useState<"cash" | "creative">("cash");
   const { openBuybox } = useBuyboxSheet();
 
+  const user = useSelector(selectCurrentUser);
+  const { buyerID } = useParams();
+
   const handleMoreDetails = (city: string, state: string) => {
     console.log(`More details for ${city}, ${state}`);
     // In a real app, this would navigate to a detailed view or open a modal
@@ -290,6 +300,8 @@ export default function BuyersBoxPage() {
       mode: "ADD_TO_EXISTING",
       existingBuyer: { id: "Smentha", name: "" },
     }); // Open the Buybox sheet in add mode
+    console.log("Add Buy Boxes clicked");
+    // In a real app, this would open a form to create new buy boxes
   };
 
   const handleBuyerTypeChange = (value: string) => {
@@ -298,6 +310,11 @@ export default function BuyersBoxPage() {
     // In a real app, this would filter the data based on buyer type
   };
 
+  const { data: buyerStates } = useGetBuyerStatesQuery(buyerID || "");
+  const { data: buyerDetail } = useGetBuyerDetailQuery(buyerID || "");
+
+  console.log("buyerStates", buyerStates?.data);
+  console.log("buyerDetail", buyerDetail?.data);
   return (
     <div className="dark:bg-background w-full max-w-none bg-white px-3 py-4 sm:px-4 sm:py-6 md:px-6">
       {/* Top Navigation - Fixed to match the image */}
@@ -368,7 +385,7 @@ export default function BuyersBoxPage() {
       </div>
 
       {/* Buyer Profile Header */}
-      <BuyerProfileHeader {...mockBuyerData} />
+      <BuyerProfileHeader buyer={buyerDetail?.data} />
 
       {/* Cash/Creative toggle on mobile (below Profile Header) */}
       <div className="dark:bg-background sticky top-0 z-10 mb-4 flex w-full bg-white py-2 sm:hidden">
@@ -386,14 +403,14 @@ export default function BuyersBoxPage() {
 
       {/* Location Sections */}
       <div className="space-y-4">
-        {mockLocationData.map((locationData) => (
+        {buyerStates?.data?.map((locationData) => (
           <LocationCollapsibleSection
-            key={locationData.location}
-            location={locationData.location}
+            key={locationData.id}
+            location={locationData.state}
             buyBoxCount={locationData.buyBoxCount}
-            defaultOpen={locationData.location === "Texas"} // Texas expanded by default
+            defaultOpen={locationData.state === "Texas"} // Texas expanded by default
           >
-            <div
+            {/* <div
               className={`grid gap-3 sm:gap-4 ${"grid-cols-1 md:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1 2xl:grid-cols-2"}`}
             >
               {locationData.buyBoxes.map((buyBox) => (
@@ -410,7 +427,7 @@ export default function BuyersBoxPage() {
                   }
                 />
               ))}
-            </div>
+            </div> */}
           </LocationCollapsibleSection>
         ))}
       </div>
