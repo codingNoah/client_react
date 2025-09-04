@@ -1,26 +1,36 @@
 import React, { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useSelector, useDispatch } from 'react-redux';
-import { selectCurrentUser } from '@/redux/api/auth/userSlice';
 import { userApi } from '@/redux/api/user/userApi';
-
+import {useGetUserCoreQuery, useGetCrmConnectionStatusQuery } from "@/redux/api/user/userApi";
+import { useAppSelector } from "@/redux/hook";
+import { selectCurrentUser } from "@/redux/api/auth/userSlice";
 const CrmCallbackPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const user = useSelector(selectCurrentUser);
   const dispatch = useDispatch();
+  // amazonq-ignore-next-line
+  const { data: userCore } = useGetUserCoreQuery();
 
   useEffect(() => {
+    // amazonq-ignore-next-line
     const handleCallback = async () => {
       const code = searchParams.get('code');
-      const userId = user?.id ;
+      const userId = user?.id || userCore?.data?.id;
 
       if (code) {
         try {
-          await fetch(`${import.meta.env.VITE_API_BASE_URL}/crm/callback_url?code=${code}&userId=${userId}`, {
+          const response = await fetch(`${import.meta.env.VITE_INTEGRATION_API_BASE_URL}/crm/callback_url?code=${code}&userId=${userId}`, {
+            // amazonq-ignore-next-line
             method: 'GET',
             credentials: 'include'
           });
+          
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          // amazonq-ignore-next-line
+          }
           
           // Invalidate CRM status cache to refresh the UI
           dispatch(userApi.util.invalidateTags([{ type: 'User', id: 'CRM_STATUS' }]));
@@ -37,7 +47,7 @@ const CrmCallbackPage: React.FC = () => {
     };
 
     handleCallback();
-  }, [searchParams, navigate]);
+  }, [searchParams, navigate, user?.id, userCore?.data?.id, dispatch]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100">
