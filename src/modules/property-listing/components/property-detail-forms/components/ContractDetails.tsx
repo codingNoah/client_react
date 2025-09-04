@@ -6,6 +6,7 @@ import { FormInput } from "@/components/shared/form_state/FormInput";
 import { HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useDealStructureCalcAPI } from "../hooks/useDealStructureCalculations";
+import { DealTypeControl } from "../../DealTypeControl";
 
 interface LabelWithInfoProps {
   label: string;
@@ -23,6 +24,7 @@ const LabelWithInfo = ({ label, withIcon }: LabelWithInfoProps) => (
 export function ContractDetailsSection({ className }: { className?: string }) {
   const { control } = useFormContext<TDealStructure>();
   const dealType = useWatch({ control, name: "dealType" });
+  const creativeType = useWatch({ control, name: "creativeStructure" });
   // Access manual override markers
   const { markContractPriceManual, markTotalEntryFeeManual } =
     useDealStructureCalcAPI();
@@ -32,9 +34,15 @@ export function ContractDetailsSection({ className }: { className?: string }) {
   if (isCreative) {
     return (
       <div className={cn("bg-muted/20 rounded-lg border p-6", className)}>
-        <h3 className="mb-6 text-lg font-semibold tracking-tight">
-          Contract Details
-        </h3>
+        <div className="flex items-center justify-between">
+          <h3 className="mb-6 text-lg font-semibold tracking-tight">
+            Contract Details
+          </h3>
+          <DealTypeControl
+            dealTypeValue={dealType}
+            creativeTypeValue={creativeType}
+          />
+        </div>
         {/* Row 1 */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
           <div>
@@ -108,9 +116,15 @@ export function ContractDetailsSection({ className }: { className?: string }) {
   // Cash layout
   return (
     <div className={cn("bg-muted/20 rounded-lg border p-6", className)}>
-      <h3 className="mb-6 text-lg font-semibold tracking-tight">
-        Contract Details
-      </h3>
+      <div className="flex items-center justify-between">
+        <h3 className="mb-6 text-lg font-semibold tracking-tight">
+          Contract Details
+        </h3>
+        <DealTypeControl
+          dealTypeValue={dealType as "cash" | "creative"}
+          creativeTypeValue={creativeType}
+        />
+      </div>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         <FormInput
           control={control}

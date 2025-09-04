@@ -37,18 +37,19 @@ import OffersManagementPage from "@/modules/offers-management/OffersManagementPa
 import AllAddressRequestsPage from "@/modules/address-request/AddressRequestsPage";
 import CrmIntegrationPage from "@/pages/CrmIntegrationPage";
 import CrmCallbackPage from "@/pages/CrmCallbackPage";
+import ConnectionPage from "@/modules/connection/ConnectionPage";
 export const router = createBrowserRouter([
   {
-    Component: SideImageLayout,
-    children: [
-      {
         index: true,
         path: "/login",
         Component: LoginPage,
       },
       {
         path: "/signup",
-        Component: SignUpPage,
+        Comp
+    Component: SideImageLayout,
+    children: [
+      {onent: SignUpPage,
       },
     ],
   },
@@ -201,6 +202,10 @@ export const router = createBrowserRouter([
     path: "/crm",
   },
       
+        path: "/connections",
+        Component: ConnectionPage,
+      },
+
     ],
   },
 ]);

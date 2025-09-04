@@ -48,6 +48,12 @@ const ReportDataReviewModal = React.lazy(
 const AddMemberModal = React.lazy(
   () => import("@/modules/property-listing/components/modals/AddMemberModal"),
 );
+const PublishPreviewModal = React.lazy(
+  () =>
+    import(
+      "@/modules/property-listing/components/publish-preview/PublishPreviewModal"
+    ),
+);
 export function ModalHost() {
   const { stack, closeModal } = usePageModal();
   if (!stack.length) return null;
@@ -126,6 +132,13 @@ export function ModalHost() {
             return (
               <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
                 <AddMemberModal open onOpenChange={onOpenChange} />
+              </Suspense>
+            );
+          }
+          case "publish-preview": {
+            return (
+              <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
+                <PublishPreviewModal open onOpenChange={onOpenChange} />
               </Suspense>
             );
           }

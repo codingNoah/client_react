@@ -157,6 +157,7 @@ export function SlideSidebar({
             img.style.width = '100%';
             img.style.height = '100%';
             img.style.objectFit = 'contain';
+            try { (img as any).crossOrigin = 'anonymous'; } catch {}
             elementDiv.appendChild(img);
           }
           else if (element.type === 'shape') {
@@ -187,8 +188,15 @@ export function SlideSidebar({
 
         exportContainer.appendChild(slideContainer);
         
-        // Wait for images to load (reduced wait time)
-        await new Promise(resolve => setTimeout(resolve, 100));
+        // Wait for all images to load in this slide to avoid blanks
+        const imgs = Array.from(slideContainer.querySelectorAll('img')) as HTMLImageElement[];
+        await Promise.all(
+          imgs.map((im) => new Promise<void>((resolve) => {
+            if ((im as any).complete && ((im as any).naturalWidth || 0) > 0) return resolve();
+            im.onload = () => resolve();
+            im.onerror = () => resolve();
+          }))
+        );
         
         const canvas = await html2canvas(slideContainer, {
           scale: 2, // higher scale for sharper output while keeping file size reasonable
@@ -210,6 +218,20 @@ export function SlideSidebar({
         const offsetY = (pdfH - drawH) / 2;
         if (i > 0) pdf.addPage([pageWidthPt, pageHeightPt], orientation as any);
         pdf.addImage(imgData, "JPEG", offsetX, offsetY, drawW, drawH);
+
+        // Add hyperlink over the bottom-right watermark area
+        try {
+          const logicalLogoW = 1920 * 0.2; // matches DOM width basis
+          const logicalLogoH = logicalLogoW * (canvas.height / Math.max(1, canvas.width)); // approximate, small variance is fine for link area
+          const logoPxW = logicalLogoW * scale;
+          const logoPxH = logicalLogoH * scale;
+          const logoX = offsetX + drawW - logoPxW - (12 * scale);
+          const logoY = offsetY + drawH - logoPxH - (12 * scale);
+          // Place a link rectangle over the watermark
+          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+          // @ts-ignore
+          pdf.link(logoX, logoY, logoPxW, logoPxH, { url: 'https://dev.reisearch.com/' });
+        } catch {}
       }
       
       pdf.save((slideName || "Untitled") + ".pdf");
@@ -240,7 +262,7 @@ export function SlideSidebar({
 
   return (
     <div className={cn(
-      "flex w-80 flex-col bg-background border-r border-gray-200 h-full min-h-0 shadow-sm",
+      "flex w-70 flex-col bg-background border-r border-gray-200 h-full min-h-0 shadow-sm",
     )}>
       {/* Header */}
       {/* <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gray-50 dark:bg-gray-800 dark:border-gray-700">
@@ -671,7 +693,7 @@ function SlideThumbnail({
           onClick={onSelect}
         >
           {/* Slide Preview */}
-          <div className="relative aspect-[16/9] h-32 overflow-hidden rounded-md">
+          <div className="relative aspect-[16/9] h-24 overflow-hidden rounded-md">
             {slide.thumbnail ? (
               <img
                 src={slide.thumbnail}
