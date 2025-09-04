@@ -39,6 +39,7 @@ import CrmIntegrationPage from "@/pages/CrmIntegrationPage";
 import CrmCallbackPage from "@/pages/CrmCallbackPage";
 import publishedPropertyPage from "@/pages/publishedPropertyPage";
 import ConnectionPage from "@/modules/connection/ConnectionPage";
+import { DashboardPage as NewDashboardPage } from "@/modules/dashboard";
 export const router = createBrowserRouter([
    {
     Component: SideImageLayout,
@@ -209,6 +210,10 @@ export const router = createBrowserRouter([
       
         path: "/connections",
         Component: ConnectionPage,
+      },
+      {
+        path: "/dashboard",
+        Component: NewDashboardPage,
       },
 
     ],
