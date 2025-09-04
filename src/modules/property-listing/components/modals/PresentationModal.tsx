@@ -19,7 +19,7 @@ import PresentationIcon from "@/assets/images/presentation_icon.svg?react"
 import BlankPresentation from "@/assets/images/blank_presentation.svg?react"
 import { Loader2 } from "lucide-react"
 
-// import { Plus } from "lucide-react"
+
 
 const presentationSchema = z.object({
   name: z.string().min(1, "Presentation name is required"),
@@ -45,6 +45,7 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
     return (serverPresentations || []).map(p => ({
       id: p.id,
       title: p.name,
+      propertyId: p.propertyId || '',
       type: p.sourceTemplateId ? "Template Presentation" : "Custom Presentation",
       pages: 1,
       created: new Date(p.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
@@ -60,10 +61,12 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
       name: "",
     },
   })
+  
 
   const drafts: PresentationItem[] = [
     {
       id: "3",
+      propertyId: "3",
       title: "Draft Presentation",
       type: "Draft",
       pages: 2,
@@ -95,31 +98,11 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
   }
 
   const handleTemplateGenerate = async (templateId: string) => {
-    const buildHydrationFromProperty = (p: any) => {
-      console.log("propertyDataValue", p)
-      const addressFull = p?.location || ""
-      const images = (p?.images && Array.isArray(p.images)) ? p.images : []
-      return {
-        property: {
-          address: { full: addressFull || 'NaN' },
-          images,
-          price: (p?.price ?? 'NaN'),
-          bedrooms: (p?.bedrooms ?? 'NaN'),
-          bathrooms: (p?.bathrooms ?? 'NaN'),
-          squareFeet: ((p?.propertySize ?? p?.squareFeet) ?? 'NaN'),
-          lotSize: (p?.lotSize ?? 'NaN'),
-          description: (p?.description ?? 'NaN'),
-          features: Array.isArray(p?.features) ? p.features : undefined,
-          agent: p?.agent ? {
-            name: (p.agent.name ?? 'NaN'),
-            phone: (p.agent.phone ?? 'NaN'),
-            email: (p.agent.email ?? 'NaN'),
-          } : { name: 'NaN', phone: 'NaN', email: 'NaN' },
-        },
-      }
-    }
-
-    const hydrationData = buildHydrationFromProperty(propertyDataValue || {})
+    
+    const {
+      data: propertyDataValue,
+    } = usePropertyData();
+    const hydrationData = propertyDataValue
     const name = propertyDataValue?.location ? `${propertyDataValue.location} Presentation` : "Generated Presentation"
     try {
       setIsGenerating(true)
@@ -132,7 +115,7 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
       setIsGenerating(false)
     }
   }
-
+ 
   return (
     <>
       <Dialog open={open && !isTemplateLibraryOpen} onOpenChange={onOpenChange}>

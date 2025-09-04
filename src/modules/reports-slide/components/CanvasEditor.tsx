@@ -544,6 +544,7 @@ export function CanvasEditor({
             locked: false,
             visible: true,
             content: `${elPayload.pairLabel}:`,
+            hyperlink: elPayload.hyperlink || '',
             style: {
               fontSize: elPayload.labelStyle?.fontSize ?? 24,
               fontFamily: elPayload.labelStyle?.fontFamily ?? 'Inter',
@@ -568,6 +569,7 @@ export function CanvasEditor({
             visible: true,
             content: String(elPayload.pairValue ?? ''),
             templateBinding: (elPayload.pairValueBinding as string | undefined) || undefined,
+            hyperlink: elPayload.hyperlink || '',
             style: {
               fontSize: elPayload.valueStyle?.fontSize ?? 28,
               fontFamily: elPayload.valueStyle?.fontFamily ?? 'Inter',
@@ -609,6 +611,7 @@ export function CanvasEditor({
             visible: true,
             content: contentValue,
             templateBinding: binding,
+            hyperlink: elPayload.hyperlink || '',
             style: {
               fontSize: 30,
               fontFamily: 'Inter',
@@ -641,8 +644,9 @@ export function CanvasEditor({
             zIndex: (slide?.elements.length || 0) + 1,
             locked: false,
             visible: true,
-            src: elPayload.src || '',
+            src: import.meta.env.VITE_PRESENTATIONS_API_BASE_URL + '/' + elPayload.s3Key || '',
             alt: elPayload.alt || 'Image',
+            hyperlink: elPayload.hyperlink || '',
             style: { opacity: 1, brightness: 1, contrast: 1, saturation: 1, blur: 0, ...(elPayload.style || {}) },
           } as any;
           onAddElement(element);

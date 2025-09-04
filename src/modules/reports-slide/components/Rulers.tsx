@@ -1,6 +1,5 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
-import { useTheme } from '@/components/theme-provider';
 
 interface RulersProps {
   width: number;
@@ -12,12 +11,7 @@ interface RulersProps {
 }
 
 export function Rulers({ width, height, zoom, mousePosition, stageSize, contentPosition }: RulersProps) {
-  const { theme } = useTheme();
   const rulerSize = 20;
-
-  // Calculate stage position (centered in container)
-  const stageLeft = (width - stageSize.width) / 2;
-  const stageTop = (height - stageSize.height) / 2;
 
   // Generate ticks for horizontal ruler
   const generateHorizontalTicks = () => {

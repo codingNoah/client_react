@@ -42,7 +42,7 @@ export interface PresentationContentEnvelope {
 export const presentationsApi = createApi({
 	reducerPath: 'presentationsApi',
 	baseQuery: fetchBaseQuery({
-		baseUrl: 'https://zov84imhub.execute-api.us-east-2.amazonaws.com',
+		baseUrl: import.meta.env.VITE_PRESENTATIONS_API_BASE_URL,
 		prepareHeaders: (headers, { getState }) => {
 			const token = (getState() as RootState).auth.token?.idToken;
 			if (token) {

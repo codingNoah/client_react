@@ -6,7 +6,6 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { cn } from "@/lib/utils"
 import { PropertyDetail } from "./draggable-elements/PropertyDetail"
-import { propertyDetailDragData } from "../data/data"
 import { panelSections } from "../data/data"
 
 import { Zap, User, FileText, Expand, Shrink } from "lucide-react"
@@ -19,6 +18,13 @@ import { Doughnut, Bar } from 'react-chartjs-2'
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, ArcElement, BarElement, RadialLinearScale } from 'chart.js'
 import { createRoot } from "react-dom/client"
 import { useGetPropertyDealStructureQuery } from "@/redux/api/property/propertyApi"
+import { mapLabel, getIcon, isHiddenField } from './utils/propertyFieldMapping'
+import { formatValue } from "@/modules/reports-slide/utils/lib/utils"
+import { buildDealStructureItems } from './utils/dealStructureMapping'
+import DealStructureIcon from '@/assets/icons/invoice_ds.svg?react'
+import { usePropertyDocumentsContext } from '@/modules/property-listing/context/PropertyDocumentsContext'
+import { DocumentItem } from './draggable-elements/DocumentItem'
+import { DealStructureItem } from './draggable-elements/DealStructureItem'
 
 export function ElementsPanel() {
   const [isExpanded, setIsExpanded] = useState(false)
@@ -33,38 +39,47 @@ export function ElementsPanel() {
   // Use shared property data hook
   const { data: propertyData, getPreviews, imagePreviews: previews } = usePropertyData() as any
   const propertyId = (propertyData?.propertyID as string) || ""
-  const { data: dealStructureResp } = useGetPropertyDealStructureQuery(propertyId, { skip: !propertyId }) as any
-  // kick off preview fetch when data or getter changes
-  useEffect(() => { try { getPreviews?.() } catch {} }, [getPreviews, propertyData])
+  const { data: dealStructureApi } = useGetPropertyDealStructureQuery(propertyId, { skip: !propertyId }) as any
+  const {
+    startFetching: startDocsFetch,
+    categories: documentCategories,
+    loading: docsLoading,
+    fetching: docsFetching,
+  } = usePropertyDocumentsContext();
 
-  let propertyImages: string[] = []
+  useEffect(() => { try { getPreviews?.() } catch {} }, [getPreviews, propertyData])
+  // Start documents fetch when user expands panel or opens Documents
+  useEffect(() => {
+    if (isExpanded && (activeSection === 'documents' || activeSection === null)) {
+      try { startDocsFetch() } catch {}
+    }
+  }, [isExpanded, activeSection, startDocsFetch])
+
+  // --- REWRITE: propertyImages now stores array of {src, s3Key} objects ---
+  let propertyImages: Array<{ src: string, s3Key?: string }> = []
   let isLoadingImages = false
-  let propertyStats: { price?: string | number; bedrooms?: string | number; bathrooms?: string | number; sqft?: string | number } = {}
   if (previews && Array.isArray(previews)) {
     isLoadingImages = previews.some((p: any) => p?.status === 'loading')
     propertyImages = previews
       .filter((p: any) => p?.status === 'ready' && (p?.previewUrl || p?.downloadUrl))
-      .map((p: any) => p.previewUrl || p.downloadUrl)
+      .map((p: any) => ({
+        src: p.previewUrl || p.downloadUrl,
+        s3Key: p.s3Key || p.s3_key || p.downloadUrl || p.previewUrl
+      }))
   }
   // Fallback: if no previews resolved yet, show any direct URLs on the property
   if ((propertyImages?.length ?? 0) === 0 && Array.isArray(propertyData?.images)) {
     try {
       propertyImages = (propertyData.images as any[])
-        .map((img: any) => img?.url)
-        .filter(Boolean)
+        .map((img: any) => ({
+          src: img?.url,
+          s3Key: img?.s3Key || img?.s3_key || img?.url
+        }))
+        .filter((img: any) => !!img.src)
     } catch {}
   }
-  if (propertyData) {
-    propertyStats = {
-      // price may not exist on CorePropertyType; keep if present
-      price: (propertyData as any)?.price,
-      bedrooms: propertyData?.bedrooms,
-      bathrooms: propertyData?.bathrooms,
-      sqft: propertyData?.propertySize ?? (propertyData as any)?.squareFeet,
-    }
-  }
 
-  const readyImages = useMemo(() => (propertyImages || []).filter(Boolean), [propertyImages])
+  const readyImages = useMemo(() => (propertyImages || []).filter(img => !!img.src), [propertyImages])
 
   const { data: demoData } = useDemographicData()
   const [demoPreviews, setDemoPreviews] = useState<Record<string, string>>({})
@@ -214,40 +229,58 @@ export function ElementsPanel() {
     )
   }
 
-  const resolvePropertyDetailDescription = (binding?: string): string | undefined => {
-    if (!binding) return undefined
-    try {
-      // Map known bindings to property data fields
-      switch (binding) {
-        case 'property.address.full':
-          return propertyData?.location || undefined
-        case 'property.price':
-          return propertyData?.price != null ? formatCurrency(Number(propertyData.price)) : undefined
-        case 'property.bedrooms':
-          return propertyData?.bedrooms != null ? String(propertyData.bedrooms) : undefined
-        case 'property.bathrooms':
-          return propertyData?.bathrooms != null ? String(propertyData.bathrooms) : undefined
-        case 'property.squareFeet':
-          return (propertyData?.propertySize != null ? String(propertyData.propertySize) : ((propertyData as any)?.squareFeet != null ? String((propertyData as any).squareFeet) : undefined))
-        case 'property.lotSize':
-          return propertyData?.lotSize != null ? String(propertyData.lotSize) : undefined
-        case 'property.description':
-          return propertyData?.description || undefined
-        case 'property.contactInfo.name':
-          return propertyData?.agent?.name || undefined
-        case 'property.contactInfo.phone':
-          return propertyData?.agent?.phone || undefined
-        case 'property.contactInfo.email':
-          return propertyData?.agent?.email || undefined
-        case 'property.comparables.count':
-          return Array.isArray(propertyData?.comparables) ? String(propertyData.comparables.length) : undefined
-        default:
-          return undefined
-      }
-    } catch {
-      return undefined
+  const toTitleCase = (key: string) =>
+    key
+      .replace(/_/g, ' ')
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .replace(/^\w/, (c) => c.toUpperCase())
+      .replace(/\b\w/g, (c) => c.toUpperCase())
+
+  type DetailItem = { title: string; description?: string | number; icon: React.ReactNode; binding?: string }
+
+  const generatedPropertyItems = useMemo<DetailItem[]>(() => {
+    const items: DetailItem[] = []
+    if (!propertyData) return items
+    const addItem = (label: string, val: any, binding: string) => {
+      if (isHiddenField(binding)) return
+      const formatted = formatValue(val)
+      if (formatted === undefined) return
+      items.push({ title: mapLabel(binding, label), description: formatted as any, icon: getIcon(binding), binding })
     }
-  }
+    const skipKeys = new Set(['images'])
+    // Top-level primitives
+    Object.entries(propertyData as any).forEach(([k, v]) => {
+      if (skipKeys.has(k)) return
+      if (v == null) return
+      if (typeof v === 'object') return
+      if (/id$/i.test(k)) return
+      if (k === 'createdAt' || k === 'updatedAt') return
+      addItem(toTitleCase(k), v, `property.${k}`)
+    })
+    // propertyDetails
+    const pd = (propertyData as any).propertyDetails || (propertyData as any).property_details
+    if (pd && typeof pd === 'object') {
+      Object.entries(pd).forEach(([k, v]) => {
+        if (v == null || v === '') return
+        addItem(`Property Details: ${toTitleCase(k)}`, v, `property.propertyDetails.${k}`)
+      })
+    }
+    // additionalInfo (interior, utilityDetails, others)
+    const ai = (propertyData as any).additionalInfo || (propertyData as any).additional_info
+    if (ai && typeof ai === 'object') {
+      const addNested = (groupKey: string, obj: any, prefix: string) => {
+        if (!obj || typeof obj !== 'object') return
+        Object.entries(obj).forEach(([k, v]) => {
+          if (v == null || v === '' || (Array.isArray(v) && v.length === 0)) return
+          addItem(`${toTitleCase(groupKey)}: ${toTitleCase(k)}`, v, `property.${prefix}.${k}`)
+        })
+      }
+      addNested('Interior', ai.interior, 'additionalInfo.interior')
+      addNested('Utility Details', ai.utilityDetails, 'additionalInfo.utilityDetails')
+      addNested('Others', ai.others, 'additionalInfo.others')
+    }
+    return items
+  }, [propertyData])
 
   const handleIconClick = (sectionId: string) => {
     setIsExpanded(true)
@@ -266,23 +299,38 @@ export function ElementsPanel() {
     })
   }
 
+  // Helper: sticky section header for CollapsibleTrigger
+  function StickyCollapsibleTrigger({ children }: { children: React.ReactNode }) {
+    return (
+      <div
+        className="sticky top-0 z-10 bg-card"
+        style={{
+          // borderBottom: '1px solid var(--border)',
+        }}
+      >
+        {children}
+      </div>
+    )
+  }
+
   const renderSectionContent = (sectionId: string) => {
     switch (sectionId) {
       case "property-details":
         return (
           <div className="space-y-2">
-            {propertyDetailDragData.map((item) => {
-              const resolved = resolvePropertyDetailDescription(item.binding as string | undefined)
-              return (
+            {generatedPropertyItems.length > 0 ? (
+              generatedPropertyItems.map((it, idx) => (
                 <PropertyDetail
-                  key={item.title}
-                  title={item.title}
-                  description={resolved ?? item.description}
-                  icon={item.icon}
-                  binding={item.binding}
+                  key={`${it.binding || it.title}-${idx}`}
+                  title={it.title}
+                  description={(it.description as any) ?? "—"}
+                  icon={it.icon}
+                  binding={it.binding}
                 />
-              )
-            })}
+              ))
+            ) : (
+              <div className="text-sm text-muted-foreground px-1 py-2">No property details with values available.</div>
+            )}
           </div>
         )
       case "property-images":
@@ -298,16 +346,16 @@ export function ElementsPanel() {
               <div className="text-sm text-muted-foreground px-1 py-2">No images available for this property.</div>
             ) : (
               <div className="grid grid-cols-2 gap-2">
-                {readyImages.map((src, idx) => (
+                {readyImages.map((img, idx) => (
                   <div
                     key={idx}
                     className="aspect-square bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing"
                     draggable
-                    onDragStart={(e) => setDragData(e, { kind: 'element', element: { type: 'image', src, alt: `Property Image ${idx + 1}`, defaultSize: { width: 0.45, height: 0.3 } } })}
+                    onDragStart={(e) => setDragData(e, { kind: 'element', element: { type: 'image', src: img.src, s3Key: img.s3Key, alt: `Property Image ${idx + 1}`, defaultSize: { width: 0.45, height: 0.3 } } })}
                     title="Drag to canvas"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={src} alt={`img-${idx}`} className="w-full h-full object-cover" />
+                    <img src={img.src} alt={`img-${idx}`} className="w-full h-full object-cover" />
                   </div>
                 ))}
               </div>
@@ -317,31 +365,23 @@ export function ElementsPanel() {
       case "deal-structure":
         return (
           <div className="space-y-3">
-            <p className="text-sm text-gray-600">Drag key deal values</p>
+          
             <div className="space-y-2">
               {(() => {
-                const ds = (dealStructureResp?.data?.dealStructure || {}) as any
-                const items = [
-                  { label: 'Listing Price', value: ds.listingPrice, fmt: (v: any) => formatCurrency(Number(v)), placeholder: 'Listing Price', weight: '700' },
-                  { label: 'Contract Price', value: ds.contractPrice, fmt: (v: any) => formatCurrency(Number(v)), placeholder: 'Contract Price', weight: '700' },
-                  { label: 'Assignment Fee', value: ds.assignmentFee, fmt: (v: any) => formatCurrency(Number(v)), placeholder: 'Assignment Fee', weight: '600' },
-                  { label: 'Cash To Seller', value: ds.cashToSeller, fmt: (v: any) => formatCurrency(Number(v)), placeholder: 'Cash To Seller', weight: '600' },
-                  { label: 'Agent Commission', value: ds.agentCommission, fmt: (v: any) => formatCurrency(Number(v)), placeholder: 'Agent Commission', weight: '600' },
-                  { label: 'Total Entry Fee', value: ds.totalEntryFee, fmt: (v: any) => formatCurrency(Number(v)), placeholder: 'Total Entry Fee', weight: '700' },
-                ] as const
+                const ds = (dealStructureApi?.data?.dealStructure || null) as any
+                const items = buildDealStructureItems(ds)
+                if (items.length === 0) {
+                  return <div className="text-sm text-muted-foreground px-1 py-2">No deal structure values available.</div>
+                }
                 return items.map((row) => (
-                  <div
-                    key={row.label}
-                    className="space-y-2 border border-border rounded-[0.5rem] p-2 cursor-grab active:cursor-grabbing select-none"
-                    draggable
-                    onDragStart={(e) => setDragData(e, { kind: 'element', element: { type: 'text', placeholder: `${row.label}: ${row.value != null ? row.fmt(row.value) : '—'}`, defaultStyle: { fontSize: 24, fontFamily: 'Inter', fontWeight: row.weight }, defaultSize: { width: 0.5, height: 0.08 } } })}
-                    title="Drag to canvas"
-                  >
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-gray-600">{row.label}:</span>
-                      <span className="font-medium">{row.value != null ? row.fmt(row.value) : '—'}</span>
-                    </div>
-                  </div>
+                  <DealStructureItem
+                    key={row.binding}
+                    label={row.label}
+                    value={row.value}
+                    binding={row.binding}
+                    weight={row.weight}
+                    icon={<DealStructureIcon />}
+                  />
                 ))
               })()}
             </div>
@@ -366,20 +406,27 @@ export function ElementsPanel() {
       case "documents":
         return (
           <div className="space-y-3">
-            <p className="text-sm text-gray-600">Property documents and contracts</p>
+            
             <div className="space-y-2">
-              <div className="flex items-center gap-2 p-2 bg-gray-50 rounded text-sm">
-                <FileText className="h-4 w-4 text-gray-500" />
-                <span>Purchase Agreement.pdf</span>
-              </div>
-              <div className="flex items-center gap-2 p-2 bg-gray-50 rounded text-sm">
-                <FileText className="h-4 w-4 text-gray-500" />
-                <span>Property Disclosure.pdf</span>
-              </div>
+              {(() => {
+                const cats = documentCategories || []
+                const base = (import.meta as any).env?.VITE_PRESENTATIONS_API_BASE_URL
+                const list: Array<{ label: string; file: any }> = []
+                cats.forEach((c: any) => c.files?.forEach((f: any) => list.push({ label: c.label, file: f })))
+                if (list.length === 0) return <div className="text-sm text-muted-foreground px-1 py-2">No documents uploaded.</div>
+                return list.map((it, idx) => (
+                  <DocumentItem
+                    key={`${it.file.s3_key || it.file.url || it.file.name}-${idx}`}
+                    label={it.label}
+                    fileName={it.file.name || 'Document'}
+                    s3Key={it.file.s3_key}
+                    linkBase={base}
+                    icon={<FileText className="h-4 w-4 text-gray-500" />}
+                    thumbnail={it.file.thumbnailUrl || it.file.url || it.file.previewUrl}
+                  />
+                ))
+              })()}
             </div>
-            <Button variant="outline" size="sm" className="w-full bg-transparent">
-              Upload Document
-            </Button>
           </div>
         )
       case "demographics":
@@ -695,29 +742,31 @@ export function ElementsPanel() {
                         setActiveSection(prev => (prev === section.id ? null : prev))
                       }
                     }}>
-                      <CollapsibleTrigger className="!m-0 px-4 !py-0 border-b border-border" asChild>
-                        <Button
-                          variant="ghost"
-                          className={cn(
-                            "w-full justify-between h-12 px-0 text-muted-foreground hover:bg-accent",
-                            isActive && "bg-accent"
-                          )}
-                          onClick={() => {
-                            setActiveSection(section.id)
-                            setExpandedSections([section.id])
-                          }}
-                        >
-                          <div className="flex items-center gap-3">
-                            {section.icon}
-                            <span className="font-medium">{section.label}</span>
-                          </div>
-                          {isOpen ? (
-                            <ChevronUp className="h-4 w-4 text-muted-foreground" />
-                          ) : (
-                            <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                          )}
-                        </Button>
-                      </CollapsibleTrigger>
+                      <StickyCollapsibleTrigger>
+                        <CollapsibleTrigger className="!m-0 px-4 !py-0 border-b border-border" asChild>
+                          <Button
+                            variant="ghost"
+                            className={cn(
+                              "w-full justify-between h-12 px-0 text-muted-foreground hover:bg-accent",
+                              isActive && "bg-accent"
+                            )}
+                            onClick={() => {
+                              setActiveSection(section.id)
+                              setExpandedSections([section.id])
+                            }}
+                          >
+                            <div className="flex items-center gap-3">
+                              {section.icon}
+                              <span className="font-medium">{section.label}</span>
+                            </div>
+                            {isOpen ? (
+                              <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                            ) : (
+                              <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                            )}
+                          </Button>
+                        </CollapsibleTrigger>
+                      </StickyCollapsibleTrigger>
                       {section.hasContent && (
                         <CollapsibleContent className="">
                           <Card className="!border-none !m-0 !p-0 !shadow-none">
