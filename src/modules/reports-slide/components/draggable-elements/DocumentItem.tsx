@@ -11,7 +11,7 @@ interface DocumentItemProps {
 
 export function DocumentItem({ label, fileName, s3Key, icon, linkBase, thumbnail }: DocumentItemProps) {
   const handleDragStart = (e: React.DragEvent) => {
-    const hyperlink = s3Key ? `${linkBase}${encodeURIComponent(s3Key)}` : undefined;
+    const hyperlink = s3Key ? `${linkBase}/${encodeURIComponent(s3Key)}` : undefined;
     setDragData(e, {
       kind: 'element',
       element: {

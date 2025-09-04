@@ -33,6 +33,7 @@ export interface ImageDragData {
   kind: 'element';
   element: {
     type: 'image';
+    s3Key?: string;
     src?: string; // optional placeholder image
     alt?: string;
     hyperlink?: string;

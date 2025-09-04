@@ -55,24 +55,31 @@ export function ElementsPanel() {
     }
   }, [isExpanded, activeSection, startDocsFetch])
 
-  let propertyImages: string[] = []
+  // --- REWRITE: propertyImages now stores array of {src, s3Key} objects ---
+  let propertyImages: Array<{ src: string, s3Key?: string }> = []
   let isLoadingImages = false
   if (previews && Array.isArray(previews)) {
     isLoadingImages = previews.some((p: any) => p?.status === 'loading')
     propertyImages = previews
       .filter((p: any) => p?.status === 'ready' && (p?.previewUrl || p?.downloadUrl))
-      .map((p: any) => p.previewUrl || p.downloadUrl)
+      .map((p: any) => ({
+        src: p.previewUrl || p.downloadUrl,
+        s3Key: p.s3Key || p.s3_key || p.downloadUrl || p.previewUrl
+      }))
   }
   // Fallback: if no previews resolved yet, show any direct URLs on the property
   if ((propertyImages?.length ?? 0) === 0 && Array.isArray(propertyData?.images)) {
     try {
       propertyImages = (propertyData.images as any[])
-        .map((img: any) => img?.url)
-        .filter(Boolean)
+        .map((img: any) => ({
+          src: img?.url,
+          s3Key: img?.s3Key || img?.s3_key || img?.url
+        }))
+        .filter((img: any) => !!img.src)
     } catch {}
   }
 
-  const readyImages = useMemo(() => (propertyImages || []).filter(Boolean), [propertyImages])
+  const readyImages = useMemo(() => (propertyImages || []).filter(img => !!img.src), [propertyImages])
 
   const { data: demoData } = useDemographicData()
   const [demoPreviews, setDemoPreviews] = useState<Record<string, string>>({})
@@ -325,16 +332,16 @@ export function ElementsPanel() {
               <div className="text-sm text-muted-foreground px-1 py-2">No images available for this property.</div>
             ) : (
               <div className="grid grid-cols-2 gap-2">
-                {readyImages.map((src, idx) => (
+                {readyImages.map((img, idx) => (
                   <div
                     key={idx}
                     className="aspect-square bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing"
                     draggable
-                    onDragStart={(e) => setDragData(e, { kind: 'element', element: { type: 'image', src, alt: `Property Image ${idx + 1}`, defaultSize: { width: 0.45, height: 0.3 } } })}
+                    onDragStart={(e) => setDragData(e, { kind: 'element', element: { type: 'image', src: img.src, s3Key: img.s3Key, alt: `Property Image ${idx + 1}`, defaultSize: { width: 0.45, height: 0.3 } } })}
                     title="Drag to canvas"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={src} alt={`img-${idx}`} className="w-full h-full object-cover" />
+                    <img src={img.src} alt={`img-${idx}`} className="w-full h-full object-cover" />
                   </div>
                 ))}
               </div>
@@ -389,7 +396,7 @@ export function ElementsPanel() {
             <div className="space-y-2">
               {(() => {
                 const cats = documentCategories || []
-                const base = (import.meta as any).env?.VITE_API_BASE_URL
+                const base = (import.meta as any).env?.VITE_PRESENTATIONS_API_BASE_URL
                 const list: Array<{ label: string; file: any }> = []
                 cats.forEach((c: any) => c.files?.forEach((f: any) => list.push({ label: c.label, file: f })))
                 if (list.length === 0) return <div className="text-sm text-muted-foreground px-1 py-2">No documents uploaded.</div>
