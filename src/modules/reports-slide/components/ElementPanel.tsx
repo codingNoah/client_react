@@ -299,6 +299,20 @@ export function ElementsPanel() {
     })
   }
 
+  // Helper: sticky section header for CollapsibleTrigger
+  function StickyCollapsibleTrigger({ children }: { children: React.ReactNode }) {
+    return (
+      <div
+        className="sticky top-0 z-10 bg-card"
+        style={{
+          // borderBottom: '1px solid var(--border)',
+        }}
+      >
+        {children}
+      </div>
+    )
+  }
+
   const renderSectionContent = (sectionId: string) => {
     switch (sectionId) {
       case "property-details":
@@ -392,7 +406,7 @@ export function ElementsPanel() {
       case "documents":
         return (
           <div className="space-y-3">
-            <p className="text-sm text-gray-600">Drag a document to canvas (file name will be a link on export)</p>
+            
             <div className="space-y-2">
               {(() => {
                 const cats = documentCategories || []
@@ -728,29 +742,31 @@ export function ElementsPanel() {
                         setActiveSection(prev => (prev === section.id ? null : prev))
                       }
                     }}>
-                      <CollapsibleTrigger className="!m-0 px-4 !py-0 border-b border-border" asChild>
-                        <Button
-                          variant="ghost"
-                          className={cn(
-                            "w-full justify-between h-12 px-0 text-muted-foreground hover:bg-accent",
-                            isActive && "bg-accent"
-                          )}
-                          onClick={() => {
-                            setActiveSection(section.id)
-                            setExpandedSections([section.id])
-                          }}
-                        >
-                          <div className="flex items-center gap-3">
-                            {section.icon}
-                            <span className="font-medium">{section.label}</span>
-                          </div>
-                          {isOpen ? (
-                            <ChevronUp className="h-4 w-4 text-muted-foreground" />
-                          ) : (
-                            <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                          )}
-                        </Button>
-                      </CollapsibleTrigger>
+                      <StickyCollapsibleTrigger>
+                        <CollapsibleTrigger className="!m-0 px-4 !py-0 border-b border-border" asChild>
+                          <Button
+                            variant="ghost"
+                            className={cn(
+                              "w-full justify-between h-12 px-0 text-muted-foreground hover:bg-accent",
+                              isActive && "bg-accent"
+                            )}
+                            onClick={() => {
+                              setActiveSection(section.id)
+                              setExpandedSections([section.id])
+                            }}
+                          >
+                            <div className="flex items-center gap-3">
+                              {section.icon}
+                              <span className="font-medium">{section.label}</span>
+                            </div>
+                            {isOpen ? (
+                              <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                            ) : (
+                              <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                            )}
+                          </Button>
+                        </CollapsibleTrigger>
+                      </StickyCollapsibleTrigger>
                       {section.hasContent && (
                         <CollapsibleContent className="">
                           <Card className="!border-none !m-0 !p-0 !shadow-none">

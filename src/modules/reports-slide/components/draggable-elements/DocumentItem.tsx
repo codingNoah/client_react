@@ -45,7 +45,7 @@ export function DocumentItem({ label, fileName, s3Key, icon, linkBase, thumbnail
         <p className="text-sm text-foreground pl-6">{label}.pdf</p>
       </div>
 
-      <img src={thumbnail} alt={label} className="object-cover h-full w-[20%] border border-border self-end" />
+      <img src={thumbnail} alt={label} className=" h-full w-[20%] border border-border self-end" />
     </div>
   );
 }
