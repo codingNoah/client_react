@@ -7,7 +7,7 @@ import { useNavigate } from "react-router";
 import MessagingOverlay from "@/modules/messaging/components/MessagingOverlay";
 import MinimizedChatsBar from "@/modules/messaging/components/MinimizedChatsBar";
 
-import { useGetUserCoreQuery } from "@/redux/api/user/userApi";
+import { useGetUserCoreQuery, useGetCrmConnectionStatusQuery } from "@/redux/api/user/userApi";
 import { setUser } from "@/redux/api/auth/userSlice";
 import { useAppDispatch } from "@/redux/hook";
 import { Loader2Icon } from "lucide-react";
@@ -28,6 +28,10 @@ function AppLayout() {
     isLoading: isLoadingUserCore,
     isFetching: isFetchingUserCore,
   } = useGetUserCoreQuery();
+  
+  // Call CRM connection status API when user is authenticated
+  useGetCrmConnectionStatusQuery({});
+  
   useEffect(() => {
     console.log("User core data fetched:", userCore);
     console.log("setting user in useEffect");

@@ -10,9 +10,24 @@ import {
 } from "./components";
 import DefaultPropertyCard from "../components/DefaultPropertyCard";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import type { Property } from "@/redux/api/property/propertyTypes";
 
 export default function Marketplace() {
   const { apiKey, ready: mapsReady, error } = useGoogleMapsApi();
+  const prop: Property = {
+    location: "New York, NY",
+    city: "New York",
+    dealType: "cash",
+    propertyID: "is123",
+    bathrooms: "2",
+    bedrooms: "3",
+    images: [{ s3_key: "https://via.placeholder.com/150" }],
+    state: "NY",
+    propertyStatus: "archived",
+    street: "5th Ave",
+    userID: "user123",
+    zipCode: "10001",
+  };
 
   return (
     <div className="bg-card flex h-full w-full flex-col gap-4 p-4">
@@ -60,13 +75,12 @@ export default function Marketplace() {
         <div className="flex-1/2p-4 w-1/2">
           <ScrollArea className="h-[80dvh]">
             <div className="grid grid-cols-2 gap-4">
-              <DefaultPropertyCard />
-              <DefaultPropertyCard />
-              <DefaultPropertyCard />
-              <DefaultPropertyCard />
-              <DefaultPropertyCard />
-              <DefaultPropertyCard />
-              <DefaultPropertyCard />
+              <DefaultPropertyCard property={prop} />
+              <DefaultPropertyCard property={prop} />
+              <DefaultPropertyCard property={prop} />
+              <DefaultPropertyCard property={prop} />
+              <DefaultPropertyCard property={prop} />
+              <DefaultPropertyCard property={prop} />
             </div>
           </ScrollArea>
         </div>

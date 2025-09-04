@@ -35,18 +35,22 @@ import MarketplacePage from "@/pages/MarketplacePage";
 import BuyersPage from "@/pages/BuyersPage";
 import OffersManagementPage from "@/modules/offers-management/OffersManagementPage";
 import AllAddressRequestsPage from "@/modules/address-request/AddressRequestsPage";
+import CrmIntegrationPage from "@/pages/CrmIntegrationPage";
+import CrmCallbackPage from "@/pages/CrmCallbackPage";
+import publishedPropertyPage from "@/pages/publishedPropertyPage";
+import ConnectionPage from "@/modules/connection/ConnectionPage";
 export const router = createBrowserRouter([
   {
-    Component: SideImageLayout,
-    children: [
-      {
         index: true,
         path: "/login",
         Component: LoginPage,
       },
       {
         path: "/signup",
-        Component: SignUpPage,
+        Comp
+    Component: SideImageLayout,
+    children: [
+      {onent: SignUpPage,
       },
     ],
   },
@@ -54,6 +58,7 @@ export const router = createBrowserRouter([
     Component: ReiSearchPage,
     path: "/rei-search",
   },
+  
   {
     Component: NoSideImageLayout,
     children: [
@@ -71,6 +76,10 @@ export const router = createBrowserRouter([
       },
     ],
   },
+  
+  
+
+
   {
     Component: AppLayout,
     children: [
@@ -96,12 +105,16 @@ export const router = createBrowserRouter([
         Component: NetworkingPage,
       },
       {
-        path: "/buyers-box",
+        path: "/buyers-box/:buyerID",
         Component: BuyersBoxPage,
       },
       {
         path: "/home-dispo",
         Component: MarketplacePage,
+      },
+      {
+        path: "/home-dispo/published-property",
+        Component: publishedPropertyPage,
       },
       {
         path: "/buyers",
@@ -185,6 +198,19 @@ export const router = createBrowserRouter([
         path: "user/:id",
         Component: UserProfilePage,
       },
+      {
+      path: "/integration/crm",
+      Component: CrmIntegrationPage,
+    },
+    {
+    Component: CrmCallbackPage,
+    path: "/crm",
+  },
+      
+        path: "/connections",
+        Component: ConnectionPage,
+      },
+
     ],
   },
 ]);

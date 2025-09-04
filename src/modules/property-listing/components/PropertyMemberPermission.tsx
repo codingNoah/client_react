@@ -35,32 +35,44 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import type {
+  PermissionItem,
+  SharedPropertyUsers,
+} from "@/redux/api/property/propertyTypes";
+import {
+  useDeleteSharedUserPropertyMutation,
+  useGetPropertyUsersPermissionsQuery,
+} from "@/redux/api/property/propertyApi";
 
 // Permission keys represented in table columns (order matters for rendering)
 const PERMISSION_KEYS = [
-  "view",
-  "edit",
-  "messages",
-  "addressRequest",
-  "offers",
-  "invite",
-  "admin",
-  "publisher",
+  { value: "property:View", name: "View" },
+  { value: "property:Edit", name: "Edit" },
+  { value: "property:Delete", name: "Delete" },
+  { value: "property:ViewAddressRequest", name: "View Address Request" },
+  { value: "property:AcceptAddressRequest", name: "Accept Address Request" },
+  { value: "property:ViewOffers", name: "View Offers" },
+  { value: "property:AcceptOffers", name: "Accept Offers" },
+  { value: "property:AddUserToDeal", name: "Add User To Deal" },
+  { value: "property:CreateThread", name: "Create Thread" },
+  { value: "property:ViewThreads", name: "View Thread" },
+  { value: "property:ManagePermissions", name: "Manage Permission" },
 ] as const;
 
-type PermissionKey = (typeof PERMISSION_KEYS)[number];
+// type PermissionKey = (typeof PERMISSION_KEYS)[number];
 
 interface MemberPermission {
   id: string;
   name: string;
   avatar?: string;
-  permissions: Record<PermissionKey, boolean>;
+  permissions: Record<string, boolean>;
 }
 
 interface PropertyMemberPermissionProps {
   onCancel?: () => void;
   onSave?: (data: MemberPermission[]) => void;
   className?: string;
+  propertyID: string;
 }
 
 // Example seed data (would normally come from API)
@@ -127,18 +139,41 @@ const INITIAL_MEMBERS: MemberPermission[] = [
   },
 ];
 
+type PermissionKey =
+  | "property:View"
+  | "property:Edit"
+  | "property:Delete"
+  | "property:ViewAddressRequest"
+  | "property:AcceptAddressRequest"
+  | "property:ViewOffers"
+  | "property:AcceptOffers"
+  | "property:AddUserToDeal"
+  | "property:CreateThread"
+  | "property:ViewThreads"
+  | "property:ManagePermissions";
+
+type Actions = Record<PermissionKey, boolean>;
+
 export function PropertyMemberPermission({
   onCancel,
   onSave,
   className,
+  propertyID,
 }: PropertyMemberPermissionProps) {
-  const [members, setMembers] = useState<MemberPermission[]>(INITIAL_MEMBERS);
+  const [members, setMembers] = useState<SharedPropertyUsers[]>([]);
   const [saving, setSaving] = useState(false);
-  const [memberToRemove, setMemberToRemove] = useState<MemberPermission | null>(
+  const [memberToRemove, setMemberToRemove] = useState<PermissionItem | null>(
     null,
   );
   const isMobile = useMediaQuery("(max-width: 1024px)");
 
+  const [deleteSharedPropertyUser, { isLoading }] =
+    useDeleteSharedUserPropertyMutation();
+  const { data: sharedPropertyUsers } = useGetPropertyUsersPermissionsQuery(
+    propertyID || "",
+  );
+
+  console.log(sharedPropertyUsers?.data, propertyID, "here");
   const togglePermission = useCallback(
     (memberId: string, key: PermissionKey) => {
       setMembers((prev) => {
@@ -181,13 +216,21 @@ export function PropertyMemberPermission({
     [],
   );
 
-  const removeMember = useCallback((id: string) => {
-    setMembers((prev) => prev.filter((m) => m.id !== id));
-    setMemberToRemove(null);
-  }, []);
+  const removeMember = useCallback(
+    async (userID: string, propertyID: string) => {
+      console.log("running..");
 
-  const confirmRemove = useCallback(() => {
-    if (memberToRemove) removeMember(memberToRemove.id);
+      // setMembers((prev) => prev.filter((m) => m.userID !== userID));
+      await deleteSharedPropertyUser({ userID, propertyID });
+      setMemberToRemove(null);
+    },
+    [],
+  );
+
+  const confirmRemove = useCallback(async () => {
+    console.log(memberToRemove);
+    if (memberToRemove)
+      await removeMember(memberToRemove?.userID, memberToRemove?.propertyID);
   }, [memberToRemove, removeMember]);
 
   const handleSave = async () => {
@@ -217,40 +260,48 @@ export function PropertyMemberPermission({
             <TableHead className="w-[320px] text-sm font-medium">
               Name
             </TableHead>
-            {PERMISSION_KEYS.map((k) => (
-              <TableHead key={k} className="text-center text-sm font-medium">
-                {labelForPermission(k)}
+            {PERMISSION_KEYS?.map((k) => (
+              <TableHead
+                key={k.name}
+                className="text-center text-sm font-medium"
+              >
+                {k.name}
               </TableHead>
             ))}
             <TableHead className="w-8" />
           </TableRow>
         </TableHeader>
         <TableBody>
-          {members.map((member) => (
-            <TableRow key={member.id} className="text-sm">
+          {sharedPropertyUsers?.data?.map((member) => (
+            <TableRow key={member.principal.id} className="text-sm">
               <TableCell>
                 <div className="flex items-center gap-3">
                   <Avatar className="size-11">
-                    {member.avatar && (
-                      <AvatarImage src={member.avatar} alt={member.name} />
+                    {member.principal.name && (
+                      <AvatarImage
+                        src={member?.avatar}
+                        alt={member.principal.name}
+                      />
                     )}
                     <AvatarFallback className="text-xs font-medium">
-                      {initials(member.name)}
+                      {initials(member.principal.name ?? "")}
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex flex-col">
                     <span className="leading-tight font-medium">
-                      {member.name}
+                      {member.principal.name}
                     </span>
                   </div>
                 </div>
               </TableCell>
               {PERMISSION_KEYS.map((key) => (
-                <TableCell key={key} className="text-center">
+                <TableCell key={key.value} className="text-center">
                   <Checkbox
-                    checked={member.permissions[key]}
-                    onCheckedChange={() => togglePermission(member.id, key)}
-                    aria-label={`${member.name} ${key} permission`}
+                    checked={member?.Actions.includes(key.value)}
+                    onCheckedChange={() =>
+                      togglePermission(member.principal.id, key)
+                    }
+                    aria-label={`${member.principal.name} ${key.name} permission`}
                     className="data-[state=checked]:bg-primary data-[state=checked]:border-primary mx-auto"
                   />
                 </TableCell>
@@ -317,7 +368,8 @@ export function PropertyMemberPermission({
         </div>
       </div>
       <ScrollArea className="max-h-[70dvh]">
-        {isMobile ? MobileView : DesktopView}
+        {DesktopView}
+        {/* {isMobile ? MobileView : DesktopView} */}
       </ScrollArea>
 
       {/* Footer actions */}
@@ -348,7 +400,7 @@ export function PropertyMemberPermission({
             <AlertDialogTitle>Remove collaborator</AlertDialogTitle>
             <AlertDialogDescription>
               {memberToRemove
-                ? `Are you sure you want to remove ${memberToRemove.name} from this deal? This action cannot be undone.`
+                ? `Are you sure you want to remove ${memberToRemove?.name} from this deal? This action cannot be undone.`
                 : "Are you sure you want to remove this collaborator?"}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -368,7 +420,7 @@ export function PropertyMemberPermission({
 }
 
 interface MobileMemberItemProps {
-  member: MemberPermission;
+  member: PermissionItem;
   togglePermission: (memberId: string, key: PermissionKey) => void;
   requestRemove: (member: MemberPermission) => void;
 }
@@ -395,15 +447,17 @@ function MobileMemberItem({
             )}
           />
           <Avatar className="size-11">
-            {member.avatar && (
-              <AvatarImage src={member.avatar} alt={member.name} />
+            {member?.avatar && (
+              <AvatarImage src={member?.avatar} alt={member.principal.name} />
             )}
             <AvatarFallback className="text-xs font-medium">
-              {initials(member.name)}
+              {initials(member.principal.name ?? "")}
             </AvatarFallback>
           </Avatar>
           <div className="flex flex-col">
-            <span className="leading-tight font-medium">{member.name}</span>
+            <span className="leading-tight font-medium">
+              {member.principal.name}
+            </span>
           </div>
         </CollapsibleTrigger>
         <div className="flex items-center">
@@ -436,14 +490,19 @@ function MobileMemberItem({
         <div className="border-border/50 mt-4 grid grid-cols-2 gap-x-10 gap-y-3 border-t pt-4">
           {PERMISSION_KEYS.map((key) => (
             <div key={key} className="flex items-center justify-between">
-              <label htmlFor={`perm-${member.id}-${key}`} className="text-sm">
+              <label
+                htmlFor={`perm-${member.principal.id}-${key}`}
+                className="text-sm"
+              >
                 {labelForPermission(key)}
               </label>
               <Checkbox
                 id={`perm-${member.id}-${key}`}
-                checked={member.permissions[key]}
-                onCheckedChange={() => togglePermission(member.id, key)}
-                aria-label={`${member.name} ${key} permission`}
+                checked={""}
+                onCheckedChange={() =>
+                  togglePermission(member.principal.id, key)
+                }
+                aria-label={`${member.principal.name} ${key} permission`}
                 className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
               />
             </div>
@@ -456,10 +515,22 @@ function MobileMemberItem({
 
 /* Helpers */
 function labelForPermission(key: PermissionKey) {
+  // | "property:View"
+  // | "property:Edit"
+  // | "property:Delete"
+  // | "property:ViewAddressRequest"
+  // | "property:AcceptAddressRequest"
+  // | "property:ViewOffers"
+  // | "property:AcceptOffers"
+  // | "property:AddUserToDeal"
+  // | "property:CreateThread"
+  // | "property:ViewThreads"
+  // | "property:ManagePermissions";
+
   switch (key) {
-    case "view":
+    case "property:View":
       return "View";
-    case "edit":
+    case "property:Edit":
       return "Edit";
     case "messages":
       return "Messages";
