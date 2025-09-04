@@ -1,12 +1,22 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useAppSelector } from "@/redux/hook";
+import { selectCurrentUser } from "@/redux/api/auth/userSlice";
+import { useGetUserCoreQuery } from "@/redux/api/user/userApi";
 import rei from "../assets/rei.png";
 import crm from "../assets/crm.png";
 import flowImage from "../assets/flow.png";
 
 const CrmIntegration: React.FC = () => {
+  const user = useAppSelector(selectCurrentUser);
+  const { data: userCore } = useGetUserCoreQuery();
+  const userId = user?.id || userCore?.data?.id;
+
+  useEffect(() => {
+    console.log('User ID:', userId);
+  }, [userId]);
 
   const handleConnectCRM = () => {
-    window.location.href = `${import.meta.env.VITE_API_BASE_URL}/crm/connect`;
+    window.location.href = `${import.meta.env.VITE_INTEGRATION_API_BASE_URL}/crm/connect`;
   };
 
   return (

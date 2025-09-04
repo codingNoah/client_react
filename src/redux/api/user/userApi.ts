@@ -122,18 +122,24 @@ export const userApi = baseApi.injectEndpoints({
         { type: "User", id: `CORE-${userId}` },
       ],
     }),
+    
 
     getCrmConnectionStatus: builder.query<
       ApiResponse<{
         location_id: string;
         location_name: string;
       }>,
-      { userId?: string }
+      { userId: string }
     >({
-      query: ({ userId}) => ({
-        url: `/user-crm/isconnected?user_id=${userId}`,
-        method: "GET",
-      }),
+      query: ({ userId}) => {
+        if (!userId) {
+          throw new Error('User ID is required');
+        }
+        return {
+          url: `${import.meta.env.VITE_INTEGRATION_API_BASE_URL}/user-crm/isconnected?user_id=${userId}`,
+          method: "GET",
+        };
+      },
       transformResponse: (response: ApiResponse<{ location_id: string; location_name: string }>) => {
         console.log('CRM Connection Status - Location ID:', response.data?.location_id);
         console.log('CRM Connection Status - Location Name:', response.data?.location_name);
