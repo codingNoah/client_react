@@ -210,7 +210,6 @@ export const router = createBrowserRouter([
         path: "/connections",
         Component: ConnectionPage,
       },
-
     ],
   },
 ]);
