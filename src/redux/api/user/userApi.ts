@@ -122,6 +122,25 @@ export const userApi = baseApi.injectEndpoints({
         { type: "User", id: `CORE-${userId}` },
       ],
     }),
+
+    getCrmConnectionStatus: builder.query<
+      ApiResponse<{
+        location_id: string;
+        location_name: string;
+      }>,
+      { userId?: string }
+    >({
+      query: ({ userId = '456' }) => ({
+        url: `/user-crm/isconnected?user_id=${userId}`,
+        method: "GET",
+      }),
+      transformResponse: (response: ApiResponse<{ location_id: string; location_name: string }>) => {
+        console.log('CRM Connection Status - Location ID:', response.data?.location_id);
+        console.log('CRM Connection Status - Location Name:', response.data?.location_name);
+        return response;
+      },
+      providesTags: [{ type: "User", id: "CRM_STATUS" }],
+    }),
   }),
 });
 
@@ -136,4 +155,5 @@ export const {
   useUpdateUserPreferencesMutation,
   useGetMyConnectionsQuery,
   useGetUserCoreByIdQuery,
+  useGetCrmConnectionStatusQuery,
 } = userApi;
