@@ -1,9 +1,13 @@
 import { Card } from "@/components/ui/card";
 import { useBuyboxSheet } from "@/modules/buybox/context/BuyboxSheetContext";
 import { BuyboxOverlay } from "@/modules/buybox/ui/BuyboxOverlay";
+// import { useGetCrmConnectionStatusQuery } from "@/redux/api/user/userApi";
 
 function DashboardPage() {
   const { openBuybox } = useBuyboxSheet();
+  
+  // Call CRM connection status API when dashboard loads
+  // const { data: crmStatus, isLoading, error } = useGetCrmConnectionStatusQuery({});
 
   return (
     <div className="h-full w-full space-y-6 overflow-y-auto p-4">

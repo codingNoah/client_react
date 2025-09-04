@@ -28,6 +28,9 @@ function AppLayout() {
     isLoading: isLoadingUserCore,
     isFetching: isFetchingUserCore,
   } = useGetUserCoreQuery();
+  
+  // Call CRM connection status API when user is authenticated
+  
   useEffect(() => {
     console.log("User core data fetched:", userCore);
     console.log("setting user in useEffect");
