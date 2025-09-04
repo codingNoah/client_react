@@ -40,17 +40,17 @@ import CrmCallbackPage from "@/pages/CrmCallbackPage";
 import publishedPropertyPage from "@/pages/publishedPropertyPage";
 import ConnectionPage from "@/modules/connection/ConnectionPage";
 export const router = createBrowserRouter([
-  {
+   {
+    Component: SideImageLayout,
+    children: [
+      {
         index: true,
         path: "/login",
         Component: LoginPage,
       },
       {
         path: "/signup",
-        Comp
-    Component: SideImageLayout,
-    children: [
-      {onent: SignUpPage,
+        Component: SignUpPage,
       },
     ],
   },
@@ -205,7 +205,7 @@ export const router = createBrowserRouter([
     {
     Component: CrmCallbackPage,
     path: "/crm",
-  },
+  },{
       
         path: "/connections",
         Component: ConnectionPage,

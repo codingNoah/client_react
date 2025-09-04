@@ -130,7 +130,7 @@ export const userApi = baseApi.injectEndpoints({
       }>,
       { userId?: string }
     >({
-      query: ({ userId = '456' }) => ({
+      query: ({ userId}) => ({
         url: `/user-crm/isconnected?user_id=${userId}`,
         method: "GET",
       }),
