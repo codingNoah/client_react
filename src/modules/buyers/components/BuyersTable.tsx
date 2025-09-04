@@ -42,6 +42,7 @@ export type Buyer = {
 };
 
 import { mockBuyers } from "./buyers-mock-data";
+import type { UserBuyer } from "@/redux/api/buybox/buyboxTypes";
 
 const colorMap: Record<string, string> = {
   STD: "bg-rose-50 text-rose-600 border border-rose-100",
@@ -56,15 +57,15 @@ const colorMap: Record<string, string> = {
   Cash: "text-amber-600",
 };
 
-const MobileBuyerCard = ({ buyer }: { buyer: Buyer }) => {
+const MobileBuyerCard = ({ buyer }: { buyer: UserBuyer }) => {
   return (
     <div className="bg-card text-card-foreground border-border flex h-full flex-col gap-3 rounded-lg border p-4 shadow-sm">
       <UserCard
-        name={buyer.name}
-        location={buyer.location}
-        profilePicture={buyer.profilePicture}
+        name={buyer.firstName}
+        location={buyer.phoneNumber}
+        profilePicture={"buyer.profilePicture"}
       />
-      <div className="flex flex-wrap gap-1">
+      {/* <div className="flex flex-wrap gap-1">
         {buyer.exitStrategies.slice(0, 3).map((es) => (
           <span
             key={es}
@@ -79,8 +80,8 @@ const MobileBuyerCard = ({ buyer }: { buyer: Buyer }) => {
         {buyer.exitStrategies.length > 3 && (
           <span className="text-muted-foreground text-[10px]">...</span>
         )}
-      </div>
-      <div className="text-xs">
+      </div> */}
+      {/* <div className="text-xs">
         <span className="font-medium">Deal Types: </span>
         {buyer.dealTypes.map((d, i) => (
           <span
@@ -91,7 +92,7 @@ const MobileBuyerCard = ({ buyer }: { buyer: Buyer }) => {
             {i < buyer.dealTypes.length - 1 && ","}
           </span>
         ))}
-      </div>
+      </div> */}
       <div className="mt-auto flex items-center gap-2 pt-2">
         <Button variant="ghost" size="sm" className="h-7 px-2 text-xs">
           <MessageSquare className="mr-1 h-3.5 w-3.5" />
@@ -109,14 +110,14 @@ const MobileBuyerCard = ({ buyer }: { buyer: Buyer }) => {
 };
 
 export interface BuyersTableProps {
-  buyers?: Buyer[];
+  buyers?: UserBuyer[];
   dealTypeFilter?: string; // 'Cash' | 'Creative' | undefined
   searchLocation?: string; // search text for markets/location
   viewMode?: "table" | "grid";
 }
 
 export const BuyersTable = ({
-  buyers = mockBuyers,
+  buyers = [],
   dealTypeFilter,
   searchLocation,
   viewMode = "table",
@@ -127,16 +128,17 @@ export const BuyersTable = ({
 
   const filtered = useMemo(() => {
     return buyers.filter((b) => {
-      const byDeal = dealTypeFilter
-        ? b.dealTypes
-            .map((d) => d.toLowerCase())
-            .includes(dealTypeFilter.toLowerCase())
-        : true;
-      const query = searchLocation?.trim().toLowerCase();
-      const byLocation = query
-        ? b.location.toLowerCase().includes(query) ||
-          b.markets.some((m) => m.toLowerCase().includes(query))
-        : true;
+      // const byDeal = dealTypeFilter
+      //   ? b.dealTypes
+      //       .map((d) => d.toLowerCase())
+      //       .includes(dealTypeFilter.toLowerCase())
+      //   : true;
+      // const query = searchLocation?.trim().toLowerCase();
+      // const byLocation = query
+      //   ? b.location.toLowerCase().includes(query) ||
+      //     b.markets.some((m) => m.toLowerCase().includes(query))
+      //   : true;
+      return b;
       return byDeal && byLocation;
     });
   }, [buyers, dealTypeFilter, searchLocation]);
@@ -219,7 +221,7 @@ export const BuyersTable = ({
       <div className="w-full">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {current.map((b) => (
-            <MobileBuyerCard key={b.id} buyer={b} />
+            <MobileBuyerCard key={b.buyerID} buyer={b} />
           ))}
         </div>
         <PaginationControls />
@@ -256,26 +258,26 @@ export const BuyersTable = ({
           </TableHeader>
           <TableBody>
             {current.map((buyer) => (
-              <TableRow key={buyer.id} className="text-nowrap">
+              <TableRow key={buyer.buyerID} className="text-nowrap">
                 <TableCell className="font-medium">
                   <UserCard
-                    name={buyer.name}
-                    location={buyer.location}
-                    profilePicture={buyer.profilePicture}
+                    name={buyer.firstName}
+                    location={buyer.phoneNumber}
+                    profilePicture={"buyer.profilePicture"}
                   />
                 </TableCell>
-                <TableCell>{buyer.points.toLocaleString()}</TableCell>
+                <TableCell>{/* {buyer.points.toLocaleString()} */}</TableCell>
                 <TableCell>
-                  <div className="flex flex-col gap-1">
+                  {/* <div className="flex flex-col gap-1">
                     {buyer.markets.slice(0, 1).map((m) => (
                       <div key={m} className="flex items-center gap-1">
                         {m}
                       </div>
                     ))}
-                  </div>
+                  </div> */}
                 </TableCell>
                 <TableCell>
-                  <div className="flex flex-wrap gap-1">
+                  {/* <div className="flex flex-wrap gap-1">
                     {buyer.exitStrategies.slice(0, 3).map((es) => (
                       <Badge
                         key={es}
@@ -291,10 +293,10 @@ export const BuyersTable = ({
                     {buyer.exitStrategies.length > 3 && (
                       <span className="text-muted-foreground text-xs">...</span>
                     )}
-                  </div>
+                  </div> */}
                 </TableCell>
                 <TableCell>
-                  {buyer.dealTypes.map((d, i) => (
+                  {/* {buyer.dealTypes.map((d, i) => (
                     <span
                       key={d}
                       className={cn(
@@ -306,7 +308,7 @@ export const BuyersTable = ({
                       {d}
                       {i < buyer.dealTypes.length - 1 && ","}
                     </span>
-                  ))}
+                  ))} */}
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">

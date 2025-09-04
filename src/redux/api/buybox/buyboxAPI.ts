@@ -9,6 +9,13 @@ import type {
   SharedPropertyUsers,
 } from "./propertyTypes";
 import type { TDealStructure } from "@/modules/property-listing/lib/dealStructureType";
+import type {
+  BuyerBuyBox,
+  CreateBuyerBuyBox,
+  CreateUserBuyer,
+  CreateUserBuyers,
+  UserBuyer,
+} from "./buyboxTypes";
 
 // Define the type for the property data
 type PropertyData = {
@@ -61,13 +68,46 @@ export const BuyBoxApi = baseApi.injectEndpoints({
         method: "GET",
       }),
     }),
+    getUserBuyers: builder.query<ApiResponse<UserBuyer[]>, void>({
+      query: () => ({
+        url: `/user-buyer`,
+        method: "GET",
+      }),
+    }),
     getBuyerDetail: builder.query<ApiResponse<BuyerDetail[]>, string>({
       query: (buyerID) => ({
         url: `/user-buyer/detail/${buyerID}`,
         method: "GET",
       }),
     }),
+    createUserBuyer: builder.mutation<ApiResponse<UserBuyer>, CreateUserBuyer>({
+      query: (data) => {
+        return {
+          url: `/user-buyer`,
+          method: "POST",
+          body: data,
+        };
+      },
+    }),
+    createBuyerBuyBox: builder.mutation<
+      ApiResponse<BuyerBuyBox[]>,
+      CreateBuyerBuyBox
+    >({
+      query: (data) => {
+        return {
+          url: `/buyer-buy-box`,
+          method: "POST",
+          body: data,
+        };
+      },
+    }),
   }),
 });
 
-export const { useGetBuyerStatesQuery, useGetBuyerDetailQuery } = BuyBoxApi;
+export const {
+  useCreateUserBuyerMutation,
+  useCreateBuyerBuyBoxMutation,
+  useGetUserBuyersQuery,
+  useGetBuyerStatesQuery,
+  useGetBuyerDetailQuery,
+} = BuyBoxApi;
