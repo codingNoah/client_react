@@ -6,9 +6,13 @@ export interface TextDragData {
   kind: 'element';
   element: {
     type: 'text';
-    binding: string; // e.g., property.address.full
+    binding?: string; 
+    isLabelValuePair?: boolean;
+    pairLabel?: string;
+    pairValue?: string;
+    pairValueBinding?: string;
+    pairBinding?: string;
     placeholder?: string;
-    // Whether to hydrate from backend data immediately (presentation) or keep as placeholder
     showResolvedValue?: boolean;
     defaultStyle?: Partial<{
       fontSize: number;

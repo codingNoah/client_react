@@ -30,6 +30,7 @@ import {
 } from "@/redux/api/messaging/messagingSlice";
 import type { RootState } from "@/redux/store";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { ModeToggle } from "@/components/shared/ModeToggle";
 
 // You should replace <a> with your router's <Link> component (e.g., from Next.js)
 
@@ -82,7 +83,7 @@ export function Sidebar() {
       {/* Footer */}
       <div
         className={cn(
-          "flex flex-col items-center gap-4 p-4 transition-opacity",
+          "flex flex-col items-center gap-4 p-2 transition-opacity",
         )}
       >
         <div
@@ -115,27 +116,32 @@ export function Sidebar() {
             </CardContent>
           </Card>
         </div>
-        <div
-          className={cn(
-            "flex items-center justify-center px-4",
-            isMobile && "hidden",
+        <div className={cn("w-full px-2", isMobile && "hidden")}>
+          {isCollapsed ? (
+            <div className="flex flex-col items-center gap-3">
+              <ModeToggle />
+              <Button
+                onClick={toggleSidebar}
+                variant="outline"
+                size="icon"
+                className="h-10 w-10 rounded-full"
+              >
+                <ArrowRight className="h-5 w-5" />
+              </Button>
+            </div>
+          ) : (
+            <div className="flex w-full items-center justify-between gap-3">
+              <ModeToggle />
+              <Button
+                onClick={toggleSidebar}
+                variant="outline"
+                size="icon"
+                className="h-10 w-10 rounded-full"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+            </div>
           )}
-        >
-          <Button
-            onClick={toggleSidebar}
-            variant="outline"
-            size="icon"
-            className={cn(
-              "h-10 w-10 rounded-full",
-              isCollapsed && "self-center",
-            )}
-          >
-            {isCollapsed ? (
-              <ArrowRight className="h-5 w-5" />
-            ) : (
-              <ArrowLeft className="h-5 w-5" />
-            )}
-          </Button>
         </div>
       </div>
     </>
@@ -169,7 +175,7 @@ export function Sidebar() {
     <div
       className={cn(
         "bg-card flex h-[calc(100dvh-5.2rem)] flex-col justify-between rounded-lg transition-all duration-300 ease-in-out lg:h-[calc(100dvh-7rem)]",
-        isCollapsed ? "w-[88px]" : "w-56",
+        isCollapsed ? "w-[4rem]" : "w-56",
       )}
     >
       {sidebarContent}

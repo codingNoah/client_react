@@ -9,9 +9,7 @@ import {
   FileText,
   Handshake,
   Home,
-  HouseIcon,
   MapPin,
-  MapPinHouseIcon,
   Network,
   Presentation,
   Route,
@@ -19,7 +17,10 @@ import {
 
 import DocView from "@/assets/images/doc_view.svg?react";
 import ImageView from "@/assets/images/image_view.svg?react";
-import { PropertyDetail } from "./components/PropertyDetail";
+import {
+  PropertyDetail,
+  type PropertyDetailHandle,
+} from "./components/PropertyDetail";
 import { ModalHost } from "./components/ModalHost";
 import { usePageModal } from "./context/PropertyModalContext";
 import ImageGallery from "./components/ImageGallery";
@@ -31,10 +32,13 @@ import { DemographicDashboard } from "./components/demographic";
 import { usePropertyData } from "@/modules/property-listing/context/usePropertyData";
 
 import { PropertyListingSkeleton } from "./components/propListingSkalaton";
-import { PropertyDocumentsProvider } from "./context/PropertyDocumentsContext";
 import ExpandableTabs, {
   type ExpandableTab,
 } from "@/components/shared/ExpandableTabs";
+
+import { useEffect, useRef, useState, useCallback } from "react";
+import { LoadingButton } from "@/components/shared/LoadingButton";
+
 import PublishPreviewModal from "./components/publish-preview/PublishPreviewModal";
 import { useEffect } from "react";
 import ImageGalleryDialog from "./components/ImageGalleryDialog";
@@ -67,6 +71,18 @@ export function PropertyListing({
 
   // Mobile detection for tabs
   const isMobile = useMediaQuery("(max-width: 767px)");
+  const propertyDetailRef = useRef<PropertyDetailHandle | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleSave = useCallback(async () => {
+    if (!propertyDetailRef.current) return;
+    try {
+      setIsSaving(true);
+      await propertyDetailRef.current.submit();
+    } finally {
+      setIsSaving(false);
+    }
+  }, []);
 
   if (isLoadingPropertyData) return <PropertyListingSkeleton />;
   return (
@@ -122,12 +138,17 @@ export function PropertyListing({
         </div>
 
         <div className="property-detail-right-side flex flex-[63%] flex-col gap-4">
-          <PublishPreviewModal />
+          {/* Publish Preview now opened via modal context */}
 
           <div className="property-action-buttons hidden items-center justify-between lg:flex">
-            <span className="text-muted-foreground text-sm">
-              Saved 2 Minutes Ago
-            </span>
+            <LoadingButton
+              isLoading={isSaving}
+              type="button"
+              onClick={handleSave}
+              loadingText="Saving"
+            >
+              Save Changes
+            </LoadingButton>
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="secondary"
@@ -156,11 +177,13 @@ export function PropertyListing({
               >
                 <Presentation className="mr-2 h-4 w-4" /> Presentations
               </Button>
-              <Button>Publish</Button>
+              <Button onClick={() => _openModal("publish-preview")}>
+                Publish
+              </Button>
             </div>
           </div>
           <div className="property-detail-data flex-1">
-            <PropertyDetail />
+            <PropertyDetail ref={propertyDetailRef} />
           </div>
         </div>
       </Card>

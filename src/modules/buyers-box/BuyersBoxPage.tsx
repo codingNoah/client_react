@@ -7,6 +7,7 @@ import BuyerProfileHeader from "./components/BuyerProfileHeader";
 import BuyBoxCard from "./components/BuyBoxCard";
 import LocationCollapsibleSection from "./components/LocationCollapsibleSection";
 import AnimatedToggle from "@/components/shared/AnimatedToggle";
+import { useBuyboxSheet } from "../buybox/context/BuyboxSheetContext";
 import {
   useGetBuyerDetailQuery,
   useGetBuyerStatesQuery,
@@ -283,6 +284,8 @@ const mockLocationData: LocationData[] = [
 
 export default function BuyersBoxPage() {
   const [buyerType, setBuyerType] = useState<"cash" | "creative">("cash");
+  const { openBuybox } = useBuyboxSheet();
+
   const user = useSelector(selectCurrentUser);
   const { buyerID } = useParams();
 
@@ -292,6 +295,11 @@ export default function BuyersBoxPage() {
   };
 
   const handleAddBuyBoxes = () => {
+    openBuybox({
+      isForSelf: false,
+      mode: "ADD_TO_EXISTING",
+      existingBuyer: { id: "Smentha", name: "" },
+    }); // Open the Buybox sheet in add mode
     console.log("Add Buy Boxes clicked");
     // In a real app, this would open a form to create new buy boxes
   };
@@ -388,7 +396,7 @@ export default function BuyersBoxPage() {
           ]}
           value={buyerType}
           onChange={handleBuyerTypeChange}
-          className="w-full gap-2 dark:gap-0"
+          className="w-full gap-2"
           itemClassName="h-6 px-2 text-xs font-medium cursor-pointer  data-[state=on]:bg-white dark:data-[state=on]:bg-background"
         />
       </div>

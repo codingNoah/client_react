@@ -42,6 +42,8 @@ export type Buyer = {
 };
 
 import { mockBuyers } from "./buyers-mock-data";
+
+import { Link } from "react-router";
 import type { UserBuyer } from "@/redux/api/buybox/buyboxTypes";
 
 const colorMap: Record<string, string> = {
@@ -312,20 +314,24 @@ export const BuyersTable = ({
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 px-2 text-xs"
-                    >
-                      <MessageSquare className="mr-1 h-4 w-4" />
-                      View Buy Box(s)
-                    </Button>
+                    <Link to={"/buyers-box"}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 px-2 text-xs"
+                      >
+                        <MessageSquare className="mr-1 h-4 w-4" />
+                        View Buy Box(s)
+                      </Button>
+                    </Link>
                     <Button variant="ghost" size="icon" className="h-8 w-8">
                       <Plus className="h-5 w-5" />
                     </Button>
-                    <Button variant="ghost" size="icon" className="h-8 w-8">
-                      <Eye className="h-5 w-5" />
-                    </Button>
+                    <Link to={"/user/f18bb500-1041-70bc-4870-e22de42c0f61"}>
+                      <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <Eye className="h-5 w-5" />
+                      </Button>
+                    </Link>
                   </div>
                 </TableCell>
               </TableRow>

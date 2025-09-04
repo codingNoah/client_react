@@ -259,7 +259,7 @@ const MobileTopNavBar = () => {
 
           <MessagingSection />
           <NotificationSection />
-         
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon">
@@ -358,10 +358,6 @@ const TopNavBar = () => {
         <div className="flex items-center space-x-4">
           {/* Action Icons */}
           <div className="flex items-center space-x-3">
-            {/* Theme Toggle */}
-            <ModeToggle />
-            {/* <ThemeToggle /> */}
-
             {/* Chat Icon */}
             <MessagingSection />
             {/* Notification Icon */}

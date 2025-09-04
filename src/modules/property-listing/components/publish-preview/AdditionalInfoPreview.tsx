@@ -1,46 +1,135 @@
 import { CalendarIcon, Info } from "lucide-react";
 import { PreviewSection } from "./PreviewSection";
 import TitlePreview from "./TitlePreview";
+import type { CorePropertyType } from "@/redux/api/property/propertyTypes";
+import {
+  APPLIANCE_OPTIONS,
+  BASEMENT_OPTIONS,
+  FLOORING_OPTIONS,
+  COOLING_OPTIONS,
+  HEATING_OPTIONS,
+  HEATING_FUEL_OPTIONS,
+  INDOOR_FEATURES_OPTIONS,
+  EXTERIOR_MATERIAL_OPTIONS,
+  ROOF_AGE_OPTIONS,
+  FOUNDATION_OPTIONS,
+  type OptionType,
+} from "@/modules/property-listing/lib/propertyDetailData";
 
-export default function AdditionalInfoPreview() {
+function buildMap(options: OptionType[]) {
+  return options.reduce<Record<string, string>>((acc, o) => {
+    acc[o.value] = o.label;
+    return acc;
+  }, {});
+}
+
+const maps = {
+  appliances: buildMap(APPLIANCE_OPTIONS),
+  basement: buildMap(BASEMENT_OPTIONS),
+  flooring: buildMap(FLOORING_OPTIONS),
+  cooling: buildMap(COOLING_OPTIONS),
+  heating: buildMap(HEATING_OPTIONS),
+  heatingFuel: buildMap(HEATING_FUEL_OPTIONS),
+  indoorFeatures: buildMap(INDOOR_FEATURES_OPTIONS),
+  exteriorMaterial: buildMap(EXTERIOR_MATERIAL_OPTIONS),
+  roofAge: buildMap(ROOF_AGE_OPTIONS),
+  foundation: buildMap(FOUNDATION_OPTIONS),
+};
+
+function mapList(list?: string[], kind?: keyof typeof maps): string {
+  if (!list || list.length === 0) return "N/A";
+  const m = kind ? maps[kind] : undefined;
+  return list
+    .map((v) =>
+      m && m[v]
+        ? m[v]
+        : v.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+    )
+    .join(", ");
+}
+
+function mapSingle(value?: string, kind?: keyof typeof maps): string {
+  if (!value) return "N/A";
+  const m = kind ? maps[kind] : undefined;
+  return m && m[value]
+    ? m[value]
+    : value.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+export default function AdditionalInfoPreview({
+  propertyData,
+}: {
+  propertyData?: CorePropertyType;
+}) {
+  const interior = propertyData?.additionalInfo?.interior;
+  const util = propertyData?.additionalInfo?.utilityDetails;
+  const others = propertyData?.additionalInfo?.others;
+
   return (
     <div className="space-y-8">
       {/* Interior Section */}
       <div>
-        <TitlePreview title="Interior:" />
+        <TitlePreview title="Interior" />
         <div className="grid grid-cols-1 gap-x-4 gap-y-6 pt-4 md:grid-cols-2 lg:grid-cols-4">
-          <PreviewSection title="Appliances" value="Dishwasher" />
-          <PreviewSection title="Basement" value="No basement" />
-          <PreviewSection title="Flooring" value="Laminate" />
+          <PreviewSection
+            title="Appliances"
+            value={mapList(interior?.appliances, "appliances")}
+          />
+          <PreviewSection
+            title="Basement"
+            value={mapSingle(interior?.basement, "basement")}
+          />
+          <PreviewSection
+            title="Flooring"
+            value={mapList(interior?.flooring, "flooring")}
+          />
         </div>
       </div>
 
       {/* Utility Details Section */}
       <div>
-        <TitlePreview title="Utility Details:" />
+        <TitlePreview title="Utility Details" />
         <div className="grid grid-cols-1 gap-x-4 gap-y-6 pt-4 md:grid-cols-2 lg:grid-cols-4">
-          <PreviewSection title="Cooling" value="Evaporative" />
-          <PreviewSection title="Heating" value="Baseboard" />
-          <PreviewSection title="Heating Fuel" value="Gas" />
+          <PreviewSection
+            title="Cooling"
+            value={mapList(util?.cooling, "cooling")}
+          />
+          <PreviewSection
+            title="Heating"
+            value={mapList(util?.heating, "heating")}
+          />
+          <PreviewSection
+            title="Heating Fuel"
+            value={mapList(util?.heatingFuel, "heatingFuel")}
+          />
         </div>
       </div>
 
       {/* Others Section */}
       <div>
-        <TitlePreview title="Others:" />
+        <TitlePreview title="Others" />
         <div className="grid grid-cols-1 gap-x-4 gap-y-6 pt-4 md:grid-cols-2 lg:grid-cols-4">
-          <PreviewSection title="Indoor Features" value="Central" />
-          <PreviewSection title="Exterior Material" value="Brick" />
-          <PreviewSection title="Roof Material" value="Asphalt" />
-          <PreviewSection title="Foundation" value="Single Family" />
-          <PreviewSection title="Roof Age" value="10 Years" />
-          <PreviewSection title="HVAC AGE" value="5 Years" />
-          <PreviewSection title="Water heater Age" value="3 Years" />
-          <PreviewSection title="Swimming pool" value="10 Years" />
+          <PreviewSection
+            title="Indoor Features"
+            value={mapList(others?.indoorFeatures, "indoorFeatures")}
+          />
+          <PreviewSection
+            title="Exterior Material"
+            value={mapList(others?.exteriorMaterial, "exteriorMaterial")}
+          />
+          <PreviewSection
+            title="Roof Age"
+            value={mapSingle(others?.roofAge, "roofAge")}
+          />
+          <PreviewSection
+            title="Foundation"
+            value={mapSingle(others?.foundation, "foundation")}
+          />
         </div>
       </div>
 
-      {/* Property Description Section */}
+      {/* The following sections currently have no backing data in CorePropertyType. Keeping placeholders or could be removed later. */}
+
       <div className="space-y-3">
         <div className="bg-muted/40 text-muted-foreground rounded-lg border p-4 text-sm">
           <span>
@@ -62,7 +151,6 @@ export default function AdditionalInfoPreview() {
         </div>
       </div>
 
-      {/* Title Company / Attorney Section */}
       <div>
         <TitlePreview title="Title Company / Attorney" />
         <div className="flex flex-wrap justify-between gap-2">
@@ -84,7 +172,6 @@ export default function AdditionalInfoPreview() {
         </div>
       </div>
 
-      {/* Offers Deadline Section */}
       <div className="space-y-3">
         <TitlePreview title="Offers Deadline" />
         <div className="bg-muted/40 flex items-center gap-4 rounded-lg border p-3.5">
@@ -96,7 +183,6 @@ export default function AdditionalInfoPreview() {
         </div>
       </div>
 
-      {/* Property Access Information Section */}
       <div className="space-y-3">
         <div className="bg-muted/40 text-muted-foreground rounded-lg border p-4 text-sm">
           <span>

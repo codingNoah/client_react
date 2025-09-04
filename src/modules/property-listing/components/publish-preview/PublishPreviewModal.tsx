@@ -4,7 +4,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   PINNED_SOLD_COMPS,
@@ -26,8 +25,17 @@ import { PublishAgreement } from "./PublishAgreement";
 import { DemographicAccordion } from "@/components/shared/DemographicAccordion";
 import { usePropertyData } from "../../context/usePropertyData";
 import { useEffect } from "react";
+import { usePropertyDealStructureContext } from "../../context/PropertyDealStructureContext";
+import { usePageModal } from "../../context/PropertyModalContext";
+import PublishDocumentPreview from "./PublishDocumentPreview";
 
-export default function PublishPreviewModal() {
+export default function PublishPreviewModal({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const handleEditComps = (compType: string) => {
     console.log(`Edit Comps clicked for: ${compType}`);
     // TODO: Implement edit comps functionality
@@ -39,9 +47,7 @@ export default function PublishPreviewModal() {
 
   const {
     data: propertyDataValue,
-    isLoading: isLoadingPropertyData,
     getPreviews,
-
     imagePreviews,
   } = usePropertyData();
 
@@ -49,28 +55,45 @@ export default function PublishPreviewModal() {
     getPreviews();
   }, [getPreviews, propertyDataValue]);
 
-  return (
-    <Dialog>
-      <DialogTrigger>Open preview</DialogTrigger>
+  const { dealStructure } = usePropertyDealStructureContext();
 
+  const { openModal: _openModal, pushModal } = usePageModal();
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-card min-w-[100vw] p-4 md:min-w-[80vw] lg:min-w-[60vw]">
         <DialogHeader>
           <DialogTitle>Publishing Preview</DialogTitle>
+          <PropertyLocation />
         </DialogHeader>
 
         <ScrollArea className="max-h-[80dvh]">
           <div className="flex flex-col gap-4">
-            <PropertyLocation />
-            <PreviewSectionContainer title="Gallery" onEdit={() => {}}>
+            <PreviewSectionContainer
+              title="Gallery"
+              onEdit={() => {
+                pushModal("image-gallery-update");
+              }}
+            >
               <GalleryPreview
                 images={imagePreviews.map((img) => img.previewUrl || "")}
               />
             </PreviewSectionContainer>
-            <PreviewSectionContainer title="Property Details" onEdit={() => {}}>
+            <PreviewSectionContainer
+              title="Property Details"
+              onEdit={() => {
+                pushModal("property-detail");
+              }}
+            >
               <PropertyDetailPreview propertyData={propertyDataValue} />
             </PreviewSectionContainer>
-            <PreviewSectionContainer title="Deal Structure" onEdit={() => {}}>
-              <DealStructurePreview />
+            <PreviewSectionContainer
+              title="Deal Structure"
+              onEdit={() => {
+                pushModal("deal-structure");
+              }}
+            >
+              <DealStructurePreview dealStructure={dealStructure} />
             </PreviewSectionContainer>
             <PropertyAccordion
               title="Sold Comps"
@@ -115,9 +138,19 @@ export default function PublishPreviewModal() {
 
             <PreviewSectionContainer
               title="Additional Information"
-              onEdit={() => {}}
+              onEdit={() => {
+                pushModal("property-detail");
+              }}
             >
-              <AdditionalInfoPreview />
+              <AdditionalInfoPreview propertyData={propertyDataValue} />
+            </PreviewSectionContainer>
+            <PreviewSectionContainer
+              title="Documents"
+              onEdit={() => {
+                pushModal("upload-documents");
+              }}
+            >
+              <PublishDocumentPreview />
             </PreviewSectionContainer>
             <PublishAgreement />
           </div>

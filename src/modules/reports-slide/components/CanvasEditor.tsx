@@ -529,33 +529,100 @@ export function CanvasEditor({
         const width = Math.max(50, norm.width * slideWidth);
         const height = Math.max(28, norm.height * slideHeight);
         const textStyle = payload.element.defaultStyle || {};
-        const element = {
-          id: `element-${Date.now()}`,
-          type: 'text',
-          position: {
-            x: Math.max(0, Math.min(slideWidth - width, slideX - width / 2)),
-            y: Math.max(0, Math.min(slideHeight - height, slideY - height / 2)),
-          },
-          size: { width, height },
-          rotation: 0,
-          zIndex: (slide?.elements.length || 0) + 1,
-          locked: false,
-          visible: true,
-          content: payload.element.placeholder || `{{${payload.element.binding}}}`,
-          templateBinding: payload.element.binding,
-          style: {
-            fontSize: 30,
-            fontFamily: 'Inter',
-            fontWeight: 'bold',
-            fontStyle: 'normal',
-            textDecoration: 'none',
-            color: contrastColor(slide.background.type === 'color' ? slide.background.value : '#ffffff'),
-            textAlign: 'left' as const,
-            lineHeight: 1.2,
-            ...textStyle,
-          },
-        } as any;
-        onAddElement(element);
+        const elPayload: any = payload.element as any;
+        if (elPayload.isLabelValuePair) {
+          // Compose two text elements (label + value) with consistent spacing
+          const baseX = Math.max(0, Math.min(slideWidth - width, slideX - width / 2));
+          const baseY = Math.max(0, Math.min(slideHeight - height, slideY - height / 2));
+          const labelText = {
+            id: `element-${Date.now()}-label`,
+            type: 'text',
+            position: { x: baseX, y: baseY },
+            size: { width: width * 0.22, height },
+            rotation: 0,
+            zIndex: (slide?.elements.length || 0) + 1,
+            locked: false,
+            visible: true,
+            content: `${elPayload.pairLabel}:`,
+            style: {
+              fontSize: elPayload.labelStyle?.fontSize ?? 24,
+              fontFamily: elPayload.labelStyle?.fontFamily ?? 'Inter',
+              fontWeight: elPayload.labelStyle?.fontWeight ?? '600',
+              fontStyle: 'normal',
+              textDecoration: 'none',
+              color: elPayload.labelStyle?.color ?? '#6b7280',
+              textAlign: 'left' as const,
+              lineHeight: elPayload.labelStyle?.lineHeight ?? 1.2,
+              ...textStyle,
+            },
+          } as any;
+          const gap = typeof elPayload.gap === 'number' ? elPayload.gap : 5;
+          const valueText = {
+            id: `element-${Date.now()}-value`,
+            type: 'text',
+            position: { x: baseX + (labelText.size.width + gap), y: baseY },
+            size: { width: Math.max(100, width * 0.5), height },
+            rotation: 0,
+            zIndex: (slide?.elements.length || 0) + 2,
+            locked: false,
+            visible: true,
+            content: String(elPayload.pairValue ?? ''),
+            templateBinding: (elPayload.pairValueBinding as string | undefined) || undefined,
+            style: {
+              fontSize: elPayload.valueStyle?.fontSize ?? 28,
+              fontFamily: elPayload.valueStyle?.fontFamily ?? 'Inter',
+              fontWeight: elPayload.valueStyle?.fontWeight ?? '700',
+              fontStyle: 'normal',
+              textDecoration: 'none',
+              color: elPayload.valueStyle?.color ?? contrastColor(slide.background.type === 'color' ? slide.background.value : '#ffffff'),
+              textAlign: 'left' as const,
+              lineHeight: elPayload.valueStyle?.lineHeight ?? 1.2,
+              ...textStyle,
+            },
+          } as any;
+          onAddElement(labelText);
+          onAddElement(valueText);
+        } else {
+          const binding: string | undefined = elPayload.binding;
+          const placeholder: string | undefined = elPayload.placeholder;
+          let contentValue = placeholder || '';
+          if (binding) {
+            const token = `{{${binding}}}`;
+            if (placeholder && placeholder.includes(':')) {
+              const label = placeholder.split(':')[0];
+              contentValue = `${label}: ${token}`;
+            } else if (!placeholder) {
+              contentValue = token;
+            }
+          }
+          const element = {
+            id: `element-${Date.now()}`,
+            type: 'text',
+            position: {
+              x: Math.max(0, Math.min(slideWidth - width, slideX - width / 2)),
+              y: Math.max(0, Math.min(slideHeight - height, slideY - height / 2)),
+            },
+            size: { width, height },
+            rotation: 0,
+            zIndex: (slide?.elements.length || 0) + 1,
+            locked: false,
+            visible: true,
+            content: contentValue,
+            templateBinding: binding,
+            style: {
+              fontSize: 30,
+              fontFamily: 'Inter',
+              fontWeight: 'bold',
+              fontStyle: 'normal',
+              textDecoration: 'none',
+              color: contrastColor(slide.background.type === 'color' ? slide.background.value : '#ffffff'),
+              textAlign: 'left' as const,
+              lineHeight: 1.2,
+              ...textStyle,
+            },
+          } as any;
+          onAddElement(element);
+        }
       } else if (payload.kind === 'element' && payload.element && payload.element.type === 'image') {
         const elPayload = payload.element as any;
         const norm = elPayload.defaultSize || { width: 0.4, height: 0.3 };
@@ -582,24 +649,37 @@ export function CanvasEditor({
         };
 
         const src = elPayload.src || '';
+        const loadNaturalSize = (url: string) => new Promise<{ w: number; h: number }>((resolve, reject) => {
+          const tryLoad = (withCors: boolean) => {
+            const img = new window.Image();
+            if (withCors && !url.startsWith('data:')) {
+              try { img.crossOrigin = 'anonymous'; } catch {}
+            }
+            img.onload = () => {
+              const w = img.naturalWidth || img.width;
+              const h = img.naturalHeight || img.height;
+              if (w > 0 && h > 0) resolve({ w, h }); else reject(new Error('zero-size'));
+            };
+            img.onerror = () => {
+              if (withCors) tryLoad(false); else reject(new Error('load-failed'));
+            };
+            img.src = url;
+          };
+          tryLoad(true);
+        });
+
         if (src) {
-          const img = new window.Image();
-          // helps avoid taint if remote allows CORS
-          img.crossOrigin = 'anonymous';
-          img.onload = () => {
-            const naturalW = img.naturalWidth || img.width;
-            const naturalH = img.naturalHeight || img.height;
-            if (naturalW > 0 && naturalH > 0) {
-              const aspect = naturalW / naturalH;
+          loadNaturalSize(src)
+            .then(({ w, h }) => {
+              const aspect = w / Math.max(1, h);
               const width = desiredWidth;
               const height = Math.max(1, width / aspect);
               makeAndAdd(width, height);
-            } else {
+            })
+            .catch(() => {
+              // Fallback to provided default ratio
               makeAndAdd(desiredWidth, fallbackHeight);
-            }
-          };
-          img.onerror = () => makeAndAdd(desiredWidth, fallbackHeight);
-          img.src = src;
+            });
         } else {
           makeAndAdd(desiredWidth, fallbackHeight);
         }
