@@ -211,11 +211,6 @@ export const router = createBrowserRouter([
         path: "/connections",
         Component: ConnectionPage,
       },
-      // {
-      //   path: "/dashboard",
-      //   Component: NewDashboardPage,
-      // },
-
     ],
   },
 ]);
