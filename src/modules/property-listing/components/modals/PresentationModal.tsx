@@ -18,6 +18,7 @@ import TemplatePreview  from "@/assets/images/templates_preview.svg"
 import PresentationIcon from "@/assets/images/presentation_icon.svg?react"
 import BlankPresentation from "@/assets/images/blank_presentation.svg?react"
 import { Loader2 } from "lucide-react"
+import { useNavigate } from "react-router"
 
 
 
@@ -36,6 +37,7 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
   const [activeTab, setActiveTab] = useState("generated")
   const [isTemplateLibraryOpen, setIsTemplateLibraryOpen] = useState(false)
   const { propertyId, data: propertyDataValue } = usePropertyData()
+  const navigate = useNavigate()
 
 
   const { data: serverPresentations, isLoading: isLoadingPresentations } = useGetPresentationByPropertyIdQuery(
@@ -82,11 +84,18 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
   const [isCreatingFromScratch, setIsCreatingFromScratch] = useState(false) 
   const onSubmit = async (values: z.infer<typeof presentationSchema>) => {
     setIsCreatingFromScratch(true)
-    await createPresentation({ name: values.name, propertyId, idempotencyKey: crypto.randomUUID() }).unwrap()
+    const created = await createPresentation({ name: values.name, propertyId, idempotencyKey: crypto.randomUUID() }).unwrap()
     setIsCreatingFromScratch(false)
 
     form.reset()
     setActiveTab("generated")
+    // Close the modal and navigate to the editor
+    onOpenChange(false)
+    if (created?.id) {
+      navigate(`/reports?presentationId=${encodeURIComponent(created.id)}&propertyId=${encodeURIComponent(propertyId)}`)
+    } else {
+      navigate(`/reports`)
+    }
   }
 
   const handleTemplateLibrary = () => {
