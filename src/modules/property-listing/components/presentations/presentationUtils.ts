@@ -4,6 +4,7 @@ export const getRandomImageUrl = (width: number, height: number, seed: string | 
 export type PresentationItem = {
   id: string;
   title: string;
+  propertyId: string;
   type: string;
   pages: number;
   created: string;

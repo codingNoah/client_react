@@ -149,8 +149,6 @@ export function AppHeader({ setTitle, title, onInsertText, onInsertImage, onInse
     }
   };
 
-  // saveAsPresentation is handled by Save menu in AppHeader via handleSave; no extra function needed here
-
   return (
     <div
       className={cn(

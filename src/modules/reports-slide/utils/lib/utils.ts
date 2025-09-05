@@ -9,3 +9,29 @@ export function contrastColor(hexColor: string): string {
   
     return luminance > 0.5 ? "#000000" : "#FFFFFF";
 }
+
+
+export function formatValue(value: any): string {
+    if (value == null) return '';
+    if (Array.isArray(value)) {
+      return value
+        .filter(Boolean)
+        .map((v) =>
+          typeof v === 'string'
+            ? v
+                .replace(/_/g, ' ')
+                .replace(/^\w/, (c) => c.toUpperCase())
+            : v
+        )
+        .join(', ');
+    }
+    if (typeof value === 'string') {
+      return value
+        .replace(/_/g, ' ')
+        .replace(/^\w/, (c) => c.toUpperCase());
+    }
+    if (typeof value === 'object') {
+      try { return JSON.stringify(value); } catch { return String(value); }
+    }
+    return String(value);
+}

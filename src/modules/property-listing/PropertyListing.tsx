@@ -39,6 +39,8 @@ import ExpandableTabs, {
 import { useEffect, useRef, useState, useCallback } from "react";
 import { LoadingButton } from "@/components/shared/LoadingButton";
 
+import PublishPreviewModal from "./components/publish-preview/PublishPreviewModal";
+import ImageGalleryDialog from "./components/ImageGalleryDialog";
 import { useGetSharedPropertyUsersQuery } from "@/redux/api/property/propertyApi";
 
 // removed unsupported `inspector/promises` import for browser compatibility

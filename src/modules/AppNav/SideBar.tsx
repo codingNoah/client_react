@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils"; // Your utility for merging Tailwind classes
 
-import { primaryNavLinks, type NavLink } from "./nav_utls";
+import { usePrimaryNavLinks, type NavLink } from "./nav_utls";
 import { Link, useLocation } from "react-router";
 import MobileLogo from "@/assets/images/homedipo_icon.svg";
 import { useSidebar } from "@/context/SidebarContext";
@@ -42,6 +42,7 @@ export function Sidebar() {
     setIsMobileSidebarOpen,
   } = useSidebar();
   const isMobile: boolean = useMediaQuery("(max-width: 1024px)");
+  const primaryNavLinks = usePrimaryNavLinks();
 
   const handleNavigate = () => {
     if (isMobile) {
@@ -323,7 +324,7 @@ function NavItem({
     );
   }
 
-  return (
+  const buttonContent = (
     <Button
       variant="ghost"
       className={cn(
@@ -342,4 +343,21 @@ function NavItem({
       </Link>
     </Button>
   );
+
+  if (link.tooltipText) {
+    return (
+      <TooltipProvider delayDuration={0}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            {buttonContent}
+          </TooltipTrigger>
+          <TooltipContent side="right">
+            <p>{link.tooltipText}</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    );
+  }
+
+  return buttonContent;
 }
