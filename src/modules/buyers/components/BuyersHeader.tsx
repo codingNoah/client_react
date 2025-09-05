@@ -6,6 +6,7 @@ import { MapPin, Search, Plus, Filter, List, Grid2x2 } from "lucide-react";
 import AnimatedToggle from "@/components/shared/AnimatedToggle";
 import { cn } from "@/lib/utils";
 import { useBuyboxSheet } from "@/modules/buybox/context/BuyboxSheetContext";
+import DealTypeFilter from "@/components/shared/DealTypeFilter";
 
 interface BuyersHeaderProps {
   dealType: string;
@@ -40,16 +41,10 @@ const BuyersHeader = ({
             <span className="text-foreground">Buyers</span>
           </div>
 
-          <div className="w-full max-w-[170px] lg:w-auto">
-            <AnimatedToggle
-              options={[
-                { value: "cash", label: "Cash" },
-                { value: "creative", label: "Creative" },
-              ]}
-              value={dealType}
-              onChange={onDealTypeChange}
-              className="h-9"
-              itemClassName="h-7"
+          <div className="w-full max-w-lg lg:w-auto">
+            <DealTypeFilter
+              dealType={dealType}
+              onDealTypeChange={onDealTypeChange}
             />
           </div>
 

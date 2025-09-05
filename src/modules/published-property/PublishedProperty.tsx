@@ -121,22 +121,31 @@ export default function PublishedProperty() {
       </div>
       <div className="pagecontainer flex flex-col gap-4">
         <div className="InfoSectionOne flex gap-4">
-          <div className="leftside flex w-[70%] flex-col gap-4">
-            <div className="gallerysection flex gap-4">
-              <div className="gallery flex-3/4">
+          <div className="leftside flex flex-col gap-4 lg:w-[70%]">
+            <div className="gallerysection flex flex-col gap-4 lg:flex-row">
+              <div className="gallery lg:flex-3/4">
                 <PublishedImageGallery images={images} />
               </div>
-              <div className="mapsection flex-1/4">
+              <div className="mapsection lg:flex-1/4">
                 <PropertyMap />
               </div>
             </div>
             <div className="propinfosection">
               <div className="publicinfo mt-4 flex justify-between">
-                <div className="space-y-5 self-end">
+                <div className="space-y-4 self-end">
+                  <div className="border-primary bg-muted/40 rounded-lg border p-2 text-center lg:hidden">
+                    <div className="text-muted-foreground text-sm tracking-tight">
+                      Entry Cost:
+                    </div>
+                    <div className="text-foreground text-lg font-semibold tracking-tight">
+                      $19,500{" "}
+                      <span className="text-base font-medium">+ CC/TC</span>
+                    </div>
+                  </div>
                   {/* Address */}
                   <div className="flex items-center gap-2">
                     <MapPin className="h-7 w-7 text-red-500" />
-                    <span className="text-foreground text-3xl leading-snug tracking-tight">
+                    <span className="text-foreground text-lg leading-snug tracking-tight md:text-2xl lg:text-3xl">
                       123 Main St. Springfield IL 54186
                     </span>
                   </div>
@@ -164,7 +173,7 @@ export default function PublishedProperty() {
                   </div>
 
                   {/* Feature chips */}
-                  <div className="flex flex-wrap gap-12">
+                  <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
                     {/* Property Type */}
                     <div className="flex items-center gap-4">
                       <div className="bg-muted text-muted-foreground flex h-12 w-12 items-center justify-center rounded-lg">
@@ -212,8 +221,11 @@ export default function PublishedProperty() {
                       </div>
                     </div>
                   </div>
+                  <div className="lg:hidden">
+                    <DealOverview />
+                  </div>
                 </div>
-                <div className="w-fit">
+                <div className="hidden w-fit lg:block">
                   {/* Entry Cost & Actions */}
                   <div className="space-y-4">
                     {/* Entry Cost Card */}
@@ -227,17 +239,19 @@ export default function PublishedProperty() {
                       </div>
                     </div>
                     {/* Published Button */}
-                    <Button className="w-full" size="lg" variant="default">
-                      Published
-                    </Button>
-                    {/* View Details Button */}
-                    <Button
-                      variant="outline"
-                      className="w-full justify-between font-medium"
-                    >
-                      <span>View Property Details</span>
-                      <Undo2 className="text-muted-foreground h-5 w-5 rotate-90" />
-                    </Button>
+                    <div className="hidden space-y-4 lg:block">
+                      <Button className="w-full" size="lg" variant="default">
+                        Published
+                      </Button>
+                      {/* View Details Button */}
+                      <Button
+                        variant="outline"
+                        className="w-full justify-between font-medium"
+                      >
+                        <span>View Property Details</span>
+                        <Undo2 className="text-muted-foreground h-5 w-5 rotate-90" />
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -248,7 +262,7 @@ export default function PublishedProperty() {
                 {/* Stats Row */}
                 <PropertyStats />
                 {/* JV Partners & Offers */}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                   {/* JV Partners Card */}
                   <JVUsers />
                   {/* Offers Card */}
@@ -257,7 +271,7 @@ export default function PublishedProperty() {
               </div>
             </div>
           </div>
-          <div className="rightside w-[30%]">
+          <div className="rightside hidden lg:block lg:w-[30%]">
             <div className="flex flex-col gap-4">
               {/* Deal Overview Card */}
               <DealOverview /> {/* Offers Deadline */}

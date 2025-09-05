@@ -5,11 +5,13 @@ import type {
 } from "@/modules/property-listing/lib/dealStructureType";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { MoreVertical } from "lucide-react";
 
 interface DealStructureBadgesProps {
   dealType?: DealType;
   creativeStructure?: CreativeStructure;
   className?: string;
+  showMore?: boolean;
 }
 
 const COLORS = {
@@ -38,6 +40,7 @@ export const DealStructureBadges: React.FC<DealStructureBadgesProps> = ({
   dealType,
   creativeStructure,
   className,
+  showMore,
 }) => {
   if (!dealType) return null;
 
@@ -50,8 +53,7 @@ export const DealStructureBadges: React.FC<DealStructureBadgesProps> = ({
     <Badge
       variant="outline"
       className={cn(
-        // rx in figma is 5 -> rounded-md is closest (rounded-lg = 8, rounded = 4)
-        "rounded-lg border-2 px-4 py-2 text-sm font-semibold",
+        "group relative flex items-center rounded-lg border-2 px-4 py-2 text-sm font-semibold transition-colors",
         className,
       )}
       style={{
@@ -61,6 +63,11 @@ export const DealStructureBadges: React.FC<DealStructureBadgesProps> = ({
       }}
     >
       {config.label}
+      {showMore && (
+        <span className="inline-flex w-0 overflow-hidden transition-all duration-200 group-hover:ml-2 group-hover:w-4">
+          <MoreVertical className="h-4 w-4 flex-shrink-0 opacity-0 transition-opacity duration-150 group-hover:opacity-100" />
+        </span>
+      )}
     </Badge>
   );
 };

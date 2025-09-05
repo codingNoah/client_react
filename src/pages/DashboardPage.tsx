@@ -1,3 +1,4 @@
+import UserConnection from "@/components/shared/UserConnection";
 import { Card } from "@/components/ui/card";
 import { useBuyboxSheet } from "@/modules/buybox/context/BuyboxSheetContext";
 import { BuyboxOverlay } from "@/modules/buybox/ui/BuyboxOverlay";
@@ -46,6 +47,10 @@ function DashboardPage() {
       >
         Edit Existing Buyer (John Smith)
       </button>
+      <UserConnection
+        targetUserId="519b4590-60d1-70a4-ef17-fbed948edc67"
+        variant="icon"
+      />
     </div>
   );
 }
