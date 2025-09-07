@@ -15,7 +15,24 @@ export interface TemplateItem {
 	 createdAt: string;
 	 updatedAt: string;
 	 version: number;
+ 	 isFavorite?: boolean;
 }
+
+export interface TemplateListResponse {
+  items: TemplateItem[];
+  nextCursor?: string | null;
+}
+
+export interface TemplateListParams {
+  scope?: "public" | "org" | "mine";
+  limit?: number;
+  cursor?: string | null;
+  category?: string;
+  q?: string;
+  favoritesOnly?: boolean;
+}
+
+export interface TemplateCategoryItem { id: string; name: string; count: number }
 
 export interface PresentationItemMeta {
 	 id: string;
@@ -53,16 +70,38 @@ export const presentationsApi = createApi({
 	}),
 	tagTypes: ["Templates", "Presentations", "Favorites", "Assets"],
 	endpoints: (builder) => ({
-		// Templates
-		listTemplates: builder.query<TemplateItem[], { scope: "public" | "org" | "mine" } | void>({
+		// Templates (paginated + filters)
+		listTemplatesPaged: builder.query<TemplateListResponse, TemplateListParams | void>({
 			query: (args) => ({
 				url: `templates`,
-				params: args ? { scope: args.scope } : undefined,
+				params: args ? {
+					scope: args.scope ?? "public",
+					limit: args.limit,
+					cursor: args.cursor ?? undefined,
+					category: args.category,
+					q: args.q,
+					favoritesOnly: args.favoritesOnly,
+				} : undefined,
 			}),
-			transformResponse: (response: any): TemplateItem[] => {
-				if (Array.isArray(response)) return response as TemplateItem[];
-				if (response && Array.isArray(response.items)) return response.items as TemplateItem[];
-				if (response && Array.isArray(response.data)) return response.data as TemplateItem[];
+			transformResponse: (response: any): TemplateListResponse => {
+				if (Array.isArray(response)) return { items: response as TemplateItem[], nextCursor: null };
+				if (response && Array.isArray(response.items)) return { items: response.items as TemplateItem[], nextCursor: response.nextCursor ?? null };
+				if (response && Array.isArray(response.data)) return { items: response.data as TemplateItem[], nextCursor: response.nextCursor ?? null };
+				return { items: [], nextCursor: null };
+			},
+			providesTags: ["Templates"],
+		}),
+
+		// Template categories (pre-aggregated counts)
+		listTemplateCategories: builder.query<TemplateCategoryItem[], { scope?: "public" | "org" | "mine"; favoritesOnly?: boolean } | void>({
+			query: (args) => ({
+				url: `templates/categories`,
+				params: args ? { scope: args.scope ?? "public", favoritesOnly: args.favoritesOnly } : undefined,
+			}),
+			transformResponse: (response: any): TemplateCategoryItem[] => {
+				if (Array.isArray(response)) return response as TemplateCategoryItem[];
+				if (response && Array.isArray(response.items)) return response.items as TemplateCategoryItem[];
+				if (response && Array.isArray(response.data)) return response.data as TemplateCategoryItem[];
 				return [];
 			},
 			providesTags: ["Templates"],
@@ -233,7 +272,8 @@ export const presentationsApi = createApi({
 });
 
 export const {
-	 useListTemplatesQuery,
+	 useListTemplatesPagedQuery,
+	 useListTemplateCategoriesQuery,
 	 useGetTemplateByIdQuery,
 	 useCreateTemplateMutation,
 	 useUpdateTemplateMutation,
