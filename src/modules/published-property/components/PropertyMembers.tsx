@@ -4,19 +4,17 @@ import { Plus, Lock } from "lucide-react";
 
 export default function PropertyMembers() {
   return (
-    <div className="flex flex-col gap-4 rounded-xl border p-6">
+    <div className="flex flex-col gap-4 rounded-xl border p-4 sm:p-6">
       <div className="text-foreground flex items-center gap-2 text-base font-semibold tracking-tight">
         <span>Shared with</span>
         <Lock className="text-muted-foreground h-4 w-4" />
       </div>
-      <div className="flex items-center overflow-x-auto">
+      <div className="flex items-center gap-1 overflow-x-auto pr-2">
         {[
           "https://i.pravatar.cc/100?img=11",
           "https://i.pravatar.cc/100?img=12",
           "https://i.pravatar.cc/100?img=13",
-          "https://i.pravatar.cc/100?img=14",
-          "https://i.pravatar.cc/100?img=15",
-          "https://i.pravatar.cc/100?img=16",
+
           "https://i.pravatar.cc/100?img=17",
           "https://i.pravatar.cc/100?img=18",
         ].map((src, i) => (
