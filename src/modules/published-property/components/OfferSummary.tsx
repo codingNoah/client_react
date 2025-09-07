@@ -1,5 +1,5 @@
 import { UserCard } from "@/components/shared/UserCard";
-import { ChevronDown, Check, X, Undo2, Lock, MoreVertical } from "lucide-react";
+import { ChevronDown, Check, X, Undo2, Lock } from "lucide-react";
 import * as React from "react";
 
 // Responsive & accessible offer summary list.
@@ -53,15 +53,15 @@ export default function OfferSummary() {
             className="group bg-muted/40 rounded-lg border px-4 py-3 sm:px-5 sm:py-4"
           >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-              <UserCard
-                name={offer.name}
-                location={offer.location}
-                profilePicture={offer.avatar}
-                size="sm"
-              />
-              <div className="flex items-center gap-4 sm:ml-auto">
+              <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
+                <UserCard
+                  name={offer.name}
+                  location={offer.location}
+                  profilePicture={offer.avatar}
+                  size="sm"
+                />
                 <span
-                  className="text-foreground text-base font-semibold tracking-tight sm:text-lg"
+                  className="text-foreground flex-shrink-0 text-base font-semibold tracking-tight sm:text-lg"
                   aria-label="Offer amount"
                 >
                   {new Intl.NumberFormat("en-US", {
@@ -69,8 +69,10 @@ export default function OfferSummary() {
                     currency: "USD",
                   }).format(offer.amount)}
                 </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-4 sm:ml-auto">
                 {/* Desktop hover actions */}
-                <div className="hidden items-center gap-2 sm:flex sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100 sm:focus-within:opacity-100">
+                <div className="hidden items-center gap-2 sm:flex sm:opacity-100 sm:transition-opacity sm:focus-within:opacity-100">
                   <IconCircleButton
                     label="Accept"
                     color="#1D7A33"
@@ -91,9 +93,6 @@ export default function OfferSummary() {
                   />
                 </div>
                 {/* Mobile overflow menu trigger */}
-                <div className="ml-auto sm:hidden">
-                  <Menu actions={["Accept", "Decline", "Counter"]} />
-                </div>
               </div>
               {/* Mobile inline actions */}
               <div className="flex w-full gap-2 sm:hidden">
@@ -164,48 +163,4 @@ function ActionPill({ icon: Icon, label, color, bg }: IconCircleButtonProps) {
 }
 
 // Simple accessible popover/overflow menu (no external dependency) for mobile.
-function Menu({ actions }: { actions: string[] }) {
-  const [open, setOpen] = React.useState(false);
-  const menuRef = React.useRef<HTMLDivElement | null>(null);
-
-  React.useEffect(() => {
-    function onClick(e: MouseEvent) {
-      if (!menuRef.current) return;
-      if (!menuRef.current.contains(e.target as Node)) setOpen(false);
-    }
-    if (open) document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
-  }, [open]);
-
-  return (
-    <div className="relative" ref={menuRef}>
-      <button
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        className="bg-background text-muted-foreground hover:bg-muted focus-visible:ring-primary/50 flex h-9 w-9 items-center justify-center rounded-full border focus:outline-none focus-visible:ring-2"
-      >
-        <MoreVertical className="h-4 w-4" />
-      </button>
-      {open && (
-        <ul
-          role="menu"
-          className="bg-popover animate-in fade-in-0 zoom-in-95 absolute right-0 z-10 mt-1 w-32 overflow-hidden rounded-md border p-1 text-sm shadow-md"
-        >
-          {actions.map((act) => (
-            <li key={act} role="menuitem">
-              <button
-                type="button"
-                className="hover:bg-muted focus-visible:ring-primary/50 w-full rounded px-2 py-1 text-left focus:outline-none focus-visible:ring-2"
-                onClick={() => setOpen(false)}
-              >
-                {act}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
+// (Removed unused Menu component to satisfy lint)

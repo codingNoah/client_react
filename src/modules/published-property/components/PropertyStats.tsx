@@ -51,13 +51,13 @@ export function PropertyStats({
         {merged.map((s) => (
           <li
             key={s.id}
-            className="group bg-muted/40 hover:bg-muted flex justify-between gap-2 rounded-lg border px-3 py-2 transition-colors sm:px-4 sm:py-3"
+            className="group bg-muted/40 hover:bg-muted flex min-w-0 items-center justify-between gap-2 rounded-lg border px-3 py-2 transition-colors sm:px-4 sm:py-3"
           >
-            <span className="text-foreground text-[11px] font-medium tracking-tight sm:text-xs md:text-sm">
+            <span className="text-foreground min-w-0 truncate pr-1 text-[11px] font-medium tracking-tight sm:text-xs md:text-sm">
               {s.label}
             </span>
             <span
-              className="inline-flex w-min min-w-9 items-center justify-center self-start rounded-full px-2 py-1 text-xs font-semibold text-white sm:min-w-10 sm:px-3 sm:text-sm"
+              className="inline-flex w-min min-w-9 flex-shrink-0 items-center justify-center self-start rounded-full px-2 py-1 text-xs font-semibold text-white sm:min-w-10 sm:px-3 sm:text-sm"
               style={{ background: s.color }}
               aria-label={`${s.label} count`}
             >
