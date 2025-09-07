@@ -3,6 +3,13 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { Dialog, DialogContent } from "@/components/ui/dialog"
+import { 
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
@@ -18,6 +25,8 @@ import TemplatePreview  from "@/assets/images/templates_preview.svg"
 import PresentationIcon from "@/assets/images/presentation_icon.svg?react"
 import BlankPresentation from "@/assets/images/blank_presentation.svg?react"
 import { Loader2 } from "lucide-react"
+import { useNavigate } from "react-router"
+
 
 
 
@@ -36,6 +45,7 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
   const [activeTab, setActiveTab] = useState("generated")
   const [isTemplateLibraryOpen, setIsTemplateLibraryOpen] = useState(false)
   const { propertyId, data: propertyDataValue } = usePropertyData()
+  const navigate = useNavigate()
 
 
   const { data: serverPresentations, isLoading: isLoadingPresentations } = useGetPresentationByPropertyIdQuery(
@@ -79,14 +89,24 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
 
   const [createPresentation] = useCreatePresentationMutation()
   const [isGenerating, setIsGenerating] = useState(false)
+  const [isAlertOpen, setIsAlertOpen] = useState(false)
+  const [alertTitle, setAlertTitle] = useState<string>("")
+  const [alertDesc, setAlertDesc] = useState<string>("")
   const [isCreatingFromScratch, setIsCreatingFromScratch] = useState(false) 
   const onSubmit = async (values: z.infer<typeof presentationSchema>) => {
     setIsCreatingFromScratch(true)
-    await createPresentation({ name: values.name, propertyId, idempotencyKey: crypto.randomUUID() }).unwrap()
+    const created = await createPresentation({ name: values.name, propertyId, idempotencyKey: crypto.randomUUID() }).unwrap()
     setIsCreatingFromScratch(false)
 
     form.reset()
     setActiveTab("generated")
+    // Close the modal and navigate to the editor
+    onOpenChange(false)
+    if (created?.id) {
+      navigate(`/reports?presentationId=${encodeURIComponent(created.id)}&propertyId=${encodeURIComponent(propertyId)}`)
+    } else {
+      navigate(`/reports`)
+    }
   }
 
   const handleTemplateLibrary = () => {
@@ -98,19 +118,28 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
   }
 
   const handleTemplateGenerate = async (templateId: string) => {
-    
-    const {
-      data: propertyDataValue,
-    } = usePropertyData();
     const hydrationData = propertyDataValue
-    const name = propertyDataValue?.location ? `${propertyDataValue.location} Presentation` : "Generated Presentation"
+    const name = (propertyDataValue as any)?.location ? `${(propertyDataValue as any).location} Presentation` : "Generated Presentation"
     try {
       setIsGenerating(true)
-      await createPresentation({ name, propertyId, sourceTemplateId: templateId, hydrationData, idempotencyKey: crypto.randomUUID() }).unwrap()
+      setAlertTitle("Generating presentation")
+      setAlertDesc("We are creating your presentation from the template. This usually takes a few seconds.")
+      setIsAlertOpen(true)
+      const created = await createPresentation({ name, propertyId, sourceTemplateId: templateId, hydrationData, idempotencyKey: crypto.randomUUID() }).unwrap()
       setIsTemplateLibraryOpen(false)
       setActiveTab("generated")
+      // Navigate to editor for the new presentation
+      if ((created as any)?.id) {
+        setAlertTitle("Presentation ready")
+        setAlertDesc("Opening the editor...")
+        onOpenChange(false)
+        navigate(`/reports?presentationId=${encodeURIComponent((created as any).id)}&propertyId=${encodeURIComponent(propertyId)}`)
+      }
     } catch (err) {
       console.error("Failed to generate from template", err)
+      setAlertTitle("Generation failed")
+      setAlertDesc("We couldn't generate the presentation. Please try again in a moment.")
+      setIsAlertOpen(true)
     } finally {
       setIsGenerating(false)
     }
@@ -227,6 +256,24 @@ export function PresentationsModal({ open, onOpenChange }: PresentationsModalPro
         onTemplateGenerate={handleTemplateGenerate}
         isGenerating={isGenerating}
       />
+
+      {/* Generation progress / result */}
+      <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              <span className="inline-flex items-center gap-2">
+                {isGenerating && (<Loader2 className="h-4 w-4 animate-spin" />)}
+                {alertTitle}
+              </span>
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {alertDesc}
+            </AlertDialogDescription>
+           
+          </AlertDialogHeader>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   )
 }
