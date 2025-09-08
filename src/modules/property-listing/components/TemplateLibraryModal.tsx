@@ -152,7 +152,7 @@ export function TemplateLibraryModal({ open, onOpenChange, onBack, onTemplateGen
                         templates={getFilteredTemplates()}
                         onPreview={handleTemplateClick}
                         onToggleFavorite={toggleFavorite}
-                        isLoading={isLoadingTemplates && templates.length === 0}
+                        isLoading={(isLoadingTemplates || isFetching) && templates.length === 0}
                         isAppending={isFetching && templates.length > 0}
                         emptyMessage={activeCategory ? `No templates in ${activeCategory}` : "No templates"}
                       />
