@@ -84,8 +84,8 @@ export function TemplateSidebar({
           </div>
 
           <div>
-            <div className="text-xs text-muted-foreground mb-2">Browse Categories</div>
-            <div className="space-y-2">
+            <div className="text-xs text-muted-foreground mb-5">Browse Categories</div>
+            <div className="space-y-6">
               {categories.map((c) => (
                 <label key={c.id} className="flex items-center gap-2 text-sm">
                   <input type="checkbox" checked={selectedBrowse.includes(c.id)} onChange={() => toggleBrowse(c.id)} />
@@ -96,7 +96,7 @@ export function TemplateSidebar({
             </div>
           </div>
 
-          <div className="w-full border text-sm border-border border-dashed rounded-lg bg-muted">
+          <div className="w-full text-sm border-border border-2 border-dashed rounded-lg bg-muted">
             <span className="flex items-center justify-start gap-2  px-4 py-2 rounded-md cursor-pointer select-none">
               <Plus className="h-4 w-4" />
               Create Custom Template
