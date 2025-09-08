@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { TemplatePreviewModal } from "@/modules/property-listing/components/TemplatePreviewModal"
-import { X, Undo2 } from "lucide-react"
+import { X, Undo2, Loader2 } from "lucide-react"
 import { TemplateGrid } from "@/modules/property-listing/components/presentations/TemplateGrid"
 import type { Category as CatType } from "@/modules/property-listing/components/presentations/types"
 import { useFavoriteTemplateMutation } from "@/redux/api/presentations/presentationsApi"
@@ -24,6 +24,8 @@ interface TemplateLibraryModalProps {
 export function TemplateLibraryModal({ open, onOpenChange, onBack, onTemplateGenerate, isGenerating }: TemplateLibraryModalProps) {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>("")
+  const [isPreparingPreview, setIsPreparingPreview] = useState(false)
+  const [prepareToken, setPrepareToken] = useState<number>(0)
 
   const { state, actions } = useTemplatesLibrary("public")
   const { scope, items, nextCursor, isLoading: isLoadingTemplates, isFetching, categories: categoryCounts, selectedBrowse, activeCategory, favoritesOnly, mainCounts } = state
@@ -60,11 +62,17 @@ export function TemplateLibraryModal({ open, onOpenChange, onBack, onTemplateGen
 
   const handleTemplateClick = (templateId: string) => {
     setSelectedTemplateId(templateId)
-    setIsPreviewOpen(true)
+    const token = Date.now()
+    setPrepareToken(token)
+    setIsPreparingPreview(true)
+    setIsPreviewOpen(false)
   }
 
   const handlePreviewBack = () => {
     setIsPreviewOpen(false)
+    setPrepareToken(0) // invalidate any in-flight preparation
+    // Optional: clear selection to stop background refetches
+    // setSelectedTemplateId("")
   }
 
   const handleTemplateGenerate = (templateId: string) => {
@@ -172,6 +180,19 @@ export function TemplateLibraryModal({ open, onOpenChange, onBack, onTemplateGen
         </DialogContent>
       </Dialog>
 
+      {/* Preparation dialog */}
+      <Dialog open={isPreparingPreview} onOpenChange={setIsPreparingPreview}>
+        <DialogContent showCloseButton={false} className="bg-card rounded-[0.5rem] text-card-foreground max-w-sm p-6">
+          <div className="flex items-center gap-3">
+            <Loader2 className="h-5 w-5 animate-spin" />
+            <div className="flex flex-col">
+              <DialogTitle className="text-base font-semibold">Preparing template preview…</DialogTitle>
+              <span className="text-xs text-muted-foreground">Generating slide thumbnails</span>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <TemplatePreviewModal
         open={isPreviewOpen}
         onOpenChange={setIsPreviewOpen}
@@ -179,6 +200,14 @@ export function TemplateLibraryModal({ open, onOpenChange, onBack, onTemplateGen
         templateId={selectedTemplateId}
         onGenerate={handleTemplateGenerate}
         isGenerating={isGenerating}
+        prepareToken={prepareToken}
+        onPrepared={(token) => {
+          // Only open if this preparation is the latest and we are still in preparing state
+          if (token === prepareToken && isPreparingPreview) {
+            setIsPreparingPreview(false)
+            setIsPreviewOpen(true)
+          }
+        }}
       />
     </>
   )

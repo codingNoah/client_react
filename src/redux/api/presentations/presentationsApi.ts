@@ -125,6 +125,13 @@ export const presentationsApi = createApi({
 			providesTags: (_result, _err, id) => [{ type: "Templates", id }],
 		}),
 
+		// Template content presigned URL
+		getTemplateContentUrl: builder.query<{ url: string }, string>({
+			query: (id) => `templates/${id}/content`,
+			transformResponse: (response: any): { url: string } => (response?.data ?? response) as { url: string },
+			providesTags: (_result, _err, id) => [{ type: "Templates", id }],
+		}),
+
 		createTemplate: builder.mutation<TemplateItem, { name: string; visibility: "public" | "org" | "private"; templateJson: object; idempotencyKey?: string }>(
 			{
 				query: ({ idempotencyKey, ...body }) => ({
@@ -302,5 +309,6 @@ export const {
 	 useGetThumbnailUploadUrlMutation,
 	 useUploadThumbnailMutation,
  	 useGetTemplateCountsQuery,
+	 useGetTemplateContentUrlQuery,
 } = presentationsApi;
 
