@@ -56,11 +56,30 @@ export interface PresentationContentEnvelope {
 	 slides: any[]; // Frontend has its own TS types; keep as any to avoid tight coupling
 }
 
+export interface TemplateCountsResponse {
+  default: number;
+  mine: number;
+  favorites: number;
+}
+
 export const presentationsApi = createApi({
 	reducerPath: 'presentationsApi',
 	baseQuery: createBaseQueryWithReauth(import.meta.env.VITE_PRESENTATIONS_API_BASE_URL),
 	tagTypes: ["Templates", "Presentations", "Favorites", "Assets"],
 	endpoints: (builder) => ({
+		// Counts for Default, Mine, Favorites
+		getTemplateCounts: builder.query<TemplateCountsResponse, void>({
+			query: () => ({ url: `templates/counts` }),
+			transformResponse: (response: any): TemplateCountsResponse => {
+				const data = response?.data ?? response ?? {};
+				return {
+					default: Number(data.default ?? 0),
+					mine: Number(data.mine ?? 0),
+					favorites: Number(data.favorites ?? 0),
+				};
+			},
+			providesTags: ["Templates"],
+		}),
 		// Templates (paginated + filters)
 		listTemplatesPaged: builder.query<TemplateListResponse, TemplateListParams | void>({
 			query: (args) => ({
@@ -282,5 +301,6 @@ export const {
 	 useGetUploadUrlMutation,
 	 useGetThumbnailUploadUrlMutation,
 	 useUploadThumbnailMutation,
+ 	 useGetTemplateCountsQuery,
 } = presentationsApi;
 

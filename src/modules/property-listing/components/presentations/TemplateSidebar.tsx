@@ -1,8 +1,6 @@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Plus } from "lucide-react";
-import MakeFavorite from "@/assets/icons/templates/act_favorite.svg?react"
-import MakeUnfavorite from "@/assets/icons/templates/active_favorite.svg?react"
 import DefaultTemplate from "@/assets/icons/templates/default_templates.svg?react"
 import Favorites from "@/assets/icons/templates/favorites.svg?react"
 import MyTemplates from "@/assets/icons/templates/my_templates.svg?react"
