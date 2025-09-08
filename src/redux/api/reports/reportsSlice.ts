@@ -1,9 +1,13 @@
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
-import type { Slide, SlideElement, ElementType, SlideSettings, ExportOptions } from '@/modules/reports-slide/types/slideTypes';
+import type { Slide, SlideElement, SlideSettings, ExportOptions } from '@/modules/reports-slide/types/slideTypes';
 
 export interface ReportsState {
     slides: Slide[];
+    // When editing a server presentation
+    presentationId?: string;
+    presentationName?: string;
+    s3VersionId?: string;
     currentSlideIndex: number;
     selectedElementIds: string[];
     clipboard: SlideElement | null;
@@ -22,51 +26,6 @@ const initialState: ReportsState = {
         {
             id: 'slide-1',
             title: 'Slide 1',
-            elements: [],
-            background: {
-                type: 'color',
-                value: '#ffffff',
-            },
-            size: {
-                width: 1920,
-                height: 1080,
-            },
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-        },
-        {
-            id: 'slide-2',
-            title: 'Slide 2',
-            elements: [],
-            background: {
-                type: 'color',
-                value: '#ffffff',
-            },
-            size: {
-                width: 1920,
-                height: 1080,
-            },
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-        },
-        {
-            id: 'slide-3',
-            title: 'Slide 3',
-            elements: [],
-            background: {
-                type: 'color',
-                value: '#ffffff',
-            },
-            size: {
-                width: 1920,
-                height: 1080,
-            },
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-        },
-        {
-            id: 'slide-4',
-            title: 'Slide 4',
             elements: [],
             background: {
                 type: 'color',
@@ -177,9 +136,16 @@ const reportsSlice = createSlice({
 
         // Element management
         addElement: (state, action: PayloadAction<SlideElement>) => {
+            console.log('📦 Redux: addElement called with:', action.payload);
             const currentSlide = state.slides[state.currentSlideIndex];
             if (currentSlide) {
-                currentSlide.elements.push(action.payload);
+                const newElement = action.payload;
+                console.log('📦 Redux: Adding element to slide:', currentSlide.id, 'Element:', newElement.id);
+                console.log('📦 Redux: Current elements count before add:', currentSlide.elements.length);
+                currentSlide.elements.push(newElement);
+                console.log('📦 Redux: Current elements count after add:', currentSlide.elements.length);
+                // Automatically select the newly added element
+                state.selectedElementIds = [newElement.id];
                 state.history.past.push([...state.slides]);
                 state.history.future = [];
             }
@@ -189,7 +155,10 @@ const reportsSlice = createSlice({
             if (currentSlide) {
                 const elementIndex = currentSlide.elements.findIndex(element => element.id === action.payload.id);
                 if (elementIndex !== -1) {
-                    currentSlide.elements[elementIndex] = { ...currentSlide.elements[elementIndex], ...action.payload.updates };
+                    currentSlide.elements[elementIndex] = {
+                        ...(currentSlide.elements[elementIndex] as SlideElement),
+                        ...(action.payload.updates as SlideElement),
+                    } as SlideElement;
                     state.history.past.push([...state.slides]);
                     state.history.future = [];
                 }
@@ -209,8 +178,9 @@ const reportsSlice = createSlice({
             if (currentSlide) {
                 const element = currentSlide.elements.find(el => el.id === action.payload);
                 if (element) {
-                    const newElement = {
-                        ...element,
+                    const cloned = JSON.parse(JSON.stringify(element)) as SlideElement;
+                    const newElement: SlideElement = {
+                        ...cloned,
                         id: `${element.id}-${Date.now()}`,
                         position: {
                             x: element.position.x + 20,
@@ -222,6 +192,79 @@ const reportsSlice = createSlice({
                     state.history.future = [];
                 }
             }
+        },
+
+        // Layer ordering for selected elements
+        bringForwardSelected: (state) => {
+            const currentSlide = state.slides[state.currentSlideIndex];
+            if (!currentSlide) return;
+            const ids = state.selectedElementIds;
+            if (!ids || ids.length === 0) return;
+            // Move each selected element one step forward (toward front/top)
+            // Process from end to start to avoid double-moving
+            for (let i = currentSlide.elements.length - 2; i >= 0; i--) {
+                const a = currentSlide.elements[i];
+                const b = currentSlide.elements[i + 1];
+                // If a is selected and b is not, swap to move a forward
+                if (ids.includes(a.id) && !ids.includes(b.id)) {
+                    currentSlide.elements[i] = b;
+                    currentSlide.elements[i + 1] = a;
+                }
+            }
+            // Recompute zIndex sequentially
+            currentSlide.elements.forEach((el, idx) => { (el as any).zIndex = idx + 1; });
+            state.history.past.push([...state.slides]);
+            state.history.future = [];
+        },
+        sendBackwardSelected: (state) => {
+            const currentSlide = state.slides[state.currentSlideIndex];
+            if (!currentSlide) return;
+            const ids = state.selectedElementIds;
+            if (!ids || ids.length === 0) return;
+            // Move each selected element one step backward (toward back/bottom)
+            // Process from start to end to avoid double-moving
+            for (let i = 1; i < currentSlide.elements.length; i++) {
+                const a = currentSlide.elements[i - 1];
+                const b = currentSlide.elements[i];
+                // If b is selected and a is not, swap to move b backward
+                if (!ids.includes(a.id) && ids.includes(b.id)) {
+                    currentSlide.elements[i - 1] = b;
+                    currentSlide.elements[i] = a;
+                }
+            }
+            currentSlide.elements.forEach((el, idx) => { (el as any).zIndex = idx + 1; });
+            state.history.past.push([...state.slides]);
+            state.history.future = [];
+        },
+        bringToFrontSelected: (state) => {
+            const currentSlide = state.slides[state.currentSlideIndex];
+            if (!currentSlide) return;
+            const ids = state.selectedElementIds;
+            if (!ids || ids.length === 0) return;
+            const selected: SlideElement[] = [];
+            const unselected: SlideElement[] = [];
+            currentSlide.elements.forEach(el => {
+                (ids.includes(el.id) ? selected : unselected).push(el);
+            });
+            currentSlide.elements = [...unselected, ...selected];
+            currentSlide.elements.forEach((el, idx) => { (el as any).zIndex = idx + 1; });
+            state.history.past.push([...state.slides]);
+            state.history.future = [];
+        },
+        sendToBackSelected: (state) => {
+            const currentSlide = state.slides[state.currentSlideIndex];
+            if (!currentSlide) return;
+            const ids = state.selectedElementIds;
+            if (!ids || ids.length === 0) return;
+            const selected: SlideElement[] = [];
+            const unselected: SlideElement[] = [];
+            currentSlide.elements.forEach(el => {
+                (ids.includes(el.id) ? selected : unselected).push(el);
+            });
+            currentSlide.elements = [...selected, ...unselected];
+            currentSlide.elements.forEach((el, idx) => { (el as any).zIndex = idx + 1; });
+            state.history.past.push([...state.slides]);
+            state.history.future = [];
         },
 
         // Selection management
@@ -277,8 +320,30 @@ const reportsSlice = createSlice({
         },
 
         // Reset state
-        resetReports: (state) => {
-            return initialState;
+        resetReports: () => initialState,
+
+        // Server integration helpers
+        loadFromServer: (state, action: PayloadAction<{ presentationId: string; s3VersionId: string; slides: Slide[] }>) => {
+            const prevIndex = state.currentSlideIndex;
+            state.presentationId = action.payload.presentationId;
+            state.s3VersionId = action.payload.s3VersionId;
+            state.slides = action.payload.slides;
+            // Preserve current slide index if still valid; fallback to first slide
+            if (prevIndex >= 0 && prevIndex < state.slides.length) {
+                state.currentSlideIndex = prevIndex;
+            } else {
+                state.currentSlideIndex = 0;
+            }
+            state.history.past = [];
+            state.history.future = [];
+        },
+        setServerVersion: (state, action: PayloadAction<string>) => {
+            state.s3VersionId = action.payload;
+        },
+        setPresentationMeta: (state, action: PayloadAction<{ presentationId: string; s3VersionId: string; presentationName: string }>) => {
+            state.presentationId = action.payload.presentationId;
+            state.s3VersionId = action.payload.s3VersionId;
+            state.presentationName = action.payload.presentationName;
         },
     },
 });
@@ -293,6 +358,10 @@ export const {
     updateElement,
     deleteElement,
     duplicateElement,
+    bringForwardSelected,
+    sendBackwardSelected,
+    bringToFrontSelected,
+    sendToBackSelected,
     setSelectedElements,
     clearSelection,
     copyToClipboard,
@@ -304,6 +373,9 @@ export const {
     setLoading,
     setError,
     resetReports,
+    loadFromServer,
+    setServerVersion,
+    setPresentationMeta,
 } = reportsSlice.actions;
 
 export default reportsSlice.reducer; 

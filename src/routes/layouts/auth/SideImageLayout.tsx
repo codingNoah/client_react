@@ -8,7 +8,7 @@ const DUMMY_IMAGE_URL = AuthBanner;
 
 const SideImageLayout = () => {
   return (
-    <div className="bg-main-surface flex min-h-screen w-full">
+    <div className="bg-main-surface flex min-h-dvh w-full">
       {/* ===== Left Side (Decorative Panel) ===== */}
       {/* This panel is hidden on mobile/tablet (below 1024px) and appears on larger screens. */}
       <div

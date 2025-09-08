@@ -107,6 +107,63 @@ export const userApi = baseApi.injectEndpoints({
       }),
       providesTags: [{ type: "User", id: "CONNECTIONS" }],
     }),
+    // Send a connection request
+    sendConnectionRequest: builder.mutation<
+      ApiResponse<Connection>,
+      { followee_id: string; message?: string }
+    >({
+      query: (body) => ({
+        url: "/connections",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: (_res, _err, { followee_id }) => [
+        { type: "User", id: `CONNECTION-${followee_id}` },
+        { type: "User", id: "RECEIVED_CONNECTIONS" },
+        { type: "User", id: `CORE-${followee_id}` },
+      ],
+    }),
+    // Get my received (incoming pending) connection requests
+    getMyReceivedConnectionRequests: builder.query<
+      ApiResponse<Connection[]>,
+      void
+    >({
+      query: () => ({
+        url: "/connections/my-received-connections",
+        method: "GET",
+      }),
+      providesTags: [{ type: "User", id: "RECEIVED_CONNECTIONS" }],
+    }),
+    // Update connection status (accept / reject etc.)
+    updateConnectionStatus: builder.mutation<
+      ApiResponse<{ updated_to: string }>,
+      { otherUserId: string; newStatus: string }
+    >({
+      query: ({ otherUserId, newStatus }) => ({
+        url: `/connections/${otherUserId}`,
+        method: "PATCH",
+        body: { newStatus },
+      }),
+      invalidatesTags: (_res, _err, { otherUserId }) => [
+        { type: "User", id: `CONNECTION-${otherUserId}` },
+        { type: "User", id: "RECEIVED_CONNECTIONS" },
+        { type: "User", id: `CORE-${otherUserId}` },
+      ],
+    }),
+    // Check single connection status between current user and given userId
+    getConnectionStatus: builder.query<
+      ApiResponse<Connection>,
+      { userId: string }
+    >({
+      query: ({ userId }) => ({
+        url: `/connections/is-connection/${userId}`,
+        method: "GET",
+      }),
+      providesTags: (_res, _err, { userId }) => [
+        { type: "User", id: `CONNECTION-${userId}` },
+      ],
+    }),
+
     getUserCoreById: builder.query<
       ApiResponse<{
         user: UserCore;
@@ -122,6 +179,31 @@ export const userApi = baseApi.injectEndpoints({
         { type: "User", id: `CORE-${userId}` },
       ],
     }),
+    
+
+    getCrmConnectionStatus: builder.query<
+      ApiResponse<{
+        location_id: string;
+        location_name: string;
+      }>,
+      { userId: string }
+    >({
+      query: ({ userId}) => {
+        if (!userId) {
+          throw new Error('User ID is required');
+        }
+        return {
+          url: `${import.meta.env.VITE_INTEGRATION_API_BASE_URL}/user-crm/isconnected?user_id=${userId}`,
+          method: "GET",
+        };
+      },
+      transformResponse: (response: ApiResponse<{ location_id: string; location_name: string }>) => {
+        console.log('CRM Connection Status - Location ID:', response.data?.location_id);
+        console.log('CRM Connection Status - Location Name:', response.data?.location_name);
+        return response;
+      },
+      providesTags: [{ type: "User", id: "CRM_STATUS" }],
+    }),
   }),
 });
 
@@ -135,5 +217,10 @@ export const {
   useGetUserPreferencesQuery,
   useUpdateUserPreferencesMutation,
   useGetMyConnectionsQuery,
+  useSendConnectionRequestMutation,
+  useGetMyReceivedConnectionRequestsQuery,
+  useUpdateConnectionStatusMutation,
+  useGetConnectionStatusQuery,
   useGetUserCoreByIdQuery,
+  useGetCrmConnectionStatusQuery,
 } = userApi;

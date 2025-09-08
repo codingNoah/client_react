@@ -1,12 +1,21 @@
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import type { Property } from "@/redux/api/property/propertyTypes";
 import { Bath, BedDoubleIcon, Expand, MapPin } from "lucide-react";
+import { DealStructureBadges } from "@/components/shared/DealStructureBadges";
 
-export default function PropertyBaseCard() {
+type DefaultPropertyCardProps = {
+  property: Property;
+  paymentType?: string;
+};
+export default function PropertyBaseCard({
+  property,
+  paymentType,
+}: DefaultPropertyCardProps) {
   return (
     <div className="fl relative flex w-full flex-col gap-2">
-      <div className="w-full">
+      <div className="w-full relative">
         <AspectRatio ratio={16 / 9} className="w-full">
           <Avatar className="h-full w-full rounded-lg">
             <AvatarImage
@@ -22,25 +31,41 @@ export default function PropertyBaseCard() {
             </AvatarFallback>
           </Avatar>
         </AspectRatio>
+        
+        {/* Payment Type Overlay */}
+        {paymentType && (
+          <div className="absolute bottom-2 left-2">
+            <DealStructureBadges 
+              dealType={paymentType.toLowerCase() as "cash" | "creative"}
+              className="w-[69px] h-[30px] text-xs"
+            />
+          </div>
+        )}
       </div>
       <div className="flex items-center gap-2">
         <MapPin className="h-5 w-5 text-red-500" />
         <span className="text-muted-foreground text-sm">
-          123 Main St, City, State
+          {property.location}
         </span>
       </div>
       <div className="flex items-center gap-2">
         <div className="flex items-center gap-2">
           <BedDoubleIcon className="h-5 w-5 text-orange-500" />
-          <span className="text-muted-foreground text-sm">2 Bed</span>
+          <span className="text-muted-foreground text-sm">
+            {property.bedrooms}
+          </span>
         </div>
         <div className="flex items-center gap-2">
           <Bath className="h-5 w-5 text-blue-500" />
-          <span className="text-muted-foreground text-sm">2 Baths</span>
+          <span className="text-muted-foreground text-sm">
+            {property.bathrooms}
+          </span>
         </div>
         <div className="flex items-center gap-2">
           <Expand className="h-5 w-5 text-green-500" />
-          <span className="text-muted-foreground text-sm">2,230 sqft</span>
+          <span className="text-muted-foreground text-sm">
+            {property.propertySize}
+          </span>
         </div>
       </div>
       <div className="absolute top-1 left-1">

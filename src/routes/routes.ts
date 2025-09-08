@@ -7,7 +7,7 @@ import NoSideImageLayout from "@/routes/layouts/auth/NosideImageLayout";
 import { PasswordForgetPage } from "@/pages/auth/PasswordForgetPage";
 import { PasswordResetPage } from "@/pages/auth/PasswordResetPage";
 import { AppLayout } from "@/routes/layouts/dashboard/AppLayout";
-import DashboardPage from "@/pages/DashboardPage";
+// import DashboardPage from "@/pages/DashboardPage";
 import ReiDirectoryPage from "@/pages/ReiDirectoryPage";
 import { SettingLayout } from "@/modules/setting/SettingLayout";
 import { PublicProfile } from "@/modules/setting/Tabs/PublicProfile";
@@ -22,7 +22,25 @@ import ReportsSlidePage from "@/pages/ReportsPage";
 import { PropertyViewLayout } from "@/modules/properties-view/PropertyViewLayout";
 import PropertyBase from "@/modules/properties-view/Pages/PropertyBase";
 import DraftProperties from "@/modules/properties-view/Pages/DraftProperties";
-
+import OffersAndRequestsPage from "@/modules/properties-view/Pages/OffersAndRequestsPage";
+import PropertyListingPage from "@/pages/PropertyListingPage";
+import PropertyListingInitialPage from "@/pages/PropertyListingInitialPage";
+import ReiSearchPage from "@/pages/ReiSearchPage";
+import NotificationPage from "@/modules/notifications/components/NotificationPage";
+import BuyersBoxPage from "@/modules/buyers-box/BuyersBoxPage";
+import OffersAndRequestsLayout from "@/modules/properties-view/OffersAndRequestsLayout";
+import OffersPage from "@/modules/properties-view/Pages/OffersPage";
+import AddressRequestsPage from "@/modules/properties-view/Pages/AddressRequestsPage";
+import MarketplacePage from "@/pages/MarketplacePage";
+import BuyersPage from "@/pages/BuyersPage";
+import OffersManagementPage from "@/modules/offers-management/OffersManagementPage";
+import AllAddressRequestsPage from "@/modules/address-request/AddressRequestsPage";
+import CrmIntegrationPage from "@/pages/CrmIntegrationPage";
+import CrmCallbackPage from "@/pages/CrmCallbackPage";
+import publishedPropertyPage from "@/pages/publishedPropertyPage";
+import ConnectionPage from "@/modules/connection/ConnectionPage";
+import { DashboardPage } from "@/modules/dashboard";
+import { TestPage } from "@/pages/testPage";
 export const router = createBrowserRouter([
   {
     Component: SideImageLayout,
@@ -38,6 +56,11 @@ export const router = createBrowserRouter([
       },
     ],
   },
+  {
+    Component: ReiSearchPage,
+    path: "/rei-search",
+  },
+
   {
     Component: NoSideImageLayout,
     children: [
@@ -55,6 +78,7 @@ export const router = createBrowserRouter([
       },
     ],
   },
+
   {
     Component: AppLayout,
     children: [
@@ -62,6 +86,10 @@ export const router = createBrowserRouter([
         path: "/",
         index: true,
         Component: DashboardPage,
+      },
+      {
+        path: "/notifications",
+        Component: NotificationPage,
       },
       {
         path: "/rei-directory",
@@ -74,6 +102,26 @@ export const router = createBrowserRouter([
       {
         path: "/network",
         Component: NetworkingPage,
+      },
+      {
+        path: "/buyers-box/:buyerID",
+        Component: BuyersBoxPage,
+      },
+      {
+        path: "/home-dispo",
+        Component: MarketplacePage,
+      },
+      {
+        path: "/home-dispo/published-property",
+        Component: publishedPropertyPage,
+      },
+      {
+        path: "/test-page",
+        Component: TestPage,
+      },
+      {
+        path: "/buyers",
+        Component: BuyersPage,
       },
       {
         Component: SettingLayout,
@@ -109,7 +157,41 @@ export const router = createBrowserRouter([
             path: "drafts",
             Component: DraftProperties,
           },
+          {
+            path: "offers",
+            Component: OffersManagementPage,
+          },
+          {
+            path: "requests",
+            Component: AllAddressRequestsPage,
+          },
         ],
+      },
+      {
+        Component: OffersAndRequestsLayout,
+        path: "/properties",
+        children: [
+          {
+            index: true,
+            Component: OffersPage,
+          },
+          {
+            path: "offers-management",
+            Component: OffersPage,
+          },
+          {
+            path: "requests",
+            Component: AddressRequestsPage,
+          },
+        ],
+      },
+      {
+        path: "/properties/add/:propertyId",
+        Component: PropertyListingPage,
+      },
+      {
+        path: "properties/add",
+        Component: PropertyListingInitialPage,
       },
       {
         path: "profile",
@@ -118,6 +200,18 @@ export const router = createBrowserRouter([
       {
         path: "user/:id",
         Component: UserProfilePage,
+      },
+      {
+        path: "/integration/crm",
+        Component: CrmIntegrationPage,
+      },
+      {
+        Component: CrmCallbackPage,
+        path: "/crm",
+      },
+      {
+        path: "/connections",
+        Component: ConnectionPage,
       },
     ],
   },

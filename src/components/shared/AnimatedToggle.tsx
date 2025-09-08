@@ -1,41 +1,118 @@
+"use client";
+
 import { AnimatePresence, motion } from "framer-motion";
+import {
+  useEffect,
+  useRef,
+  useId,
+  useLayoutEffect,
+  useState,
+  useCallback,
+  memo,
+} from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
-interface ToggleOption {
+export interface ToggleOption {
   value: string;
   label: string;
 }
 
 interface AnimatedToggleProps {
   options: ToggleOption[];
-  value: string;
-  onChange: (value: string) => void;
+  value?: string; // controlled value; if omitted component becomes uncontrolled
+  onChange: (value: string) => void; // always called on user change; for uncontrolled we also emit initial once
+  className?: string; // external classes for the container
+  itemClassName?: string; // external classes for each item (e.g. height)
 }
-
-export function AnimatedToggle({
+function AnimatedToggleComponent({
   options,
   value,
   onChange,
+  className,
+  itemClassName,
 }: AnimatedToggleProps) {
-  const activeOption = options.find((option) => option.value === value);
+  const layoutScopeId = useId();
+
+  // Controlled vs uncontrolled handling
+  const isControlled = value !== undefined && value !== null;
+  const [internalValue, setInternalValue] = useState(() => options[0]?.value);
+  const currentValue = isControlled ? value : internalValue;
+
+  // Emit initial value for uncontrolled once (mimics old auto-select but without overriding a controlled parent)
+  const didInit = useRef(false);
+  useEffect(() => {
+    if (!didInit.current && !isControlled && currentValue) {
+      didInit.current = true;
+      onChange(currentValue);
+    }
+  }, [isControlled, currentValue, onChange]);
+
+  // If options change and current value no longer exists, fall back to first option
+  useEffect(() => {
+    if (!options.find((o) => o.value === currentValue)) {
+      const next = options[0]?.value;
+      if (!isControlled) setInternalValue(next);
+      if (next) onChange(next);
+    }
+  }, [options, currentValue, isControlled, onChange]);
+
+  // Indicator positioning (pixel perfect, prevents mismatch)
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const itemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [indicator, setIndicator] = useState<{
+    left: number;
+    width: number;
+  } | null>(null);
+
+  const computeIndicator = useCallback(() => {
+    const el = itemRefs.current[currentValue ?? ""];
+    const container = containerRef.current;
+    if (el && container) {
+      setIndicator({ left: el.offsetLeft, width: el.offsetWidth });
+    }
+  }, [currentValue]);
+
+  useLayoutEffect(() => {
+    computeIndicator();
+  }, [computeIndicator, options.length]);
+
+  // Recompute on resize
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const ro = new ResizeObserver(() => computeIndicator());
+    ro.observe(containerRef.current);
+    return () => ro.disconnect();
+  }, [computeIndicator]);
+
+  const handleValueChange = useCallback(
+    (next: string) => {
+      if (!next) return; // prevent clearing
+      if (!isControlled) setInternalValue(next);
+      if (next !== currentValue) onChange(next);
+    },
+    [isControlled, currentValue, onChange],
+  );
 
   return (
     <ToggleGroup
+      ref={containerRef as any}
       type="single"
-      value={value}
-      onValueChange={onChange}
-      className="bg-muted relative w-full grid-cols-2 gap-1 rounded-lg p-1"
+      value={currentValue}
+      onValueChange={handleValueChange}
+      className={`bg-input/30 dark:bg-input relative grid w-full gap-2 rounded-lg p-1 ${className ?? ""}`}
+      style={{
+        gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))`,
+      }}
     >
       <AnimatePresence>
-        {activeOption && (
+        {indicator && currentValue && (
           <motion.div
-            layoutId="active-indicator"
-            className="bg-primary/30 absolute inset-0 z-0 h-full w-1/2 rounded-md shadow-md"
+            key={currentValue}
+            layoutId={`active-indicator-${layoutScopeId}`}
+            className="bg-background ring-primary absolute top-1 bottom-1 z-0 rounded-lg shadow-sm ring-2"
             initial={false}
-            animate={{
-              x: options.findIndex((opt) => opt.value === value) * 100 + "%",
-            }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            animate={{ left: indicator.left, width: indicator.width }}
+            transition={{ type: "spring", stiffness: 380, damping: 32 }}
           />
         )}
       </AnimatePresence>
@@ -44,7 +121,12 @@ export function AnimatedToggle({
           key={option.value}
           value={option.value}
           aria-label={`Toggle ${option.label}`}
-          className="z-10 h-10 rounded-md border-transparent text-gray-500 transition-all data-[state=on]:text-black data-[state=on]:shadow-none"
+          ref={(el) => {
+            itemRefs.current[option.value] = el;
+          }}
+          className={`text-muted-foreground data-[state=on]:text-foreground relative z-10 rounded-lg px-5 font-medium transition-colors ${
+            itemClassName ?? "h-8"
+          }`}
         >
           {option.label}
         </ToggleGroupItem>
@@ -52,3 +134,6 @@ export function AnimatedToggle({
     </ToggleGroup>
   );
 }
+
+export const AnimatedToggle = memo(AnimatedToggleComponent);
+export default AnimatedToggle;

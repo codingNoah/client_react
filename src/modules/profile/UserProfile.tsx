@@ -136,7 +136,7 @@ const DesktopLayout = ({
 }) => (
   <div className="flex w-full gap-4">
     {/* Left Sidebar */}
-    <div className="left-side scrollbar-hide sticky top-0 h-[calc(100vh-7rem)] w-full max-w-sm self-start overflow-y-auto">
+    <div className="left-side scrollbar-hide sticky top-0 h-[calc(100dvh-5.2rem)] w-full max-w-sm self-start overflow-y-auto lg:h-[calc(100dvh-7rem)]">
       <ProfileSection />
     </div>
     {/* Main Content */}
@@ -151,7 +151,7 @@ const DesktopLayout = ({
         <div className="post-section w-7/12">
           <PostSection />
         </div>
-        <div className="right-sidebar-wrapper scrollbar-hide sticky top-0 h-[calc(100vh-7rem)] w-5/12 self-start overflow-y-auto">
+        <div className="right-sidebar-wrapper scrollbar-hide sticky top-0 h-[calc(100dvh-5.2rem)] w-5/12 self-start overflow-y-auto lg:h-[calc(100dvh-7rem)]">
           <DealSection />
         </div>
       </div>
@@ -181,7 +181,7 @@ const MobileLayout = ({
     return (
       <div
         className={cn(
-          "scrollbar-hide h-[calc(100vh-7rem)] overflow-y-auto pb-12",
+          "scrollbar-hide h-[calc(100dvh-5.2rem)] overflow-y-auto pb-12 lg:h-[calc(100dvh-7rem)]",
           className,
         )}
       >

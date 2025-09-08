@@ -6,6 +6,7 @@ import {
   TabsContents,
   TabsContent,
 } from "@/components/ui/motion-tabs";
+import { useTheme } from "next-themes";
 
 export interface TabNavItem {
   label: string;
@@ -29,14 +30,18 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
   className,
   actions,
 }) => {
+  const { theme } = useTheme();
+  const isDarkMode = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  
+
   return (
     <Tabs
       value={value}
       onValueChange={onChange}
-      className={className || "w-full"}
+      className={className || "w-full h-full"}
     >
-      <div className="bg-surface-1 flex w-full flex-row items-center px-[1rem] py-[0.75rem]">
-        <TabsList className="bg-surface-2 mr-[0.5rem] flex h-[2.375rem] w-full flex-row rounded-lg p-0">
+      <div className="flex w-full flex-row items-center px-[1rem] py-[0.75rem]">
+        <TabsList className={`${isDarkMode ? 'bg-[#3c4c68]' : 'bg-surface-2'} mr-4 flex h-[2.375rem] w-full flex-row rounded-lg p-0`}>
           {tabs.map((tab) => (
             <TabsTrigger
               key={tab.value}
@@ -56,7 +61,7 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
           ))}
         </TabsList>
         {actions && (
-          <div className="flex items-center gap-[0] md:gap-[0.5rem]">
+          <div className="flex items-center gap-0">
             {actions}
           </div>
         )}

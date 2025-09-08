@@ -21,6 +21,12 @@ import {
     setLoading,
     setError,
     resetReports,
+    bringForwardSelected,
+    sendBackwardSelected,
+    bringToFrontSelected,
+    sendToBackSelected,
+    setServerVersion,
+    setPresentationMeta,
 } from '@/redux/api/reports/reportsSlice';
 import type { Slide, SlideElement, SlideSettings, ExportOptions } from '../types/slideTypes';
 
@@ -48,6 +54,10 @@ export const useReportsStore = () => {
         // Selection actions
         setSelectedElements: (elementIds: string[]) => dispatch(setSelectedElements(elementIds)),
         clearSelection: () => dispatch(clearSelection()),
+        bringForwardSelected: () => dispatch(bringForwardSelected()),
+        sendBackwardSelected: () => dispatch(sendBackwardSelected()),
+        bringToFrontSelected: () => dispatch(bringToFrontSelected()),
+        sendToBackSelected: () => dispatch(sendToBackSelected()),
 
         // Clipboard actions
         copyToClipboard: (element: SlideElement) => dispatch(copyToClipboard(element)),
@@ -69,5 +79,9 @@ export const useReportsStore = () => {
 
         // Reset action
         resetReports: () => dispatch(resetReports()),
+
+        // Server meta helpers
+        setServerVersion: (version: string) => dispatch(setServerVersion(version)),
+        setPresentationMeta: (meta: { presentationId: string; s3VersionId: string, presentationName: string }) => dispatch(setPresentationMeta(meta)),
     }), [dispatch, reportsState]);
 }; 

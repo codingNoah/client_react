@@ -22,19 +22,34 @@ export interface LoadingButtonProps
  * We use React.forwardRef to ensure our component is a perfect drop-in replacement.
  */
 const LoadingButton = React.forwardRef<HTMLButtonElement, LoadingButtonProps>(
-  ({ isLoading, children, loadingText, ...props }, ref) => {
+  (
+    {
+      isLoading,
+      children,
+      loadingText,
+      variant,
+      size,
+      className,
+      disabled,
+      ...props
+    },
+    ref,
+  ) => {
     return (
       <Button
         ref={ref}
-        // The button should be disabled if it's loading OR if it was already disabled.
-        disabled={isLoading || props.disabled}
+        variant={variant}
+        size={size}
+        className={className}
         {...props}
+        // Ensure loading state always disables the button even if consumer passes disabled={false}
+        disabled={isLoading || disabled}
       >
         {isLoading ? (
-          <div className="flex items-center justify-center">
+          <span className="flex items-center justify-center">
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            <span>{loadingText || "Loading..."}</span>
-          </div>
+            {loadingText || "Loading..."}
+          </span>
         ) : (
           children
         )}

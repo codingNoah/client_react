@@ -2,6 +2,7 @@
 
 "use client";
 
+import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, ChevronDown, Flag, X } from "lucide-react";
 import {
   Collapsible,
@@ -18,8 +19,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils"; // Your utility for merging Tailwind classes
 
-import { primaryNavLinks, type NavLink } from "./nav_utls";
-import { Link, useMatch } from "react-router";
+import { usePrimaryNavLinks, type NavLink } from "./nav_utls";
+import { Link, useLocation } from "react-router";
 import MobileLogo from "@/assets/images/homedipo_icon.svg";
 import { useSidebar } from "@/context/SidebarContext";
 import { useDispatch, useSelector } from "react-redux";
@@ -29,6 +30,7 @@ import {
 } from "@/redux/api/messaging/messagingSlice";
 import type { RootState } from "@/redux/store";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { ModeToggle } from "@/components/shared/ModeToggle";
 
 // You should replace <a> with your router's <Link> component (e.g., from Next.js)
 
@@ -40,6 +42,7 @@ export function Sidebar() {
     setIsMobileSidebarOpen,
   } = useSidebar();
   const isMobile: boolean = useMediaQuery("(max-width: 1024px)");
+  const primaryNavLinks = usePrimaryNavLinks();
 
   const handleNavigate = () => {
     if (isMobile) {
@@ -81,7 +84,7 @@ export function Sidebar() {
       {/* Footer */}
       <div
         className={cn(
-          "flex flex-col items-center gap-4 p-4 transition-opacity",
+          "flex flex-col items-center gap-4 p-2 transition-opacity",
         )}
       >
         <div
@@ -114,27 +117,32 @@ export function Sidebar() {
             </CardContent>
           </Card>
         </div>
-        <div
-          className={cn(
-            "flex items-center justify-center px-4",
-            isMobile && "hidden",
+        <div className={cn("w-full px-2", isMobile && "hidden")}>
+          {isCollapsed ? (
+            <div className="flex flex-col items-center gap-3">
+              <ModeToggle />
+              <Button
+                onClick={toggleSidebar}
+                variant="outline"
+                size="icon"
+                className="h-10 w-10 rounded-full"
+              >
+                <ArrowRight className="h-5 w-5" />
+              </Button>
+            </div>
+          ) : (
+            <div className="flex w-full items-center justify-between gap-3">
+              <ModeToggle />
+              <Button
+                onClick={toggleSidebar}
+                variant="outline"
+                size="icon"
+                className="h-10 w-10 rounded-full"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+            </div>
           )}
-        >
-          <Button
-            onClick={toggleSidebar}
-            variant="outline"
-            size="icon"
-            className={cn(
-              "h-10 w-10 rounded-full",
-              isCollapsed && "self-center",
-            )}
-          >
-            {isCollapsed ? (
-              <ArrowRight className="h-5 w-5" />
-            ) : (
-              <ArrowLeft className="h-5 w-5" />
-            )}
-          </Button>
         </div>
       </div>
     </>
@@ -154,7 +162,7 @@ export function Sidebar() {
         />
         <div
           className={cn(
-            "bg-card flex h-screen w-56 flex-col justify-between transition-transform duration-300 ease-in-out",
+            "bg-card flex h-dvh w-56 flex-col justify-between transition-transform duration-300 ease-in-out",
             isMobileSidebarOpen ? "translate-x-0" : "-translate-x-full",
           )}
         >
@@ -167,8 +175,8 @@ export function Sidebar() {
   return (
     <div
       className={cn(
-        "bg-card flex h-[calc(100vh-7rem)] flex-col justify-between rounded-lg transition-all duration-300 ease-in-out",
-        isCollapsed ? "w-[88px]" : "w-56",
+        "bg-card flex h-[calc(100dvh-5.2rem)] flex-col justify-between rounded-lg transition-all duration-300 ease-in-out lg:h-[calc(100dvh-7rem)]",
+        isCollapsed ? "w-[4rem]" : "w-56",
       )}
     >
       {sidebarContent}
@@ -187,9 +195,24 @@ function NavItem({
   onNavigate?: () => void;
 }) {
   const Icon = link.icon;
-
-  //get active path from the link object from react router
-  const isActivePath = useMatch(link.url);
+  const location = useLocation();
+  const pathname = location.pathname;
+  // Active checks for parent and children based on current URL
+  const isParentActive =
+    pathname === link.url || pathname.startsWith(link.url + "/");
+  const isChildActive = (link.items ?? []).some(
+    (item) => pathname === item.url || pathname.startsWith(item.url + "/"),
+  );
+  const isActivePath = isParentActive || isChildActive;
+  // control dropdown open state unconditionally; init open if parent/child active
+  const [open, setOpen] = useState<boolean>(() =>
+    Boolean(link.items && (link.isActive || isParentActive || isChildActive)),
+  );
+  useEffect(() => {
+    if (link.items && (isParentActive || isChildActive)) {
+      setOpen(true);
+    }
+  }, [link.items, isParentActive, isChildActive]);
 
   const dispatch = useDispatch();
   const isMobile = useMediaQuery("(max-width: 1024px)");
@@ -248,7 +271,7 @@ function NavItem({
   if (link.items) {
     return (
       // Add className="group" to the root Collapsible component
-      <Collapsible defaultOpen={link.isActive} className="group">
+      <Collapsible open={open} onOpenChange={setOpen} className="group">
         <Button
           variant="ghost"
           className={cn(
@@ -283,7 +306,10 @@ function NavItem({
                 key={item.title}
                 variant="ghost"
                 className={cn(
-                  "h-9 justify-start pl-4 text-[13px] text-slate-600",
+                  "h-9 justify-start pl-4 text-[13px]",
+                  pathname === item.url || pathname.startsWith(item.url + "/")
+                    ? activeLinkClasses
+                    : "text-slate-600",
                 )}
                 asChild
               >
@@ -298,7 +324,7 @@ function NavItem({
     );
   }
 
-  return (
+  const buttonContent = (
     <Button
       variant="ghost"
       className={cn(
@@ -317,4 +343,21 @@ function NavItem({
       </Link>
     </Button>
   );
+
+  if (link.tooltipText) {
+    return (
+      <TooltipProvider delayDuration={0}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            {buttonContent}
+          </TooltipTrigger>
+          <TooltipContent side="right">
+            <p>{link.tooltipText}</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    );
+  }
+
+  return buttonContent;
 }

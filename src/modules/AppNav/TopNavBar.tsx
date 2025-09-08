@@ -28,6 +28,7 @@ import { useRef } from "react";
 import InboxPanel from "@/modules/messaging/components/MessagePopup";
 import type { RootState } from "@/redux/store";
 import { REISearch } from "@/components/shared/REISearch";
+import NotificationSection from "@/modules/notifications/components/NotificationSection";
 import {
   Dialog,
   DialogTrigger,
@@ -257,8 +258,8 @@ const MobileTopNavBar = () => {
           </Dialog>
 
           <MessagingSection />
-          <NotificationIcon />
-         
+          <NotificationSection />
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon">
@@ -357,19 +358,10 @@ const TopNavBar = () => {
         <div className="flex items-center space-x-4">
           {/* Action Icons */}
           <div className="flex items-center space-x-3">
-            {/* Theme Toggle */}
-            <ModeToggle />
-            {/* <ThemeToggle /> */}
-
             {/* Chat Icon */}
             <MessagingSection />
             {/* Notification Icon */}
-            <button className="text-warning hover:text-warning/80 relative p-2 transition-colors">
-              <NotificationIcon />
-              <span className="bg-error text-primary-foreground absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full text-xs font-medium">
-                12
-              </span>
-            </button>
+            <NotificationSection />
 
             {/* Apps Icon */}
             <button className="text-primary hover:text-primary/80 p-2 transition-colors">

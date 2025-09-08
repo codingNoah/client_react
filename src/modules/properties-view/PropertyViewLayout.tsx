@@ -29,6 +29,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useEffect } from "react";
+import { useGetMyPropertiesStatisticsQuery } from "@/redux/api/property/propertyApi";
+import type { PropertyStatistics } from "./Pages/PropertyBase";
+import NavLink from "./Pages/NavLink";
 
 // --- Custom Navigation Component ---
 // This is created to handle the specific Link-based navigation and styling
@@ -44,49 +47,47 @@ const navLinks = [
   { href: "/properties/folder", label: "My Folder", count: 0 },
 ];
 
-const PropertiesNav = () => {
-  const { pathname } = useLocation();
+interface PropertiesNavProps {
+  statisticsData: PropertyStatistics;
+}
 
+const PropertiesNav: React.FC<PropertiesNavProps> = ({ statisticsData }) => {
+  const { pathname } = useLocation();
+  console.log("statisticsData in component", statisticsData);
+  console.log(pathname === "/properties/drafts");
+
+  const totalProperties =
+    statisticsData.draftCount.count +
+    statisticsData.sharedPropertyCount.count +
+    statisticsData.publishedCount.count;
   return (
     <nav className="flex items-center space-x-4">
-      {navLinks.map((link) => {
-        if (link.isSeparator) {
-          return (
-            <div key="separator" className="bg-border h-4 w-px align-middle" />
-          );
-        }
-
-        const isActive = pathname === link.href;
-        //const isActive = true;
-
-        return (
-          <Link
-            key={link.href}
-            to={link.href!}
-            className={cn(
-              "relative text-sm font-medium transition-colors",
-              isActive ? "" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {link.label}
-            {link.count !== undefined && (
-              // Badge variant changed to "secondary" for a subtler, gray background
-              <Badge
-                variant="secondary"
-                className={cn("ml-2", {
-                  "bg-accent text-accent-foreground": isActive,
-                })}
-              >
-                {link.count}
-              </Badge>
-            )}
-            {/* The active indicator is a div positioned at the bottom */}
-            {isActive && (
-              <div className="bg-primary absolute right-0 -bottom-2 left-0 h-0.25" />
-            )}
-          </Link>
-        );
-      })}
+      {/* { href: "/properties/drafts", label: "Drafts", count: 2 },
+  { href: "/properties/shared", label: "Shared", count: 1 },
+  { href: "/properties/published", label: "Published", count: 3 },
+  { href: "/properties/requests", label: "Address Requests", count: 0 },
+  { href: "/properties/offers", label: "Offers", count: 0 },
+  { href: "/properties", label: "All" },
+  { isSeparator: true }, // Used to render the divider
+  { href: "/properties/folder", label: "My Folder", count: 0 }, */}
+      <NavLink
+        path="/properties/drafts"
+        count={statisticsData.draftCount.count}
+        name="Drafts"
+      />
+      <NavLink
+        path="/properties/shared"
+        count={statisticsData.sharedPropertyCount.count}
+        name="Shared"
+      />
+      <NavLink
+        path="/properties/published"
+        count={statisticsData.publishedCount.count}
+        name="Published"
+      />
+      <NavLink path="/properties/offers" count={0} name="Offers" />
+      <NavLink path="/properties" count={totalProperties} name="All" />
+      <NavLink path="/properties/folder" count={0} name="Folder" />
     </nav>
   );
 };
@@ -146,11 +147,30 @@ const PropertiesNavMobile = () => {
 export function PropertyViewLayout() {
   const { view, setView } = usePropertyViewContext();
   const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const location = useLocation();
+  const isOffersRequestsPage = location.pathname.includes("/properties");
+  const {
+    data: responseDataStatistics,
+    // isLoading,
+    // isFetching,
+    // isError,
+    // error,
+    // refetch,
+  } = useGetMyPropertiesStatisticsQuery();
+  const statisticsData = responseDataStatistics?.data || {
+    draftCount: { count: 0 },
+    publishedCount: { count: 0 },
+    savedPropertyCount: { count: 0 },
+    sharedPropertyCount: { count: 0 },
+  };
+  console.log("statisticsData", statisticsData);
+
   useEffect(() => {
     if (!isDesktop) {
       setView("grid");
     }
   }, [isDesktop, setView]);
+
   return (
     <div className="flex w-full flex-col gap-4">
       <div className="bg-card text-card-foreground w-full space-y-4 rounded-lg p-4 shadow-none">
@@ -160,7 +180,7 @@ export function PropertyViewLayout() {
             <h1 className="text-foreground text-xl font-bold">My Properties</h1>
             <div className="flex items-center gap-4">
               <div className="hidden lg:block">
-                <PropertiesNav />
+                <PropertiesNav statisticsData={statisticsData} />
               </div>
               <div
                 key="separator"
@@ -231,8 +251,9 @@ export function PropertyViewLayout() {
 
         {/* The dynamic content of the page is rendered here */}
       </div>
+
       <div>
-        <Outlet />
+        <Outlet context={{ statisticsData }} />
       </div>
     </div>
   );
