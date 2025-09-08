@@ -1,5 +1,5 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import type { RootState } from "@/redux/store";
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { createBaseQueryWithReauth } from "@/redux/api/baseQueryWithReauth";
 
 // Types aligned with backend docs
 export interface TemplateItem {
@@ -58,16 +58,7 @@ export interface PresentationContentEnvelope {
 
 export const presentationsApi = createApi({
 	reducerPath: 'presentationsApi',
-	baseQuery: fetchBaseQuery({
-		baseUrl: import.meta.env.VITE_PRESENTATIONS_API_BASE_URL,
-		prepareHeaders: (headers, { getState }) => {
-			const token = (getState() as RootState).auth.token?.idToken;
-			if (token) {
-				headers.set('Authorization', `Bearer ${token}`);
-			}
-			return headers;
-		},
-	}),
+	baseQuery: createBaseQueryWithReauth(import.meta.env.VITE_PRESENTATIONS_API_BASE_URL),
 	tagTypes: ["Templates", "Presentations", "Favorites", "Assets"],
 	endpoints: (builder) => ({
 		// Templates (paginated + filters)
