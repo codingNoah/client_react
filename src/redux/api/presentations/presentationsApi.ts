@@ -1,5 +1,5 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import type { RootState } from "@/redux/store";
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { createBaseQueryWithReauth } from "@/redux/api/baseQueryWithReauth";
 
 // Types aligned with backend docs
 export interface TemplateItem {
@@ -56,20 +56,30 @@ export interface PresentationContentEnvelope {
 	 slides: any[]; // Frontend has its own TS types; keep as any to avoid tight coupling
 }
 
+export interface TemplateCountsResponse {
+  default: number;
+  mine: number;
+  favorites: number;
+}
+
 export const presentationsApi = createApi({
 	reducerPath: 'presentationsApi',
-	baseQuery: fetchBaseQuery({
-		baseUrl: import.meta.env.VITE_PRESENTATIONS_API_BASE_URL,
-		prepareHeaders: (headers, { getState }) => {
-			const token = (getState() as RootState).auth.token?.idToken;
-			if (token) {
-				headers.set('Authorization', `Bearer ${token}`);
-			}
-			return headers;
-		},
-	}),
+	baseQuery: createBaseQueryWithReauth(import.meta.env.VITE_PRESENTATIONS_API_BASE_URL),
 	tagTypes: ["Templates", "Presentations", "Favorites", "Assets"],
 	endpoints: (builder) => ({
+		// Counts for Default, Mine, Favorites
+		getTemplateCounts: builder.query<TemplateCountsResponse, void>({
+			query: () => ({ url: `templates/counts` }),
+			transformResponse: (response: any): TemplateCountsResponse => {
+				const data = response?.data ?? response ?? {};
+				return {
+					default: Number(data.default ?? 0),
+					mine: Number(data.mine ?? 0),
+					favorites: Number(data.favorites ?? 0),
+				};
+			},
+			providesTags: ["Templates"],
+		}),
 		// Templates (paginated + filters)
 		listTemplatesPaged: builder.query<TemplateListResponse, TemplateListParams | void>({
 			query: (args) => ({
@@ -112,6 +122,13 @@ export const presentationsApi = createApi({
 			transformResponse: (response: any): TemplateItem => {
 				return (response?.data ?? response) as TemplateItem;
 			},
+			providesTags: (_result, _err, id) => [{ type: "Templates", id }],
+		}),
+
+		// Template content presigned URL
+		getTemplateContentUrl: builder.query<{ url: string }, string>({
+			query: (id) => `templates/${id}/content`,
+			transformResponse: (response: any): { url: string } => (response?.data ?? response) as { url: string },
 			providesTags: (_result, _err, id) => [{ type: "Templates", id }],
 		}),
 
@@ -291,5 +308,7 @@ export const {
 	 useGetUploadUrlMutation,
 	 useGetThumbnailUploadUrlMutation,
 	 useUploadThumbnailMutation,
+ 	 useGetTemplateCountsQuery,
+	 useGetTemplateContentUrlQuery,
 } = presentationsApi;
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
-import { useFavoriteTemplateMutation, useListTemplateCategoriesQuery, useListTemplatesPagedQuery } from "@/redux/api/presentations/presentationsApi";
+import { useFavoriteTemplateMutation, useGetTemplateCountsQuery, useListTemplateCategoriesQuery, useListTemplatesPagedQuery } from "@/redux/api/presentations/presentationsApi";
 
 export type Scope = "public" | "org" | "mine";
 
@@ -53,9 +53,8 @@ export function useTemplatesLibrary(initialScope: Scope = "public") {
 
   const { data: categoryCounts } = useListTemplateCategoriesQuery({ scope, favoritesOnly });
   
-  const { data: pubCats } = useListTemplateCategoriesQuery({ scope: "public", favoritesOnly: false });
-  const { data: mineCats } = useListTemplateCategoriesQuery({ scope: "mine", favoritesOnly: false });
-  const { data: favCats } = useListTemplateCategoriesQuery({ scope: "mine", favoritesOnly: true });
+  // New counts endpoint for main badges
+  const { data: counts } = useGetTemplateCountsQuery();
 
   
   const keyRef = useRef<string>(listKey);
@@ -97,10 +96,10 @@ export function useTemplatesLibrary(initialScope: Scope = "public") {
 
   const categories = useMemo(() => categoryCounts || [], [categoryCounts]);
   const mainCounts = useMemo(() => ({
-    public: (pubCats || []).reduce((s, c) => s + (c.count || 0), 0),
-    mine: (mineCats || []).reduce((s, c) => s + (c.count || 0), 0),
-    favorites: (favCats || []).reduce((s, c) => s + (c.count || 0), 0),
-  }), [pubCats, mineCats, favCats]);
+    public: counts?.default ?? 0,
+    mine: counts?.mine ?? 0,
+    favorites: counts?.favorites ?? 0,
+  }), [counts]);
 
   const state: TemplatesLibraryState = {
     scope,
