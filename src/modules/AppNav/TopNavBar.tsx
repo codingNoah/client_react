@@ -3,8 +3,8 @@ import { LogOutIcon, Menu, Moon, Search, Sun } from "lucide-react";
 import REILogo from "@/assets/rei_logo.svg";
 import MobileLogo from "@/assets/images/homedipo_icon.svg";
 import UserAvatar from "./User";
-import { ModeToggle } from "@/components/shared/ModeToggle";
-import { useIsMobile } from "@/hooks/use-mobile";
+// import { ModeToggle } from "@/components/shared/ModeToggle";
+// import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -24,7 +24,7 @@ import { useSidebar } from "@/context/SidebarContext";
 import { useTheme } from "@/components/theme-provider";
 import { useDispatch, useSelector } from "react-redux";
 import { openInbox, closeInbox } from "@/redux/api/messaging/messagingSlice";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import InboxPanel from "@/modules/messaging/components/MessagePopup";
 import type { RootState } from "@/redux/store";
 import { REISearch } from "@/components/shared/REISearch";
@@ -120,6 +120,8 @@ const ChatIcon = () => (
   </svg>
 );
 
+// Unused icon retained for future use (disabled to satisfy linter)
+/*
 const NotificationIcon = () => (
   <svg
     width="32"
@@ -149,6 +151,7 @@ const NotificationIcon = () => (
     </defs>
   </svg>
 );
+*/
 
 const AppsIcon = () => (
   <svg
@@ -176,23 +179,31 @@ const MessagingSection = () => {
   const inboxOpen = useSelector(
     (state: RootState) => state.messaging.inboxOpen,
   );
-  const closeTimeout = useRef<NodeJS.Timeout | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
-  const handleOpen = () => {
-    if (closeTimeout.current) clearTimeout(closeTimeout.current);
-    dispatch(openInbox());
+  // Click toggling only; no hover open
+  const handleToggle = () => {
+    if (inboxOpen) dispatch(closeInbox());
+    else dispatch(openInbox());
   };
-  const handleClose = () => {
-    closeTimeout.current = setTimeout(() => {
-      dispatch(closeInbox());
-    }, 200); // Debounce close for better UX
-  };
+
+  useEffect(() => {
+    if (!inboxOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (containerRef.current && !containerRef.current.contains(target)) {
+        dispatch(closeInbox());
+      }
+    };
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, [inboxOpen, dispatch]);
 
   if (isMobile) {
     return (
-      <>
+      <div ref={containerRef} className="relative">
         <button
-          onClick={handleOpen}
+          onClick={handleToggle}
           className="text-success hover:text-success/80 relative transition-colors"
         >
           <ChatIcon />
@@ -201,17 +212,13 @@ const MessagingSection = () => {
           </span>
         </button>
         {inboxOpen && <InboxPanel onClose={() => dispatch(closeInbox())} />}
-      </>
+      </div>
     );
   }
-  // Desktop: open on hover, close on mouse leave
+  // Desktop: open on click, close on outside click
   return (
-    <div
-      className="relative"
-      onMouseEnter={handleOpen}
-      onMouseLeave={handleClose}
-    >
-      <button className="text-success hover:text-success/80 relative p-2 transition-colors">
+    <div ref={containerRef} className="relative">
+      <button onClick={handleToggle} className="text-success hover:text-success/80 relative p-2 transition-colors">
         <ChatIcon />
         <span className="bg-success border-background text-accent bg-accent-foreground absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full text-xs font-medium">
           1

@@ -1,4 +1,5 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { createBaseQueryWithReauth } from "@/redux/api/baseQueryWithReauth";
 import type { ChatSummaryListItem } from "@/modules/messaging/types/chatSummary";
 import type { RawGroupMessage, RawOneToOneMessage } from '@/lib/messageTransformer';
 import type { RootState } from "@/redux/store";
@@ -22,16 +23,7 @@ export interface CursorPaginatedMessages {
 
 export const messagingApi = createApi({
   reducerPath: 'messagingApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: 'http://localhost:3000',
-    prepareHeaders: (headers, {getState}) => {
-      const token = (getState() as RootState).auth.token?.idToken;
-      if (token) {
-        headers.set('Authorization', `Bearer ${token}`);
-      }
-      return headers;
-    },
-  }),
+  baseQuery: createBaseQueryWithReauth('https://message-service-dispo.onrender.com'),
   tagTypes: ['Threads', 'Messages'],
 
   endpoints: (builder) => ({
@@ -77,8 +69,8 @@ export const messagingApi = createApi({
           params,
         };
       },
-      providesTags: (result, error, { recipientId }) => [
-        { type: 'Messages', id: recipientId },
+      providesTags: (_result, _error, { recipientId }) => [
+        { type: "Messages", id: recipientId },
       ],
     }),
 
@@ -163,9 +155,9 @@ export const messagingApi = createApi({
         },
       }),
       // Optimistic update
-      async onQueryStarted({ messageId, newContent, chatType, chatId }, { dispatch, queryFulfilled, getState }) {
+      async onQueryStarted({ messageId, newContent, chatType, chatId }, { dispatch, getState }) {
         try {
-
+          
           const userId = (getState() as RootState).auth.user?.id;
           if (userId) {
             dispatch(
@@ -208,7 +200,7 @@ export const messagingApi = createApi({
       recipientId?: string;
       groupId?: string;
     }>({
-      query: ({ parentMessageId, content, chatType, senderId, recipientId, groupId }) => ({
+      query: ({ parentMessageId, content, chatType, senderId, recipientId }) => ({
         url: chatType === 'one_to_one' ? `/chat/reply/${encodeURIComponent(parentMessageId)}` : `/group/message/reply/`,
         method: 'POST',
         body: {
@@ -218,7 +210,7 @@ export const messagingApi = createApi({
         },
       }),
       // Optimistic update
-      async onQueryStarted({ parentMessageId, content, chatType, senderId, recipientId, groupId }, { dispatch, queryFulfilled }) {
+      async onQueryStarted({ parentMessageId: _parentMessageId, content, chatType, senderId, recipientId, groupId }, { dispatch, queryFulfilled }) {
         try {
           const result = await queryFulfilled;
           // Update chat summaries with new reply
@@ -262,7 +254,7 @@ export const messagingApi = createApi({
         url: chatType === 'one_to_one' ? `/chat/message/${encodeURIComponent(chatId)}/${encodeURIComponent(messageId)}` : `/group/message/${encodeURIComponent(chatId)}/${encodeURIComponent(messageId)}`,
         method: 'GET',
       }),
-      providesTags: (result, error, { messageId }) => [{ type: 'Messages', id: messageId }],
+      providesTags: (_result, _error, { messageId }) => [{ type: 'Messages', id: messageId }],
     }),
   }),
 });
