@@ -13,6 +13,10 @@ import { ExpertiseBadge } from "@/components/shared/ExpertiseBadge";
 import { Separator } from "@/components/ui/separator";
 import { X, Search, User } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useUserSearchEngine } from "@/lib/user-search/useUserSearchEngine";
+import { UserSearchInput } from "@/components/shared/user-search/UserSearchInput";
+import { SelectedUsersChips } from "@/components/shared/user-search/SelectedUsersChips";
+import { UserSearchResults } from "@/components/shared/user-search/UserSearchResults";
 
 // NOTE: This is a static design demo (no interactive state). Replace placeholders with real data / hooks later.
 export default function AddMemberModal({
@@ -59,6 +63,8 @@ export default function AddMemberModal({
     },
   ];
 
+  const engine = useUserSearchEngine({ defaultSource: "directory" });
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl min-w-[40vw] gap-0 p-0 [&>button]:hidden">
@@ -78,33 +84,18 @@ export default function AddMemberModal({
 
         <div className="flex max-h-[70vh] flex-col gap-4 overflow-y-auto px-6 py-2">
           {/* Search */}
-          <EnhancedInput
+          {/* <EnhancedInput
             placeholder="Search for Member"
             leftElement={<User className="h-6 w-6" />}
             showLeftSeparator
             rightElement={<Search className="h-6 w-6" />}
             containerClassName="h-14 "
-          />
+          /> */}
+
+          <UserSearchInput engine={engine} />
 
           {/* Selected Chip List (shows when there are selected users) */}
-          {selectedUsers.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {selectedUsers.map((u) => (
-                <div
-                  key={u.id}
-                  className="bg-muted text-foreground inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm"
-                >
-                  <span className="font-medium">{u.name}</span>
-                  <button
-                    aria-label="Remove"
-                    className="text-muted-foreground hover:text-foreground"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
+          <SelectedUsersChips engine={engine} showClearAll />
 
           {/* Results Sections */}
           <div className="space-y-4">
@@ -113,28 +104,7 @@ export default function AddMemberModal({
               <h4 className="text-muted-foreground text-sm font-semibold tracking-wide">
                 My Network
               </h4>
-              {networkResults.map((u) => (
-                <div
-                  key={u.id}
-                  className={cn(
-                    "bg-background relative flex items-center justify-between gap-4 rounded-xl border-2 px-4 py-3 transition-colors",
-                    { "border-primary focus-visible:ring-ring": u.selected },
-                  )}
-                >
-                  <div className="flex items-center gap-4">
-                    <UserCard
-                      name={u.name}
-                      location={u.location}
-                      connection={u.connection}
-                      enableHover={false}
-                      size="sm"
-                    />
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <ExpertiseBadge expertise={u.expertise} />
-                  </div>
-                </div>
-              ))}
+              <UserSearchResults engine={engine} heightClassName="h-auto" />
             </div>
 
             <Separator />

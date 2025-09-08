@@ -1,11 +1,13 @@
+import UserConnection from "@/components/shared/UserConnection";
 import { Card } from "@/components/ui/card";
 import { useBuyboxSheet } from "@/modules/buybox/context/BuyboxSheetContext";
 import { BuyboxOverlay } from "@/modules/buybox/ui/BuyboxOverlay";
+import UserSearchEngineDemo from "@/tst_compnents/UserSearchEngineDemo";
 // import { useGetCrmConnectionStatusQuery } from "@/redux/api/user/userApi";
 
-function DashboardPage() {
+export function TestPage() {
   const { openBuybox } = useBuyboxSheet();
-  
+
   // Call CRM connection status API when dashboard loads
   // const { data: crmStatus, isLoading, error } = useGetCrmConnectionStatusQuery({});
 
@@ -25,6 +27,7 @@ function DashboardPage() {
         onClick={() => {
           openBuybox({
             mode: "ADD_TO_EXISTING",
+
             isForSelf: false,
             existingBuyer: { id: "buyer-123", name: "Jane Doe" },
           });
@@ -50,8 +53,12 @@ function DashboardPage() {
       >
         Edit Existing Buyer (John Smith)
       </button>
+      <UserConnection
+        targetUserId="519b4590-60d1-70a4-ef17-fbed948edc67"
+        variant="icon"
+      />
+
+      <UserSearchEngineDemo />
     </div>
   );
 }
-
-export default DashboardPage;

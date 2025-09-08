@@ -11,8 +11,9 @@ import Properties from "@/assets/images/sidebar_properties.svg?react";
 import SettingsIcon from "@/assets/images/sidebar_setting.svg?react";
 import Logout from "@/assets/images/sidebar_logout.svg?react";
 import CRM from "@/assets/images/sidebar_crm.svg?react";
-import { useGetCrmConnectionStatusQuery } from "@/redux/api/user/userApi";
-
+import {useGetUserCoreQuery, useGetCrmConnectionStatusQuery } from "@/redux/api/user/userApi";
+import { useAppSelector } from "@/redux/hook";
+import { selectCurrentUser } from "@/redux/api/auth/userSlice";
 const OnlineIndicator = () => (
   <div className="w-3 h-3 bg-green-500 rounded-full" />
 );
@@ -44,7 +45,14 @@ export type NavLink = {
 };
 
 export const usePrimaryNavLinks = (): NavLink[] => {
-  const { data: crmStatus } = useGetCrmConnectionStatusQuery({});
+  const user = useAppSelector(selectCurrentUser);
+  const { data: userCore } = useGetUserCoreQuery();
+  const userId = user?.id || userCore?.data?.id;
+  
+  const { data: crmStatus } = useGetCrmConnectionStatusQuery(
+    { userId },
+    { skip: !userId }
+  ); 
   const isConnected = crmStatus?.data?.location_name;
 
   return [

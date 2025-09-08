@@ -14,6 +14,7 @@ import { Link } from "react-router"; // 1) import Link
 import { logOut, selectCurrentUser } from "@/redux/api/auth/userSlice";
 import { useAppDispatch } from "@/redux/hook";
 import { useSelector } from "react-redux";
+import S3Image from "@/components/shared/S3Image";
 
 // 2) menuItems is now an object with label + href
 
@@ -40,10 +41,13 @@ export default function UserAvatar() {
         <TooltipTrigger asChild>
           <div className="hover:bg-hover flex cursor-pointer items-center space-x-2 rounded-lg px-3 py-2 transition-colors md:border">
             <div className="h-8 w-8 overflow-hidden rounded-full">
-              <img
-                src={DefaultProfile}
-                alt="Profile"
-                className="h-full w-full object-cover"
+              <S3Image
+                s3Key={currentUser?.img || undefined}
+                variant="profile"
+                alt="User profile"
+                fallbackSrc={DefaultProfile}
+                className="h-full w-full rounded-lg object-cover"
+                showSkeleton
               />
             </div>
             <span className="text-text-main text-sm font-medium capitalize">
@@ -75,13 +79,14 @@ export default function UserAvatar() {
               <div className="relative -mt-8 px-6 pb-4">
                 <div className="flex flex-col items-center">
                   <Avatar className="h-16 w-16 border-4 shadow-lg">
-                    <AvatarImage
-                      src="/placeholder.svg?height=64&width=64"
-                      alt="John Bale"
+                    <S3Image
+                      s3Key={currentUser?.img || undefined}
+                      variant="profile"
+                      alt="User profile"
+                      fallbackSrc={DefaultProfile}
+                      className="h-full w-full rounded-lg object-cover"
+                      showSkeleton
                     />
-                    <AvatarFallback className="bg-pink-500 text-lg font-semibold text-white">
-                      JB
-                    </AvatarFallback>
                   </Avatar>
 
                   <div className="mt-3 mb-4 text-center">

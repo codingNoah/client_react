@@ -7,7 +7,7 @@ import NoSideImageLayout from "@/routes/layouts/auth/NosideImageLayout";
 import { PasswordForgetPage } from "@/pages/auth/PasswordForgetPage";
 import { PasswordResetPage } from "@/pages/auth/PasswordResetPage";
 import { AppLayout } from "@/routes/layouts/dashboard/AppLayout";
-import DashboardPage from "@/pages/DashboardPage";
+// import DashboardPage from "@/pages/DashboardPage";
 import ReiDirectoryPage from "@/pages/ReiDirectoryPage";
 import { SettingLayout } from "@/modules/setting/SettingLayout";
 import { PublicProfile } from "@/modules/setting/Tabs/PublicProfile";
@@ -39,8 +39,10 @@ import CrmIntegrationPage from "@/pages/CrmIntegrationPage";
 import CrmCallbackPage from "@/pages/CrmCallbackPage";
 import publishedPropertyPage from "@/pages/publishedPropertyPage";
 import ConnectionPage from "@/modules/connection/ConnectionPage";
+import { DashboardPage } from "@/modules/dashboard";
+import { TestPage } from "@/pages/testPage";
 export const router = createBrowserRouter([
-   {
+  {
     Component: SideImageLayout,
     children: [
       {
@@ -58,7 +60,7 @@ export const router = createBrowserRouter([
     Component: ReiSearchPage,
     path: "/rei-search",
   },
-  
+
   {
     Component: NoSideImageLayout,
     children: [
@@ -76,9 +78,6 @@ export const router = createBrowserRouter([
       },
     ],
   },
-  
-  
-
 
   {
     Component: AppLayout,
@@ -115,6 +114,10 @@ export const router = createBrowserRouter([
       {
         path: "/home-dispo/published-property",
         Component: publishedPropertyPage,
+      },
+      {
+        path: "/test-page",
+        Component: TestPage,
       },
       {
         path: "/buyers",
@@ -199,18 +202,17 @@ export const router = createBrowserRouter([
         Component: UserProfilePage,
       },
       {
-      path: "/integration/crm",
-      Component: CrmIntegrationPage,
-    },
-    {
-    Component: CrmCallbackPage,
-    path: "/crm",
-  },{
-      
+        path: "/integration/crm",
+        Component: CrmIntegrationPage,
+      },
+      {
+        Component: CrmCallbackPage,
+        path: "/crm",
+      },
+      {
         path: "/connections",
         Component: ConnectionPage,
       },
-
     ],
   },
 ]);
