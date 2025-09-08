@@ -17,6 +17,7 @@ import { ProfilePage } from "@/pages/ProfilePage";
 import NetworkingPage from "@/pages/NetworkPage";
 import { NotificationSettings } from "@/modules/setting/Tabs/NotificationSetting";
 import { UserProfilePage } from "@/pages/UserProfilePage";
+import ToastTestPage from "@/pages/ToastTestPage";
 
 import ReportsSlidePage from "@/pages/ReportsPage";
 import { PropertyViewLayout } from "@/modules/properties-view/PropertyViewLayout";
@@ -196,6 +197,10 @@ export const router = createBrowserRouter([
       {
         path: "profile",
         Component: ProfilePage,
+      },
+      {
+        path: "toast-test",
+        Component: ToastTestPage,
       },
       {
         path: "user/:id",

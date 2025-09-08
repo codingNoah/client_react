@@ -22,6 +22,18 @@
     opacity: 1;
   }
 }
+
+/* Toast progress bar animation */
+@keyframes shrink {
+  0% {
+    width: 100%;
+  }
+  100% {
+    width: 0%;
+  }
+}
+
+
 .btn-click-flash {
   animation: btn-click-flash 280ms ease-out;
 }
