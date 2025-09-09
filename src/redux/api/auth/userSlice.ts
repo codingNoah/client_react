@@ -53,6 +53,16 @@ export interface UserCore {
   updated_at: string;
 }
 
+export interface UserSearchResult {
+  id: string;
+  displayName: string;
+  email: string;
+  phone: string;
+  location: string;
+  expertise?: string;
+  img?: string;
+}
+
 export interface SocialMedia {
   facebook: string | undefined;
   youtube: string | undefined;

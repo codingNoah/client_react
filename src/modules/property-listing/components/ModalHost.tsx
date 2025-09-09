@@ -1,68 +1,25 @@
 "use client";
 
-import React, { Suspense } from "react";
 import { usePageModal } from "@/modules/property-listing/context/PropertyModalContext";
-import type { SharedPropertyUsers } from "@/redux/api/property/propertyTypes";
 // host modals opened via PropertyModalContext
 
-// Code-split heavy modals
-const PropertyDetailModal = React.lazy(
-  () =>
-    import("@/modules/property-listing/components/modals/PropertyDetailModal"),
-);
-const ImageGallery = React.lazy(() =>
-  import("@/modules/property-listing/components/ImageGalleryDialog").then(
-    (m) => ({ default: m.ImageGalleryDialog }),
-  ),
-);
-const ImageGalleryModal = React.lazy(
-  () =>
-    import("@/modules/property-listing/components/modals/ImageGalleryModal"),
-);
-const PresentationModal = React.lazy(() =>
-  import("@/modules/property-listing/components/modals/PresentationModal").then(
-    (m) => ({ default: m.PresentationsModal }),
-  ),
-);
-const DealStructureModal = React.lazy(() =>
-  import(
-    "@/modules/property-listing/components/property-detail-forms/DealStructure"
-  ).then((m) => ({ default: m.DealStructureModal })),
-);
-const UploadDocumentsModal = React.lazy(() =>
-  import(
-    "@/modules/property-listing/components/property-detail-forms/UploadDocuments"
-  ).then((m) => ({ default: m.UploadDocumentsModal })),
-);
-
-const MemberPermissionModal = React.lazy(
-  () =>
-    import(
-      "@/modules/property-listing/components/modals/MemberPermissionModal"
-    ),
-);
-const ReportDataReviewModal = React.lazy(
-  () =>
-    import(
-      "@/modules/property-listing/components/modals/ReportDataReviewModal"
-    ),
-);
+// Direct imports (removed lazy loading)
+import PropertyDetailModal from "@/modules/property-listing/components/modals/PropertyDetailModal";
+import { ImageGalleryDialog as ImageGallery } from "@/modules/property-listing/components/ImageGalleryDialog";
+import ImageGalleryModal from "@/modules/property-listing/components/modals/ImageGalleryModal";
+import { PresentationsModal as PresentationModal } from "@/modules/property-listing/components/modals/PresentationModal";
+import { DealStructureModal } from "@/modules/property-listing/components/property-detail-forms/DealStructure";
+import { UploadDocumentsModal } from "@/modules/property-listing/components/property-detail-forms/UploadDocuments";
+import MemberPermissionModal from "@/modules/property-listing/components/modals/MemberPermissionModal";
+import ReportDataReviewModal from "@/modules/property-listing/components/modals/ReportDataReviewModal";
 
 interface ModalHostProps {
-  sharedPropertyUsers: SharedPropertyUsers[];
   propertyID: string;
   ownerID?: string;
 }
 
-const AddMemberModal = React.lazy(
-  () => import("@/modules/property-listing/components/modals/AddMemberModal"),
-);
-const PublishPreviewModal = React.lazy(
-  () =>
-    import(
-      "@/modules/property-listing/components/publish-preview/PublishPreviewModal"
-    ),
-);
+import AddMemberModal from "@/modules/property-listing/components/modals/AddMemberModal";
+import PublishPreviewModal from "@/modules/property-listing/components/publish-preview/PublishPreviewModal";
 
 export function ModalHost({
   sharedPropertyUsers,
@@ -84,67 +41,78 @@ export function ModalHost({
               | { propertyId: string }
               | undefined) || { propertyId: "" };
             return (
-              <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
-                <PropertyDetailModal
-                  open
-                  onOpenChange={onOpenChange}
-                  payload={payload}
-                />
-              </Suspense>
+              <PropertyDetailModal
+                key={`modal-${idx}-${modal.id}`}
+                open
+                onOpenChange={onOpenChange}
+                payload={payload}
+              />
             );
           }
           case "image-gallery": {
             return (
-              <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
-                <ImageGallery open onOpenChange={onOpenChange} images={[]} />
-              </Suspense>
+              <ImageGallery
+                key={`modal-${idx}-${modal.id}`}
+                open
+                onOpenChange={onOpenChange}
+                images={[]}
+              />
             );
           }
           case "image-gallery-update": {
             return (
-              <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
-                <ImageGalleryModal open onOpenChange={onOpenChange} />
-              </Suspense>
+              <ImageGalleryModal
+                key={`modal-${idx}-${modal.id}`}
+                open
+                onOpenChange={onOpenChange}
+              />
             );
           }
           case "deal-structure": {
             return (
-              <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
-                <DealStructureModal open onOpenChange={onOpenChange} />
-              </Suspense>
+              <DealStructureModal
+                key={`modal-${idx}-${modal.id}`}
+                open
+                onOpenChange={onOpenChange}
+              />
             );
           }
           case "presentations": {
             return (
-              <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
-                <PresentationModal open onOpenChange={onOpenChange} />
-              </Suspense>
+              <PresentationModal
+                key={`modal-${idx}-${modal.id}`}
+                open
+                onOpenChange={onOpenChange}
+              />
             );
           }
           case "upload-documents": {
             return (
-              <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
-                <UploadDocumentsModal open onOpenChange={onOpenChange} />
-              </Suspense>
+              <UploadDocumentsModal
+                key={`modal-${idx}-${modal.id}`}
+                open
+                onOpenChange={onOpenChange}
+              />
             );
           }
           case "member-permission": {
             return (
-              <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
-                <MemberPermissionModal
-                  open
-                  onOpenChange={onOpenChange}
-                  propertyID={propertyID}
-                  ownerID={ownerID || ""}
-                />
-              </Suspense>
+              <MemberPermissionModal
+                key={`modal-${idx}-${modal.id}`}
+                open
+                onOpenChange={onOpenChange}
+                propertyID={propertyID}
+                ownerID={ownerID || ""}
+              />
             );
           }
           case "report-data-review": {
             return (
-              <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
-                <ReportDataReviewModal open onOpenChange={onOpenChange} />
-              </Suspense>
+              <ReportDataReviewModal
+                key={`modal-${idx}-${modal.id}`}
+                open
+                onOpenChange={onOpenChange}
+              />
             );
           }
           case "add-member": {
@@ -161,9 +129,11 @@ export function ModalHost({
           }
           case "publish-preview": {
             return (
-              <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
-                <PublishPreviewModal open onOpenChange={onOpenChange} />
-              </Suspense>
+              <PublishPreviewModal
+                key={`modal-${idx}-${modal.id}`}
+                open
+                onOpenChange={onOpenChange}
+              />
             );
           }
           default:

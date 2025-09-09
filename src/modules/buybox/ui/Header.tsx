@@ -1,5 +1,6 @@
 import { SheetClose } from "@/components/ui/sheet";
 import { Check, X } from "lucide-react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 /**
  * A stepper component for the "Add Buyer & Buy Box" flow.
@@ -27,6 +28,28 @@ export function BuyBoxHeader({
   const step1Done = (completedSteps ?? 0) >= 1 || currentStep > 1;
   const step2Done = (completedSteps ?? 0) >= 2 || currentStep > 2;
   const nameLabel = buyerName || "Albert F."; // fallback preserves original look
+
+  // We only want to start truncating labels AFTER the horizontal connector lines
+  // have fully collapsed (or nearly) to preserve readability while space exists.
+  const connector1Ref = useRef<HTMLDivElement | null>(null);
+  const connector2Ref = useRef<HTMLDivElement | null>(null);
+  const [compact, setCompact] = useState(false);
+
+  useLayoutEffect(() => {
+    const threshold = 24; // px width below which we consider a connector "collapsed" (allow connectors to shrink first)
+    const check = () => {
+      const w1 = connector1Ref.current?.offsetWidth ?? 0;
+      const w2 = connector2Ref.current?.offsetWidth ?? 0;
+      const shouldCompact = w1 < threshold || w2 < threshold;
+      setCompact((prev) => (prev !== shouldCompact ? shouldCompact : prev));
+    };
+    const obs = new ResizeObserver(check);
+    if (connector1Ref.current) obs.observe(connector1Ref.current);
+    if (connector2Ref.current) obs.observe(connector2Ref.current);
+    // Run initial
+    check();
+    return () => obs.disconnect();
+  }, []);
   return (
     // The main container's job is to be a temporary surface on top of other content.
     // Per the guide, this role is filled by `bg-popover`.
@@ -53,7 +76,7 @@ export function BuyBoxHeader({
         <button
           type="button"
           onClick={() => onStepClick?.(1)}
-          className="flex min-w-0 flex-1 items-center text-left"
+          className={`flex flex-none items-center text-left ${compact ? "shrink" : "shrink-0"}`}
         >
           <div className="bg-primary text-primary-foreground flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full sm:h-7 sm:w-7">
             {step1Done ? (
@@ -62,7 +85,12 @@ export function BuyBoxHeader({
               <span className="text-[10px] font-semibold sm:text-xs">1</span>
             )}
           </div>
-          <span className="text-foreground ml-2 truncate text-sm font-medium sm:text-base">
+          <span
+            className={
+              `text-foreground ml-2 text-sm font-medium sm:text-base ` +
+              (compact ? "block min-w-0 truncate" : "whitespace-nowrap")
+            }
+          >
             {nameLabel}
           </span>
         </button>
@@ -72,15 +100,17 @@ export function BuyBoxHeader({
         <div
           className={
             (step1Done ? "bg-primary" : "bg-primary") +
-            " mx-2 h-0.5 w-5 sm:mx-4 md:flex-1"
+            " aria-hidden mx-2 h-0.5 shrink grow basis-0 transition-all duration-300 ease-in-out" // connectors absorb / release free space
           }
+          aria-hidden="true"
+          ref={connector1Ref}
         ></div>
 
         {/* --- Step 2: Active / Future --- */}
         <button
           type="button"
           onClick={() => onStepClick?.(2)}
-          className="flex min-w-0 flex-1 items-center gap-2 text-left"
+          className={`flex flex-none items-center gap-2 text-left ${compact ? "shrink" : "shrink-0"}`}
         >
           <div
             className={
@@ -97,7 +127,8 @@ export function BuyBoxHeader({
               (currentStep === 2 || step2Done
                 ? "text-foreground"
                 : "text-muted-foreground") +
-              " truncate text-sm font-medium sm:ml-2.5 sm:text-base"
+              " text-sm font-medium sm:ml-2.5 sm:text-base" +
+              (compact ? "block min-w-0 truncate" : "whitespace-nowrap")
             }
           >
             Location
@@ -109,15 +140,17 @@ export function BuyBoxHeader({
         <div
           className={
             (step2Done || currentStep === 3 ? "bg-primary" : "bg-border") +
-            " mx-2 h-0.5 w-5 sm:mx-4 md:flex-1"
+            " mx-2 h-0.5 shrink grow basis-0 transition-all duration-300 ease-in-out"
           }
+          aria-hidden="true"
+          ref={connector2Ref}
         ></div>
 
         {/* --- Step 3: Future / Active --- */}
         <button
           type="button"
           onClick={() => onStepClick?.(3)}
-          className="flex min-w-0 flex-1 items-center text-left"
+          className={`flex flex-none items-center text-left ${compact ? "shrink" : "shrink-0"}`}
         >
           <div
             className={
@@ -134,7 +167,8 @@ export function BuyBoxHeader({
               (currentStep === 3
                 ? "text-foreground"
                 : "text-muted-foreground") +
-              " ml-2 truncate text-sm font-medium sm:ml-2.5 sm:text-base"
+              " ml-2 text-sm font-medium sm:ml-2.5 sm:text-base" +
+              (compact ? "block min-w-0 truncate" : "whitespace-nowrap")
             }
           >
             Buy Box

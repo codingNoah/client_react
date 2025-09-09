@@ -181,3 +181,27 @@ export function concatIdsWithHash(id1: string, id2: string): string {
   const [first, second] = [id1, id2].sort();
   return `${first}#${second}`;
 }
+
+// JWT helpers
+export function isJwtExpired(
+  token?: string | null,
+  options?: { clockSkewSeconds?: number },
+): boolean {
+  if (!token) return true;
+  try {
+    const parts = token.split(".");
+    if (parts.length < 2) return true;
+    let base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const pad = base64.length % 4;
+    if (pad) base64 += "=".repeat(4 - pad);
+    // atob exists in browsers; this app runs in the browser
+    const json = atob(base64);
+    const payload = JSON.parse(json) as { exp?: number };
+    if (typeof payload.exp !== "number") return true;
+    const skew = options?.clockSkewSeconds ?? 30; // default 30s clock skew
+    const now = Math.floor(Date.now() / 1000);
+    return now >= payload.exp - skew;
+  } catch {
+    return true;
+  }
+}

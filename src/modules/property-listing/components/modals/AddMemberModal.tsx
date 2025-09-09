@@ -19,6 +19,10 @@ import { selectCurrentUser } from "@/redux/api/auth/userSlice";
 import { useAddUserToDealMutation } from "@/redux/api/property/propertyApi";
 import { useSearchMyConnectionsQuery } from "@/redux/api/user/goUserApi";
 import { useDebounce } from "@/hooks/useDebounce";
+import { useUserSearchEngine } from "@/lib/user-search/useUserSearchEngine";
+import { UserSearchInput } from "@/components/shared/user-search/UserSearchInput";
+import { SelectedUsersChips } from "@/components/shared/user-search/SelectedUsersChips";
+import { UserSearchResults } from "@/components/shared/user-search/UserSearchResults";
 
 // NOTE: This is a static design demo (no interactive state). Replace placeholders with real data / hooks later.
 export default function AddMemberModal({
@@ -142,7 +146,9 @@ export default function AddMemberModal({
             showLeftSeparator
             rightElement={<Search className="h-6 w-6" />}
             containerClassName="h-14 "
-          />
+          /> */}
+
+          <UserSearchInput engine={engine} />
 
           {/* Selected Chip List (shows when there are select ed users) */}
           {selectedUsers.length > 0 && (

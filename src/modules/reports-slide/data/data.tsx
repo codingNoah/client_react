@@ -37,13 +37,13 @@ export const propertyDetailDragData = [
     binding: "property.bathrooms",
   },
   {
-    title: "Area",
+    title: "Property Size",
     description: "Square Feet",
     icon: <Square className="h-4 w-4" />,
     binding: "property.squareFeet",
   },
   {
-    title: "Lot",
+    title: "Lot Size",
     description: "Lot Size",
     icon: <Square className="h-4 w-4" />,
     binding: "property.lotSize",

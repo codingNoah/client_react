@@ -10,6 +10,7 @@ import { presentationsApi } from "./api/presentations/presentationsApi";
 import notificationReducer from "./api/notifications/notificationSlice";
 import { notificationApi } from "./api/notifications/notificationApi";
 import { goBaseApi } from "./api/goBaseApi";
+import crmReducer from "./api/crm/crmSlice";
 
 export const store = configureStore({
   reducer: {
@@ -23,6 +24,7 @@ export const store = configureStore({
     notifications: notificationReducer,
     [notificationApi.reducerPath]: notificationApi.reducer,
     reports: reportsReducer,
+    crm: crmReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat([

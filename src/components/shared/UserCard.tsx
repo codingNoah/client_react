@@ -11,6 +11,7 @@ import { useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from "@/lib/utils"; // Assuming you have a utility for classnames
+import S3Image from "./S3Image";
 
 const sizeConfig = {
   default: {
@@ -90,9 +91,9 @@ export function UserCard({
 
   const triggerContent = (
     <div className={cn("flex", styles.container)}>
-      <img
-        src={profilePicture}
-        alt="Profile"
+      <S3Image
+        s3Key={profilePicture}
+        variant="profile"
         className={cn(styles.image, "cursor-pointer rounded-lg object-cover")}
       />
       <div className={cn("flex flex-col", styles.textContainer)}>

@@ -16,10 +16,9 @@ export default function DraftProperties() {
   } = useGetMyPropertiesQuery({
     status: "draft",
   });
-
   return (
     <>
-      {view == "grid" ? (
+      {view === "grid" ? (
         isLoading || isFetching ? (
           <div className="text-center">Loading...</div>
         ) : (
@@ -35,7 +34,7 @@ export default function DraftProperties() {
         <div className="text-center">Loading...</div>
       ) : (
         <div className="bg-card text-card-foreground">
-          <PropertyTableView />
+          <PropertyTableView properties={responseData?.data} />
         </div>
       )}
     </>

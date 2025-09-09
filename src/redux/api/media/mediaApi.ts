@@ -1,5 +1,8 @@
 // src/redux/api/mediaApi.ts
-import { baseApi } from "@/redux/api/baseApi";
+import {
+  injectServiceEndpoints,
+  type BaseEndpointBuilder,
+} from "@/redux/api/baseApi"; // Updated to use service-aware injector
 import type { ApiResponse } from "../type";
 
 export interface UploadUrlRequest {
@@ -28,8 +31,9 @@ export interface GetObjectResponse {
   expires_in: number; // TTL seconds
 }
 
-export const mediaApi = baseApi.injectEndpoints({
-  endpoints: (builder) => ({
+export const mediaApi = injectServiceEndpoints(
+  "core",
+  (builder: BaseEndpointBuilder) => ({
     getUploadUrl: builder.mutation<
       ApiResponse<UploadUrlResponse>,
       UploadUrlRequest
@@ -51,6 +55,6 @@ export const mediaApi = baseApi.injectEndpoints({
       }),
     }),
   }),
-});
+);
 
 export const { useGetUploadUrlMutation, useGetObjectMutation } = mediaApi;

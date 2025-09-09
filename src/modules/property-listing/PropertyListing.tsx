@@ -72,6 +72,7 @@ export function PropertyListing({
   const isMobile = useMediaQuery("(max-width: 767px)");
   const propertyDetailRef = useRef<PropertyDetailHandle | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [hasChanges, setHasChanges] = useState(false);
 
   const handleSave = useCallback(async () => {
     if (!propertyDetailRef.current) return;
@@ -145,8 +146,9 @@ export function PropertyListing({
               type="button"
               onClick={handleSave}
               loadingText="Saving"
+              disabled={!hasChanges}
             >
-              Save Changes
+              {hasChanges ? "Save Changes" : "No Changes"}
             </LoadingButton>
             <div className="flex flex-wrap items-center gap-2">
               <Button
@@ -182,7 +184,10 @@ export function PropertyListing({
             </div>
           </div>
           <div className="property-detail-data flex-1">
-            <PropertyDetail ref={propertyDetailRef} />
+            <PropertyDetail
+              ref={propertyDetailRef}
+              onChangeDirty={(dirty) => setHasChanges(dirty)}
+            />
           </div>
         </div>
       </Card>

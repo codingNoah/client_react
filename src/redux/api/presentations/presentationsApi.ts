@@ -1,5 +1,5 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import type { RootState } from "@/redux/store";
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { createBaseQueryWithReauth } from "@/redux/api/baseQueryWithReauth";
 
 // Types aligned with backend docs
 export interface TemplateItem {
@@ -15,7 +15,24 @@ export interface TemplateItem {
 	 createdAt: string;
 	 updatedAt: string;
 	 version: number;
+ 	 isFavorite?: boolean;
 }
+
+export interface TemplateListResponse {
+  items: TemplateItem[];
+  nextCursor?: string | null;
+}
+
+export interface TemplateListParams {
+  scope?: "public" | "org" | "mine";
+  limit?: number;
+  cursor?: string | null;
+  category?: string;
+  q?: string;
+  favoritesOnly?: boolean;
+}
+
+export interface TemplateCategoryItem { id: string; name: string; count: number }
 
 export interface PresentationItemMeta {
 	 id: string;
@@ -39,30 +56,62 @@ export interface PresentationContentEnvelope {
 	 slides: any[]; // Frontend has its own TS types; keep as any to avoid tight coupling
 }
 
+export interface TemplateCountsResponse {
+  default: number;
+  mine: number;
+  favorites: number;
+}
+
 export const presentationsApi = createApi({
 	reducerPath: 'presentationsApi',
-	baseQuery: fetchBaseQuery({
-		baseUrl: 'https://zov84imhub.execute-api.us-east-2.amazonaws.com',
-		prepareHeaders: (headers, { getState }) => {
-			const token = (getState() as RootState).auth.token?.idToken;
-			if (token) {
-				headers.set('Authorization', `Bearer ${token}`);
-			}
-			return headers;
-		},
-	}),
+	baseQuery: createBaseQueryWithReauth(import.meta.env.VITE_PRESENTATIONS_API_BASE_URL),
 	tagTypes: ["Templates", "Presentations", "Favorites", "Assets"],
 	endpoints: (builder) => ({
-		// Templates
-		listTemplates: builder.query<TemplateItem[], { scope: "public" | "org" | "mine" } | void>({
+		// Counts for Default, Mine, Favorites
+		getTemplateCounts: builder.query<TemplateCountsResponse, void>({
+			query: () => ({ url: `templates/counts` }),
+			transformResponse: (response: any): TemplateCountsResponse => {
+				const data = response?.data ?? response ?? {};
+				return {
+					default: Number(data.default ?? 0),
+					mine: Number(data.mine ?? 0),
+					favorites: Number(data.favorites ?? 0),
+				};
+			},
+			providesTags: ["Templates"],
+		}),
+		// Templates (paginated + filters)
+		listTemplatesPaged: builder.query<TemplateListResponse, TemplateListParams | void>({
 			query: (args) => ({
 				url: `templates`,
-				params: args ? { scope: args.scope } : undefined,
+				params: args ? {
+					scope: args.scope ?? "public",
+					limit: args.limit,
+					cursor: args.cursor ?? undefined,
+					category: args.category,
+					q: args.q,
+					favoritesOnly: args.favoritesOnly,
+				} : undefined,
 			}),
-			transformResponse: (response: any): TemplateItem[] => {
-				if (Array.isArray(response)) return response as TemplateItem[];
-				if (response && Array.isArray(response.items)) return response.items as TemplateItem[];
-				if (response && Array.isArray(response.data)) return response.data as TemplateItem[];
+			transformResponse: (response: any): TemplateListResponse => {
+				if (Array.isArray(response)) return { items: response as TemplateItem[], nextCursor: null };
+				if (response && Array.isArray(response.items)) return { items: response.items as TemplateItem[], nextCursor: response.nextCursor ?? null };
+				if (response && Array.isArray(response.data)) return { items: response.data as TemplateItem[], nextCursor: response.nextCursor ?? null };
+				return { items: [], nextCursor: null };
+			},
+			providesTags: ["Templates"],
+		}),
+
+		// Template categories (pre-aggregated counts)
+		listTemplateCategories: builder.query<TemplateCategoryItem[], { scope?: "public" | "org" | "mine"; favoritesOnly?: boolean } | void>({
+			query: (args) => ({
+				url: `templates/categories`,
+				params: args ? { scope: args.scope ?? "public", favoritesOnly: args.favoritesOnly } : undefined,
+			}),
+			transformResponse: (response: any): TemplateCategoryItem[] => {
+				if (Array.isArray(response)) return response as TemplateCategoryItem[];
+				if (response && Array.isArray(response.items)) return response.items as TemplateCategoryItem[];
+				if (response && Array.isArray(response.data)) return response.data as TemplateCategoryItem[];
 				return [];
 			},
 			providesTags: ["Templates"],
@@ -73,6 +122,13 @@ export const presentationsApi = createApi({
 			transformResponse: (response: any): TemplateItem => {
 				return (response?.data ?? response) as TemplateItem;
 			},
+			providesTags: (_result, _err, id) => [{ type: "Templates", id }],
+		}),
+
+		// Template content presigned URL
+		getTemplateContentUrl: builder.query<{ url: string }, string>({
+			query: (id) => `templates/${id}/content`,
+			transformResponse: (response: any): { url: string } => (response?.data ?? response) as { url: string },
 			providesTags: (_result, _err, id) => [{ type: "Templates", id }],
 		}),
 
@@ -233,7 +289,8 @@ export const presentationsApi = createApi({
 });
 
 export const {
-	 useListTemplatesQuery,
+	 useListTemplatesPagedQuery,
+	 useListTemplateCategoriesQuery,
 	 useGetTemplateByIdQuery,
 	 useCreateTemplateMutation,
 	 useUpdateTemplateMutation,
@@ -251,5 +308,7 @@ export const {
 	 useGetUploadUrlMutation,
 	 useGetThumbnailUploadUrlMutation,
 	 useUploadThumbnailMutation,
+ 	 useGetTemplateCountsQuery,
+	 useGetTemplateContentUrlQuery,
 } = presentationsApi;
 

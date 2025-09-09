@@ -423,26 +423,25 @@ export function EditorToolbar({
     )}>
       
       <div className="flex items-center gap-1">
-        <div className="flex items-center gap-2 bg-background rounded-[0.5rem] border border-border  w-70 justify-between">
-          <div className="pl-2 flex items-center gap-1 bg-white rounded-[0.5rem] rounded-tr-[0.7rem] rounded-tl-[0.7rem]">
-            <Search className="h-4 w-4 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder="Search"
-              className="h-8 px-2 rounded bg-white outline-none text-sm w-32"
-              // onChange={handleSearchChange} 
-            />
-          </div>
-          <Button
-            variant="default"
-            size="sm"
-            className="h-8 px-3 gap-2 rounded-[0.3rem]"
-            onClick={handleAddSlide} 
-            title="Add New Slide"
-          >
-            New Slide <Plus className="h-4 w-4" />
-          </Button>
+        
+        <div className="text-xs h-8 mr-2 flex items-center justify-center gap-1 bg-background rounded-[0.5rem] w-[6.6875rem]">
+          <input
+            type="text"
+            placeholder="Search"
+            className=" rounded bg-background outline-none w-[50%]"
+            // onChange={handleSearchChange} 
+          />
+          <Search className="h-4 w-4 text-muted-foreground mr-2" />
         </div>
+        
+        <div
+          className="text-xs h-8 gap-2 rounded-[0.5rem] bg-background w-[6.6875rem] flex items-center justify-center cursor-pointer"
+          onClick={handleAddSlide} 
+          title="Add New Slide"
+        >
+          New Slide <Plus className="h-4 w-4 ml-1" />
+        </div>
+        
 
         <Separator orientation="vertical" className="h-6" />
 
