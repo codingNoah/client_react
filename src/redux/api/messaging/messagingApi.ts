@@ -23,7 +23,7 @@ export interface CursorPaginatedMessages {
 
 export const messagingApi = createApi({
   reducerPath: 'messagingApi',
-  baseQuery: createBaseQueryWithReauth('https://message-service-dispo.onrender.com'),
+  baseQuery: createBaseQueryWithReauth(import.meta.env.VITE_MESSAGE_SERVICE_BASE_URL),
   tagTypes: ['Threads', 'Messages'],
 
   endpoints: (builder) => ({
