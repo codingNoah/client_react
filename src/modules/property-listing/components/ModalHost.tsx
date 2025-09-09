@@ -15,12 +15,13 @@ import ReportDataReviewModal from "@/modules/property-listing/components/modals/
 
 interface ModalHostProps {
   propertyID: string;
+  ownerID?: string;
 }
 
 import AddMemberModal from "@/modules/property-listing/components/modals/AddMemberModal";
 import PublishPreviewModal from "@/modules/property-listing/components/publish-preview/PublishPreviewModal";
 
-export function ModalHost({ propertyID }: ModalHostProps) {
+export function ModalHost({ propertyID, ownerID }: ModalHostProps) {
   const { stack, closeModal } = usePageModal();
   if (!stack.length) return null;
 
@@ -97,6 +98,7 @@ export function ModalHost({ propertyID }: ModalHostProps) {
                 open
                 onOpenChange={onOpenChange}
                 propertyID={propertyID}
+                ownerID={ownerID || ""}
               />
             );
           }
@@ -112,7 +114,8 @@ export function ModalHost({ propertyID }: ModalHostProps) {
           case "add-member": {
             return (
               <AddMemberModal
-                key={`modal-${idx}-${modal.id}`}
+                ownerID={ownerID || ""}
+                propertyID={propertyID}
                 open
                 onOpenChange={onOpenChange}
               />

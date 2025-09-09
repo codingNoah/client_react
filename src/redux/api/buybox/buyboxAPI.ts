@@ -46,9 +46,15 @@ export const BuyBoxApi = injectServiceEndpoints(
         method: "GET",
       }),
     }),
-    getBuyerDetail: builder.query<ApiResponse<BuyerDetail[]>, string>({
+    getBuyerDetail: builder.query<ApiResponse<BuyerDetail>, string>({
       query: (buyerID) => ({
         url: `/user-buyer/detail/${buyerID}`,
+        method: "GET",
+      }),
+    }),
+    getBuyerBuyBoxs: builder.query<ApiResponse<BuyerBuyBox[]>, string>({
+      query: (stateID) => ({
+        url: `buyer-buy-box/state/${stateID}`,
         method: "GET",
       }),
     }),
@@ -77,8 +83,10 @@ export const BuyBoxApi = injectServiceEndpoints(
 );
 
 export const {
+  // getBuyerBuyBoxs
   useCreateUserBuyerMutation,
   useCreateBuyerBuyBoxMutation,
+  useGetBuyerBuyBoxsQuery,
   useGetUserBuyersQuery,
   useGetBuyerStatesQuery,
   useGetBuyerDetailQuery,

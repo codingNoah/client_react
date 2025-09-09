@@ -62,7 +62,7 @@ export function PropertyListing({
   const { data: sharedUsersData } = useGetSharedPropertyUsersQuery(
     _propertyId || "",
   );
-  console.log("sharedUsersData", sharedUsersData);
+  console.log("propertyDataValue", propertyDataValue);
 
   useEffect(() => {
     getPreviews();
@@ -358,7 +358,7 @@ export function PropertyListing({
 
       <ModalHost
         propertyID={_propertyId}
-        sharedPropertyUsers={sharedUsersData?.data || []}
+        ownerID={propertyDataValue?.userID || ""}
       />
     </div>
   );

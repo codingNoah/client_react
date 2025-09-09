@@ -288,6 +288,8 @@ export default function BuyersBoxPage() {
 
   const user = useSelector(selectCurrentUser);
   const { buyerID } = useParams();
+  const { data: buyerStates } = useGetBuyerStatesQuery(buyerID || "");
+  const { data: buyerDetail } = useGetBuyerDetailQuery(buyerID || "");
 
   const handleMoreDetails = (city: string, state: string) => {
     console.log(`More details for ${city}, ${state}`);
@@ -298,7 +300,7 @@ export default function BuyersBoxPage() {
     openBuybox({
       isForSelf: false,
       mode: "ADD_TO_EXISTING",
-      existingBuyer: { id: "Smentha", name: "" },
+      existingBuyer: buyerDetail?.data,
     }); // Open the Buybox sheet in add mode
     console.log("Add Buy Boxes clicked");
     // In a real app, this would open a form to create new buy boxes
@@ -309,9 +311,6 @@ export default function BuyersBoxPage() {
     console.log(`Buyer type changed to: ${value}`);
     // In a real app, this would filter the data based on buyer type
   };
-
-  const { data: buyerStates } = useGetBuyerStatesQuery(buyerID || "");
-  const { data: buyerDetail } = useGetBuyerDetailQuery(buyerID || "");
 
   console.log("buyerStates", buyerStates?.data);
   console.log("buyerDetail", buyerDetail?.data);
@@ -385,7 +384,7 @@ export default function BuyersBoxPage() {
       </div>
 
       {/* Buyer Profile Header */}
-      <BuyerProfileHeader buyer={buyerDetail?.data} />
+      <BuyerProfileHeader buyer={buyerDetail?.data || {}} />
 
       {/* Cash/Creative toggle on mobile (below Profile Header) */}
       <div className="dark:bg-background sticky top-0 z-10 mb-4 flex w-full bg-white py-2 sm:hidden">
@@ -406,6 +405,7 @@ export default function BuyersBoxPage() {
         {buyerStates?.data?.map((locationData) => (
           <LocationCollapsibleSection
             key={locationData.id}
+            stateID={locationData.id}
             location={locationData.state}
             buyBoxCount={locationData.buyBoxCount}
             defaultOpen={locationData.state === "Texas"} // Texas expanded by default

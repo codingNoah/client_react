@@ -17,6 +17,7 @@ import {
 export const BuyboxOverlay: React.FC = () => {
   const { state, closeBuybox } = useBuyboxSheet();
   const open = !!state?.open;
+  const buyerName = `${state?.existingBuyer?.firstName || ""} ${state?.existingBuyer?.lastName || ""}`;
   return (
     <Sheet
       open={open}
@@ -41,10 +42,7 @@ export const BuyboxOverlay: React.FC = () => {
               },
             }}
           >
-            <InnerLayout
-              buyerName={state.existingBuyer?.name}
-              onClose={closeBuybox}
-            />
+            <InnerLayout buyerName={buyerName} onClose={closeBuybox} />
           </BuyboxWizardProvider>
         </SheetContent>
       )}
@@ -57,8 +55,20 @@ const InnerLayout: React.FC<{ buyerName?: string; onClose: () => void }> = ({
   onClose,
 }) => {
   const wizard = useBuyboxWizard();
-  const { active, index, steps, goNext, goPrev, isLast, submit, goTo, form } =
-    wizard;
+  const {
+    active,
+    index,
+    steps,
+    goNext,
+    goPrev,
+    isLast,
+    submit,
+    goTo,
+    form,
+    config,
+  } = wizard;
+
+  const { isForSelf, existingBuyer } = config;
   const currentStepNum = index + 1;
   const completedSteps = index - 1;
   const StepComponent =
@@ -77,18 +87,23 @@ const InnerLayout: React.FC<{ buyerName?: string; onClose: () => void }> = ({
     }
 
     try {
+      let buyerID = "";
       const formData = form.getValues(); // or however you access collected data
-      console.log("formData", formData);
-      const buyerData = {
-        ...formData.contactSection,
-        phoneNumber: formData.contactSection.phoneNo,
-      };
-      const response = await createBuyer(buyerData).unwrap();
+      if (!existingBuyer) {
+        console.log("formData", formData);
+        const buyerData = {
+          ...formData.contactSection,
+          phoneNumber: formData.contactSection.phoneNo,
+        };
+        const response = await createBuyer(buyerData).unwrap();
+        buyerID = response.data?.buyerID || "";
 
-      // const response = await createBuybox(formData).unwrap();
-      console.log("Buyer created:", response);
+        // const response = await createBuybox(formData).unwrap();
+        console.log("Buyer created:", response);
+      } else {
+        buyerID = existingBuyer?.buyerID;
+      }
 
-      const buyerID = response.data?.buyerID;
       const buyBoxData = formData.buyboxSection;
       const locations = formData.locationSection.locations;
 
