@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router";
-import { Bookmark, BookmarkCheckIcon, MoreVertical } from "lucide-react";
+import { BookmarkCheckIcon, MoreVertical } from "lucide-react";
 import type { Property } from "@/redux/api/property/propertyTypes";
 
 type DefaultPropertyCardProps = {

@@ -1,9 +1,13 @@
-import { baseApi } from "@/redux/api/baseApi";
+import {
+  injectServiceEndpoints,
+  type BaseEndpointBuilder,
+} from "@/redux/api/baseApi"; // Updated to use service-aware injector
 import type { ApiResponse } from "../type";
 import type { UserSearchResult } from "../auth/userSlice";
 
-export const userSearch = baseApi.injectEndpoints({
-  endpoints: (builder) => ({
+export const userSearch = injectServiceEndpoints(
+  "core",
+  (builder: BaseEndpointBuilder) => ({
     searchDirectory: builder.mutation<
       ApiResponse<UserSearchResult[]>,
       { query: string }
@@ -25,7 +29,7 @@ export const userSearch = baseApi.injectEndpoints({
       }),
     }),
   }),
-});
+);
 
 export const { useSearchDirectoryMutation, useSearchNetworkMutation } =
   userSearch;

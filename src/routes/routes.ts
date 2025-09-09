@@ -42,6 +42,8 @@ import publishedPropertyPage from "@/pages/publishedPropertyPage";
 import ConnectionPage from "@/modules/connection/ConnectionPage";
 import { DashboardPage } from "@/modules/dashboard";
 import { TestPage } from "@/pages/testPage";
+import SharedProperties from "@/modules/properties-view/Pages/SharedProperties";
+import PublishedProperties from "@/modules/properties-view/Pages/PublishedProperties";
 export const router = createBrowserRouter([
   {
     Component: SideImageLayout,
@@ -161,6 +163,14 @@ export const router = createBrowserRouter([
           {
             path: "offers",
             Component: OffersManagementPage,
+          },
+          {
+            path: "shared",
+            Component: SharedProperties,
+          },
+          {
+            path: "published",
+            Component: PublishedProperties,
           },
           {
             path: "requests",
