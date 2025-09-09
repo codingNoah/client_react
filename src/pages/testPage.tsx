@@ -1,12 +1,16 @@
+import RegionMultiSelectInput from "@/components/shared/RegionMultiSelectInput";
 import UserConnection from "@/components/shared/UserConnection";
 import { Card } from "@/components/ui/card";
 import { useBuyboxSheet } from "@/modules/buybox/context/BuyboxSheetContext";
-import { BuyboxOverlay } from "@/modules/buybox/ui/BuyboxOverlay";
 import UserSearchEngineDemo from "@/tst_compnents/UserSearchEngineDemo";
+import { useState } from "react";
+import type { RegionSelection } from "@/hooks/useRegionAutocomplete";
 // import { useGetCrmConnectionStatusQuery } from "@/redux/api/user/userApi";
 
 export function TestPage() {
   const { openBuybox } = useBuyboxSheet();
+  const [regions, setRegions] = useState<RegionSelection[]>([]);
+  const [cityOnlyRegions, setCityOnlyRegions] = useState<RegionSelection[]>([]);
 
   // Call CRM connection status API when dashboard loads
   // const { data: crmStatus, isLoading, error } = useGetCrmConnectionStatusQuery({});
@@ -57,6 +61,40 @@ export function TestPage() {
         targetUserId="519b4590-60d1-70a4-ef17-fbed948edc67"
         variant="icon"
       />
+
+      <Card className="bg-card space-y-4 p-4">
+        <h3 className="text-lg font-semibold">
+          RegionMultiSelectInput Examples
+        </h3>
+
+        <div>
+          <label className="mb-2 block text-sm font-medium">
+            Multi-select (City, County, Zip)
+          </label>
+          <RegionMultiSelectInput
+            value={regions}
+            onChange={setRegions}
+            placeholder="Search cities, counties, or zips"
+            showInlineChips={true}
+            showChipsAbove={true}
+          />
+        </div>
+
+        <div>
+          <label className="mb-2 block text-sm font-medium">
+            City-only selection
+          </label>
+          <RegionMultiSelectInput
+            value={cityOnlyRegions}
+            onChange={setCityOnlyRegions}
+            allowedKinds={["city"]}
+            placeholder="Search cities only"
+            showInlineChips={true}
+            showChipsAbove={false}
+            multi={false}
+          />
+        </div>
+      </Card>
 
       <UserSearchEngineDemo />
     </div>

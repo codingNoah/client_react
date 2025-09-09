@@ -25,19 +25,6 @@ export type Connection = {
   direction: string;
 };
 
-export interface TUserProfile {
-  id: string;
-  name: string;
-  firstName: string;
-  location: string;
-  email: string;
-  hideEmail: boolean;
-  phone: string;
-  hideNumber: boolean;
-  created: string;
-  updatedAt: string;
-  expertise: string;
-}
 // 2. Enhance the baseApi by injecting new endpoints
 export const userApi = injectServiceEndpoints(
   "core",

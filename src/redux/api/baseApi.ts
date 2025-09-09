@@ -16,6 +16,7 @@ const SERVICE_BASE_URLS: Record<ServiceKey, string> = {
 
 // Warn early if any base URL missing (dev visibility)
 Object.entries(SERVICE_BASE_URLS).forEach(([key, val]) => {
+  console.log(`[baseApi] Service '${key}' base URL:`, val);
   if (!val) {
     console.warn(`[baseApi] Missing environment base URL for service '${key}'`);
   }

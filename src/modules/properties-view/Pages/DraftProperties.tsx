@@ -6,20 +6,13 @@ import { useGetMyPropertiesQuery } from "@/redux/api/property/propertyApi";
 
 export default function DraftProperties() {
   const { view } = usePropertyViewContext();
-  const {
-    data: responseData,
-    isLoading,
-    isFetching,
-    isError,
-    error,
-    refetch,
-  } = useGetMyPropertiesQuery({
+  const { data: responseData } = useGetMyPropertiesQuery({
     status: "draft",
   });
 
   return (
     <>
-      {view == "grid" ? (
+      {view === "grid" ? (
         <Card className="w-full p-1">
           <CardContent className="flex flex-wrap gap-4 p-1 md:p-2">
             {responseData?.data?.map((property, index) => (
@@ -29,7 +22,7 @@ export default function DraftProperties() {
         </Card>
       ) : (
         <div className="bg-card text-card-foreground">
-          <PropertyTableView />
+          <PropertyTableView properties={responseData?.data} />
         </div>
       )}
     </>

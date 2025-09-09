@@ -17,8 +17,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { MoreVertical } from "lucide-react";
 import { Link } from "react-router";
+import type { Property } from "@/redux/api/property/propertyTypes";
 
-export default function PropertyTableView() {
+export default function PropertyTableView({
+  properties,
+}: {
+  properties?: Property[] | null;
+}) {
   const avatars = [
     {
       src: "https://cdn.shadcnstudio.com/ss-assets/avatar/avatar-3.png",
@@ -57,9 +62,21 @@ export default function PropertyTableView() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {Array.from({ length: 4 }).map((_, index) => (
+          {properties?.map((property, index) => (
             <TableRow key={index}>
-              <PropertyBaseTableCell />
+              <PropertyBaseTableCell
+                location={property.location}
+                status={"Draft"}
+                dealType={property.dealType}
+                beds={property.bathrooms}
+                baths={property.bedrooms}
+                sqft={property.propertySize}
+                img={
+                  property.images?.length
+                    ? property.images[0].s3_key
+                    : undefined
+                }
+              />
               <TableCell>
                 <div className="flex -space-x-2">
                   {avatars.map((avatar, index) => (
