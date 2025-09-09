@@ -23,12 +23,12 @@ interface ChatMessageListProps {
   lastPrependedCount?: number;
 }
 
-const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, threadId, threadType = 'one-on-one', isEditing = false, isReplying = false, initialScrollToMessageId, onLoadOlder, onLoadNewer, hasMoreOlder, hasMoreNewer, isLoadingOlder, isLoadingNewer, lastPrependedCount = 0 }) => {
+const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, threadId, threadType = 'one-on-one', isEditing = false, isReplying = false, initialScrollToMessageId, onLoadOlder, onLoadNewer, hasMoreOlder, hasMoreNewer, isLoadingOlder, isLoadingNewer, lastPrependedCount: _lastPrependedCount = 0 }) => {
   console.log('threadId', threadId);
   const scrollContainerId = `scrollableDiv-${threadId}`;
   const hasJumpedRef = React.useRef(false);
-  const [firstItemIndex, setFirstItemIndex] = React.useState(() => 100000 - chatMessages.length);
-  const prevLengthRef = React.useRef(chatMessages.length);
+  // Compute firstItemIndex directly from the current data so it is correct in the same render
+  const firstItemIndex = React.useMemo(() => 100000 - chatMessages.length, [chatMessages.length, threadId]);
   const ignoreInitialEndRef = React.useRef(true);
 
   // One-time jump to the first unread message when provided
@@ -61,13 +61,7 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatW
     return () => clearInterval(interval);
   }, [initialScrollToMessageId]);
 
-  // Preserve scroll position when older messages are prepended
-  React.useEffect(() => {
-    if (lastPrependedCount > 0) {
-      setFirstItemIndex((prev) => prev + lastPrependedCount);
-    }
-    prevLengthRef.current = chatMessages.length;
-  }, [chatMessages.length, lastPrependedCount]);
+  // No need for a side-effect bump – firstItemIndex is derived directly from chatMessages.length
 
   return (
     <div id={scrollContainerId} className={`relative flex w-full h-full transition-opacity duration-200 ${(isEditing || isReplying) ? 'opacity-60 pointer-events-none' : ''}`}>
