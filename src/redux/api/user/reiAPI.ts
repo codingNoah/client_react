@@ -30,7 +30,7 @@ export const userSearch = injectServiceEndpoints(
 
         const qs = params.toString();
         return {
-          url: `/reidirectory${qs ? `?${qs}` : ""}`,
+          url: `reidirectory${qs ? `?${qs}` : ""}`,
           method: "GET",
         };
       },

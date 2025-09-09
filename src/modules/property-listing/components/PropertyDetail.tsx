@@ -276,7 +276,7 @@ export const PropertyDetail = forwardRef<
         {/* We use a top-level grid to create the two main columns */}
         <div className="flex flex-col gap-2 lg:flex-row">
           {/* Left Column: Property Details */}
-          <div className="flex-1 space-y-1">
+          <div className="flex flex-1 flex-col space-y-1">
             <HeaderButton
               title="Property Details"
               onToggle={() => !isDesktop && setShowDetails((p) => !p)}
@@ -429,7 +429,7 @@ export const PropertyDetail = forwardRef<
           />
 
           {/* Right Column: Additional Informations */}
-          <div className="flex-1 space-y-1">
+          <div className="flex flex-1 flex-col space-y-1">
             <HeaderButton
               title="Additional Informations"
               onToggle={() => !isDesktop && setShowAdditional((p) => !p)}
@@ -536,20 +536,19 @@ export const PropertyDetail = forwardRef<
                 </div>
               </div>
             </div>
+
+            <div className="mt-auto flex w-full justify-end align-bottom">
+              <LoadingButton
+                disabled={!form.formState.isDirty}
+                isLoading={isLoading}
+                type="button"
+                onClick={handleSubmit}
+              >
+                Save Changes
+              </LoadingButton>
+            </div>
           </div>
         </div>
-        {isModal && (
-          <div className="mt-4">
-            <LoadingButton
-              disabled={!form.formState.isDirty}
-              isLoading={isLoading}
-              type="button"
-              onClick={handleSubmit}
-            >
-              Save Changes
-            </LoadingButton>
-          </div>
-        )}
       </Form>
     </Card>
   );

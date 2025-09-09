@@ -219,7 +219,7 @@ export function Notes({
                 {/* Avatar */}
                 <div className="flex-shrink-0">
                   <img
-                    src={note?.user?.j || "/placeholder.svg"}
+                    src={"/placeholder.svg"}
                     alt="User avatar"
                     className="h-8 w-8 rounded-full object-cover"
                   />
@@ -290,9 +290,9 @@ export function Notes({
   return (
     <>
       {/* Inline Notes - Always visible */}
-      <div className="h-full w-full rounded-[1.25rem] bg-[#F0F7C399]">
+      <div className="flex h-full max-h-[50vh] w-full flex-col rounded-[1.25rem] bg-[#F0F7C399] md:max-h-[60vh]">
         {/* Header */}
-        <div className="mx-4 mt-4 border-b border-gray-200 pb-2">
+        <div className="mx-4 mt-4 flex-none border-b border-gray-200 pb-2">
           <div className="flex items-center justify-between">
             <h2 className="text-[1.25rem] font-semibold text-gray-800">
               Notes
@@ -322,7 +322,7 @@ export function Notes({
         </div>
 
         {/* Notes List */}
-        <div className="overflow-y-auto px-4 py-2">
+        <div className="flex-1 overflow-y-auto px-4 py-2">
           {renderNotesList(false)}
 
           {notes.length > 3 && (
@@ -350,8 +350,8 @@ export function Notes({
             showCloseButton={isMobile ? true : false}
             className="h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] border-gray-200 bg-white p-0 sm:p-4 md:h-[84vh] md:max-h-[84vh] md:max-w-[42vw] dark:p-0"
           >
-            <div className="wrapper h-full rounded-[1rem] bg-[#F0F7C399] p-[1.25rem]">
-              <DialogHeader className="border-b border-gray-200 pb-4">
+            <div className="wrapper flex h-full flex-col rounded-[1rem] bg-[#F0F7C399] p-[1.25rem]">
+              <DialogHeader className="flex-none border-b border-gray-200 pb-4">
                 <div className="flex items-center justify-between">
                   <DialogTitle className="text-[1.25rem] font-semibold text-gray-800">
                     Notes
@@ -401,7 +401,7 @@ export function Notes({
               </DialogHeader>
 
               <div
-                className="h-[90vh] overflow-y-auto px-0 py-4 md:h-[65vh]"
+                className="flex-1 overflow-y-auto px-0 py-4"
                 style={{ scrollbarWidth: "none" }}
               >
                 {renderNotesList(true)}

@@ -140,16 +140,7 @@ export function PropertyListing({
         <div className="property-detail-right-side flex flex-[63%] flex-col gap-4">
           {/* Publish Preview now opened via modal context */}
 
-          <div className="property-action-buttons hidden items-center justify-between lg:flex">
-            <LoadingButton
-              isLoading={isSaving}
-              type="button"
-              onClick={handleSave}
-              loadingText="Saving"
-              disabled={!hasChanges}
-            >
-              {hasChanges ? "Save Changes" : "No Changes"}
-            </LoadingButton>
+          <div className="property-action-buttons hidden w-full items-center justify-between lg:flex">
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="secondary"
