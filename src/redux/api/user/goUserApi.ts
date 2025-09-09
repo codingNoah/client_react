@@ -1,13 +1,8 @@
 import type { TExpertiseSchema } from "@/lib/schema/experticeSchema";
-import { baseApi } from "@/redux/api/baseApi"; // 1. Import the central API
-import type { ApiResponse } from "../type";
-import type { UserCore } from "../auth/userSlice";
-import type { TPreferencesSchema } from "@/modules/setting/libs/type";
-import { goBaseApi } from "../goBaseApi";
-type ExpertiseeApi = {
-  userID: string;
-  expertise: TExpertiseSchema;
-};
+import {
+  injectServiceEndpoints,
+  type BaseEndpointBuilder,
+} from "@/redux/api/baseApi"; // 1. Import the central API
 
 export type searchMyConnectionsBody = {
   user_id: string;
@@ -16,11 +11,9 @@ export type searchMyConnectionsBody = {
   city: string;
 };
 // 2. Enhance the baseApi by injecting new endpoints
-export const goUserApi = goBaseApi.injectEndpoints({
-  // 3. Define the endpoints for this slice
-  endpoints: (builder) => ({
-    // === MUTATION: For changing data ===
-
+export const goUserApi = injectServiceEndpoints(
+  "golang",
+  (builder: BaseEndpointBuilder) => ({
     searchMyConnections: builder.query<
       any,
       { user_id: string; name?: string; expertise?: string; city?: string }
@@ -35,13 +28,13 @@ export const goUserApi = goBaseApi.injectEndpoints({
         if (params.city) searchParams.append("city", params.city);
 
         return {
-          url: `/api/connections?${searchParams.toString()}`,
+          url: `connections?${searchParams.toString()}`,
           method: "GET",
         };
       },
     }),
   }),
-});
+);
 
 // 8. Export the auto-generated hooks for use in React components
 export const { useSearchMyConnectionsQuery } = goUserApi;

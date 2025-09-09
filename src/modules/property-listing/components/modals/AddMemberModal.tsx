@@ -146,9 +146,8 @@ export default function AddMemberModal({
             showLeftSeparator
             rightElement={<Search className="h-6 w-6" />}
             containerClassName="h-14 "
-          /> */}
-
-          <UserSearchInput engine={engine} />
+          />
+          {/* <UserSearchInput engine={engine} /> */}
 
           {/* Selected Chip List (shows when there are select ed users) */}
           {selectedUsers.length > 0 && (

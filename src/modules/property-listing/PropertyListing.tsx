@@ -359,7 +359,6 @@ export function PropertyListing({
       <ModalHost
         propertyID={_propertyId}
         ownerID={propertyDataValue?.userID || ""}
-        sharedPropertyUsers={sharedUsersData?.data || []}
       />
     </div>
   );

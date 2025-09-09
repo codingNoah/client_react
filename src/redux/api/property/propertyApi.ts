@@ -167,7 +167,7 @@ export const PropertyApi = injectServiceEndpoints(
         body: data,
       }),
       invalidatesTags: (_, __, { propertyID }) => [
-        { type: "PropertyNote", id: propertyID },
+        { type: "Property", id: `PropertyNote-${propertyID}` },
       ],
     }),
 
@@ -181,7 +181,7 @@ export const PropertyApi = injectServiceEndpoints(
         body: data,
       }),
       invalidatesTags: (_, __, { propertyID }) => [
-        { type: "PropertyNote", id: propertyID },
+        { type: "Property", id: `PropertyNote-${propertyID}` },
       ],
     }),
 
@@ -191,7 +191,7 @@ export const PropertyApi = injectServiceEndpoints(
         method: "GET",
       }),
       providesTags: (_, __, propertyID) => [
-        { type: "PropertyNote", id: propertyID },
+        { type: "Property", id: `PropertyNote-${propertyID}` },
       ],
     }),
     getSharedPropertyUsers: builder.query<

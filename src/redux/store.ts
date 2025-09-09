@@ -9,14 +9,12 @@ import reportsReducer from "./api/reports/reportsSlice";
 import { presentationsApi } from "./api/presentations/presentationsApi";
 import notificationReducer from "./api/notifications/notificationSlice";
 import { notificationApi } from "./api/notifications/notificationApi";
-import { goBaseApi } from "./api/goBaseApi";
 import crmReducer from "./api/crm/crmSlice";
 
 export const store = configureStore({
   reducer: {
     [authApi.reducerPath]: authApi.reducer,
     [baseApi.reducerPath]: baseApi.reducer,
-    [goBaseApi.reducerPath]: goBaseApi.reducer,
     [presentationsApi.reducerPath]: presentationsApi.reducer,
     auth: authReducer,
     messaging: messagingReducer,
@@ -28,7 +26,6 @@ export const store = configureStore({
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat([
-      goBaseApi.middleware,
       authApi.middleware,
       baseApi.middleware,
       presentationsApi.middleware,

@@ -21,11 +21,7 @@ interface ModalHostProps {
 import AddMemberModal from "@/modules/property-listing/components/modals/AddMemberModal";
 import PublishPreviewModal from "@/modules/property-listing/components/publish-preview/PublishPreviewModal";
 
-export function ModalHost({
-  sharedPropertyUsers,
-  propertyID,
-  ownerID,
-}: ModalHostProps) {
+export function ModalHost({ propertyID, ownerID }: ModalHostProps) {
   const { stack, closeModal } = usePageModal();
   if (!stack.length) return null;
 
@@ -117,14 +113,12 @@ export function ModalHost({
           }
           case "add-member": {
             return (
-              <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
-                <AddMemberModal
-                  ownerID={ownerID || ""}
-                  propertyID={propertyID}
-                  open
-                  onOpenChange={onOpenChange}
-                />
-              </Suspense>
+              <AddMemberModal
+                ownerID={ownerID || ""}
+                propertyID={propertyID}
+                open
+                onOpenChange={onOpenChange}
+              />
             );
           }
           case "publish-preview": {
