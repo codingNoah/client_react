@@ -233,6 +233,18 @@ export interface PropertyNote {
   updatedAt?: Date;
 }
 
+export interface SharedProperty {
+  id: string;
+  ownerID: string;
+  userID: string; // hashKey
+  propertyID: string; // rangeKey
+  statusSorted: string;
+  statusOwnershipSorted: string;
+  ownershipSorted: string;
+  updatedAt: Date;
+  createdAt: Date;
+}
+
 export interface SharedPropertyUsers {
   id: string;
   propertyID: string;

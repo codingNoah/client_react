@@ -314,7 +314,7 @@ export const BuyersTable = ({
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">
-                    <Link to={"/buyers-box"}>
+                    <Link to={`/buyers-box/${buyer.buyerID}`}>
                       <Button
                         variant="ghost"
                         size="sm"

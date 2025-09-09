@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import {
   Table,
   TableBody,
@@ -40,8 +40,10 @@ import type {
   SharedPropertyUsers,
 } from "@/redux/api/property/propertyTypes";
 import {
+  useAddUserToDealMutation,
   useDeleteSharedUserPropertyMutation,
   useGetPropertyUsersPermissionsQuery,
+  useUpdateUserPropertyPermissionMutation,
 } from "@/redux/api/property/propertyApi";
 
 // Permission keys represented in table columns (order matters for rendering)
@@ -73,6 +75,7 @@ interface PropertyMemberPermissionProps {
   onSave?: (data: MemberPermission[]) => void;
   className?: string;
   propertyID: string;
+  ownerID: string;
 }
 
 // Example seed data (would normally come from API)
@@ -159,21 +162,32 @@ export function PropertyMemberPermission({
   onSave,
   className,
   propertyID,
+  ownerID,
 }: PropertyMemberPermissionProps) {
+  console.log(propertyID, ownerID);
   const [members, setMembers] = useState<SharedPropertyUsers[]>([]);
   const [saving, setSaving] = useState(false);
   const [memberToRemove, setMemberToRemove] = useState<PermissionItem | null>(
     null,
   );
+  const [sharedPropertyUsers, setSharedPropertyUsers] =
+    useState<PermissionItem[]>();
+
   const isMobile = useMediaQuery("(max-width: 1024px)");
 
   const [deleteSharedPropertyUser, { isLoading }] =
     useDeleteSharedUserPropertyMutation();
-  const { data: sharedPropertyUsers } = useGetPropertyUsersPermissionsQuery(
-    propertyID || "",
-  );
+  const [updateUserPermission, { addUserToDealData }] =
+    useUpdateUserPropertyPermissionMutation();
 
-  console.log(sharedPropertyUsers?.data, propertyID, "here");
+  const {
+    data: _sharedPropertyUsers,
+    isFetching: isPropertyUsersPermissionFetching,
+    isLoading: isPropertyUsersPermissionLoading,
+  } = useGetPropertyUsersPermissionsQuery(propertyID || "");
+  const propertyUsersPermissionLoading =
+    isPropertyUsersPermissionFetching || isPropertyUsersPermissionLoading;
+  console.log(sharedPropertyUsers, propertyID, "here");
   const togglePermission = useCallback(
     (memberId: string, key: PermissionKey) => {
       setMembers((prev) => {
@@ -234,22 +248,36 @@ export function PropertyMemberPermission({
   }, [memberToRemove, removeMember]);
 
   const handleSave = async () => {
-    setSaving(true);
-    try {
-      // Placeholder for API call
-      await new Promise((r) => setTimeout(r, 600));
-      console.log(
-        "Updated member permissions:",
-        members.map((m) => ({
-          id: m.id,
-          name: m.name,
-          permissions: m.permissions,
-        })),
-      );
-      onSave?.(members);
-    } finally {
-      setSaving(false);
-    }
+    const results = await Promise.allSettled(
+      (sharedPropertyUsers ?? []).map(
+        (permission) => updateUserPermission(permission), // <--  ensures it's a real Promise
+      ),
+    );
+
+    results.forEach((res, i) => {
+      if (res.status === "fulfilled") {
+        console.log("✅ Success:", res.value);
+      } else {
+        console.error("❌ Failed:", res.reason);
+      }
+    });
+
+    // setSaving(true);
+    // try {
+    //   // Placeholder for API call
+    //   await new Promise((r) => setTimeout(r, 600));
+    //   console.log(
+    //     "Updated member permissions:",
+    //     members.map((m) => ({
+    //       id: m.id,
+    //       name: m.name,
+    //       permissions: m.permissions,
+    //     })),
+    //   );
+    //   onSave?.(members);
+    // } finally {
+    //   setSaving(false);
+    // }
   };
 
   const DesktopView = (
@@ -272,67 +300,108 @@ export function PropertyMemberPermission({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {sharedPropertyUsers?.data?.map((member) => (
-            <TableRow key={member.principal.id} className="text-sm">
-              <TableCell>
-                <div className="flex items-center gap-3">
-                  <Avatar className="size-11">
-                    {member.principal.name && (
-                      <AvatarImage
-                        src={member?.avatar}
-                        alt={member.principal.name}
-                      />
-                    )}
-                    <AvatarFallback className="text-xs font-medium">
-                      {initials(member.principal.name ?? "")}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="flex flex-col">
-                    <span className="leading-tight font-medium">
-                      {member.principal.name}
-                    </span>
-                  </div>
-                </div>
-              </TableCell>
-              {PERMISSION_KEYS.map((key) => (
-                <TableCell key={key.value} className="text-center">
-                  <Checkbox
-                    checked={member?.Actions.includes(key.value)}
-                    onCheckedChange={() =>
-                      togglePermission(member.principal.id, key)
-                    }
-                    aria-label={`${member.principal.name} ${key.name} permission`}
-                    className="data-[state=checked]:bg-primary data-[state=checked]:border-primary mx-auto"
-                  />
-                </TableCell>
-              ))}
-              <TableCell className="text-right">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="hover:bg-accent size-8 rounded-full"
-                      aria-label="More actions"
-                    >
-                      <MoreHorizontal className="size-5" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-44">
-                    <DropdownMenuItem
-                      onSelect={(e) => {
-                        e.preventDefault();
-                        setMemberToRemove(member);
-                      }}
-                      variant="destructive"
-                    >
-                      Remove collaborator
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </TableCell>
+          {propertyUsersPermissionLoading && (
+            <TableRow className="text-sm">
+              <TableCell colSpan={10}> Loading </TableCell>
             </TableRow>
-          ))}
+          )}
+          {!propertyUsersPermissionLoading &&
+            sharedPropertyUsers?.length === 0 && <>No Data</>}
+          {!propertyUsersPermissionLoading &&
+            sharedPropertyUsers?.map((member) => (
+              <TableRow key={member.PrincipalId} className="text-sm">
+                <TableCell>
+                  <div className="flex items-center gap-3">
+                    <Avatar className="size-11">
+                      {member.principal.name && (
+                        <AvatarImage
+                          src={member?.avatar}
+                          alt={member.principal.name}
+                        />
+                      )}
+                      <AvatarFallback className="text-xs font-medium">
+                        {initials(member.principal.name ?? "")}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex flex-col">
+                      <span className="leading-tight font-medium">
+                        {member.principal.name}
+                      </span>
+                    </div>
+                  </div>
+                </TableCell>
+                {PERMISSION_KEYS.map((key) => (
+                  <TableCell key={key.value} className="text-center">
+                    <Checkbox
+                      checked={member?.Actions.includes(key.value)}
+                      onCheckedChange={(checked) => {
+                        const index = sharedPropertyUsers?.findIndex(
+                          (p) => p.PrincipalId === member.PrincipalId,
+                        );
+                        console.log(index);
+
+                        let _member = sharedPropertyUsers[index];
+                        let updatedActions = _member.Actions?.filter((a) => {
+                          console.log(a, key.value);
+                          return a !== key.value;
+                        });
+                        console.log(updatedActions);
+
+                        if (checked) {
+                          updatedActions = [key.value, ...updatedActions];
+                        }
+                        _member.Actions = updatedActions;
+                        _member = {
+                          ..._member,
+                          Actions: updatedActions,
+                          // actions: updatedActions,
+                        };
+                        setSharedPropertyUsers([
+                          ...sharedPropertyUsers?.slice(0, index),
+                          _member,
+                          ...sharedPropertyUsers?.slice(
+                            index + 1,
+                            sharedPropertyUsers?.length,
+                          ),
+                        ]);
+                        console.log(updatedActions);
+                        // PrincipalId
+                        const updatedPermissions = [];
+                        // setSharedPropertyUsers
+                        // togglePermission(member.principal.id, key)
+                      }}
+                      aria-label={`${member.principal.name} ${key.name} permission`}
+                      className="data-[state=checked]:bg-primary data-[state=checked]:border-primary mx-auto"
+                    />
+                  </TableCell>
+                ))}
+                <TableCell className="text-right">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="hover:bg-accent size-8 rounded-full"
+                        aria-label="More actions"
+                      >
+                        <MoreHorizontal className="size-5" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-44">
+                      <DropdownMenuItem
+                        onSelect={(e) => {
+                          e.preventDefault();
+                          setMemberToRemove(member);
+                        }}
+                        variant="destructive"
+                      >
+                        Remove collaborator
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))}
         </TableBody>
       </Table>
     </div>
@@ -340,9 +409,9 @@ export function PropertyMemberPermission({
 
   const MobileView = (
     <div className="space-y-2">
-      {members.map((member) => (
+      {sharedPropertyUsers?.data?.map((member) => (
         <MobileMemberItem
-          key={member.id}
+          key={member.PrincipalId}
           member={member}
           togglePermission={togglePermission}
           requestRemove={(m) => setMemberToRemove(m)}
@@ -350,6 +419,13 @@ export function PropertyMemberPermission({
       ))}
     </div>
   );
+
+  console.log("sharedPropertyUsers", sharedPropertyUsers);
+  useEffect(() => {
+    if (_sharedPropertyUsers) {
+      setSharedPropertyUsers(_sharedPropertyUsers?.data || []);
+    }
+  }, [_sharedPropertyUsers]);
 
   return (
     <div
@@ -368,8 +444,7 @@ export function PropertyMemberPermission({
         </div>
       </div>
       <ScrollArea className="max-h-[70dvh]">
-        {DesktopView}
-        {/* {isMobile ? MobileView : DesktopView} */}
+        {isMobile ? MobileView : DesktopView}
       </ScrollArea>
 
       {/* Footer actions */}

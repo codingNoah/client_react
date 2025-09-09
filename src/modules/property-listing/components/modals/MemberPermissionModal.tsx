@@ -9,12 +9,14 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   payload?: { propertyId?: string } | null;
   propertyID: string;
+  ownerID: string;
 };
 
 export default function MemberPermissionModal({
   open,
   onOpenChange,
   propertyID,
+  ownerID,
 }: Props) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -23,6 +25,7 @@ export default function MemberPermissionModal({
           onCancel={() => onOpenChange(false)}
           onSave={() => onOpenChange(false)}
           propertyID={propertyID}
+          ownerID={ownerID}
         />
       </DialogContent>
     </Dialog>

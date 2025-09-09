@@ -20,13 +20,19 @@ export default function DraftProperties() {
   return (
     <>
       {view == "grid" ? (
-        <Card className="w-full p-1">
-          <CardContent className="flex flex-wrap gap-4 p-1 md:p-2">
-            {responseData?.data?.map((property, index) => (
-              <DefaultPropertyCard property={property} key={index} />
-            ))}
-          </CardContent>
-        </Card>
+        isLoading || isFetching ? (
+          <div className="text-center">Loading...</div>
+        ) : (
+          <Card className="w-full p-1">
+            <CardContent className="flex flex-wrap gap-4 p-1 md:p-2">
+              {responseData?.data?.map((property, index) => (
+                <DefaultPropertyCard property={property} key={index} />
+              ))}
+            </CardContent>
+          </Card>
+        )
+      ) : isLoading || isFetching ? (
+        <div className="text-center">Loading...</div>
       ) : (
         <div className="bg-card text-card-foreground">
           <PropertyTableView />

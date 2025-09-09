@@ -51,6 +51,7 @@ const ReportDataReviewModal = React.lazy(
 interface ModalHostProps {
   sharedPropertyUsers: SharedPropertyUsers[];
   propertyID: string;
+  ownerID?: string;
 }
 
 const AddMemberModal = React.lazy(
@@ -63,7 +64,11 @@ const PublishPreviewModal = React.lazy(
     ),
 );
 
-export function ModalHost({ sharedPropertyUsers, propertyID }: ModalHostProps) {
+export function ModalHost({
+  sharedPropertyUsers,
+  propertyID,
+  ownerID,
+}: ModalHostProps) {
   const { stack, closeModal } = usePageModal();
   if (!stack.length) return null;
 
@@ -130,6 +135,7 @@ export function ModalHost({ sharedPropertyUsers, propertyID }: ModalHostProps) {
                   open
                   onOpenChange={onOpenChange}
                   propertyID={propertyID}
+                  ownerID={ownerID || ""}
                 />
               </Suspense>
             );
@@ -144,7 +150,12 @@ export function ModalHost({ sharedPropertyUsers, propertyID }: ModalHostProps) {
           case "add-member": {
             return (
               <Suspense fallback={null} key={`modal-${idx}-${modal.id}`}>
-                <AddMemberModal open onOpenChange={onOpenChange} />
+                <AddMemberModal
+                  ownerID={ownerID || ""}
+                  propertyID={propertyID}
+                  open
+                  onOpenChange={onOpenChange}
+                />
               </Suspense>
             );
           }
