@@ -76,10 +76,10 @@ export const UserConnection: React.FC<UserConnectionProps> = ({
   const [updateConnectionStatus, { isLoading: updating }] =
     useUpdateConnectionStatusMutation();
 
-  const btnVariant = "outline" as const; // base variant
-  const msgVariant = "outline" as const; // keep outline for consistent primary styling
+  const btnVariant = "ghost" as const; // base variant
+  const msgVariant = "ghost" as const; // keep ghost for consistent primary styling
   const primaryBtnCls =
-    "border-primary/40 text-primary hover:bg-primary/10 disabled:text-primary/50";
+    "border-primary/4 hover:bg-primary/10 disabled:text-primary/50";
 
   const wrapCls = cn(
     "flex",
@@ -222,7 +222,7 @@ export const UserConnection: React.FC<UserConnectionProps> = ({
               </DialogHeader>
               <DialogFooter className="mt-2 flex-row justify-end gap-3">
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   disabled={sending}
                   onClick={() => setInviteStep("compose")}
                   className="min-w-28"
@@ -264,7 +264,7 @@ export const UserConnection: React.FC<UserConnectionProps> = ({
                 <DialogClose asChild>
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="ghost"
                     disabled={sending}
                     onClick={() => {
                       setInviteOpen(false);

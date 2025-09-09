@@ -234,7 +234,11 @@ const UserTables = ({
                 <TableRow key={user.email} className="text-nowrap">
                   <TableCell className="w-3/12 font-medium">
                     <Link to={`/user/${user.id}`}>
-                      <UserCard {...user} isNetwork={isNetwork} />
+                      <UserCard
+                        {...user}
+                        profilePicture={user.img}
+                        isNetwork={isNetwork}
+                      />
                     </Link>
                   </TableCell>
                   <TableCell>

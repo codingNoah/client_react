@@ -11,11 +11,14 @@ import Properties from "@/assets/images/sidebar_properties.svg?react";
 import SettingsIcon from "@/assets/images/sidebar_setting.svg?react";
 import Logout from "@/assets/images/sidebar_logout.svg?react";
 import CRM from "@/assets/images/sidebar_crm.svg?react";
-import {useGetUserCoreQuery, useGetCrmConnectionStatusQuery } from "@/redux/api/user/userApi";
+import {
+  useGetUserCoreQuery,
+  useGetCrmConnectionStatusQuery,
+} from "@/redux/api/user/userApi";
 import { useAppSelector } from "@/redux/hook";
 import { selectCurrentUser } from "@/redux/api/auth/userSlice";
 const OnlineIndicator = () => (
-  <div className="w-3 h-3 bg-green-500 rounded-full" />
+  <div className="h-3 w-3 rounded-full bg-green-500" />
 );
 
 const ReiDirectoryLogo = () => (
@@ -48,11 +51,11 @@ export const usePrimaryNavLinks = (): NavLink[] => {
   const user = useAppSelector(selectCurrentUser);
   const { data: userCore } = useGetUserCoreQuery();
   const userId = user?.id || userCore?.data?.id;
-  
+
   const { data: crmStatus } = useGetCrmConnectionStatusQuery(
     { userId },
-    { skip: !userId }
-  ); 
+    { skip: !userId },
+  );
   const isConnected = crmStatus?.data?.location_name;
 
   return [
@@ -69,11 +72,11 @@ export const usePrimaryNavLinks = (): NavLink[] => {
       isCustomLogo: true,
       url: "/rei-directory",
     },
-    {
-      title: "Feed",
-      icon: Feed,
-      url: "/feed",
-    },
+    // {
+    //   title: "Feed",
+    //   icon: Feed,
+    //   url: "/feed",
+    // },
     {
       title: "Reports",
       icon: ChartNoAxesCombined,
@@ -118,27 +121,34 @@ export const usePrimaryNavLinks = (): NavLink[] => {
     {
       title: isConnected ? (
         <div className="flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full bg-green-700" />
+          <div className="h-2 w-2 rounded-full bg-green-700" />
           <span className="text-green-700">CRM Connected</span>
         </div>
-      ) : "Link Your CRM",
+      ) : (
+        "Link Your CRM"
+      ),
       url: "/integration/crm",
       icon: CRM,
     },
-    ...(isConnected ? [{
-      title: (
-        <span
-          className="ml-6 italic text-gray-600 cursor-pointer"
-          title={crmStatus?.data?.location_name}
-        >
-          {crmStatus?.data?.location_name && crmStatus.data.location_name.length > 20
-            ? `${crmStatus.data.location_name.slice(0, 20)}...`
-            : crmStatus?.data?.location_name}
-        </span>
-      ),
-      url: "/integration/crm",
-      icon: () => <div />,
-    }] : []),
+    ...(isConnected
+      ? [
+          {
+            title: (
+              <span
+                className="ml-6 cursor-pointer text-gray-600 italic"
+                title={crmStatus?.data?.location_name}
+              >
+                {crmStatus?.data?.location_name &&
+                crmStatus.data.location_name.length > 20
+                  ? `${crmStatus.data.location_name.slice(0, 20)}...`
+                  : crmStatus?.data?.location_name}
+              </span>
+            ),
+            url: "/integration/crm",
+            icon: () => <div />,
+          },
+        ]
+      : []),
     {
       title: "Settings",
       url: "/settings",

@@ -30,6 +30,7 @@ import { Eye, Mail, Phone } from "lucide-react";
 import { useState, useMemo } from "react";
 import { useReiDirectoryData } from "../context/useReiDirectory";
 import UserConnection from "@/components/shared/UserConnection";
+import { Link } from "react-router";
 
 type TUser = {
   id: string;
@@ -256,7 +257,11 @@ const UserTables = ({ isNetwork = false }: { isNetwork?: boolean }) => {
             {currentUsers.map((user) => (
               <TableRow key={user.id} className="text-nowrap">
                 <TableCell className="font-medium">
-                  <UserCard {...user} isNetwork={isNetwork} />
+                  <UserCard
+                    {...user}
+                    profilePicture={user.profilePicture}
+                    isNetwork={isNetwork}
+                  />
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-wrap gap-2">
@@ -277,13 +282,11 @@ const UserTables = ({ isNetwork = false }: { isNetwork?: boolean }) => {
                 <TableCell>
                   <div className="flex items-center gap-2">
                     <UserConnection targetUserId={user.id} variant="icon" />
-                    <Button
-                      variant="outline"
-                      className="text-primary border-primary/50"
-                      size="icon"
-                    >
-                      <Eye className="h-5 w-5" />
-                    </Button>
+                    <Link to={`/user/${user.id}`}>
+                      <Button variant="ghost" size="icon">
+                        <Eye className="h-5 w-5" />
+                      </Button>
+                    </Link>
                   </div>
                 </TableCell>
               </TableRow>
