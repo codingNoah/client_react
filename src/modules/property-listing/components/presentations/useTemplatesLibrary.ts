@@ -69,11 +69,15 @@ export function useTemplatesLibrary(initialScope: Scope = "public") {
     }
   }, [page, cursor]);
 
-  // reset when filters change (except cursor)
+  // reset when filters change (except cursor). Retain current page items if present.
   useEffect(() => {
     setCursor(null);
-    setItems([]);
-  }, [scope, favoritesOnly, search, activeCategory]);
+    if (page?.items) {
+      setItems([...page.items]);
+    } else {
+      setItems([]);
+    }
+  }, [scope, favoritesOnly, search, activeCategory, page]);
 
   const [favoriteTemplate] = useFavoriteTemplateMutation();
   const toggleFavorite = useCallback(async (templateId: string, e?: React.MouseEvent) => {

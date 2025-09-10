@@ -33,15 +33,17 @@ export function TemplateSidebar({
   ];
 
   const handleMainClick = (id: string) => {
-    if (id === "favorites") {
-      onScopeChange("mine");
-      onFavoritesChange(true);
-      onBrowseChange([]);
-      return;
-    }
-    onFavoritesChange(false);
-    onScopeChange(id as any);
+    // Always clear category filters first
     onBrowseChange([]);
+
+    const fav = id === 'favorites';
+
+    // Determine target scope first
+    const targetScope = fav ? 'mine' : (id as 'public' | 'org' | 'mine');
+    onScopeChange(targetScope);
+
+    // Then set favorites filter so the library resets only once with final scope
+    onFavoritesChange(fav);
   };
 
   const toggleBrowse = (id: string) => {

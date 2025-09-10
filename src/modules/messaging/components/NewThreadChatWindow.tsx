@@ -16,14 +16,14 @@ import ChatMessageList from './ChatMessageList';
 import type { Thread } from '@/modules/messaging/types/thread';
 import type { ChatMessage } from '@/modules/messaging/types/chatMessage';
 import { transformMessageToChatMessage } from '@/lib/messageTransformer';
-import type { PaginatedMessages } from '@/redux/api/messaging/messagingApi';
+import type { CursorPaginatedMessages } from '@/redux/api/messaging/messagingApi';
 import { sortMessagesChronologically } from '@/lib/utils';
 
 // Sample data for users
 const sampleUsers = [
   {
-    id: '81dbe530-f0a1-70c9-edd2-f534d97e868f',
-    name: 'Elias Parker',
+    id: '411bc5a0-6051-708e-7a77-8fd9e78ab3f9',
+    name: 'Brandon Callway',
     avatar: 'https://randomuser.me/api/portraits/men/0.jpg',
     location: 'New York, NY',
     role: 'N/A',
@@ -117,24 +117,25 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
     
     try {
       const response = await triggerGetHistory({
-        senderId: user.id,
+        senderId: currentUser?.id || '',
         recipientId: user.id,
         limit: 20,
-        ...historyCursor // Pass the pagination keys
-      }).unwrap() as PaginatedMessages;
+        direction: 'before',
+        cursorMessageId: historyCursor || undefined,
+      }).unwrap() as CursorPaginatedMessages;
 
-      const transformed = response.messages.map(transformMessageToChatMessage);
+      const transformed = (response.messages || []).map(transformMessageToChatMessage);
       // Prepend older messages to the list
       setHistoryMessages(prev => [...transformed, ...prev]); 
       
-      const nextCursor = response.lastEvaluatedKey || null;
+      const nextCursor = response.pagination?.olderMessagesCursor || null;
       setHistoryCursor(nextCursor);
-      setHasMoreHistory(!!nextCursor);
+      setHasMoreHistory(!!response.pagination?.hasMoreOlder);
     } catch (error) {
       console.error("Failed to load more history:", error);
       setHasMoreHistory(false);
     }
-  }, [isFetchingHistory, hasMoreHistory, historyCursor, selectedUsers, triggerGetHistory]);
+  }, [isFetchingHistory, hasMoreHistory, historyCursor, selectedUsers, triggerGetHistory, currentUser?.id]);
 
 
   useEffect(() => {
@@ -156,14 +157,14 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
             senderId: currentUser?.id || '',
             recipientId: user.id, 
             limit: 20 
-        }).unwrap() as PaginatedMessages;
+        }).unwrap() as CursorPaginatedMessages;
 
-        if (response.messages.length > 0) {
-          const transformed = response.messages.map(transformMessageToChatMessage);
+        if ((response.messages || []).length > 0) {
+          const transformed = (response.messages || []).map(transformMessageToChatMessage);
           setHistoryMessages(transformed);
-          const nextCursor = response.lastEvaluatedKey || null;
+          const nextCursor = response.pagination?.olderMessagesCursor || null;
           setHistoryCursor(nextCursor);
-          setHasMoreHistory(!!nextCursor);
+          setHasMoreHistory(!!response.pagination?.hasMoreOlder);
           setCurrentThread({
             id: user.id, names: user.name, avatars: [user.avatar], type: 'one-on-one',
             lastMessage: transformed[0]?.message || '', timestamp: Date.now(), messages: []
@@ -278,9 +279,9 @@ const NewThreadChatWindow: React.FC<NewThreadChatWindowProps> = ({ onClose, thre
             <ChatMessageList
               chatMessages={sortMessagesChronologically(historyMessages)}
               isChatWindow={!isMobile}
-              hasMore={hasMoreHistory}
-              onLoadMore={loadMoreHistory}
-              isLoading={isFetchingHistory}
+              hasMoreOlder={hasMoreHistory}
+              onLoadOlder={loadMoreHistory}
+              isLoadingOlder={isFetchingHistory}
               threadId={currentThread?.id || ''}
             />
           </div>
