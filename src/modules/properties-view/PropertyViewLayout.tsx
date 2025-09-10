@@ -37,12 +37,12 @@ import NavLink from "./Pages/NavLink";
 // This is created to handle the specific Link-based navigation and styling
 
 const navLinks = [
+  { href: "/properties", label: "All" },
   { href: "/properties/drafts", label: "Drafts", count: 2 },
   { href: "/properties/shared", label: "Shared", count: 1 },
   { href: "/properties/published", label: "Published", count: 3 },
   { href: "/properties/requests", label: "Address Requests", count: 0 },
   { href: "/properties/offers", label: "Offers", count: 0 },
-  { href: "/properties", label: "All" },
   { isSeparator: true }, // Used to render the divider
   { href: "/properties/folder", label: "My Folder", count: 0 },
 ];
@@ -69,7 +69,10 @@ const PropertiesNav: React.FC<PropertiesNavProps> = ({ statisticsData }) => {
   { href: "/properties/offers", label: "Offers", count: 0 },
   { href: "/properties", label: "All" },
   { isSeparator: true }, // Used to render the divider
+
   { href: "/properties/folder", label: "My Folder", count: 0 }, */}
+      <NavLink path="/properties" count={totalProperties} name="All" />
+
       <NavLink
         path="/properties/drafts"
         count={statisticsData.draftCount.count}
@@ -86,7 +89,6 @@ const PropertiesNav: React.FC<PropertiesNavProps> = ({ statisticsData }) => {
         name="Published"
       />
       <NavLink path="/properties/offers" count={0} name="Offers" />
-      <NavLink path="/properties" count={totalProperties} name="All" />
       <NavLink path="/properties/folder" count={0} name="Folder" />
     </nav>
   );

@@ -62,7 +62,7 @@ export function PropertyListing({
   const { data: sharedUsersData } = useGetSharedPropertyUsersQuery(
     _propertyId || "",
   );
-  console.log("sharedUsersData", sharedUsersData);
+  console.log("propertyDataValue", propertyDataValue);
 
   useEffect(() => {
     getPreviews();
@@ -72,6 +72,7 @@ export function PropertyListing({
   const isMobile = useMediaQuery("(max-width: 767px)");
   const propertyDetailRef = useRef<PropertyDetailHandle | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [hasChanges, setHasChanges] = useState(false);
 
   const handleSave = useCallback(async () => {
     if (!propertyDetailRef.current) return;
@@ -139,15 +140,7 @@ export function PropertyListing({
         <div className="property-detail-right-side flex flex-[63%] flex-col gap-4">
           {/* Publish Preview now opened via modal context */}
 
-          <div className="property-action-buttons hidden items-center justify-between lg:flex">
-            <LoadingButton
-              isLoading={isSaving}
-              type="button"
-              onClick={handleSave}
-              loadingText="Saving"
-            >
-              Save Changes
-            </LoadingButton>
+          <div className="property-action-buttons hidden w-full items-center justify-between lg:flex">
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="secondary"
@@ -182,7 +175,10 @@ export function PropertyListing({
             </div>
           </div>
           <div className="property-detail-data flex-1">
-            <PropertyDetail ref={propertyDetailRef} />
+            <PropertyDetail
+              ref={propertyDetailRef}
+              onChangeDirty={(dirty) => setHasChanges(dirty)}
+            />
           </div>
         </div>
       </Card>
@@ -353,7 +349,7 @@ export function PropertyListing({
 
       <ModalHost
         propertyID={_propertyId}
-        sharedPropertyUsers={sharedUsersData?.data || []}
+        ownerID={propertyDataValue?.userID || ""}
       />
     </div>
   );

@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { EnhancedInput } from "@/components/shared/EnhancedInput";
 import { Button } from "@/components/ui/button";
-import { Search, User, MapPin, Plus, Filter } from "lucide-react";
+import { Search, User, Plus, Filter } from "lucide-react";
 import ReiDirectoryLogo from "@/assets/images/reidirectory_com.svg";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
@@ -10,35 +10,54 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { ExpertiseDropdown } from "@/components/shared/ExpertiseBadge";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import RegionMultiSelectInput from "@/components/shared/RegionMultiSelectInput";
+import { useReiDirectoryContext } from "../context/useReiDirectory";
 
 export default function ReiHeader() {
   const isMobile = useIsMobile();
+  const { filters, setFilter } = useReiDirectoryContext();
+  const [selectedExpertise, setSelectedExpertise] = useState<string[]>(
+    filters.expertise ? [filters.expertise] : [],
+  );
 
-  const [selectedExpertise, setSelectedExpertise] = useState<string[]>([]);
+  // keep local expertise selection in sync if filters reset externally
+  useEffect(() => {
+    if (!filters.expertise) {
+      setSelectedExpertise([]);
+    }
+  }, [filters.expertise]);
 
-  const FilterComponents = () => (
-    <>
-      <div className="flex w-full max-w-5xl flex-1 flex-col flex-wrap items-center justify-center gap-4 pr-4 sm:flex-row lg:w-auto lg:flex-nowrap">
-        <EnhancedInput
-          placeholder="Search By Name"
-          leftElement={<User className="text-primary h-5 w-5" />}
-          rightElement={<Search className="text-muted-foreground h-5 w-5" />}
-          containerClassName="w-full sm:w-auto flex-1"
-        />
-
-        <EnhancedInput
-          placeholder="Select City"
-          leftElement={<MapPin className="text-destructive h-5 w-5" />}
-          rightElement={<Search className="text-muted-foreground h-5 w-5" />}
-          containerClassName="w-full sm:w-auto flex-1"
-        />
-        <ExpertiseDropdown
-          onChange={(value) => setSelectedExpertise(value)}
-          value={selectedExpertise}
+  // Inline filters content (avoid defining a nested component that remounts each render and steals focus)
+  const filtersContent = (
+    <div className="flex w-full max-w-5xl flex-1 flex-col flex-wrap items-center justify-center gap-4 pr-4 sm:flex-row lg:w-auto lg:flex-nowrap">
+      <EnhancedInput
+        placeholder="Search By Name"
+        leftElement={<User className="text-primary h-5 w-5" />}
+        rightElement={<Search className="text-muted-foreground h-5 w-5" />}
+        containerClassName="w-full sm:w-auto flex-1 max-w-xl"
+        value={filters.name || ""}
+        onChange={(e) => setFilter("name", e.target.value)}
+      />
+      <div className="max-w-xl flex-1">
+        <RegionMultiSelectInput
+          value={filters.city ? [{ label: filters.city, kind: "city" }] : []}
+          onChange={(value) => setFilter("city", value[0]?.label || "")}
+          allowedKinds={["city"]}
+          placeholder="Search cities only"
+          showInlineChips={true}
+          showChipsAbove={false}
+          multi={false}
         />
       </div>
-    </>
+      <ExpertiseDropdown
+        onChange={(value) => {
+          setSelectedExpertise(value);
+          setFilter("expertise", value[0] || "");
+        }}
+        value={selectedExpertise}
+      />
+    </div>
   );
   return (
     <Card className="bg-card rounded-lg border-none p-4 shadow-none">
@@ -62,7 +81,7 @@ export default function ReiHeader() {
                 </CollapsibleTrigger>
               </div>
               <CollapsibleContent className="data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down flex flex-col gap-2 overflow-hidden p-1 transition-all duration-300">
-                <FilterComponents />
+                {filtersContent}
               </CollapsibleContent>
             </Collapsible>
 
@@ -84,7 +103,7 @@ export default function ReiHeader() {
             </div>
 
             {/* Search and filter controls */}
-            <FilterComponents />
+            {filtersContent}
 
             {/* Invite Button */}
             <div className="w-full lg:w-auto">

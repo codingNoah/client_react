@@ -1,5 +1,5 @@
 import type { TDealStructure } from "@/modules/property-listing/lib/dealStructureType";
-import { ToyBrick } from "lucide-react";
+
 
 export interface CorePropertyType {
   propertyID: string; // uuid, rangeKey, required
@@ -231,6 +231,18 @@ export interface PropertyNote {
   user: User;
   createdAt?: Date;
   updatedAt?: Date;
+}
+
+export interface SharedProperty {
+  id: string;
+  ownerID: string;
+  userID: string; // hashKey
+  propertyID: string; // rangeKey
+  statusSorted: string;
+  statusOwnershipSorted: string;
+  ownershipSorted: string;
+  updatedAt: Date;
+  createdAt: Date;
 }
 
 export interface SharedPropertyUsers {

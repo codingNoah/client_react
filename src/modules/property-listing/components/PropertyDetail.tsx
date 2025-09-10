@@ -55,12 +55,13 @@ import { usePropertyData } from "../context/usePropertyData";
 export interface PropertyDetailHandle {
   submit: () => Promise<void>;
   isSubmitting: boolean;
+  hasChanges: boolean; // tracks if form has unsaved changes
 }
 
 export const PropertyDetail = forwardRef<
   PropertyDetailHandle,
-  { isModal?: boolean }
->(({ isModal }, ref) => {
+  { isModal?: boolean; onChangeDirty?: (dirty: boolean) => void }
+>(({ isModal, onChangeDirty }, ref) => {
   const { data: propertyCore } = usePropertyData();
   const { openModal } = usePageModal();
   const [updateProperty, { isLoading }] = usePropertyCoreUpdateMutation();
@@ -152,6 +153,8 @@ export const PropertyDetail = forwardRef<
       console.error("Failed to update property:", result.error);
     } else {
       console.log("Property updated successfully:", result.data);
+      // Reset dirty state baseline after successful save
+      form.reset(raw);
     }
   }, [form, updateProperty, propertyCore?.propertyID]);
 
@@ -209,9 +212,63 @@ export const PropertyDetail = forwardRef<
   // Expose imperative handle to parent
   useImperativeHandle(
     ref,
-    () => ({ submit: handleSubmit, isSubmitting: isLoading }),
-    [handleSubmit, isLoading],
+    () => ({
+      submit: handleSubmit,
+      isSubmitting: isLoading,
+      hasChanges: form.formState.isDirty,
+    }),
+    [handleSubmit, isLoading, form.formState.isDirty],
   );
+
+  // Notify parent about dirty state changes (for enabling/disabling external save button)
+  useEffect(() => {
+    onChangeDirty?.(form.formState.isDirty);
+  }, [form.formState.isDirty, onChangeDirty]);
+
+  // If property core loads (first time / different property), reset form defaults & clear dirty state
+  useEffect(() => {
+    if (!propertyCore) return;
+    const newDefaults: PropertyListingFormValues = {
+      propertyType: propertyCore?.propertyType ?? "",
+      propertySize: propertyCore?.propertySize ?? 0,
+      lotSize: propertyCore?.lotSize ?? 0,
+      yearBuilt: propertyCore?.yearBuilt ?? "",
+      bedrooms: propertyCore?.bedrooms ?? "",
+      bathrooms: propertyCore?.bathrooms ?? "",
+      propertyDetails: {
+        apn: propertyCore?.propertyDetails?.apn ?? "",
+        hoaDues: propertyCore?.propertyDetails?.hoaDues,
+        hoaDuesFrequency: propertyCore?.propertyDetails?.hoaDuesFrequency,
+        legalDescription: propertyCore?.propertyDetails?.legalDescription,
+        subdivisionName: propertyCore?.propertyDetails?.subdivisionName,
+        electricSupply: propertyCore?.propertyDetails?.electricSupply ?? "yes",
+        wasteType: propertyCore?.propertyDetails?.wasteType ?? "septic",
+        waterType: propertyCore?.propertyDetails?.waterType ?? "municipal",
+      },
+      additionalInfo: {
+        interior: {
+          appliances: propertyCore?.additionalInfo?.interior?.appliances ?? [],
+          basement: propertyCore?.additionalInfo?.interior?.basement,
+          flooring: propertyCore?.additionalInfo?.interior?.flooring ?? [],
+        },
+        utilityDetails: {
+          cooling: propertyCore?.additionalInfo?.utilityDetails?.cooling ?? [],
+          heating: propertyCore?.additionalInfo?.utilityDetails?.heating ?? [],
+          heatingFuel:
+            propertyCore?.additionalInfo?.utilityDetails?.heatingFuel ?? [],
+        },
+        others: {
+          indoorFeatures:
+            propertyCore?.additionalInfo?.others?.indoorFeatures ?? [],
+          exteriorMaterial:
+            propertyCore?.additionalInfo?.others?.exteriorMaterial ?? [],
+          roofAge: propertyCore?.additionalInfo?.others?.roofAge,
+          foundation: propertyCore?.additionalInfo?.others?.foundation,
+        },
+      },
+    };
+    form.reset(newDefaults);
+  }, [propertyCore, form]);
 
   return (
     <Card className={cn("mx-auto w-full p-4", { "border-none": isModal })}>
@@ -219,7 +276,7 @@ export const PropertyDetail = forwardRef<
         {/* We use a top-level grid to create the two main columns */}
         <div className="flex flex-col gap-2 lg:flex-row">
           {/* Left Column: Property Details */}
-          <div className="flex-1 space-y-1">
+          <div className="flex flex-1 flex-col space-y-1">
             <HeaderButton
               title="Property Details"
               onToggle={() => !isDesktop && setShowDetails((p) => !p)}
@@ -372,7 +429,7 @@ export const PropertyDetail = forwardRef<
           />
 
           {/* Right Column: Additional Informations */}
-          <div className="flex-1 space-y-1">
+          <div className="flex flex-1 flex-col space-y-1">
             <HeaderButton
               title="Additional Informations"
               onToggle={() => !isDesktop && setShowAdditional((p) => !p)}
@@ -479,19 +536,19 @@ export const PropertyDetail = forwardRef<
                 </div>
               </div>
             </div>
+
+            <div className="mt-auto flex w-full justify-end align-bottom">
+              <LoadingButton
+                disabled={!form.formState.isDirty}
+                isLoading={isLoading}
+                type="button"
+                onClick={handleSubmit}
+              >
+                Save Changes
+              </LoadingButton>
+            </div>
           </div>
         </div>
-        {isModal && (
-          <div className="mt-4">
-            <LoadingButton
-              isLoading={isLoading}
-              type="button"
-              onClick={handleSubmit}
-            >
-              Save Changes
-            </LoadingButton>
-          </div>
-        )}
       </Form>
     </Card>
   );

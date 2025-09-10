@@ -1,4 +1,7 @@
-import { baseApi } from "@/redux/api/baseApi"; // 1. Import the central API
+import {
+  injectServiceEndpoints,
+  type BaseEndpointBuilder,
+} from "@/redux/api/baseApi"; // Updated to use service-aware injector
 import type { ApiResponse } from "../type";
 import type {
   CorePropertyType,
@@ -8,8 +11,8 @@ import type {
   PropertyNote,
   SharedPropertyUsers,
   PermissionItem,
+  SharedProperty,
 } from "./propertyTypes";
-import type { TDealStructure } from "@/modules/property-listing/lib/dealStructureType";
 
 // Define the type for the property data
 type PropertyData = {
@@ -23,6 +26,12 @@ type PropertyData = {
 type CreatePropertyNote = {
   text: string;
   propertyID: string;
+};
+
+type CreateSharedProperty = {
+  propertyID: string;
+  userID: string;
+  ownerID: string;
 };
 type UpdatePropertyNote = {
   id: string;
@@ -43,9 +52,9 @@ type GetPropertiesQueryParams = {
 };
 
 // 2. Enhance the baseApi by injecting new endpoints
-export const PropertyApi = baseApi.injectEndpoints({
-  // 3. Define the endpoints for this slice
-  endpoints: (builder) => ({
+export const PropertyApi = injectServiceEndpoints(
+  "core",
+  (builder: BaseEndpointBuilder) => ({
     // Create a new property listing
     createProperty: builder.mutation<
       ApiResponse<CorePropertyType>,
@@ -148,35 +157,42 @@ export const PropertyApi = baseApi.injectEndpoints({
         method: "GET",
       }),
     }),
-    getPropertyNotes: builder.query<ApiResponse<[PropertyNote]>, string>({
-      query: (propertyID) => ({
-        url: `/property-notes/${propertyID}`,
-        method: "GET",
-      }),
-    }),
     createPropertyNote: builder.mutation<
       ApiResponse<PropertyNote>,
       CreatePropertyNote
     >({
-      query: (data) => {
-        return {
-          url: `/property-note`,
-          method: "POST",
-          body: data,
-        };
-      },
+      query: (data) => ({
+        url: `/property-note`,
+        method: "POST",
+        body: data,
+      }),
+      invalidatesTags: (_, __, { propertyID }) => [
+        { type: "Property", id: `PropertyNote-${propertyID}` },
+      ],
     }),
+
     updatePropertyNote: builder.mutation<
       ApiResponse<PropertyNote>,
       UpdatePropertyNote
     >({
-      query: (data) => {
-        return {
-          url: `/property-note/${data.propertyID}/${data.id}`,
-          method: "PATCH",
-          body: data,
-        };
-      },
+      query: (data) => ({
+        url: `/property-note/${data.propertyID}/${data.id}`,
+        method: "PATCH",
+        body: data,
+      }),
+      invalidatesTags: (_, __, { propertyID }) => [
+        { type: "Property", id: `PropertyNote-${propertyID}` },
+      ],
+    }),
+
+    getPropertyNotes: builder.query<ApiResponse<PropertyNote[]>, string>({
+      query: (propertyID) => ({
+        url: `/property-notes/${propertyID}`,
+        method: "GET",
+      }),
+      providesTags: (_, __, propertyID) => [
+        { type: "Property", id: `PropertyNote-${propertyID}` },
+      ],
     }),
     getSharedPropertyUsers: builder.query<
       ApiResponse<[SharedPropertyUsers]>,
@@ -187,6 +203,19 @@ export const PropertyApi = baseApi.injectEndpoints({
         method: "GET",
       }),
     }),
+    addUserToDeal: builder.mutation<
+      ApiResponse<SharedProperty>,
+      CreateSharedProperty
+    >({
+      query: (data) => {
+        return {
+          url: `/shared-property`,
+          method: "POST",
+          body: data,
+        };
+      },
+    }),
+
     getPropertyUsersPermissions: builder.query<
       ApiResponse<[PermissionItem]>,
       string
@@ -196,6 +225,7 @@ export const PropertyApi = baseApi.injectEndpoints({
         method: "GET",
       }),
     }),
+
     deleteSharedUserProperty: builder.mutation<
       ApiResponse<null>,
       { propertyID: string; userID: string }
@@ -205,11 +235,25 @@ export const PropertyApi = baseApi.injectEndpoints({
         method: "DELETE",
       }),
     }),
+    updateUserPropertyPermission: builder.mutation<
+      ApiResponse<PermissionItem>,
+      PermissionItem
+    >({
+      query: (data) => {
+        return {
+          url: `/properties/${data.ResourceId}/permissions/${data.PrincipalId}`,
+          method: "POST",
+          body: data,
+        };
+      },
+    }),
   }),
-});
+);
 
 export const {
   useCreatePropertyNoteMutation,
+  useUpdateUserPropertyPermissionMutation,
+  useAddUserToDealMutation,
   useUpdatePropertyNoteMutation,
   useCreatePropertyMutation,
   useGetPropertyCoreForEditQuery,

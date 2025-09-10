@@ -1,58 +1,110 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { RootState } from "@/redux/store";
-import { logOut, updateToken } from "@/redux/api/auth/userSlice"; // Auth actions
+import { logOut, updateToken } from "@/redux/api/auth/userSlice";
 import { Mutex } from "async-mutex";
 import type { ApiResponse } from "./type";
 import { appToast } from "@/lib/appToast";
 
-// Create a new mutex
+// ==== Service Routing Types & Config ====
+
+export type ServiceKey = "core" | "golang";
+
+const SERVICE_BASE_URLS: Record<ServiceKey, string> = {
+  core: import.meta.env.VITE_API_BASE_URL,
+  golang: import.meta.env.VITE_API_GOLANG_BASE_URL,
+};
+
+// Warn early if any base URL missing (dev visibility)
+Object.entries(SERVICE_BASE_URLS).forEach(([key, val]) => {
+  console.log(`[baseApi] Service '${key}' base URL:`, val);
+  if (!val) {
+    console.warn(`[baseApi] Missing environment base URL for service '${key}'`);
+  }
+});
+
+// ==== Utility ====
+
+function joinUrl(base: string, path: string) {
+  if (!base) return path;
+  if (!base.endsWith("/") && !path.startsWith("/")) return base + path;
+  if (base.endsWith("/") && path.startsWith("/")) return base + path.slice(1);
+  return base + path;
+}
+
+// Registry: endpointName -> service
+const endpointServiceMap = new Map<string, ServiceKey>();
+
+export function registerEndpointsService(
+  service: ServiceKey,
+  endpointNames: string[],
+) {
+  endpointNames.forEach((n) => endpointServiceMap.set(n, service));
+}
+
+// Mutex for token refresh
 const mutex = new Mutex();
 
-// Define the base query function with token injection
-const baseQuery = fetchBaseQuery({
-  baseUrl: import.meta.env.VITE_API_BASE_URL, // API base URL from env
-  // "http://localhost:3000/dev/",
+// Raw base query (no fixed baseUrl)
+const rawBaseQuery = fetchBaseQuery({
+  baseUrl: "",
   prepareHeaders: (headers, { getState }) => {
-    // Retrieve the token from the Redux store
     const token = (getState() as RootState).auth.token?.idToken;
     if (token) {
-      // Set the WAPR/Authorization header. The 'Bearer' scheme is standard.
       headers.set("authorization", `Bearer ${token}`);
-      //don't include credentials
       headers.delete("credentials");
     }
     return headers;
   },
 });
 
-// Wrapper around fetchBaseQuery to handle re-authentication
-const baseQueryWithReauth: typeof baseQuery = async (
+// Routed base query chooses service by (a) explicit meta.service or (b) registry mapping
+const routedBaseQuery: typeof rawBaseQuery = async (args, api, extra) => {
+  let request = args;
+  if (typeof request === "string") request = { url: request };
+
+  let service: ServiceKey = "core";
+
+  // Explicit override
+  const explicit =
+    typeof request === "object" && (request as any).meta?.service;
+  if (explicit) {
+    service = (request as any).meta.service as ServiceKey;
+  } else {
+    // Lookup from registry using the endpoint name
+    const mapped = endpointServiceMap.get(api.endpoint as string);
+    if (mapped) service = mapped;
+  }
+
+  const base = SERVICE_BASE_URLS[service] || SERVICE_BASE_URLS.core;
+
+  if (typeof request === "object") {
+    request = {
+      ...request,
+      url: joinUrl(base, (request as any).url),
+    };
+  }
+
+  return rawBaseQuery(request, api, extra);
+};
+
+// Token refresh wrapper (always refresh via 'core')
+const baseQueryWithReauth: typeof routedBaseQuery = async (
   args,
   api,
-  extraOptions,
+  extra,
 ) => {
-  // wait until the mutex is available without locking it
-  console.info("Making request:", args, extraOptions);
   await mutex.waitForUnlock();
-  let result = await baseQuery(args, api, extraOptions);
+  let result = await routedBaseQuery(args, api, extra);
 
   if (result.error && result.error.status === 401) {
-    console.warn("Unauthorized request, attempting to refresh token...");
-    // Check if the mutex is currently locked to prevent multiple token refresh attempts
     if (!mutex.isLocked()) {
-      console.info("Mutex is not locked, acquiring...");
       const release = await mutex.acquire();
       try {
-        console.info("Refreshing token...");
-        // Assuming you have a 'refreshToken' endpoint
-        const refreshResult = await fetch(
-          `${import.meta.env.VITE_API_BASE_URL}auth/refresh-token`,
-          // "http://localhost:3000/dev/media/auth/refresh-token",
+        const refreshRes = await fetch(
+          joinUrl(SERVICE_BASE_URLS.core, "auth/refresh-token"),
           {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               refreshToken: (api.getState() as RootState).auth.token
                 ?.refreshToken,
@@ -62,17 +114,16 @@ const baseQueryWithReauth: typeof baseQuery = async (
         const refreshData: ApiResponse<{
           accessToken: string;
           idToken: string;
-        }> = await refreshResult.json();
+        }> = await refreshRes.json();
+
         if (refreshData.success && refreshData.data) {
-          console.info("Token refreshed successfully");
           api.dispatch(
             updateToken({
               accessToken: refreshData.data.accessToken,
               idToken: refreshData.data.idToken,
             }),
           );
-          console.info("Retrying original request with new token");
-          result = await baseQuery(args, api, extraOptions);
+          result = await routedBaseQuery(args, api, extra);
         } else {
           api.dispatch(logOut());
           appToast.error("Session expired", {
@@ -83,26 +134,19 @@ const baseQueryWithReauth: typeof baseQuery = async (
         release();
       }
     } else {
-      console.warn("Mutex is locked, skipping token refresh");
-      // Wait until the token is refreshed
       await mutex.waitForUnlock();
-      result = await baseQuery(args, api, extraOptions);
+      result = await routedBaseQuery(args, api, extra);
     }
   }
-  console.info("Request result:", result);
 
   return result;
 };
 
-/**
- * Create a base API to be injected into by other API slices.
- * This API has shared configuration that all other endpoints will use.
- */
+// ==== Base API ====
+
 export const baseApi = createApi({
   reducerPath: "api",
-  // Use the enhanced base query with re-authentication logic
   baseQuery: baseQueryWithReauth,
-  // Define global tag types for caching and invalidation
   tagTypes: [
     "User",
     "Post",
@@ -112,7 +156,33 @@ export const baseApi = createApi({
     "Presentations",
     "Favorites",
     "Assets",
+    "Messaging",
+    "Notifications",
   ],
-
   endpoints: () => ({}),
 });
+
+// ==== Helper to inject endpoints bound to a service ====
+
+// Derive the concrete endpoint builder type from baseApi
+type EndpointBuilderType = Parameters<
+  Parameters<typeof baseApi.injectEndpoints>[0]["endpoints"]
+>[0];
+
+// Exported alias for downstream slices to get strong typing
+export type BaseEndpointBuilder = EndpointBuilderType;
+
+export function injectServiceEndpoints<Defs extends Record<string, any>>(
+  service: ServiceKey,
+  build: (builder: EndpointBuilderType) => Defs,
+  options?: { overrideExisting?: boolean },
+) {
+  return baseApi.injectEndpoints({
+    endpoints: (builder) => {
+      const defs = build(builder as EndpointBuilderType);
+      registerEndpointsService(service, Object.keys(defs));
+      return defs;
+    },
+    overrideExisting: options?.overrideExisting,
+  });
+}

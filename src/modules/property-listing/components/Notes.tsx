@@ -120,7 +120,11 @@ export function Notes({
 
   const user = useSelector(selectCurrentUser);
 
-  const { data: noteData } = useGetPropertyNotesQuery(propertyID || "");
+  const {
+    data: noteData,
+    isFetching: noteFetching,
+    isLoading: noteLoading,
+  } = useGetPropertyNotesQuery(propertyID || "");
   const [createPropertyNoteTrigger] = useCreatePropertyNoteMutation();
 
   const [createNote, { isLoading, isError, data }] =
@@ -129,7 +133,7 @@ export function Notes({
 
   console.log("noteData", noteData);
   const isMobile = useIsMobile();
-
+  const notesDataLoading = noteFetching || noteLoading;
   const startEditing = async (noteId: string, content: string) => {
     const resp = await updateNote({
       id: noteId,
@@ -204,76 +208,81 @@ export function Notes({
 
     return (
       <div className="space-y-0">
-        {noteData?.data?.map((note, index) => (
-          <div key={note.id}>
-            <div className="relative flex items-start gap-3 py-2">
-              {/* Avatar */}
-              <div className="flex-shrink-0">
-                <img
-                  src={note?.user?.j || "/placeholder.svg"}
-                  alt="User avatar"
-                  className="h-8 w-8 rounded-full object-cover"
-                />
-              </div>
-
-              {/* Content */}
-              <div className="min-w-0 flex-1">
-                {editingNoteId === note.id ? (
-                  <Textarea
-                    value={editContent}
-                    onChange={(e) => setEditContent(e.target.value)}
-                    className="min-h-[60px] resize-none border-gray-300 bg-[#F0F7C399] text-sm leading-relaxed text-gray-700"
-                    onKeyDown={(e) => {
-                      if (e.key === "Escape") {
-                        cancelEditing();
-                      }
-                    }}
+        {!notesDataLoading && noteData?.data?.length === 0 && (
+          <>No Note Found</>
+        )}
+        {notesDataLoading && <>Loading...</>}
+        {!notesDataLoading &&
+          noteData?.data?.map((note, index) => (
+            <div key={note.id}>
+              <div className="relative flex items-start gap-3 py-2">
+                {/* Avatar */}
+                <div className="flex-shrink-0">
+                  <img
+                    src={"/placeholder.svg"}
+                    alt="User avatar"
+                    className="h-8 w-8 rounded-full object-cover"
                   />
-                ) : (
-                  <p className="text-sm leading-relaxed text-gray-700">
-                    {note.text}
-                  </p>
-                )}
+                </div>
+
+                {/* Content */}
+                <div className="min-w-0 flex-1">
+                  {editingNoteId === note.id ? (
+                    <Textarea
+                      value={editContent}
+                      onChange={(e) => setEditContent(e.target.value)}
+                      className="min-h-[60px] resize-none border-gray-300 bg-[#F0F7C399] text-sm leading-relaxed text-gray-700"
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") {
+                          cancelEditing();
+                        }
+                      }}
+                    />
+                  ) : (
+                    <p className="text-sm leading-relaxed text-gray-700">
+                      {note.text}
+                    </p>
+                  )}
+                </div>
+
+                {/* Timestamp and Edit Button */}
+                <div className="flex flex-shrink-0 items-start gap-2">
+                  <span className="text-xs font-medium text-gray-500">
+                    {formatTime(note.updatedAt || "")}
+                  </span>
+
+                  {note.user.id === user?.id && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 w-6 p-1 hover:bg-gray-200"
+                      onClick={async () => {
+                        if (editingNoteId === note.id) {
+                          // console.log();
+                          await startEditing(note.id, editContent);
+                          setEditingNoteId(null);
+                        } else {
+                          setEditingNoteId(note.id);
+                          setEditContent(note.text);
+                        }
+                      }}
+                    >
+                      {editingNoteId === note.id ? (
+                        <Save className="h-3 w-3 text-green-600" />
+                      ) : (
+                        <Edit className="h-3 w-3 text-gray-500" />
+                      )}
+                    </Button>
+                  )}
+                </div>
               </div>
 
-              {/* Timestamp and Edit Button */}
-              <div className="flex flex-shrink-0 items-start gap-2">
-                <span className="text-xs font-medium text-gray-500">
-                  {formatTime(note.updatedAt || "")}
-                </span>
-
-                {note.user.id === user?.id && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-6 w-6 p-1 hover:bg-gray-200"
-                    onClick={async () => {
-                      if (editingNoteId === note.id) {
-                        // console.log();
-                        await startEditing(note.id, editContent);
-                        setEditingNoteId(null);
-                      } else {
-                        setEditingNoteId(note.id);
-                        setEditContent(note.text);
-                      }
-                    }}
-                  >
-                    {editingNoteId === note.id ? (
-                      <Save className="h-3 w-3 text-green-600" />
-                    ) : (
-                      <Edit className="h-3 w-3 text-gray-500" />
-                    )}
-                  </Button>
-                )}
-              </div>
+              {/* Divider - don't show after last item */}
+              {index < displayedNotes.length - 1 && (
+                <div className="border-b border-gray-300" />
+              )}
             </div>
-
-            {/* Divider - don't show after last item */}
-            {index < displayedNotes.length - 1 && (
-              <div className="border-b border-gray-300" />
-            )}
-          </div>
-        ))}
+          ))}
       </div>
     );
   };
@@ -281,9 +290,9 @@ export function Notes({
   return (
     <>
       {/* Inline Notes - Always visible */}
-      <div className="h-full w-full rounded-[1.25rem] bg-[#F0F7C399]">
+      <div className="flex h-full max-h-[50vh] w-full flex-col rounded-[1.25rem] bg-[#F0F7C399] md:max-h-[60vh]">
         {/* Header */}
-        <div className="mx-4 mt-4 border-b border-gray-200 pb-2">
+        <div className="mx-4 mt-4 flex-none border-b border-gray-200 pb-2">
           <div className="flex items-center justify-between">
             <h2 className="text-[1.25rem] font-semibold text-gray-800">
               Notes
@@ -313,7 +322,7 @@ export function Notes({
         </div>
 
         {/* Notes List */}
-        <div className="overflow-y-auto px-4 py-2">
+        <div className="flex-1 overflow-y-auto px-4 py-2">
           {renderNotesList(false)}
 
           {notes.length > 3 && (
@@ -341,8 +350,8 @@ export function Notes({
             showCloseButton={isMobile ? true : false}
             className="h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] border-gray-200 bg-white p-0 sm:p-4 md:h-[84vh] md:max-h-[84vh] md:max-w-[42vw] dark:p-0"
           >
-            <div className="wrapper h-full rounded-[1rem] bg-[#F0F7C399] p-[1.25rem]">
-              <DialogHeader className="border-b border-gray-200 pb-4">
+            <div className="wrapper flex h-full flex-col rounded-[1rem] bg-[#F0F7C399] p-[1.25rem]">
+              <DialogHeader className="flex-none border-b border-gray-200 pb-4">
                 <div className="flex items-center justify-between">
                   <DialogTitle className="text-[1.25rem] font-semibold text-gray-800">
                     Notes
@@ -392,7 +401,7 @@ export function Notes({
               </DialogHeader>
 
               <div
-                className="h-[90vh] overflow-y-auto px-0 py-4 md:h-[65vh]"
+                className="flex-1 overflow-y-auto px-0 py-4"
                 style={{ scrollbarWidth: "none" }}
               >
                 {renderNotesList(true)}

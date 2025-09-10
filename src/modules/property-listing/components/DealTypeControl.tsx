@@ -10,6 +10,7 @@ import AnimatedToggle from "@/components/shared/AnimatedToggle";
 import DealStructureBadges from "@/components/shared/DealStructureBadges";
 import { LoadingButton } from "@/components/shared/LoadingButton";
 import { usePropertyDealStructureContext } from "../context/PropertyDealStructureContext";
+import { MoreVertical } from "lucide-react";
 
 export const DealTypeControl = ({
   dealTypeValue,
@@ -57,11 +58,10 @@ export const DealTypeControl = ({
     <Popover onOpenChange={handleOpenChange}>
       <PopoverTrigger>
         <DealStructureBadges
-          dealType={dealType}
+          dealType={dealTypeValue}
+          showMore
           creativeStructure={
-            dealType === "creative"
-              ? (creativeType as "subject_to" | "hybrid" | "seller_finance")
-              : undefined
+            creativeTypeValue as "subject_to" | "hybrid" | "seller_finance"
           }
         />
       </PopoverTrigger>

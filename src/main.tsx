@@ -4,6 +4,7 @@ import { RouterProvider } from "react-router";
 import "./index.css";
 import { router } from "@/routes/routes.ts";
 import { Toaster } from "@/components/ui/sonner";
+import { ToastProvider } from "@/components/ToastProvider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SidebarProvider as AppSidebarProvider } from "@/context/SidebarContext";
 import { WebSocketProvider } from "@/context/WebSocketProvider";
@@ -70,6 +71,7 @@ createRoot(document.getElementById("root")!).render(
                 <PropertyViewProvider>
                   <WebSocketProvider>
                     <Toaster richColors />
+                    <ToastProvider />
                     <BuyboxOverlay />
                     <RouterProvider router={router} />
                   </WebSocketProvider>

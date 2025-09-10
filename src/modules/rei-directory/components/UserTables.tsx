@@ -25,12 +25,15 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { cn } from "@/lib/utils";
-import { Separator } from "@radix-ui/react-separator";
-import { Eye, Mail, MessageSquare, Phone, UserPlus } from "lucide-react";
-import { useState } from "react";
+import { cn, toPhoneFormat } from "@/lib/utils";
+import { Eye, Mail, Phone } from "lucide-react";
+import { useState, useMemo } from "react";
+import { useReiDirectoryData } from "../context/useReiDirectory";
+import UserConnection from "@/components/shared/UserConnection";
+import { Link } from "react-router";
 
 type TUser = {
+  id: string;
   name: string;
   connection: string;
   location: string;
@@ -53,101 +56,17 @@ const expertiseColors: { [key: string]: string } = {
   MLS_Agent: "bg-blue-100 text-blue-800",
 };
 
-const users: TUser[] = [
-  {
-    name: "Milica Antic",
-    connection: "1st",
-    location: "Austin, TX",
-    expertise: ["Acquisition", "Lead_Manager"],
-    phone: "(207) 555-0119",
-    email: "milica@gmail.com",
-    profilePicture: "https://i.pravatar.cc/150?u=a042581f4e29026704d",
-    isFavorite: false,
-  },
-  {
-    name: "James T.",
-    connection: "2nd",
-    location: "Boston, MA",
-    expertise: ["Private_Money_Partner"],
-    phone: "(506) 555-0126",
-    email: "michaelt@icloud.com",
-    profilePicture: "https://i.pravatar.cc/150?u=a042581f4e29026705d",
-    isFavorite: true,
-  },
-  {
-    name: "Michael R.",
-    connection: "2nd",
-    location: "Chicago, IL",
-    expertise: ["Disposition", "Disposition_Assistant"],
-    phone: "(308) 555-0115",
-    email: "comierrich@yahoo.com",
-    profilePicture: "https://i.pravatar.cc/150?u=a042581f4e29026706d",
-  },
-  {
-    name: "Brandon L.",
-    connection: "3rd",
-    location: "Denver, CO",
-    expertise: ["Lender"],
-    phone: "(252) 555-0100",
-    email: "michael@comcast.net",
-    profilePicture: "https://i.pravatar.cc/150?u=a042581f4e29026707d",
-  },
-  {
-    name: "Kevin M.",
-    connection: "3rd",
-    location: "Phoenix, AZ",
-    expertise: ["MLS_Agent"],
-    phone: "(229) 555-0109",
-    email: "rbmetra@optonline.net",
-    profilePicture: "https://i.pravatar.cc/150?u=a042581f4e29026708d",
-  },
-  {
-    name: "Thomas J.",
-    connection: "3rd",
-    location: "Los Angeles, CA",
-    expertise: ["Disposition"],
-    phone: "(270) 555-0107",
-    email: "paul@sbcglobal.net",
-    profilePicture: "https://i.pravatar.cc/150?u=a042581f4e29026709d",
-  },
-  {
-    name: "Daniel K.",
-    connection: "2nd",
-    location: "Miami, FL",
-    expertise: ["Private_Money_Partner"],
-    phone: "(617) 555-0110",
-    email: "sam@sbcglobal.net",
-    profilePicture: "https://i.pravatar.cc/150?u=a042581f4e29026710d",
-  },
-  {
-    name: "Andrew P.",
-    connection: "2nd",
-    location: "Nashville, TN",
-    expertise: ["Lender"],
-    phone: "(303) 555-0105",
-    email: "chlim@optonline.net",
-    profilePicture: "https://i.pravatar.cc/150?u=a042581f4e29026711d",
-  },
-  {
-    name: "Christopher D.",
-    connection: "2nd",
-    location: "Seattle, WA",
-    expertise: ["Disposition"],
-    phone: "(564) 555-0102",
-    email: "torgfr@yahoo.com",
-    profilePicture: "https://i.pravatar.cc/150?u=a042581f4e29026712d",
-  },
-  {
-    name: "Jonathan H.",
-    connection: "3rd",
-    location: "Phoenix, AZ",
-    expertise: ["Acquisition"],
-    phone: "(302) 555-0107",
-    email: "oechmk@gmail.com",
-    profilePicture: "https://i.pravatar.cc/150?u=a042581f4e29026713d",
-    isFavorite: false,
-  },
-];
+// Temporary adapter from API model to local view model (will be revisited when pagination is added)
+const mapApiUserToLocal = (u: any): TUser => ({
+  id: u.id,
+  name: u.firstName || u.name || "Unknown",
+  connection: "", // placeholder until connection logic defined
+  location: u.location || "",
+  expertise: u.expertise ? [u.expertise] : [],
+  phone: u.phone || "Hidden",
+  email: u.email || "Hidden",
+  profilePicture: u.img || u.profilePicture || "",
+});
 
 const MobileUserCard = ({ user }: { user: TUser }) => {
   return (
@@ -172,7 +91,7 @@ const MobileUserCard = ({ user }: { user: TUser }) => {
         <div className="flex flex-col gap-2 text-sm">
           <div className="text-muted-foreground flex items-center gap-2">
             <Phone className="h-4 w-4 flex-shrink-0" />
-            <span>{user.phone}</span>
+            <span>{toPhoneFormat(user.phone)}</span>
           </div>
           <div className="text-muted-foreground flex items-center gap-2">
             <Mail className="h-4 w-4 flex-shrink-0" />
@@ -180,11 +99,17 @@ const MobileUserCard = ({ user }: { user: TUser }) => {
           </div>
         </div>
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
-          <Button variant="outline" className="bg-transparent">
-            <MessageSquare className="h-4 w-4" />
-          </Button>
-          <Button variant="outline" className="bg-transparent">
-            <Eye className="h-4 w-4" />
+          <UserConnection
+            targetUserId={user.id}
+            variant="icon"
+            className="[&>*]:h-4 [&>*]:w-4"
+          />
+          <Button
+            variant="outline"
+            className="text-primary border-primary/50"
+            size="icon"
+          >
+            <Eye className="h-5 w-5" />
           </Button>
         </div>
       </div>
@@ -195,14 +120,19 @@ const MobileUserCard = ({ user }: { user: TUser }) => {
 const UserTables = ({ isNetwork = false }: { isNetwork?: boolean }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [usersPerPage, setUsersPerPage] = useState(10);
+  const { users: apiUsers, isLoading, error } = useReiDirectoryData();
+
+  const adaptedUsers = useMemo(
+    () => apiUsers.map(mapApiUserToLocal),
+    [apiUsers],
+  );
 
   const isMobile: boolean = useIsMobile();
 
   const indexOfLastUser = currentPage * usersPerPage;
   const indexOfFirstUser = indexOfLastUser - usersPerPage;
-  const currentUsers = users.slice(indexOfFirstUser, indexOfLastUser);
-
-  const pageCount = Math.ceil(users.length / usersPerPage);
+  const currentUsers = adaptedUsers.slice(indexOfFirstUser, indexOfLastUser);
+  const pageCount = Math.max(1, Math.ceil(adaptedUsers.length / usersPerPage));
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -288,6 +218,19 @@ const UserTables = ({ isNetwork = false }: { isNetwork?: boolean }) => {
     </div>
   );
 
+  if (isLoading) {
+    return (
+      <div className="text-muted-foreground p-4 text-sm">
+        Loading directory...
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <div className="text-destructive p-4 text-sm">Failed to load users.</div>
+    );
+  }
+
   if (isMobile) {
     return (
       <div className="w-full">
@@ -312,9 +255,13 @@ const UserTables = ({ isNetwork = false }: { isNetwork?: boolean }) => {
           </TableHeader>
           <TableBody>
             {currentUsers.map((user) => (
-              <TableRow key={user.email} className="text-nowrap">
+              <TableRow key={user.id} className="text-nowrap">
                 <TableCell className="font-medium">
-                  <UserCard {...user} isNetwork={isNetwork} />
+                  <UserCard
+                    {...user}
+                    profilePicture={user.profilePicture}
+                    isNetwork={isNetwork}
+                  />
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-wrap gap-2">
@@ -330,21 +277,16 @@ const UserTables = ({ isNetwork = false }: { isNetwork?: boolean }) => {
                     ))}
                   </div>
                 </TableCell>
-                <TableCell>{user.phone}</TableCell>
+                <TableCell>{toPhoneFormat(user.phone)}</TableCell>
                 <TableCell>{user.email}</TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">
-                    {!isNetwork && (
+                    <UserConnection targetUserId={user.id} variant="icon" />
+                    <Link to={`/user/${user.id}`}>
                       <Button variant="ghost" size="icon">
-                        <UserPlus className="h-5 w-5" />
+                        <Eye className="h-5 w-5" />
                       </Button>
-                    )}
-                    <Button variant="ghost" size="icon">
-                      <MessageSquare className="h-5 w-5" />
-                    </Button>
-                    <Button variant="ghost" size="icon">
-                      <Eye className="h-5 w-5" />
-                    </Button>
+                    </Link>
                   </div>
                 </TableCell>
               </TableRow>

@@ -149,6 +149,11 @@ export function SlideSidebar({
             elementDiv.style.fontStyle = element.style?.fontStyle || 'normal';
             elementDiv.style.textAlign = element.style?.textAlign || 'left';
             elementDiv.style.textDecoration = element.style?.textDecoration || 'none';
+            // If element carries a hyperlink, encode it into text content with an inline marker
+            if ((element as any).hyperlink) {
+              // Append a zero-width space carrying the link as data so we can detect bounds later
+              (elementDiv as any).dataset.exportLink = (element as any).hyperlink;
+            }
           } 
           else if (element.type === 'image') {
             const img = document.createElement('img');
@@ -187,6 +192,29 @@ export function SlideSidebar({
         } catch {}
 
         exportContainer.appendChild(slideContainer);
+
+        // Convert all images to data URLs to avoid CORS-tainted canvas or missing content
+        const inlineAllImages = async () => {
+          const images = Array.from(slideContainer.querySelectorAll('img')) as HTMLImageElement[];
+          await Promise.all(images.map(async (node) => {
+            const url = node.src;
+            if (!url || url.startsWith('data:')) return;
+            try {
+              const resp = await fetch(url, { mode: 'cors', credentials: 'omit' });
+              const blob = await resp.blob();
+              const dataUrl = await new Promise<string>((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result as string);
+                reader.readAsDataURL(blob);
+              });
+              node.crossOrigin = 'anonymous' as any;
+              node.src = dataUrl;
+            } catch {
+              // leave original URL if fetch fails
+            }
+          }));
+        };
+        try { await inlineAllImages(); } catch {}
         
         // Wait for all images to load in this slide to avoid blanks
         const imgs = Array.from(slideContainer.querySelectorAll('img')) as HTMLImageElement[];
@@ -218,6 +246,26 @@ export function SlideSidebar({
         const offsetY = (pdfH - drawH) / 2;
         if (i > 0) pdf.addPage([pageWidthPt, pageHeightPt], orientation as any);
         pdf.addImage(imgData, "JPEG", offsetX, offsetY, drawW, drawH);
+        // Add clickable rectangles for document links
+        try {
+          const linkNodes = Array.from(slideContainer.querySelectorAll('div[data-export-link]')) as HTMLDivElement[];
+          for (const node of linkNodes) {
+            const rect = node.getBoundingClientRect();
+            const containerRect = slideContainer.getBoundingClientRect();
+            const relX = rect.left - containerRect.left;
+            const relY = rect.top - containerRect.top;
+            const relW = rect.width;
+            const relH = rect.height;
+            const linkX = offsetX + (relX / slideContainer.clientWidth) * drawW;
+            const linkY = offsetY + (relY / slideContainer.clientHeight) * drawH;
+            const linkW = (relW / slideContainer.clientWidth) * drawW;
+            const linkH = (relH / slideContainer.clientHeight) * drawH;
+            const url = (node as any).dataset.exportLink as string;
+            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+            // @ts-ignore
+            pdf.link(linkX, linkY, linkW, linkH, { url });
+          }
+        } catch {}
 
         // Add hyperlink over the bottom-right watermark area
         try {
@@ -262,7 +310,7 @@ export function SlideSidebar({
 
   return (
     <div className={cn(
-      "flex w-70 flex-col bg-background border-r border-gray-200 h-full min-h-0 shadow-sm",
+      "flex w-60 flex-col bg-background border-r border-gray-200 h-full min-h-0 shadow-sm",
     )}>
       {/* Header */}
       {/* <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gray-50 dark:bg-gray-800 dark:border-gray-700">

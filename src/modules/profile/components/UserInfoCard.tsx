@@ -1,3 +1,4 @@
+import S3Image from "@/components/shared/S3Image";
 import { UserCard } from "@/components/shared/UserCard";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -56,9 +57,10 @@ export default function UserInfoCard({
   return (
     <Card className="rounded-lg border-none p-4 shadow-none">
       <div className="relative">
-        <img
-          src={bannerUrl}
+        <S3Image
+          s3Key={bannerUrl}
           alt={`${name}'s banner`}
+          variant="banner"
           className="h-28 w-full rounded-t-lg object-cover"
         />
       </div>

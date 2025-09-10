@@ -141,9 +141,16 @@ export default function PropertyBase() {
         title="Listed Properties"
         viewAllLink="/properties"
       >
-        {responseData?.data?.map((property, index) => (
-          <DefaultPropertyCard property={property} key={index} />
-        ))}
+        {!(isLoading || isFetching) && responseData?.data?.length === 0 && (
+          <>No Data</>
+        )}
+        {isLoading || isFetching ? (
+          <div className="text-center">Loading...</div>
+        ) : (
+          responseData?.data?.map((property, index) => (
+            <DefaultPropertyCard property={property} key={index} />
+          ))
+        )}
       </PropertySectionWrapper>
       <div className="flex flex-wrap gap-4 lg:flex-nowrap">
         {/* <PropertySectionWrapper title="Saved Properties" viewAllLink="/saved">

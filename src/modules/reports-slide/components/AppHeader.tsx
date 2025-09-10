@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Star, Eye, Play, Save, ChevronDown } from 'lucide-react';
+import { Star, Eye, Play, ChevronDown } from 'lucide-react';
 import { usePutPresentationContentMutation, useGetPresentationContentUrlQuery, useCreateTemplateMutation, useCreatePresentationMutation, useUploadThumbnailMutation, useGetThumbnailUploadUrlMutation, useUpdatePresentationMutation, useGetPresentationByIdQuery } from '@/redux/api/presentations/presentationsApi';
 import { useReportsStore } from '@/modules/reports-slide/hooks/useReportsStore';
 import Logo from "@/assets/reports_slide_icons/report_fav_icon.svg"
@@ -20,8 +20,11 @@ interface AppHeaderProps{
   onInsertText?: () => void;
   onInsertImage?: () => void;
   onInsertShape?: (shape: 'rectangle' | 'circle' | 'triangle' | 'line') => void;
+  // Optional hooks for parent to integrate save/dirty workflows
+  registerSave?: (fn: () => Promise<void>) => void;
+  onSaved?: () => void;
 }
-export function AppHeader({ setTitle, title, onInsertText, onInsertImage, onInsertShape }: AppHeaderProps) {
+export function AppHeader({ setTitle, title, onInsertText, onInsertImage, onInsertShape, registerSave, onSaved }: AppHeaderProps) {
   const [isEditing, setIsEditing] = useState(false);
   const { presentationId, slides, setError, setServerVersion, setPresentationMeta, setLoading } = useReportsStore();
   const [putContent, { isLoading: isSaving }] = usePutPresentationContentMutation();
@@ -82,14 +85,17 @@ export function AppHeader({ setTitle, title, onInsertText, onInsertImage, onInse
         const meta = await createPresentation({ name, idempotencyKey: crypto.randomUUID() }).unwrap();
         const updated = await attempt(meta.s3VersionId, meta.id);
         setPresentationMeta({ presentationId: meta.id, s3VersionId: updated?.s3VersionId || meta.s3VersionId, presentationName: name });
+        onSaved?.();
       } else {
         if (!contentMeta?.s3VersionId) {
           const refreshed = await refetchContentMeta();
           const s3v = (refreshed?.data as any)?.s3VersionId;
           if (!s3v) throw new Error('Missing version for save');
           await attempt(s3v, presentationId);
+          onSaved?.();
         } else {
           await attempt(contentMeta.s3VersionId, presentationId);
+          onSaved?.();
         }
       }
     } catch (err: any) {
@@ -99,6 +105,7 @@ export function AppHeader({ setTitle, title, onInsertText, onInsertImage, onInse
           const s3v = (refreshed?.data as any)?.s3VersionId;
           if (!s3v) throw err;
           await attempt(s3v, presentationId!);
+          onSaved?.();
           return;
         } catch (e) {
           console.error('Retry after version mismatch failed', e);
@@ -110,6 +117,16 @@ export function AppHeader({ setTitle, title, onInsertText, onInsertImage, onInse
       // setLoading(false);
     }
   };
+
+  // Expose the save handler to parent if requested
+  // This allows the editor page to trigger Save & Quit flows
+  // without duplicating save logic outside of this header component.
+  if (registerSave) {
+    // Register on each render to always provide latest closure values
+    registerSave(async () => {
+      await handleSave();
+    });
+  }
 
   const dataUrlToBlob = (dataUrl: string, contentType: string) => {
     const parts = dataUrl.split(',');
@@ -148,8 +165,6 @@ export function AppHeader({ setTitle, title, onInsertText, onInsertImage, onInse
       setLoading(false);
     }
   };
-
-  // saveAsPresentation is handled by Save menu in AppHeader via handleSave; no extra function needed here
 
   return (
     <div
@@ -191,9 +206,7 @@ export function AppHeader({ setTitle, title, onInsertText, onInsertImage, onInse
               </h1>
             )}
             <div className="flex items-center gap-1">
-              <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
-                <Star className="h-3 w-3" />
-              </Button>
+             
                 {isSaving && (
                   <span className="flex items-center">
                     <svg className="h-3 w-3 animate-spin" viewBox="0 0 24 24">
@@ -205,7 +218,7 @@ export function AppHeader({ setTitle, title, onInsertText, onInsertImage, onInse
                     </span>
                   </span>
                 )}
-                <p className="text-xs text-muted-foreground">Last edited 2 minutes ago</p>
+                
             </div>
           </div>
           

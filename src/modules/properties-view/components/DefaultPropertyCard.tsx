@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router";
-import { Bookmark, BookmarkCheckIcon, MoreVertical } from "lucide-react";
+import { BookmarkCheckIcon, MoreVertical } from "lucide-react";
 import type { Property } from "@/redux/api/property/propertyTypes";
 
 type DefaultPropertyCardProps = {
@@ -23,7 +23,9 @@ export default function DefaultPropertyCard({
   console.log("property", property);
   return (
     <Card className="bg-card relative flex max-w-[390px] min-w-[300px] shrink-0 grow items-center justify-center p-2">
-      <PropertyBaseCard property={property} />
+      <Link to={`/properties/add/${property.propertyID}`}>
+        <PropertyBaseCard property={property} />
+      </Link>
       <Separator orientation="horizontal" />
       <div className="flex w-full items-center justify-between">
         <UserCard

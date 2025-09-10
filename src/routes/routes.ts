@@ -7,7 +7,7 @@ import NoSideImageLayout from "@/routes/layouts/auth/NosideImageLayout";
 import { PasswordForgetPage } from "@/pages/auth/PasswordForgetPage";
 import { PasswordResetPage } from "@/pages/auth/PasswordResetPage";
 import { AppLayout } from "@/routes/layouts/dashboard/AppLayout";
-import DashboardPage from "@/pages/DashboardPage";
+// import DashboardPage from "@/pages/DashboardPage";
 import ReiDirectoryPage from "@/pages/ReiDirectoryPage";
 import { SettingLayout } from "@/modules/setting/SettingLayout";
 import { PublicProfile } from "@/modules/setting/Tabs/PublicProfile";
@@ -17,6 +17,7 @@ import { ProfilePage } from "@/pages/ProfilePage";
 import NetworkingPage from "@/pages/NetworkPage";
 import { NotificationSettings } from "@/modules/setting/Tabs/NotificationSetting";
 import { UserProfilePage } from "@/pages/UserProfilePage";
+import ToastTestPage from "@/pages/ToastTestPage";
 
 import ReportsSlidePage from "@/pages/ReportsPage";
 import { PropertyViewLayout } from "@/modules/properties-view/PropertyViewLayout";
@@ -39,8 +40,12 @@ import CrmIntegrationPage from "@/pages/CrmIntegrationPage";
 import CrmCallbackPage from "@/pages/CrmCallbackPage";
 import publishedPropertyPage from "@/pages/publishedPropertyPage";
 import ConnectionPage from "@/modules/connection/ConnectionPage";
+import { DashboardPage } from "@/modules/dashboard";
+import { TestPage } from "@/pages/testPage";
+import SharedProperties from "@/modules/properties-view/Pages/SharedProperties";
+import PublishedProperties from "@/modules/properties-view/Pages/PublishedProperties";
 export const router = createBrowserRouter([
-   {
+  {
     Component: SideImageLayout,
     children: [
       {
@@ -58,7 +63,7 @@ export const router = createBrowserRouter([
     Component: ReiSearchPage,
     path: "/rei-search",
   },
-  
+
   {
     Component: NoSideImageLayout,
     children: [
@@ -76,9 +81,6 @@ export const router = createBrowserRouter([
       },
     ],
   },
-  
-  
-
 
   {
     Component: AppLayout,
@@ -115,6 +117,10 @@ export const router = createBrowserRouter([
       {
         path: "/home-dispo/published-property",
         Component: publishedPropertyPage,
+      },
+      {
+        path: "/test-page",
+        Component: TestPage,
       },
       {
         path: "/buyers",
@@ -159,6 +165,14 @@ export const router = createBrowserRouter([
             Component: OffersManagementPage,
           },
           {
+            path: "shared",
+            Component: SharedProperties,
+          },
+          {
+            path: "published",
+            Component: PublishedProperties,
+          },
+          {
             path: "requests",
             Component: AllAddressRequestsPage,
           },
@@ -195,22 +209,25 @@ export const router = createBrowserRouter([
         Component: ProfilePage,
       },
       {
+        path: "toast-test",
+        Component: ToastTestPage,
+      },
+      {
         path: "user/:id",
         Component: UserProfilePage,
       },
       {
-      path: "/integration/crm",
-      Component: CrmIntegrationPage,
-    },
-    {
-    Component: CrmCallbackPage,
-    path: "/crm",
-  },{
-      
+        path: "/integration/crm",
+        Component: CrmIntegrationPage,
+      },
+      {
+        Component: CrmCallbackPage,
+        path: "/crm",
+      },
+      {
         path: "/connections",
         Component: ConnectionPage,
       },
-
     ],
   },
 ]);

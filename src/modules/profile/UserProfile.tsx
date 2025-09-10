@@ -56,8 +56,8 @@ const ProfileSection = () => {
   return (
     <div className="flex flex-col gap-4">
       <UserInfoCard
-        avatarUrl="https://i.pravatar.cc/150?img=11"
-        bannerUrl="https://images.unsplash.com/photo-1554147090-e1221a04a025?q=80&w=2070&auto=format&fit=crop"
+        avatarUrl={currentUser?.img}
+        bannerUrl={currentUser?.cover_img}
         location={currentUser?.location}
         name={currentUser?.name}
         connectionStatus={connection?.status}

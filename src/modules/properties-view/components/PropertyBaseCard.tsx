@@ -3,31 +3,40 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import type { Property } from "@/redux/api/property/propertyTypes";
 import { Bath, BedDoubleIcon, Expand, MapPin } from "lucide-react";
+import { DealStructureBadges } from "@/components/shared/DealStructureBadges";
+import { S3Image } from "@/components/shared/S3Image";
 
 type DefaultPropertyCardProps = {
   property: Property;
+  paymentType?: string;
 };
 export default function PropertyBaseCard({
   property,
+  paymentType,
 }: DefaultPropertyCardProps) {
   return (
     <div className="fl relative flex w-full flex-col gap-2">
-      <div className="w-full">
+      <div className="relative w-full">
         <AspectRatio ratio={16 / 9} className="w-full">
           <Avatar className="h-full w-full rounded-lg">
-            <AvatarImage
-              src="https://placeholders.io/400/300/modern+home?style=photographic&seed=42"
-              className="h-full w-full object-cover"
+            <S3Image
+              s3Key={
+                property.images?.length ? property.images[0].s3_key : undefined
+              }
+              variant="property"
             />
-            <AvatarFallback className="bg-gray-200">
-              <img
-                src="https://i.pravatar.cc/150?u=a042581f4e29026704d"
-                alt="No Image"
-                className="h-full w-full object-cover"
-              />
-            </AvatarFallback>
           </Avatar>
         </AspectRatio>
+
+        {/* Payment Type Overlay */}
+        {paymentType && (
+          <div className="absolute bottom-2 left-2">
+            <DealStructureBadges
+              dealType={paymentType.toLowerCase() as "cash" | "creative"}
+              className="h-[30px] w-[69px] text-xs"
+            />
+          </div>
+        )}
       </div>
       <div className="flex items-center gap-2">
         <MapPin className="h-5 w-5 text-red-500" />

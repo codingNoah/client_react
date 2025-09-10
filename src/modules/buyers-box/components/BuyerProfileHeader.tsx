@@ -44,7 +44,7 @@ export default function BuyerProfileHeader({ buyer }: BuyerProfileHeaderProps) {
             <div className="flex flex-row items-start gap-4 sm:gap-6 2xl:hidden">
               <div className="flex-shrink-0 self-start">
                 <img
-                  src={user?.avatar}
+                  src={buyer?.avatar}
                   alt={buyer?.firstName}
                   className="h-20 w-20 rounded-[10px] border-2 border-white object-cover sm:h-24 sm:w-24 md:h-[124px] md:w-[124px] dark:border-gray-800"
                 />
@@ -78,7 +78,7 @@ export default function BuyerProfileHeader({ buyer }: BuyerProfileHeaderProps) {
                   <div className="text-muted-foreground hidden items-center gap-3 sm:flex">
                     <MailIcon className="h-4 w-4 flex-shrink-0 text-red-500 dark:text-red-400" />
                     <span className="font-poppins truncate text-sm">
-                      {user?.email}
+                      {buyer?.email}
                     </span>
                   </div>
                 </div>
@@ -90,7 +90,7 @@ export default function BuyerProfileHeader({ buyer }: BuyerProfileHeaderProps) {
               <MailIcon className="h-4 w-4 flex-shrink-0 text-red-500 dark:text-red-400" />
               <span className="font-poppins truncate text-sm">
                 {" "}
-                {user?.email}
+                {buyer?.email}
               </span>
             </div>
 
@@ -127,7 +127,7 @@ export default function BuyerProfileHeader({ buyer }: BuyerProfileHeaderProps) {
 
                   <div className="text-muted-foreground flex items-center gap-3">
                     <MailIcon className="h-4 w-4 flex-shrink-0 text-red-500 dark:text-red-400" />
-                    <span className="truncate text-sm">{user?.email}</span>
+                    <span className="truncate text-sm">{buyer?.email}</span>
                   </div>
                 </div>
               </div>

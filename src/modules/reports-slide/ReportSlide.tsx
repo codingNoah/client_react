@@ -1,4 +1,4 @@
-import { useCallback, useState, useRef, useEffect } from 'react';
+import { useCallback, useState, useRef, useEffect, useMemo } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useTheme } from '@/components/theme-provider';
 import { cn } from '@/lib/utils';
@@ -7,13 +7,14 @@ import { useReportsActions } from './hooks/useReportsActions';
 import { useSlides, useCurrentSlideIndex, useSelectedElementIds, useSettings, usePresentationMeta } from './hooks/useReportsSelectors';
 import { useSidebar } from '@/context/SidebarContext';
 import { useGetPresentationContentUrlQuery, useGetPresentationByIdQuery, usePutPresentationContentMutation } from '@/redux/api/presentations/presentationsApi';
-import { PropertyDataProvider } from '@/modules/property-listing/context/PropertyDataContext';
-import { useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useAppDispatch } from '@/redux/hook';
 import { loadFromServer, setServerVersion } from '@/redux/api/reports/reportsSlice';
-import { useGetPropertyCoreForEditQuery } from '@/redux/api/property/propertyApi';
+// import { useGetPropertyCoreForEditQuery } from '@/redux/api/property/propertyApi';
 import { rehydrateSlides } from './utils/rehydrate';
 import { buildPresentationContent } from './utils/normalize';
+import { usePropertyData } from '@/modules/property-listing/context/usePropertyData'; 
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 
 //
 
@@ -60,6 +61,119 @@ export default function ReportSlide() {
   const dispatch = useAppDispatch();
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [isLoadingSlides, setIsLoadingSlides] = useState(false);
+  const navigate = useNavigate();
+
+  // Track unsaved changes vs last saved snapshot
+  const savedSnapshotRef = useRef<string | null>(null);
+  useEffect(() => {
+    // Initialize baseline after first successful load
+    if (hasLoadedOnce && slides && slides.length > 0 && savedSnapshotRef.current == null) {
+      try {
+        savedSnapshotRef.current = JSON.stringify(slides);
+      } catch (_) {
+        savedSnapshotRef.current = null;
+      }
+    }
+  }, [hasLoadedOnce, slides]);
+
+  const hasUnsavedChanges = useMemo(() => {
+    try {
+      const current = JSON.stringify(slides);
+      return savedSnapshotRef.current != null && savedSnapshotRef.current !== current;
+    } catch {
+      return false;
+    }
+  }, [slides]);
+
+  // Bridge to invoke save from parent when leaving
+  const saveHandlerRef = useRef<null | (() => Promise<void>)>(null);
+  const registerSave = useCallback((fn: () => Promise<void>) => {
+    saveHandlerRef.current = fn;
+  }, []);
+  const handleSaved = useCallback(() => {
+    try {
+      savedSnapshotRef.current = JSON.stringify(slides);
+    } catch (_) {
+      savedSnapshotRef.current = null;
+    }
+  }, [slides]);
+
+  // beforeunload for hard navigations (refresh/close tab)
+  useEffect(() => {
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (!hasUnsavedChanges) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [hasUnsavedChanges]);
+
+  // Intercept in-app anchor navigations within editor area
+  const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
+  const pendingHrefRef = useRef<string | null>(null);
+  const handleAnchorClickCapture = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (!target) return;
+    const anchor = target.closest('a[href]') as HTMLAnchorElement | null;
+    if (!anchor) return;
+    const href = anchor.getAttribute('href') || '';
+    const targetAttr = anchor.getAttribute('target');
+    // Only intercept internal app routes
+    if (!href.startsWith('/')) return;
+    if (targetAttr === '_blank') return;
+    // If no unsaved changes, allow normal navigation
+    if (!hasUnsavedChanges) return;
+    e.preventDefault();
+    pendingHrefRef.current = href;
+    setShowLeaveConfirm(true);
+  }, [hasUnsavedChanges]);
+
+  const handleDiscardAndLeave = useCallback(() => {
+    setShowLeaveConfirm(false);
+    const href = pendingHrefRef.current;
+    pendingHrefRef.current = null;
+    if (href) navigate(href);
+  }, [navigate]);
+
+  const handleSaveAndQuit = useCallback(async () => {
+    try {
+      if (saveHandlerRef.current) await saveHandlerRef.current();
+    } catch (_) {
+      // ignore, user can retry save from header; we still proceed
+    }
+    setShowLeaveConfirm(false);
+    const href = pendingHrefRef.current;
+    pendingHrefRef.current = null;
+    if (href) navigate(href);
+  }, [navigate]);
+
+  // Global anchor interception across the entire document while editor is mounted
+  useEffect(() => {
+    const onGlobalClickCapture = (e: MouseEvent) => {
+      if (!hasUnsavedChanges) return;
+      // Ignore modified clicks (new tab/window)
+      if (e.defaultPrevented) return;
+      if ((e as any).button !== 0) return; // only left-click
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      let node = e.target as HTMLElement | null;
+      if (!node) return;
+      const anchor = node.closest('a[href]') as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const href = anchor.getAttribute('href') || '';
+      const targetAttr = anchor.getAttribute('target');
+      // Skip noop or same-page hash changes
+      if (!href || href.startsWith('#')) return;
+      // If opening in new tab/window, allow
+      if (targetAttr === '_blank') return;
+      // Intercept any navigation (internal or external) that would replace current page
+      e.preventDefault();
+      pendingHrefRef.current = href;
+      setShowLeaveConfirm(true);
+    };
+    document.addEventListener('click', onGlobalClickCapture, true);
+    return () => document.removeEventListener('click', onGlobalClickCapture, true);
+  }, [hasUnsavedChanges]);
 
   // Reset initial-load flag when switching to a new presentation
   useEffect(() => {
@@ -191,42 +305,19 @@ export default function ReportSlide() {
   const isOpening = Boolean(presentationId) && !hasLoadedOnce && (isFetchingContentMeta || isFetchingPresentationMeta || isLoadingSlides);
 
   const propertyId = (presentationMeta as any)?.propertyId as string | "";
-  const { data: propertyResp } = useGetPropertyCoreForEditQuery(propertyId!, { skip: !propertyId });
+  const { data: propertyResp } = usePropertyData();
+  
 
-  const PanelWithContext = (
-    <PropertyDataProvider key={`prop-${propertyId}`} propertyId={propertyId}>
-      <ElementsPanel />
-    </PropertyDataProvider>
-  );
 
   // Rehydrate from latest property data once slides are loaded and property is available
   useEffect(() => {
     if (!presentationId) return;
     if (!hasLoadedOnce) return; // wait until slides loaded
-    if (!propertyId || !propertyResp?.data) return;
+    if (!propertyId ) return;
     try {
-      const p = propertyResp.data as any;
-      const buildHydrationFromProperty = (prop: any) => ({
-        property: {
-          address: { full: prop?.location || '' },
-          images: Array.isArray(prop?.images) ? prop.images : [],
-          price: prop?.price ?? undefined,
-          bedrooms: prop?.bedrooms ?? undefined,
-          bathrooms: prop?.bathrooms ?? undefined,
-          // Backend bindings expect property.squareFeet; our data uses propertySize
-          squareFeet: (prop?.propertySize ?? prop?.squareFeet) ?? undefined,
-          lotSize: prop?.lotSize ?? undefined,
-          description: prop?.description ?? undefined,
-          features: Array.isArray(prop?.features) ? prop.features : undefined,
-          agent: prop?.agent ? {
-            name: prop.agent.name ?? undefined,
-            phone: prop.agent.phone ?? undefined,
-            email: prop.agent.email ?? undefined,
-          } : undefined,
-        },
-      });
-      const hydration = buildHydrationFromProperty(p);
-      const { slides: rehydrated, changed } = rehydrateSlides(slides as any, hydration.property);
+      
+      const hydration = propertyResp;
+      const { slides: rehydrated, changed } = rehydrateSlides(slides as any, hydration);
       if (!changed) return;
       (async () => {
         const envelope = buildPresentationContent(rehydrated as any);
@@ -240,7 +331,7 @@ export default function ReportSlide() {
     } catch (e) {
       console.warn('rehydrate failed', e);
     }
-  }, [presentationId, hasLoadedOnce, propertyId, propertyResp?.data, slides, s3VersionId]);
+  }, [presentationId, hasLoadedOnce, propertyId, propertyResp, slides, s3VersionId]);
 
   return (
     <div className="flex flex-row gap-2 overflow-hidden h-full rounded-lg relative">
@@ -252,6 +343,8 @@ export default function ReportSlide() {
         <AppHeader 
           setTitle={setTitle}
           title={title}
+          registerSave={registerSave}
+          onSaved={handleSaved}
           onInsertText={() => setIsTextInsertionMode(true)}
           onInsertImage={() => {
             const clickInput = () => {
@@ -338,7 +431,7 @@ export default function ReportSlide() {
           onUpdateSlide={(id, updates) => updateSlide(id, updates)}
         />
 
-        <div className="flex flex-1 overflow-hidden border border-border rounded-[0.5rem]">
+        <div className="flex flex-1 overflow-hidden border border-border rounded-[0.5rem]" onClickCapture={handleAnchorClickCapture}>
           <SlideSidebar
             slides={slides}
             selectedSlideIndex={currentSlideIndex}
@@ -390,13 +483,7 @@ export default function ReportSlide() {
         </div>
       </div>
 
-      {propertyId ? (
-        <PropertyDataProvider propertyId={propertyId}>
-          {PanelWithContext}
-        </PropertyDataProvider>
-      ) : (
-        PanelWithContext
-      )}
+      <ElementsPanel />
 
       {isOpening && (
         <div className="absolute inset-0 z-50 bg-background/70 backdrop-blur-sm flex items-center justify-center">
@@ -406,6 +493,22 @@ export default function ReportSlide() {
           </div>
         </div>
       )}
+
+      <AlertDialog open={showLeaveConfirm} onOpenChange={setShowLeaveConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>You have unsaved changes</AlertDialogTitle>
+            <AlertDialogDescription>
+              Your presentation has unsaved changes. Save before leaving?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setShowLeaveConfirm(false)}>Keep Editing</AlertDialogCancel>
+            <AlertDialogAction onClick={handleSaveAndQuit}>Save and Quit</AlertDialogAction>
+            <AlertDialogAction onClick={handleDiscardAndLeave} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Discard</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
   </div>
   );
 }
