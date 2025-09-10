@@ -30,6 +30,11 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
   const dispatch = useDispatch();
   const user = useSelector(selectCurrentUser);
 
+  // Pull chat summaries once so we can use oldestUnreadTimestamp as an anchor
+  const { data: chatSummariesData } = useGetChatSummariesQuery(
+    { sender: user?.id || '' },
+    { skip: !user?.id }
+  );
 
   const [olderCursorMessageId, setOlderCursorMessageId] = useState<string | null>(null);
   const [newerCursorMessageId, setNewerCursorMessageId] = useState<string | null>(null);
@@ -48,10 +53,19 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
     if (thread.type !== 'one-on-one') return; // keep group behavior as-is for now
     if (isFetching) return;
     try {
+      // Pull oldestUnreadTimestamp from summaries if present
+      let anchorTimestamp: number | undefined = undefined;
+      if (chatSummariesData?.result && user?.id) {
+        const otherId = getOtherIdFromHashPair(user.id, thread.id);
+        const summary = chatSummariesData.result.find((item: any) => ('groupId' in item ? false : item.partner === String(otherId)));
+        anchorTimestamp = summary?.oldestUnreadTimestamp;
+      }
+
       const response = await triggerGetMessages({
         senderId: user?.id || '',
         recipientId: thread.id,
         limit: 30,
+        anchorTimestamp,
       } as any).unwrap() as CursorPaginatedMessages;
 
       const transformed = (response.messages || []).map(transformMessageToChatMessage);
@@ -68,7 +82,7 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
       setHasMoreOlder(false);
       setHasMoreNewer(false);
     }
-  }, [thread.id, thread.type, triggerGetMessages, dispatch, user?.id]);
+  }, [thread.id, thread.type, triggerGetMessages, user?.id, chatSummariesData?.result]);
 
   const messages = useSelector((state: RootState) => {
     const openChat = state.messaging.openChats.find(c => c.thread.id === thread.id);
@@ -172,13 +186,6 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
   }, [thread.id, isChatWindow, dispatch, loadInitial]);
 
   
-
-  // Pull unread count from chat summaries cache
-  const { data: chatSummariesData } = useGetChatSummariesQuery(
-    { sender: user?.id || '' },
-    { skip: !user?.id }
-  );
-
   const unreadCount = React.useMemo(() => {
     if (!chatSummariesData?.result) return 0;
     const otherId = thread.type === 'one-on-one' ? getOtherIdFromHashPair(user?.id || '', thread.id) : undefined;
