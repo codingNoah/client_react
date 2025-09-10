@@ -1,12 +1,31 @@
 import { Button } from "@/components/ui/button";
+import { LoadingButton } from "@/components/shared/LoadingButton";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
-import { Edit, Save, Expand, MoreVertical, Plus } from "lucide-react";
+import { Save, Expand, MoreVertical, Plus } from "lucide-react";
 import { useState } from "react";
 import { formatTime } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -17,7 +36,7 @@ import {
 } from "@/redux/api/property/propertyApi";
 import { useSelector } from "react-redux";
 import { selectCurrentUser } from "@/redux/api/auth/userSlice";
-import { useApiMutation } from "@/hooks/useApiMutation";
+import S3Image from "@/components/shared/S3Image";
 
 interface Note {
   id: string;
@@ -114,6 +133,7 @@ export function Notes({
   const [noteContent, setNoteContent] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [pendingNewId, setPendingNewId] = useState<string | null>(null);
+  const [deleteNoteId, setDeleteNoteId] = useState<string | null>(null);
   const [notes, setNotes] = useState(() =>
     [...mockNotes].sort((a, b) => b.timestamp - a.timestamp),
   );
@@ -125,9 +145,7 @@ export function Notes({
     isFetching: noteFetching,
     isLoading: noteLoading,
   } = useGetPropertyNotesQuery(propertyID || "");
-  const [createPropertyNoteTrigger] = useCreatePropertyNoteMutation();
-
-  const [createNote, { isLoading, isError, data }] =
+  const [createNote, { isLoading: createNoteLoading }] =
     useCreatePropertyNoteMutation();
   const [updateNote] = useUpdatePropertyNoteMutation();
 
@@ -150,6 +168,15 @@ export function Notes({
     });
     console.log("response", response);
   };
+
+  // Delete placeholder: wire an API mutation here when available
+  const confirmDeleteNote = async () => {
+    if (!deleteNoteId) return;
+    // TODO: implement useDeletePropertyNoteMutation when backend is ready
+    console.warn("Delete note requested for", deleteNoteId);
+    setDeleteNoteId(null);
+  };
+  const cancelDeleteNote = () => setDeleteNoteId(null);
 
   const cancelEditing = () => {
     if (
@@ -211,17 +238,31 @@ export function Notes({
         {!notesDataLoading && noteData?.data?.length === 0 && (
           <>No Note Found</>
         )}
-        {notesDataLoading && <>Loading...</>}
+        {notesDataLoading && (
+          <div className="space-y-2">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="relative flex items-start gap-3 py-2">
+                <Skeleton className="h-8 w-8 rounded-full" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Skeleton className="h-3 w-3/4" />
+                  <Skeleton className="h-3 w-2/3" />
+                </div>
+                <Skeleton className="h-3 w-12" />
+              </div>
+            ))}
+          </div>
+        )}
         {!notesDataLoading &&
           noteData?.data?.map((note, index) => (
             <div key={note.id}>
               <div className="relative flex items-start gap-3 py-2">
                 {/* Avatar */}
                 <div className="flex-shrink-0">
-                  <img
-                    src={"/placeholder.svg"}
+                  <S3Image
+                    s3Key={note.user.img || ""}
                     alt="User avatar"
                     className="h-8 w-8 rounded-full object-cover"
+                    variant="profile"
                   />
                 </div>
 
@@ -252,27 +293,51 @@ export function Notes({
                   </span>
 
                   {note.user.id === user?.id && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-6 w-6 p-1 hover:bg-gray-200"
-                      onClick={async () => {
-                        if (editingNoteId === note.id) {
-                          // console.log();
-                          await startEditing(note.id, editContent);
-                          setEditingNoteId(null);
-                        } else {
-                          setEditingNoteId(note.id);
-                          setEditContent(note.text);
-                        }
-                      }}
-                    >
-                      {editingNoteId === note.id ? (
-                        <Save className="h-3 w-3 text-green-600" />
-                      ) : (
-                        <Edit className="h-3 w-3 text-gray-500" />
-                      )}
-                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-6 w-6 p-1 hover:bg-gray-200"
+                        >
+                          <MoreVertical className="h-4 w-4 text-gray-600" />
+                          <span className="sr-only">More actions</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-40">
+                        {editingNoteId === note.id ? (
+                          <>
+                            <DropdownMenuItem
+                              onClick={async () => {
+                                await startEditing(note.id, editContent);
+                                setEditingNoteId(null);
+                              }}
+                            >
+                              Save
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={cancelEditing}>
+                              Cancel edit
+                            </DropdownMenuItem>
+                          </>
+                        ) : (
+                          <DropdownMenuItem
+                            onClick={() => {
+                              setEditingNoteId(note.id);
+                              setEditContent(note.text);
+                            }}
+                          >
+                            Edit
+                          </DropdownMenuItem>
+                        )}
+                        {/* <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          variant="destructive"
+                          onClick={() => setDeleteNoteId(note.id)}
+                        >
+                          Delete
+                        </DropdownMenuItem> */}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   )}
                 </div>
               </div>
@@ -322,7 +387,18 @@ export function Notes({
         </div>
 
         {/* Notes List */}
-        <div className="flex-1 overflow-y-auto px-4 py-2">
+        <div className="relative flex-1 overflow-y-auto px-4 py-2">
+          {noteFetching && !noteLoading && (
+            <div className="bg-background/40 pointer-events-none absolute inset-0 z-20 flex items-start justify-center backdrop-blur-[2px]">
+              <div className="bg-card/90 ring-border mt-2 inline-flex items-center gap-3 rounded-full px-5 py-2 text-sm font-medium shadow-md ring-1">
+                <span className="relative flex h-4 w-4">
+                  <span className="bg-primary/30 absolute inline-flex h-full w-full animate-ping rounded-full" />
+                  <span className="border-primary relative inline-flex h-4 w-4 animate-spin rounded-full border-2 border-t-transparent" />
+                </span>
+                Syncing notes...
+              </div>
+            </div>
+          )}
           {renderNotesList(false)}
 
           {notes.length > 3 && (
@@ -348,7 +424,7 @@ export function Notes({
         >
           <DialogContent
             showCloseButton={isMobile ? true : false}
-            className="h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] border-gray-200 bg-white p-0 sm:p-4 md:h-[84vh] md:max-h-[84vh] md:max-w-[42vw] dark:p-0"
+            className="h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] border-gray-200 bg-white p-0 md:h-[84vh] md:max-h-[84vh] md:max-w-[42vw] dark:p-0"
           >
             <div className="wrapper flex h-full flex-col rounded-[1rem] bg-[#F0F7C399] p-[1.25rem]">
               <DialogHeader className="flex-none border-b border-gray-200 pb-4">
@@ -366,10 +442,11 @@ export function Notes({
                 <div className="relative flex items-start gap-3 py-2">
                   {/* Avatar */}
                   <div className="flex-shrink-0">
-                    <img
-                      src={"/placeholder.svg"}
+                    <S3Image
+                      s3Key={user?.img || ""}
                       alt="User avatar"
                       className="h-8 w-8 rounded-full object-cover"
+                      variant="profile"
                     />
                   </div>
 
@@ -386,7 +463,9 @@ export function Notes({
                     <span className="text-xs font-medium text-gray-500">
                       {formatTime(new Date())}
                     </span>
-                    <Button
+                    <LoadingButton
+                      isLoading={createNoteLoading}
+                      loadingText=" "
                       variant="ghost"
                       size="sm"
                       className="h-6 w-6 p-1 hover:bg-gray-200"
@@ -395,21 +474,53 @@ export function Notes({
                       }}
                     >
                       <Save className="h-3 w-3 text-green-600" />
-                    </Button>
+                    </LoadingButton>
                   </div>
                 </div>
               </DialogHeader>
 
               <div
-                className="flex-1 overflow-y-auto px-0 py-4"
+                className="relative max-h-[60dvh] flex-1 overflow-y-auto px-0 py-4"
                 style={{ scrollbarWidth: "none" }}
               >
+                {noteFetching && !noteLoading && (
+                  <div className="bg-background/40 pointer-events-none absolute inset-0 z-20 flex items-start justify-center backdrop-blur-[2px]">
+                    <div className="bg-card/90 ring-border mt-2 inline-flex items-center gap-3 rounded-full px-5 py-2 text-sm font-medium shadow-md ring-1">
+                      <span className="relative flex h-4 w-4">
+                        <span className="bg-primary/30 absolute inline-flex h-full w-full animate-ping rounded-full" />
+                        <span className="border-primary relative inline-flex h-4 w-4 animate-spin rounded-full border-2 border-t-transparent" />
+                      </span>
+                      Syncing notes...
+                    </div>
+                  </div>
+                )}
                 {renderNotesList(true)}
               </div>
             </div>
           </DialogContent>
         </Dialog>
       )}
+
+      {/* Delete confirmation dialog */}
+      <AlertDialog open={!!deleteNoteId}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete note?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. The note will be permanently
+              removed.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={cancelDeleteNote}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDeleteNote}>
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
