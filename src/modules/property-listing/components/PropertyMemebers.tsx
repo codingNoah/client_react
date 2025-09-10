@@ -8,7 +8,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import PersonSetting from "@/assets/images/setting_human.svg?react";
-import PropertyMemebersAvatar from "@/components/shared/PropertyMemebersAvatar";
+import PropertyMembersAvatar from "@/components/shared/PropertyMembersAvatar";
 
 interface PropertyMemebersProps {
   onAdd?: () => void;
@@ -30,7 +30,7 @@ export default function PropertyMemebers({
         <div className="flex items-center gap-3">
           {/* Avatars + Add button reused from shared component */}
           <div className="inline-flex max-w-fit">
-            <PropertyMemebersAvatar
+            <PropertyMembersAvatar
               propertyID={propertyID}
               onAdd={onAdd}
               showAddButton
@@ -74,4 +74,4 @@ export default function PropertyMemebers({
   );
 }
 
-// Removed local avatar rendering and helpers in favor of shared PropertyMemebersAvatar
+// Removed local avatar rendering and helpers in favor of shared PropertyMembersAvatar

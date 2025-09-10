@@ -21,6 +21,8 @@ export default function PropertyListingInitialPage() {
   const [dealType, setDealType] = useState<string>("cash");
   const [creativeType, setCreativeType] = useState<string>("subject_to");
   const [address, setAddress] = useState<ParsedAddress | null>(null);
+  console.info("vurrent comps", address);
+
   const [addressError, setAddressError] = useState<string | null>(null);
   const addressInputRef = useRef<HTMLInputElement>(
     null as unknown as HTMLInputElement,

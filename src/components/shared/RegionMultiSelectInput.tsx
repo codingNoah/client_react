@@ -21,6 +21,16 @@ export interface RegionMultiSelectInputProps {
   showInlineChips?: boolean;
   /** Additionally render chips in a row above the input (as per request). */
   showChipsAbove?: boolean;
+  /** Optional left element (icon, image, or any React node). Pass null to hide default. */
+  leftElement?: React.ReactNode;
+  /** Optional right element (icon, image, or any React node). Pass null to hide default. */
+  rightElement?: React.ReactNode;
+  /** Whether to show a small separator after the left element. Default: true if element exists */
+  showLeftSeparator?: boolean;
+  /** Whether to show a small separator before the right element. Default: true if element exists */
+  showRightSeparator?: boolean;
+  /** For single-select (multi=false), control showing "Search again" after one selection. Default: true. */
+  showSearchAgainOnSingle?: boolean;
   className?: string; // wrapper
   disabled?: boolean;
 }
@@ -122,6 +132,11 @@ export const RegionMultiSelectInput: React.FC<RegionMultiSelectInputProps> = ({
   placeholder = "Select City",
   showInlineChips = true,
   showChipsAbove = false,
+  leftElement,
+  rightElement,
+  showLeftSeparator,
+  showRightSeparator,
+  showSearchAgainOnSingle = true,
   className,
   disabled,
 }) => {
@@ -341,6 +356,29 @@ export const RegionMultiSelectInput: React.FC<RegionMultiSelectInputProps> = ({
     disabled && "opacity-50 cursor-not-allowed",
   );
 
+  // Determine effective adornments (allow users to pass undefined to keep default, null to hide)
+  const effectiveLeft =
+    leftElement === undefined ? (
+      <MapPin className="text-destructive h-5 w-5 shrink-0" />
+    ) : (
+      leftElement
+    );
+  const effectiveRight =
+    rightElement === undefined ? (
+      <Search className="text-muted-foreground h-5 w-5 shrink-0" />
+    ) : (
+      rightElement
+    );
+
+  const shouldShowLeftSep = !!effectiveLeft && (showLeftSeparator ?? true);
+  const shouldShowRightSep = !!effectiveRight && (showRightSeparator ?? true);
+
+  const effectivePlaceholder = (() => {
+    if (value.length === 0) return placeholder;
+    if (multi) return "Search again";
+    return showSearchAgainOnSingle ? "Search again" : "";
+  })();
+
   return (
     <div
       className={cn("flex w-full flex-col gap-2", className)}
@@ -375,8 +413,14 @@ export const RegionMultiSelectInput: React.FC<RegionMultiSelectInputProps> = ({
         aria-expanded={open}
         aria-haspopup="listbox"
       >
-        <MapPin className="text-destructive h-5 w-5 shrink-0" />
-        <div className="bg-border mx-1 h-5 w-px" />
+        {effectiveLeft && (
+          <div className="text-muted-foreground flex h-8 items-center pr-1 pl-1">
+            {effectiveLeft}
+          </div>
+        )}
+        {effectiveLeft && shouldShowLeftSep && (
+          <div className="bg-border mx-1 h-5 w-px" />
+        )}
 
         {showInlineChips &&
           value.map((r) => (
@@ -407,12 +451,18 @@ export const RegionMultiSelectInput: React.FC<RegionMultiSelectInputProps> = ({
           }}
           onKeyDown={onKeyDown}
           onFocus={() => suggestions.length && setOpen(true)}
-          placeholder={value.length === 0 ? placeholder : "Search again"}
+          placeholder={effectivePlaceholder}
           disabled={disabled || !mapsReady}
           className="placeholder:text-muted-foreground min-w-[140px] flex-1 border-0 bg-transparent text-sm outline-none focus:ring-0"
         />
-        <div className="bg-border mx-1 h-5 w-px" />
-        <Search className="text-muted-foreground h-5 w-5 shrink-0" />
+        {effectiveRight && shouldShowRightSep && (
+          <div className="bg-border mx-1 h-5 w-px" />
+        )}
+        {effectiveRight && (
+          <div className="text-muted-foreground flex h-8 items-center pr-1 pl-1">
+            {effectiveRight}
+          </div>
+        )}
       </div>
       {!mapsReady && (
         <p className="text-muted-foreground text-xs">Loading maps…</p>

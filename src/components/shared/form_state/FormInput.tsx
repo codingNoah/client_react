@@ -82,11 +82,17 @@ export function FormInput<TFieldValues extends FieldValues>({
                 name={field.name}
                 placeholder={props.placeholder}
                 value={field.value}
+                // Prevent any edits when readOnly or disabled
+                isAllowed={() => !(props.readOnly || props.disabled)}
                 onValueChange={(values) => {
+                  if (props.readOnly || props.disabled) return;
                   field.onChange(values.floatValue ?? undefined);
                 }}
                 onBlur={field.onBlur}
                 className={cn("bg-input/20 w-full", className)}
+                // Ensure underlying input respects these states
+                disabled={props.disabled}
+                readOnly={props.readOnly}
                 // Apply specific formatting based on the inputType prop
                 {...(inputType === "number" && {
                   thousandSeparator: true,

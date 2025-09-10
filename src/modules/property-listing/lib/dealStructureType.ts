@@ -279,7 +279,7 @@ export const DealStructureSchema = z
     totalEntryFee: z.number().nonnegative().optional(),
 
     // HOA (common)
-    hoaAmountMonthly: z.string().optional(),
+    hoaAmountMonthly: z.number().optional(),
     hoaHead: z.string().optional(),
     hoaName: z.string().optional(),
 

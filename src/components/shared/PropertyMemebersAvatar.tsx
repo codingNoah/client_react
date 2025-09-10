@@ -18,7 +18,7 @@ interface PropertyMemebersProps {
   showAddButton?: boolean;
 }
 
-export default function PropertyMemebersAvatar({
+export default function PropertyMembersAvatar({
   onAdd,
   propertyID,
   showAddButton = false,
