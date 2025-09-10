@@ -146,7 +146,10 @@ export const S3Image: React.FC<S3ImageProps> = ({
           <img
             src={previewUrl || undefined}
             alt={alt}
-            className={cn("block h-full w-full rounded-lg object-cover")}
+            className={cn(
+              "block h-full w-full rounded-lg object-cover",
+              className,
+            )}
             {...rest}
           />
         )}

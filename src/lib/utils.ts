@@ -60,21 +60,37 @@ export function formatTime(time: string | number | Date) {
 }
 
 /**
- * Formats a phone number into the standard "(xxx) xxx-xxxx" format.
+ * Formats a phone number into the standard "(xxx) xxx-xxxx" format without throwing.
  *
  * This function converts the input into a string, removes all non-digit characters,
- * and verifies that exactly 10 digits remain. It then formats the digits as
- * a US phone number.
+ * tolerates an optional leading US country code "1", and formats partial inputs;
+ * if more than 10 digits are present, it truncates to the first 10, and if no digits
+ * remain it returns an empty string.
  *
  * @param num - A number or string that represents a phone number.
- * @returns The formatted phone number string in the format "(xxx) xxx-xxxx".
- * @throws {Error} If the input does not yield exactly 10 digits after stripping non-digit characters.
+ * @returns A best-effort formatted phone number string.
  */
 export function toPhoneFormat(num: number | string): string {
-  const digits = num.toString().replace(/\D/g, ""); // Remove non-digit characters
-  if (digits.length !== 10) throw new Error("Input must be a 10-digit number");
+  const digitsOnly = String(num).replace(/\D/g, "");
 
-  return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+  // Handle optional leading US country code "1"
+  const normalized =
+    digitsOnly.length === 11 && digitsOnly.startsWith("1")
+      ? digitsOnly.slice(1)
+      : digitsOnly;
+
+  if (normalized.length === 0) return "";
+
+  if (normalized.length <= 3) {
+    return normalized;
+  }
+
+  if (normalized.length <= 6) {
+    return `(${normalized.slice(0, 3)}) ${normalized.slice(3)}`;
+  }
+
+  const ten = normalized.slice(0, 10);
+  return `(${ten.slice(0, 3)}) ${ten.slice(3, 6)}-${ten.slice(6)}`;
 }
 
 export function mapChatSummaryToThread(item: ChatSummaryListItem): Thread {
