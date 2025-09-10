@@ -98,7 +98,7 @@ export default function SharedProperties() {
     error,
     refetch,
   } = useGetMyPropertiesQuery({
-    ownership: "mine",
+    ownership: "shared",
   });
 
   console.log("responseData", responseData?.data);
