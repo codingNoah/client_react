@@ -78,12 +78,13 @@ export default function PropertyBase() {
     refetch,
   } = useGetMyPropertiesQuery({
     status: "published",
+    ownership: "mine",
   });
-
   const { statisticsData } = useOutletContext<{
     statisticsData: PropertyStatistics;
   }>();
 
+  console.log("statisticsData", statisticsData);
   // const {
   //   data: responseDataStatistics,
   //   // isLoading,
@@ -147,8 +148,8 @@ export default function PropertyBase() {
         {isLoading || isFetching ? (
           <div className="text-center">Loading...</div>
         ) : (
-          responseData?.data?.map((property, index) => (
-            <DefaultPropertyCard property={property} key={index} />
+          responseData?.data?.map((p, index) => (
+            <DefaultPropertyCard property={p.property} key={index} />
           ))
         )}
       </PropertySectionWrapper>

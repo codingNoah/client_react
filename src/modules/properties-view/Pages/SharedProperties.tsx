@@ -90,19 +90,31 @@ export default function SharedProperties() {
     },
   ];
 
+  const {
+    data: responseData,
+    isLoading,
+    isFetching,
+    isError,
+    error,
+    refetch,
+  } = useGetMyPropertiesQuery({
+    ownership: "mine",
+  });
+
+  console.log("responseData", responseData?.data);
   return (
     <>
       {view === "grid" ? (
         <Card className="w-full p-1">
           <CardContent className="flex flex-wrap gap-4 p-1 md:p-2">
-            {properties.map((property, index) => (
-              <DefaultPropertyCard property={property} key={index} />
+            {responseData?.data?.map((p, index) => (
+              <DefaultPropertyCard property={p.property} key={index} />
             ))}
           </CardContent>
         </Card>
       ) : (
         <div className="bg-card text-card-foreground">
-          <PropertyTableView properties={properties} />
+          <PropertyTableView properties={responseData?.data} />
         </div>
       )}
     </>
