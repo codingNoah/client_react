@@ -55,10 +55,12 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
     try {
       // Pull oldestUnreadTimestamp from summaries if present
       let anchorTimestamp: number | undefined = undefined;
+      let anchorMessageId: string | undefined = undefined;
       if (chatSummariesData?.result && user?.id) {
         const otherId = getOtherIdFromHashPair(user.id, thread.id);
         const summary = chatSummariesData.result.find((item: any) => ('groupId' in item ? false : item.partner === String(otherId)));
         anchorTimestamp = summary?.oldestUnreadTimestamp;
+        anchorMessageId = summary?.oldestUnreadMessageId;
       }
 
       const response = await triggerGetMessages({
@@ -66,6 +68,7 @@ const ChatView: React.FC<ChatViewProps> = ({ thread, onBack, isMobile, onMinimiz
         recipientId: thread.id,
         limit: 30,
         anchorTimestamp,
+        anchorMessageId,
       } as any).unwrap() as CursorPaginatedMessages;
 
       const transformed = (response.messages || []).map(transformMessageToChatMessage);

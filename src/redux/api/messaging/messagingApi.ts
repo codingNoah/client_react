@@ -56,14 +56,16 @@ export const messagingApi = createApi({
         limit?: number;
         direction?: 'before' | 'after';
         cursorMessageId?: string;
+        anchorMessageId?: string;
         anchorTimestamp?: number;
       }
     >({
-      query: ({ senderId, recipientId, limit = 30, direction, cursorMessageId, anchorTimestamp }) => {
+      query: ({ senderId, recipientId, limit = 30, direction, cursorMessageId, anchorMessageId, anchorTimestamp }) => {
         const params: Record<string, any> = { limit };
         if (direction) params.direction = direction;
         if (cursorMessageId) params.cursorMessageId = cursorMessageId;
         if (anchorTimestamp) params.anchorTimestamp = anchorTimestamp;
+        if (anchorMessageId) params.anchorMessageId = anchorMessageId;
         return {
           url: `/chat/${senderId}/${recipientId}`,
           params,

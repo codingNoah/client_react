@@ -48,6 +48,7 @@ export type ChatSummaryListItem =
       lastMessageStatus?: ChatMessageStatus;
       unreadCount: number;
       oldestUnreadTimestamp?: number;
+      oldestUnreadMessageId?: string;
       presence?: Presence;
       userDetails: UserDetails;
       isGroup?: false;
@@ -60,6 +61,7 @@ export type ChatSummaryListItem =
       lastMessageStatus?: ChatMessageStatus;
       unreadCount: number;
       oldestUnreadTimestamp?: number;
+      oldestUnreadMessageId?: string;
       isGroup: true;
       groupDetails: GroupDetails;
   }; 
