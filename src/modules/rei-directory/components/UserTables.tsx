@@ -30,6 +30,9 @@ import { Eye, Mail, Phone } from "lucide-react";
 import { useState, useMemo } from "react";
 import { useReiDirectoryData } from "../context/useReiDirectory";
 import UserConnection from "@/components/shared/UserConnection";
+import { Link } from "react-router";
+import { selectCurrentUser } from "@/redux/api/auth/userSlice";
+import { useSelector } from "react-redux";
 
 type TUser = {
   id: string;
@@ -117,6 +120,7 @@ const MobileUserCard = ({ user }: { user: TUser }) => {
 };
 
 const UserTables = ({ isNetwork = false }: { isNetwork?: boolean }) => {
+  const loggedInUser = useSelector(selectCurrentUser);
   const [currentPage, setCurrentPage] = useState(1);
   const [usersPerPage, setUsersPerPage] = useState(10);
   const { users: apiUsers, isLoading, error } = useReiDirectoryData();
@@ -253,41 +257,45 @@ const UserTables = ({ isNetwork = false }: { isNetwork?: boolean }) => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {currentUsers.map((user) => (
-              <TableRow key={user.id} className="text-nowrap">
-                <TableCell className="font-medium">
-                  <UserCard {...user} isNetwork={isNetwork} />
-                </TableCell>
-                <TableCell>
-                  <div className="flex flex-wrap gap-2">
-                    {user.expertise.map((exp) => (
-                      <ExpertiseBadge
-                        expertise={exp}
-                        key={exp}
-                        className={cn(
-                          "rounded-md px-2 py-1 text-xs font-semibold",
-                          expertiseColors[exp] || "bg-gray-100 text-gray-800",
-                        )}
-                      />
-                    ))}
-                  </div>
-                </TableCell>
-                <TableCell>{toPhoneFormat(user.phone)}</TableCell>
-                <TableCell>{user.email}</TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-2">
-                    <UserConnection targetUserId={user.id} variant="icon" />
-                    <Button
-                      variant="outline"
-                      className="text-primary border-primary/50"
-                      size="icon"
-                    >
-                      <Eye className="h-5 w-5" />
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
+            {currentUsers
+              .filter((user) => user.id !== loggedInUser?.id)
+              .map((user) => (
+                <TableRow key={user.id} className="text-nowrap">
+                  <TableCell className="font-medium">
+                    <UserCard
+                      {...user}
+                      profilePicture={user.profilePicture}
+                      isNetwork={isNetwork}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap gap-2">
+                      {user.expertise.map((exp) => (
+                        <ExpertiseBadge
+                          expertise={exp}
+                          key={exp}
+                          className={cn(
+                            "rounded-md px-2 py-1 text-xs font-semibold",
+                            expertiseColors[exp] || "bg-gray-100 text-gray-800",
+                          )}
+                        />
+                      ))}
+                    </div>
+                  </TableCell>
+                  <TableCell>{toPhoneFormat(user.phone)}</TableCell>
+                  <TableCell>{user.email}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <UserConnection targetUserId={user.id} variant="icon" />
+                      <Link to={`/user/${user.id}`}>
+                        <Button variant="ghost" size="icon">
+                          <Eye className="h-5 w-5" />
+                        </Button>
+                      </Link>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
           </TableBody>
         </Table>
       </div>

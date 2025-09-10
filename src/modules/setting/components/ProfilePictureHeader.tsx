@@ -107,7 +107,7 @@ export function ProfileHeader({
               await executeUpdateUserCore({ cover_img: newKey });
             }}
             onDelete={async () => {
-              await executeUpdateUserCore({ cover_img: null });
+              await executeUpdateUserCore({ cover_img: "" });
             }}
           >
             <Button
@@ -135,7 +135,7 @@ export function ProfileHeader({
               await executeUpdateUserCore({ img: newKey });
             }}
             onDelete={async () => {
-              await executeUpdateUserCore({ img: null });
+              await executeUpdateUserCore({ img: "" });
             }}
           >
             <div className="group relative inline-block">

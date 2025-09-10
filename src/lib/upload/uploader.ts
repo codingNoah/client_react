@@ -250,7 +250,9 @@ export function uploadFile(init: UploadInit): SingleUploadController {
         if (!e.lengthComputable) return;
         const loaded = e.loaded;
         const percent =
-          total === 0 ? 100 : Math.min(100, (loaded / total) * 100);
+          total === 0
+            ? 100
+            : Math.min(100, Math.round((loaded / total) * 1000) / 10);
         const now = Date.now();
         const deltaBytes = loaded - lastLoaded;
         const deltaTime = now - lastTime || 1;

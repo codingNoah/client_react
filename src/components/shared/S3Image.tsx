@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 // Existing assets (adjust imports if paths differ)
 import DefaultProfile from "@/assets/default_profile.webp";
 import PlaceholderProperty from "@/assets/images/placeholder_property.png";
+import PlaceholderBanner from "@/assets/images/placeholder_banner.png";
 import ReiLogo from "@/assets/rei_logo.svg";
 
 /** Image category variants to select built-in fallbacks */
@@ -38,7 +39,7 @@ interface S3ImageProps
 const FALLBACK_MAP: Record<S3ImageVariant, string> = {
   profile: DefaultProfile,
   property: PlaceholderProperty,
-  banner: PlaceholderProperty,
+  banner: PlaceholderBanner,
   logo: ReiLogo,
   generic: ReiLogo,
 };
@@ -145,7 +146,10 @@ export const S3Image: React.FC<S3ImageProps> = ({
           <img
             src={previewUrl || undefined}
             alt={alt}
-            className={cn("block h-full w-full object-cover")}
+            className={cn(
+              "block h-full w-full rounded-lg object-cover",
+              className,
+            )}
             {...rest}
           />
         )}
@@ -167,17 +171,10 @@ export const S3Image: React.FC<S3ImageProps> = ({
             alt={alt}
             draggable={false}
             className={cn(
-              "block h-full w-full object-cover opacity-90 select-none",
+              "block h-full w-full rounded-lg object-cover opacity-90 select-none",
             )}
             {...rest}
           />
-        )}
-        {error && !loading && (
-          <span className="pointer-events-none absolute inset-0 flex items-end justify-end p-1">
-            <span className="rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">
-              Err
-            </span>
-          </span>
         )}
       </span>
     </Wrapper>

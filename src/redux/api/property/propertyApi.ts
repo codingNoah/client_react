@@ -206,12 +206,15 @@ export const PropertyApi = injectServiceEndpoints(
     }),
     getSharedPropertyUsers: builder.query<
       ApiResponse<[SharedPropertyUsers]>,
-      string
+      { propertyID: string }
     >({
-      query: (propertyID) => ({
+      query: ({ propertyID }) => ({
         url: `/shared-property/${propertyID}`,
         method: "GET",
       }),
+      providesTags: (_, __, { propertyID }) => {
+        return [{ type: "Property", id: `SHARED_USERS_${propertyID}` }];
+      },
     }),
     addUserToDeal: builder.mutation<
       ApiResponse<SharedProperty>,
@@ -224,6 +227,9 @@ export const PropertyApi = injectServiceEndpoints(
           body: data,
         };
       },
+      invalidatesTags: (_, __, { propertyID }) => [
+        { type: "Property", id: `SHARED_USERS_${propertyID}` },
+      ],
     }),
 
     getPropertyUsersPermissions: builder.query<

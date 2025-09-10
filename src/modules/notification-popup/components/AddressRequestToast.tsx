@@ -1,5 +1,5 @@
-import { toast } from 'react-toastify';
-import { AddressRequestItem } from './AddressRequestItem';
+import { toast } from "react-toastify";
+import { AddressRequestItem } from "./AddressRequestItem";
 
 interface AddressRequestData {
   id: string;
@@ -15,7 +15,7 @@ interface AddressRequestData {
     zipCode: string;
   };
   timestamp: string;
-  status: 'pending' | 'approved' | 'rejected';
+  status: "pending" | "approved" | "rejected";
 }
 
 interface AddressRequestToastProps {
@@ -27,7 +27,7 @@ interface AddressRequestToastProps {
 export const showAddressRequestToast = ({
   request,
   onAccept,
-  onReject
+  onReject,
 }: AddressRequestToastProps) => {
   const toastId = toast(
     ({ closeToast }: { closeToast: () => void }) => (
@@ -53,8 +53,7 @@ export const showAddressRequestToast = ({
       draggable: false,
       closeButton: false, // We have our own close button
       className: "!p-0 !bg-transparent !shadow-none !w-auto !max-w-none", // Remove default styling and width constraints
-      toastId: request.id, // Use request ID to prevent duplicates
-    }
+    },
   );
 
   return toastId;

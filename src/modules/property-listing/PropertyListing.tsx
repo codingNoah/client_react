@@ -36,12 +36,7 @@ import ExpandableTabs, {
   type ExpandableTab,
 } from "@/components/shared/ExpandableTabs";
 
-import { useEffect, useRef, useState, useCallback } from "react";
-import { LoadingButton } from "@/components/shared/LoadingButton";
-
-import PublishPreviewModal from "./components/publish-preview/PublishPreviewModal";
-import ImageGalleryDialog from "./components/ImageGalleryDialog";
-import { useGetSharedPropertyUsersQuery } from "@/redux/api/property/propertyApi";
+import { useEffect, useRef } from "react";
 
 // removed unsupported `inspector/promises` import for browser compatibility
 // Modals will be opened via ModalHost using context
@@ -59,9 +54,6 @@ export function PropertyListing({
     imagePreviews,
   } = usePropertyData();
 
-  const { data: sharedUsersData } = useGetSharedPropertyUsersQuery(
-    _propertyId || "",
-  );
   console.log("propertyDataValue", propertyDataValue);
 
   useEffect(() => {
@@ -71,18 +63,6 @@ export function PropertyListing({
   // Mobile detection for tabs
   const isMobile = useMediaQuery("(max-width: 767px)");
   const propertyDetailRef = useRef<PropertyDetailHandle | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
-  const [hasChanges, setHasChanges] = useState(false);
-
-  const handleSave = useCallback(async () => {
-    if (!propertyDetailRef.current) return;
-    try {
-      setIsSaving(true);
-      await propertyDetailRef.current.submit();
-    } finally {
-      setIsSaving(false);
-    }
-  }, []);
 
   if (isLoadingPropertyData) return <PropertyListingSkeleton />;
   return (
@@ -126,7 +106,6 @@ export function PropertyListing({
                 _openModal("member-permission", { propertyId: _propertyId })
               }
               onAdd={() => pushModal("add-member", { propertyId: "abc123" })}
-              sharedPropertyUsers={sharedUsersData?.data || []}
               propertyID={_propertyId}
             />
           </div>
@@ -140,17 +119,8 @@ export function PropertyListing({
         <div className="property-detail-right-side flex flex-[63%] flex-col gap-4">
           {/* Publish Preview now opened via modal context */}
 
-          <div className="property-action-buttons hidden items-center justify-between lg:flex">
-            <LoadingButton
-              isLoading={isSaving}
-              type="button"
-              onClick={handleSave}
-              loadingText="Saving"
-              disabled={!hasChanges}
-            >
-              {hasChanges ? "Save Changes" : "No Changes"}
-            </LoadingButton>
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="property-action-buttons hidden w-full items-center justify-end lg:flex">
+            <div className="flex flex-wrap items-center justify-end gap-2">
               <Button
                 variant="secondary"
                 onClick={() =>
@@ -184,10 +154,7 @@ export function PropertyListing({
             </div>
           </div>
           <div className="property-detail-data flex-1">
-            <PropertyDetail
-              ref={propertyDetailRef}
-              onChangeDirty={(dirty) => setHasChanges(dirty)}
-            />
+            <PropertyDetail ref={propertyDetailRef} />
           </div>
         </div>
       </Card>
