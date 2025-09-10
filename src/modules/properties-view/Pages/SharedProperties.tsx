@@ -108,7 +108,11 @@ export default function SharedProperties() {
         <Card className="w-full p-1">
           <CardContent className="flex flex-wrap gap-4 p-1 md:p-2">
             {responseData?.data?.map((p, index) => (
-              <DefaultPropertyCard property={p.property} key={index} />
+              <DefaultPropertyCard
+                owner={p.owner}
+                property={p.property}
+                key={index}
+              />
             ))}
           </CardContent>
         </Card>
