@@ -135,7 +135,7 @@ export const usePrimaryNavLinks = (): NavLink[] => {
           {
             title: (
               <span
-                className="ml-6 cursor-pointer text-gray-600 italic"
+                className="ml-6 cursor-pointer text-gray-400 italic text-sm"
                 title={crmStatus?.data?.location_name}
               >
                 {crmStatus?.data?.location_name &&
