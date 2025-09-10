@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { MoreVertical } from "lucide-react";
 import { Link } from "react-router";
 import type { Property } from "@/redux/api/property/propertyTypes";
-import PropertyMembersAvatar from "@/components/shared/PropertyMemebersAvatar";
+import PropertyMembersAvatar from "@/components/shared/PropertyMembersAvatar";
 
 export default function PropertyTableView({
   properties,

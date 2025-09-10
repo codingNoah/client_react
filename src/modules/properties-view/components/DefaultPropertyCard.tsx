@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router";
 import { BookmarkCheckIcon, MoreVertical } from "lucide-react";
 import type { Property } from "@/redux/api/property/propertyTypes";
-import PropertyMembersAvatar from "@/components/shared/PropertyMemebersAvatar";
+import PropertyMembersAvatar from "@/components/shared/PropertyMembersAvatar";
 
 type DefaultPropertyCardProps = {
   property: Property;
