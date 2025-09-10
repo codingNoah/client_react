@@ -1,6 +1,5 @@
 import type { TDealStructure } from "@/modules/property-listing/lib/dealStructureType";
 
-
 export interface CorePropertyType {
   propertyID: string; // uuid, rangeKey, required
   userID: string; // hashKey, required
@@ -243,6 +242,8 @@ export interface SharedProperty {
   ownershipSorted: string;
   updatedAt: Date;
   createdAt: Date;
+  owner: User;
+  property: Property;
 }
 
 export interface SharedPropertyUsers {
