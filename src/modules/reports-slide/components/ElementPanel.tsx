@@ -32,6 +32,41 @@ import ComparableCard from './draggable-elements/ComparableCard'
 import { useSidebar } from "@/context/SidebarContext"
 
 
+// comparables png
+
+import bath from '@/assets/reports_slide_icons/comparables_pngs/bath.png'
+import bed from '@/assets/reports_slide_icons/comparables_pngs/bed.png'
+import car from '@/assets/reports_slide_icons/comparables_pngs/car.png'
+import lot from '@/assets/reports_slide_icons/comparables_pngs/lot.png'
+import sqft from '@/assets/reports_slide_icons/comparables_pngs/sqft.png'
+import year_built from '@/assets/reports_slide_icons/comparables_pngs/year_built.png'
+
+
+// High-res icon cache and loader for comparables previews
+const ICON_SOURCES = {
+  bed,
+  sqft,
+  year_built,
+  bath,
+  lot,
+  car,
+} as const;
+
+const ICON_CACHE: Record<string, HTMLImageElement> = {};
+
+const loadIcon = (key: keyof typeof ICON_SOURCES): Promise<HTMLImageElement> => {
+  return new Promise((resolve) => {
+    const cached = ICON_CACHE[key];
+    if (cached && cached.complete) return resolve(cached);
+    const img = new Image();
+    try { (img as any).crossOrigin = 'anonymous'; } catch {}
+    img.onload = () => resolve(img);
+    img.src = ICON_SOURCES[key] as unknown as string;
+    ICON_CACHE[key] = img;
+  });
+};
+
+
 function ComparablesPanel({ propertyId }: { propertyId: string; propertyData: any }) {
   const [compType, setCompType] = useState<CompType>('sold')
   // No source filter for now per request
@@ -62,7 +97,18 @@ function ComparablesPanel({ propertyId }: { propertyId: string; propertyData: an
 
     // Helper for scaling all coordinates
     const s = (n: number) => n * SCALE
-
+ 
+    // Preload icons once (cached after first run)
+    const preloadedIcons: Record<string, HTMLImageElement> = {}
+    try {
+      preloadedIcons['bed'] = await loadIcon('bed')
+      preloadedIcons['sqft'] = await loadIcon('sqft')
+      preloadedIcons['year_built'] = await loadIcon('year_built')
+      preloadedIcons['bath'] = await loadIcon('bath')
+      preloadedIcons['lot'] = await loadIcon('lot')
+      preloadedIcons['car'] = await loadIcon('car')
+    } catch {}
+ 
     // Card background
     ctx.fillStyle = '#ffffff'
     ctx.fillRect(0, 0, W, H)
@@ -180,28 +226,39 @@ function ComparablesPanel({ propertyId }: { propertyId: string; propertyData: an
 
           // Property details grid with icons (simplified)
           const details = [
-            [`🛏️ ${comp.bedrooms || 0}`, 'Beds'],
-            [`📐 ${comp.squareFeet?.toLocaleString() || '0'}`, 'sqft'],
-            [`🏗️ ${comp.yearBuilt || 'N/A'}`, ''],
-            [`🚿 ${comp.bathrooms || 0}`, 'Baths'],
-            [`🌿 ${comp.lotSquareFeet ? (comp.lotSquareFeet / 43560).toFixed(2) : '0.30'}`, 'lot'],
-            [`🚗 ${comp.propertyDetails?.garageType?.includes('2') ? 2 : 1}`, 'Cars']
-          ]
+            { key: 'bed', label: 'Beds', value: `${comp.bedrooms || 0}` },
+            { key: 'sqft', label: 'sqft', value: `${comp.squareFeet?.toLocaleString() || '0'}` },
+            { key: 'year_built', label: '', value: `${comp.yearBuilt || 'N/A'}` },
+            { key: 'bath', label: 'Baths', value: `${comp.bathrooms || 0}` },
+            { key: 'lot', label: 'lot', value: `${comp.lotSquareFeet ? (comp.lotSquareFeet / 43560).toFixed(2) : '0.30'}` },
+            { key: 'car', label: 'Cars', value: `${comp.propertyDetails?.garageType?.includes('2') ? 2 : 1}` },
+          ] as const
+
           ctx.font = `bold ${s(11)}px Arial`
-          details.forEach((detail, i) => {
+          for (let i = 0; i < details.length; i++) {
+            const detail = details[i]
             const col = i % 3
             const row = Math.floor(i / 3)
             const x = s(16) + (col * s(110))
-            const y = imgAreaY + imgAreaH + s(60) + (row * s(35))
+            const y = imgAreaY + imgAreaH + s(60) + (row * s(40))
+            // Draw icon 20x20 logical (scaled)
+            try {
+              const iconImg = preloadedIcons[detail.key as any]
+              if (iconImg) {
+                const iconSize = s(16)
+                ctx.drawImage(iconImg, x, y - iconSize + s(2), iconSize, iconSize)
+              }
+            } catch {}
+            // Draw value and label
             ctx.fillStyle = '#374151'
             ctx.font = `bold ${s(11)}px Arial`
-            ctx.fillText(detail[0], x, y)
-            if (detail[1]) {
+            ctx.fillText(detail.value, x + s(22), y)
+            if (detail.label) {
               ctx.fillStyle = '#6b7280'
               ctx.font = `${s(10)}px Arial`
-              ctx.fillText(detail[1], x, y + s(14))
+              ctx.fillText(detail.label, x + s(22), y + s(14))
             }
-          })
+          }
 
           // Separator line
           ctx.strokeStyle = '#e5e7eb'
@@ -333,11 +390,19 @@ function ComparablesPanel({ propertyId }: { propertyId: string; propertyData: an
         [`🚗 ${comp.propertyDetails?.garageType?.includes('2') ? 2 : 1}`, 'Cars']
       ]
       ctx.font = `bold ${s(11)}px Arial`
-      details.forEach((detail, i) => {
+      for (let i = 0; i < details.length; i++) {
+        const detail = details[i]
         const col = i % 3
         const row = Math.floor(i / 3)
         const x = s(16) + (col * s(110))
         const y = imgAreaY + imgAreaH + s(60) + (row * s(35))
+        try {
+          const iconImg = preloadedIcons[detail[0].replace(/[🛏️📐🏗️🚿🌿🚗]/g, '') as any]
+          if (iconImg) {
+            const iconSize = s(8)
+            ctx.drawImage(iconImg, x, y - iconSize + s(2), iconSize, iconSize)
+          }
+        } catch {}
         ctx.fillStyle = '#374151'
         ctx.font = `bold ${s(11)}px Arial`
         ctx.fillText(detail[0], x, y)
@@ -346,7 +411,7 @@ function ComparablesPanel({ propertyId }: { propertyId: string; propertyData: an
           ctx.font = `${s(10)}px Arial`
           ctx.fillText(detail[1], x, y + s(14))
         }
-      })
+      }
 
       // Separator line
       ctx.strokeStyle = '#e5e7eb'
