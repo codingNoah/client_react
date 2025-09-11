@@ -29,7 +29,8 @@ import { DealStructureItem } from './draggable-elements/DealStructureItem'
 import { useGetPinnedCompsQuery } from '@/redux/api/comps/compsApi'
 import type { Comp as ApiComp, CompType } from '@/redux/api/comps/compsTypes'
 import ComparableCard from './draggable-elements/ComparableCard'
-// import ComparableCardCapture from './draggable-elements/ComparableCardCapture' // using canvas drawing instead
+import { useSidebar } from "@/context/SidebarContext"
+
 
 function ComparablesPanel({ propertyId }: { propertyId: string; propertyData: any }) {
   const [compType, setCompType] = useState<CompType>('sold')
@@ -42,6 +43,7 @@ function ComparablesPanel({ propertyId }: { propertyId: string; propertyData: an
   ) as any
   const [compPreviews, setCompPreviews] = useState<Record<string, string>>({})
   const inFlightRef = useRef<Map<string, Promise<string>>>(new Map())
+ 
 
   const ensureCompPreview = async (key: string, comp: ApiComp) => {
     console.log('ensureCompPreview called for key:', key, 'existing preview:', !!compPreviews[key])
@@ -70,7 +72,7 @@ function ComparablesPanel({ propertyId }: { propertyId: string; propertyData: an
     ctx.fillRect(8, 8, 334, 184)
 
     // Draw property image if available
-    // Try to use comp.imageUrl, comp.image, or comp.photoUrl, fallback to nothing
+
     const imageUrl = comp.displayImageUrl
     if (imageUrl) {
       // Draw image asyncronously, so we need to return a promise that resolves after drawing
@@ -460,7 +462,7 @@ function ComparablesPanel({ propertyId }: { propertyId: string; propertyData: an
           return (
             <div
               key={key}
-              className="cursor-grab active:cursor-grabbing select-none"
+              className="cursor-grab flex justify-center active:cursor-grabbing select-none"
               draggable
               onMouseEnter={async () => { if (!preview) await ensureCompPreview(key, c) }}
               onDragStart={async (e) => {
@@ -480,6 +482,32 @@ function ComparablesPanel({ propertyId }: { propertyId: string; propertyData: an
 
 export function ElementsPanel() {
   const [isExpanded, setIsExpanded] = useState(false)
+  const { isCollapsed, toggleSidebar } = useSidebar()
+  
+  // Update slide sidebar when elements panel expands
+  useEffect(() => {
+    const slideSidebar = document.querySelector('.sidebar-width-control') as HTMLElement
+    const slideSidebarThumbnail = document.querySelector('.sidebar-thumbnail-control') as HTMLElement
+    
+
+    if (slideSidebar) {
+      if (isExpanded) {
+        slideSidebar.classList.remove('w-60')
+        slideSidebarThumbnail.classList.remove('h-24')
+        slideSidebar.classList.add('w-40')
+        slideSidebarThumbnail.classList.add('h-16')
+          if(!isCollapsed) {
+            toggleSidebar()
+          }
+        } else {
+          slideSidebar.classList.remove('w-40')
+          slideSidebarThumbnail.classList.remove('h-16')
+        slideSidebar.classList.add('w-60')
+        slideSidebarThumbnail.classList.add('h-24')
+      }
+    }
+  }, [isExpanded])
+
   const [panelWidth, setPanelWidth] = useState<string>("100%")
   const [panelPreviousWidth, setpanelPreviousWidth] = useState<string>("100%")
   const isInital = useRef(true)
@@ -1186,8 +1214,8 @@ export function ElementsPanel() {
               scrollbarWidth: 'none',
               width: panelWidth,
               transition: 'width 0.2s cubic-bezier(.4,1,.4,1)',
-              minWidth: '16vw',
-              maxWidth: '25vw',
+              minWidth: '20vw',
+              maxWidth: '40vw',
             }}
           >
             <div className="p-4 space-y-2">

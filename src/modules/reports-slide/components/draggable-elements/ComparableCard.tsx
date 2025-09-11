@@ -91,7 +91,7 @@ export function ComparableCard({ comp, size = 'normal' }: Props) {
   const imageHeight = isSmall ? "h-32" : "h-48";
 
   return (
-    <Card className={`${cardHeight} w-full overflow-hidden p-0 bg-white border-gray-200`}>
+    <Card className={`${cardHeight} max-w-[350px] w-full overflow-hidden p-0 bg-white border-gray-200`}>
       {/* Property Image with Overlays */}
       <div className="relative bg-gradient-to-br from-purple-200 to-blue-200">
         <S3Image

@@ -432,14 +432,16 @@ export default function ReportSlide() {
         />
 
         <div className="flex flex-1 overflow-hidden border border-border rounded-[0.5rem]" onClickCapture={handleAnchorClickCapture}>
-          <SlideSidebar
-            slides={slides}
-            selectedSlideIndex={currentSlideIndex}
-            onSlideSelect={handleSlideSelect}
-            onAddSlide={addSlide}
-            onDeleteSlide={deleteSlide}
-            slideName={title}
-          />
+          <div data-elements-expanded="false">
+            <SlideSidebar
+              slides={slides}
+              selectedSlideIndex={currentSlideIndex}
+              onSlideSelect={handleSlideSelect}
+              onAddSlide={addSlide}
+              onDeleteSlide={deleteSlide}
+              slideName={title}
+            />
+          </div>
 
           <div className="relative flex flex-1 overflow-hidden min-w-0">
             {/* Rulers positioned around the CanvasEditor border */}

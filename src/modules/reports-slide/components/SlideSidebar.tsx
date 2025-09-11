@@ -310,7 +310,8 @@ export function SlideSidebar({
 
   return (
     <div className={cn(
-      "flex w-60 flex-col bg-background border-r border-gray-200 h-full min-h-0 shadow-sm",
+      "flex sidebar-width-control w-60 flex-col bg-background border-r border-gray-200 h-full min-h-0 shadow-sm transition-all duration-200",
+      "data-[elements-expanded=true]:w-40"
     )}>
       {/* Header */}
       {/* <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gray-50 dark:bg-gray-800 dark:border-gray-700">
@@ -741,7 +742,7 @@ function SlideThumbnail({
           onClick={onSelect}
         >
           {/* Slide Preview */}
-          <div className="relative aspect-[16/9] h-24 overflow-hidden rounded-md">
+          <div className="relative aspect-[16/9] sidebar-thumbnail-control h-24 overflow-hidden rounded-md">
             {slide.thumbnail ? (
               <img
                 src={slide.thumbnail}
