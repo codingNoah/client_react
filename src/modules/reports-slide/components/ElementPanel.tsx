@@ -92,14 +92,14 @@ function ComparablesPanel({ propertyId }: { propertyId: string; propertyData: an
     ctx.fillText('📊', 294, 30)
     ctx.fillText(scoreText, 308, 32)
     
-    // Pin icon
-    ctx.fillStyle = '#ffffff'
-    ctx.fillRect(290, 48, 24, 24)
-    ctx.strokeStyle = '#d1d5db'
-    ctx.strokeRect(290, 48, 24, 24)
-    ctx.fillStyle = '#6b7280'
-    ctx.font = '12px Arial'
-    // ctx.fillText('📌', 296, 64)
+    // // Pin icon
+    // ctx.fillStyle = '#ffffff'
+    // ctx.fillRect(290, 48, 24, 24)
+    // ctx.strokeStyle = '#d1d5db'
+    // ctx.strokeRect(290, 48, 24, 24)
+    // ctx.fillStyle = '#6b7280'
+    // ctx.font = '12px Arial'
+    // // ctx.fillText('📌', 296, 64)
     
     // Status badge (bottom-left of image area)
     const statusText = comp.listingStatus === 'for_sale' ? 'Active' : 
