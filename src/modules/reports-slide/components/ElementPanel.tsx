@@ -39,6 +39,10 @@ export function ElementsPanel() {
     handleIconClick,
   } = usePanelState()
 
+  function removePxAddValueAttachPx(value: string, addValue: number) {
+    return parseFloat(value.replace('px', '')) + addValue + 'px'
+  }
+
   // Use shared property data hook
   const { propertyId, data: propertyData, getPreviews, imagePreviews: previews } = usePropertyData() as any
   const { data: dealStructureApi } = useGetPropertyDealStructureQuery(propertyId, { skip: !propertyId }) as any
@@ -179,7 +183,7 @@ export function ElementsPanel() {
             className="flex-1 overflow-y-auto"
             style={{
               scrollbarWidth: 'none',
-              width: panelWidth,
+              width: panelWidth > panelPreviousWidth ? removePxAddValueAttachPx(panelWidth, 180) : removePxAddValueAttachPx(panelWidth, -180),
               transition: 'width 0.2s cubic-bezier(.4,1,.4,1)',
               minWidth: '20vw',
               maxWidth: '60vw',
