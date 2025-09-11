@@ -102,10 +102,8 @@ export const CompsApi = injectServiceEndpoints(
           'Content-Type': 'application/json',
         },
       }),
-      invalidatesTags: (_result, _error, params) => [
-        { type: "Property" as const, id: `${params.property_id}-${params.comp_type}` },
-        { type: "Property" as const, id: `${params.property_id}-${params.comp_type}-pinned` },
-      ],
+      // Remove invalidatesTags to prevent automatic cache refetch
+      // We'll handle state updates manually with optimistic UI
     }),
 
     // Get pinned comps

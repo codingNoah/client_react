@@ -33,6 +33,32 @@ function joinUrl(base: string, path: string) {
   return base + path;
 }
 
+// Ensure URL is safely encoded for requests/UI display
+function encodeUrl(urlStr: string): string {
+  try {
+    const u = new URL(urlStr);
+    // Re-encode each path segment without double-encoding
+    u.pathname = u.pathname
+      .split("/")
+      .map((seg) => (seg ? encodeURIComponent(decodeURIComponent(seg)) : seg))
+      .join("/");
+    // Rebuild search params to ensure proper encoding
+    const sp = new URLSearchParams();
+    u.searchParams.forEach((value, key) => {
+      // decode+encode to normalize any pre-encoded pieces
+      sp.append(
+        decodeURIComponent(key),
+        value != null ? decodeURIComponent(value) : "",
+      );
+    });
+  u.search = sp.toString() ? `?${new URLSearchParams(sp).toString()}` : "";
+    return u.toString();
+  } catch {
+    // If parsing fails (shouldn't for absolute URLs), return original
+    return urlStr;
+  }
+}
+
 // Registry: endpointName -> service
 const endpointServiceMap = new Map<string, ServiceKey>();
 
@@ -80,10 +106,35 @@ const routedBaseQuery: typeof rawBaseQuery = async (args, api, extra) => {
   const base = SERVICE_BASE_URLS[service] || SERVICE_BASE_URLS.core;
 
   if (typeof request === "object") {
+    const preserveQuery = !!(request as any).meta?.preserveQuery;
+    const originalUrl = joinUrl(base, (request as any).url);
+
+    // If caller passed params and wants to preserve raw query formatting,
+    // append them without encoding and remove params so baseQuery won't re-encode.
+    let finalUrl = originalUrl;
+    if (preserveQuery && (request as any).params) {
+      const params = (request as any).params as Record<string, any>;
+      const parts: string[] = [];
+      Object.entries(params).forEach(([key, value]) => {
+        if (value === undefined || value === null) return;
+        if (Array.isArray(value)) {
+          value.forEach((v) => parts.push(`${key}=${String(v)}`));
+        } else {
+          parts.push(`${key}=${String(value)}`);
+        }
+      });
+      if (parts.length) {
+        finalUrl += (finalUrl.includes("?") ? "&" : "?") + parts.join("&");
+      }
+      // Prevent fetchBaseQuery from adding its own encoded params
+      const { params: _omit, ...rest } = request as any;
+      request = rest as any;
+    }
+
     request = {
-      ...request,
-      url: joinUrl(base, (request as any).url),
-    };
+      ...(request as any),
+      url: preserveQuery ? finalUrl : encodeUrl(finalUrl),
+    } as any;
   }
 
   return rawBaseQuery(request, api, extra);

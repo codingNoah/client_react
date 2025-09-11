@@ -16,7 +16,6 @@ import { ProfileHeader } from "@/modules/setting/components/ProfilePictureHeader
 import SettingSection from "@/modules/setting/components/SettingSection";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { MapPin } from "lucide-react";
 import UserIcon from "@/assets/images/setting_person.svg?react";
 import Phone from "@/assets/images/setting_phone.svg?react";
 import Mail from "@/assets/images/setting_email.svg?react";
@@ -40,6 +39,7 @@ import { useEffect } from "react";
 import { useUpdateUserCoreMutation } from "@/redux/api/user/userApi";
 import { appToast } from "@/lib/appToast";
 import { useApiMutation } from "@/hooks/useApiMutation";
+import RegionMultiSelectInput from "@/components/shared/RegionMultiSelectInput";
 
 export function PublicProfile() {
   const currentUser = useSelector(selectCurrentUser);
@@ -253,13 +253,22 @@ export function PublicProfile() {
                           <FormItem>
                             <FormLabel>Location</FormLabel>
                             <FormControl>
-                              <EnhancedInput
-                                placeholder="Enter your location"
-                                {...field}
-                                showLeftSeparator
-                                leftElement={
-                                  <MapPin className="text-red-500" />
+                              <RegionMultiSelectInput
+                                value={
+                                  field.value
+                                    ? [{ label: field.value, kind: "city" }]
+                                    : []
                                 }
+                                onChange={(regions) =>
+                                  field.onChange(regions[0]?.label ?? "")
+                                }
+                                allowedKinds={["city"]}
+                                placeholder="Search cities only"
+                                showInlineChips={true}
+                                showChipsAbove={false}
+                                multi={false}
+                                rightElement={null}
+                                showSearchAgainOnSingle={false}
                               />
                             </FormControl>
                             <FormMessage />

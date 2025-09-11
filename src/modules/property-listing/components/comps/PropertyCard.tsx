@@ -2,7 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ExtendedComp } from "../../lib/propertyDetailType";
-import { Home, DollarSign, User, Info, BarChart3 } from "lucide-react";
+import { Home, DollarSign, User, Info, BarChart3, Copy, Check } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import ReiBedIcon from "@/assets/icons/bed.svg?react";
 import ReiBathIcon from "@/assets/icons/bath.svg?react";
@@ -13,6 +13,7 @@ import ReiCarIcon from "@/assets/icons/car.svg?react";
 import CompPinIcon from "@/assets/icons/pin.svg?react";
 import ExternalLinks, { type ExternalLinkItem } from "@/components/shared/ExternalLinks";
 import { S3Image } from "@/components/shared/S3Image";
+import PropertyMap from "./PropertyMap";
 import { useState } from "react";
 
 const PropertyMetric = ({
@@ -105,6 +106,8 @@ export function PropertyCard({
   distance,
   imageS3Key,
   pinned,
+  latitude,
+  longitude,
   financialInfo,
   ownerInfo,
   propertyInfo,
@@ -113,6 +116,17 @@ export function PropertyCard({
   const { theme } = useTheme();
   const isDarkMode = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   const [activeCardTab, setActiveCardTab] = useState<'home' | 'financial' | 'owner' | 'info'>('home');
+  const [copied, setCopied] = useState(false);
+
+  const copyToClipboard = async () => {
+    try {
+      await navigator.clipboard.writeText(address);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000); // Reset after 2 seconds
+    } catch (err) {
+      console.error('Failed to copy address:', err);
+    }
+  };
   
 
   const themeClasses = {
@@ -364,7 +378,18 @@ export function PropertyCard({
       <CardContent className="p-0 flex flex-col flex-grow">
         {/* Address */}
         <div className="px-4 pb-2">
-          <h2 className={`text-m font-normal ${themeClasses.text}`}>{address}</h2>
+          <div 
+            className={`flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity`}
+            onClick={copyToClipboard}
+            title="Click to copy address"
+          >
+            <h2 className={`text-m font-normal ${themeClasses.text}`}>{address}</h2>
+            {copied ? (
+              <Check className="w-4 h-4 text-green-500" />
+            ) : (
+              <Copy className="w-4 h-4 text-gray-400" />
+            )}
+          </div>
         </div>
 
         {/* Navigation Tabs */}
@@ -408,19 +433,27 @@ export function PropertyCard({
 
         {/* Map Section */}
         <div className="p-4 flex flex-col flex-grow justify-end">
-          <div className={`relative h-32 overflow-hidden rounded-lg ${themeClasses.mapBg}`}>
-            <div className={`absolute inset-0 bg-gradient-to-br ${themeClasses.mapGradient}`}>
-              {/* Simplified map representation */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transform">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-600 text-sm font-bold text-white">
-                  S
+          {latitude && longitude ? (
+            <PropertyMap 
+              compLatitude={latitude} 
+              compLongitude={longitude} 
+              className="h-32"
+            />
+          ) : (
+            <div className={`relative h-32 overflow-hidden rounded-lg ${themeClasses.mapBg}`}>
+              <div className={`absolute inset-0 bg-gradient-to-br ${themeClasses.mapGradient}`}>
+                {/* Simplified map representation */}
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transform">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-600 text-sm font-bold text-white">
+                    S
+                  </div>
+                </div>
+                <div className={`absolute right-2 bottom-2 rounded ${themeClasses.iconBg} px-2 py-1 text-xs font-medium ${themeClasses.text}`}>
+                  Distance: {distance}
                 </div>
               </div>
-              <div className={`absolute right-2 bottom-2 rounded ${themeClasses.iconBg} px-2 py-1 text-xs font-medium ${themeClasses.text}`}>
-                Distance: {distance}
-              </div>
             </div>
-          </div>
+          )}
         </div>
       </CardContent>
     </Card>

@@ -285,9 +285,9 @@ export function PropertyMemberPermission({
       <Table>
         <TableHeader className="bg-muted/50">
           <TableRow className="hover:bg-transparent">
-            <TableHead className="p-0 align-bottom text-sm font-medium">
-              <div className="relative h-48 px-2">
-                <span className="absolute bottom-1 left-5 origin-bottom-left -rotate-90 leading-none whitespace-nowrap">
+            <TableHead className="py-2 align-bottom text-sm font-medium">
+              <div className="relative h-fit px-2">
+                <span className="bottom-1 left-5 origin-bottom-left leading-none whitespace-nowrap">
                   Name
                 </span>
               </div>
@@ -295,10 +295,10 @@ export function PropertyMemberPermission({
             {PERMISSION_KEYS.map((k) => (
               <TableHead
                 key={k.value}
-                className="p-0 align-bottom text-sm font-medium"
+                className="py-2 align-bottom text-sm font-medium"
               >
-                <div className="relative h-48 px-2">
-                  <span className="absolute bottom-1 left-5 origin-bottom-left -rotate-90 leading-none whitespace-nowrap">
+                <div className="relative h-fit px-2">
+                  <span className="bottom-1 left-5 origin-bottom-left leading-4 text-wrap">
                     {k.name}
                   </span>
                 </div>

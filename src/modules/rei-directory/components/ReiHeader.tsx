@@ -48,6 +48,7 @@ export default function ReiHeader() {
           showInlineChips={true}
           showChipsAbove={false}
           multi={false}
+          showSearchAgainOnSingle={false}
         />
       </div>
       <ExpertiseDropdown
