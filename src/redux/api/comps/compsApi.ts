@@ -9,6 +9,9 @@ import type {
   RunsQueryParams,
   GenerateCompsRequest,
   GenerateCompsResponse,
+  PinCompRequest,
+  PinCompParams,
+  PinnedCompsQueryParams,
 } from "./compsTypes";
 
 // Create the Comps API endpoints
@@ -83,6 +86,45 @@ export const CompsApi = injectServiceEndpoints(
         { type: "Property" as const, id: `${request.subject.propertyId}-${request.options.compType}` },
       ],
     }),
+
+    // Pin/unpin a comp
+    pinComp: builder.mutation<void, PinCompParams & PinCompRequest>({
+      query: ({ property_id, comp_type, address, pinned }) => ({
+        url: "/v1/comps/pin",
+        method: "PATCH",
+        params: {
+          property_id,
+          comp_type,
+          address,
+        },
+        body: { pinned },
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      }),
+      invalidatesTags: (_result, _error, params) => [
+        { type: "Property" as const, id: `${params.property_id}-${params.comp_type}` },
+        { type: "Property" as const, id: `${params.property_id}-${params.comp_type}-pinned` },
+      ],
+    }),
+
+    // Get pinned comps
+    getPinnedComps: builder.query<CompsResponse, PinnedCompsQueryParams>({
+      query: (params) => ({
+        url: "/v1/comps/pinned",
+        method: "GET",
+        params: {
+          property_id: params.property_id,
+          comp_type: params.comp_type,
+          ...(params.limit && { limit: params.limit }),
+          ...(params.offset && { offset: params.offset }),
+        },
+      }),
+      providesTags: (result, _error, params) => [
+        { type: "Property" as const, id: `${params.property_id}-${params.comp_type}-pinned` },
+        ...(result?.comps?.map((comp) => ({ type: "Property" as const, id: comp.propertyId })) || []),
+      ],
+    }),
   }),
 );
 
@@ -92,4 +134,6 @@ export const {
   useGetRunsQuery,
   useTriggerCompsRunMutation,
   useGenerateCompsMutation,
+  usePinCompMutation,
+  useGetPinnedCompsQuery,
 } = CompsApi;

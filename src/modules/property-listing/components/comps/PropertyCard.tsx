@@ -104,10 +104,12 @@ export function PropertyCard({
   averageAge,
   distance,
   imageS3Key,
+  pinned,
   financialInfo,
   ownerInfo,
   propertyInfo,
-}: ExtendedComp) {
+  onPinToggle,
+}: ExtendedComp & { onPinToggle: () => void }) {
   const { theme } = useTheme();
   const isDarkMode = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   const [activeCardTab, setActiveCardTab] = useState<'home' | 'financial' | 'owner' | 'info'>('home');
@@ -334,9 +336,15 @@ export function PropertyCard({
             <BarChart3 className={`h-3 w-3 ${themeClasses.iconColor}`} />
             <span className={`text-xs font-normal ${themeClasses.text}`}>{score}</span>
           </div>
-          <div className={`rounded-[6px] ${themeClasses.iconBg} p-1`}>
-            <CompPinIcon className={`h-4 w-4 ${themeClasses.iconColor}`} />
-          </div>
+          <button 
+            onClick={(e) => {
+              e.stopPropagation();
+              onPinToggle();
+            }}
+            className={`rounded-[6px] ${pinned ? 'bg-blue-600' : themeClasses.iconBg} p-1 hover:opacity-80 transition-opacity`}
+          >
+            <CompPinIcon className={`h-4 w-4 ${pinned ? 'text-white' : themeClasses.iconColor}`} />
+          </button>
         </div>
 
         {/* Status Badge */}
