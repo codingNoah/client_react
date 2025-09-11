@@ -505,7 +505,7 @@ export default function ReportSlide() {
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setShowLeaveConfirm(false)}>Keep Editing</AlertDialogCancel>
             <AlertDialogAction onClick={handleSaveAndQuit}>Save and Quit</AlertDialogAction>
-            <AlertDialogAction onClick={handleDiscardAndLeave} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Discard</AlertDialogAction>
+            <AlertDialogAction onClick={handleDiscardAndLeave} className="bg-destructive text-card hover:bg-destructive/90">Discard</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

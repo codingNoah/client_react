@@ -111,7 +111,7 @@ export function TemplateLibraryModal({ open, onOpenChange, onBack, onTemplateGen
             {/* Sidebar */}
             <TemplateSidebar
               scope={scope}
-              onScopeChange={(s)=>{ actions.setScope(s); if (s !== "mine") actions.setFavoritesOnly(false); }}
+              onScopeChange={(s)=>{ actions.setScope(s); actions.setFavoritesOnly(false); actions.setSelectedBrowse([]); }}
               categories={browseCategories}
               selectedBrowse={selectedBrowse}
               onBrowseChange={(sel)=>{ actions.setSelectedBrowse(sel); }}

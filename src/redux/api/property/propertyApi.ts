@@ -48,6 +48,7 @@ type PropertyStatistics = {
 
 type GetPropertiesQueryParams = {
   status?: string;
+  ownership?: string;
   limit?: number;
 };
 
@@ -139,14 +140,23 @@ export const PropertyApi = injectServiceEndpoints(
       ],
     }),
     getMyProperties: builder.query<
-      ApiResponse<[Property]>,
+      ApiResponse<[SharedProperty]>,
       GetPropertiesQueryParams
     >({
-      query: (params) => ({
-        url: `/core-property`,
-        method: "GET",
-        params,
-      }),
+      query: (params) => {
+        const searchParams = new URLSearchParams();
+
+        if (params.status) searchParams.append("status", params.status);
+        if (params.ownership)
+          searchParams.append("ownership", params.ownership);
+        if (params.limit !== undefined)
+          searchParams.append("limit", params.limit.toString());
+        const queryString = searchParams.toString();
+        return {
+          url: `/shared-property${queryString ? `?${queryString}` : ""}`,
+          method: "GET",
+        };
+      },
     }),
     getMyPropertiesStatistics: builder.query<
       ApiResponse<PropertyStatistics>,

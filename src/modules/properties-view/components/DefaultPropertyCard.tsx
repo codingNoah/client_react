@@ -10,15 +10,17 @@ import {
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router";
 import { BookmarkCheckIcon, MoreVertical } from "lucide-react";
-import type { Property } from "@/redux/api/property/propertyTypes";
+import type { Property, User } from "@/redux/api/property/propertyTypes";
 import PropertyMembersAvatar from "@/components/shared/PropertyMembersAvatar";
 
 type DefaultPropertyCardProps = {
   property: Property;
+  owner?: User;
 };
 
 export default function DefaultPropertyCard({
   property,
+  owner,
 }: DefaultPropertyCardProps) {
   console.log("property", property);
   return (

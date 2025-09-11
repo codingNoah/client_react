@@ -17,13 +17,16 @@ import {
 import { Button } from "@/components/ui/button";
 import { MoreVertical } from "lucide-react";
 import { Link } from "react-router";
-import type { Property } from "@/redux/api/property/propertyTypes";
+import type {
+  Property,
+  SharedProperty,
+} from "@/redux/api/property/propertyTypes";
 import PropertyMembersAvatar from "@/components/shared/PropertyMembersAvatar";
 
 export default function PropertyTableView({
   properties,
 }: {
-  properties?: Property[] | null;
+  properties?: SharedProperty[] | null;
 }) {
   const avatars = [
     {
@@ -66,15 +69,15 @@ export default function PropertyTableView({
           {properties?.map((property, index) => (
             <TableRow key={index}>
               <PropertyBaseTableCell
-                location={property.location}
+                location={property.property.location}
                 status={"Draft"}
-                dealType={property.dealType}
-                beds={property.bathrooms}
-                baths={property.bedrooms}
-                sqft={property.propertySize}
+                dealType={property.property.dealType}
+                beds={property.property.bathrooms}
+                baths={property.property.bedrooms}
+                sqft={property.property.propertySize}
                 img={
-                  property.images?.length
-                    ? property.images[0].s3_key
+                  property.property.images?.length
+                    ? property.property.images[0].s3_key
                     : undefined
                 }
               />

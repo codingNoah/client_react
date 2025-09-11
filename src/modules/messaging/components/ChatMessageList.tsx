@@ -1,26 +1,35 @@
 import React from 'react';
-import InfiniteScroll from 'react-infinite-scroll-component';
+import { Virtuoso } from 'react-virtuoso';
 import type { ChatMessage } from '../types/chatMessage';
 import ChatMessageItem from '@/modules/messaging/components/ChatMessageItem';
 import TypingMessageIndicator from '@/modules/messaging/components/TypingMessageIndicator';
 
 interface ChatMessageListProps {
   chatMessages: ChatMessage[];
-  onLoadMore?: () => void;
-  hasMore?: boolean;
-  isLoading?: boolean;
   isChatWindow: boolean;
   threadId: string;
   threadType?: 'one-on-one' | 'general' | 'property';
   isEditing?: boolean;
   isReplying?: boolean;
   initialScrollToMessageId?: string;
+  // Bidirectional loading
+  onLoadOlder?: () => void | Promise<void>;
+  onLoadNewer?: () => void | Promise<void>;
+  hasMoreOlder?: boolean;
+  hasMoreNewer?: boolean;
+  isLoadingOlder?: boolean;
+  isLoadingNewer?: boolean;
+  // Number of items that were just prepended at the top (to preserve scroll)
+  lastPrependedCount?: number;
 }
 
-const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, onLoadMore, hasMore, isLoading = false, threadId, threadType = 'one-on-one', isEditing = false, isReplying = false, initialScrollToMessageId }) => {
+const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatWindow, threadId, threadType = 'one-on-one', isEditing = false, isReplying = false, initialScrollToMessageId, onLoadOlder, onLoadNewer, hasMoreOlder, hasMoreNewer, isLoadingOlder, isLoadingNewer, lastPrependedCount: _lastPrependedCount = 0 }) => {
   console.log('threadId', threadId);
   const scrollContainerId = `scrollableDiv-${threadId}`;
   const hasJumpedRef = React.useRef(false);
+  // Compute firstItemIndex directly from the current data so it is correct in the same render
+  const firstItemIndex = React.useMemo(() => 100000 - chatMessages.length, [chatMessages.length, threadId]);
+  const ignoreInitialEndRef = React.useRef(true);
 
   // One-time jump to the first unread message when provided
   React.useEffect(() => {
@@ -52,45 +61,66 @@ const ChatMessageList: React.FC<ChatMessageListProps> = ({ chatMessages, isChatW
     return () => clearInterval(interval);
   }, [initialScrollToMessageId]);
 
+  // No need for a side-effect bump – firstItemIndex is derived directly from chatMessages.length
+
   return (
-    <div 
-      id={scrollContainerId}
-      className={`relative flex w-full flex-col-reverse gap-2 h-full overflow-y-auto px-2 py-4 transition-opacity duration-200 ${(isEditing || isReplying) ? 'opacity-60 pointer-events-none' : ''}`} 
-      // style={{ scrollbarWidth: 'none' }}
-    >
-      <InfiniteScroll
-        dataLength={chatMessages.length} 
-        next={onLoadMore!}
-        style={{ display: 'flex', flexDirection: 'column-reverse', minHeight: '20rem', overflowY: 'hidden' }}
-        inverse={true}
-        hasMore={hasMore!}
-        loader={isLoading ? <div className="text-center text-muted-foreground py-2">Loading...</div> : null}
-        scrollableTarget={scrollContainerId}
-        endMessage={
-          <p className="text-center text-xs text-muted-foreground py-4">
-            <b>You've reached the beginning of the conversation.</b>
-          </p>
-        }
-      >
-        <div className='flex flex-col gap-2'>
-          {chatMessages.map((msg, idx) => (
-            <ChatMessageItem
-              key={msg.messageId}
-              chatMessage={msg}
-              isChatWindow={isChatWindow}
-              previousSenderId={idx > 0 ? chatMessages[idx - 1].senderId : undefined}
-              threadId={threadId}
-              threadType={threadType}
-            />
-          ))}
-
-        {/* Typing indicator (shows at the bottom) */}
-        <TypingMessageIndicator chatId={threadId} />
-        {/* Stable anchor for jumping to latest message */}
-        <div id={`latest-anchor-${threadId}`} />
-        </div>
-      </InfiniteScroll>
-
+    <div id={scrollContainerId} className={`relative flex w-full h-full transition-opacity duration-200 ${(isEditing || isReplying) ? 'opacity-60 pointer-events-none' : ''}`}>
+      <Virtuoso
+        style={{ width: '100%', height: '100%' }}
+        data={chatMessages}
+        firstItemIndex={firstItemIndex}
+        initialTopMostItemIndex={chatMessages.length - 1}
+        increaseViewportBy={{ top: 400, bottom: 400 }}
+        overscan={200}
+        startReached={() => {
+          console.log("startReached");
+          if (!chatMessages.length) return;
+          if (hasMoreOlder && !isLoadingOlder) onLoadOlder?.();
+        }}
+        endReached={() => {
+          console.log("endReached");
+          if (!chatMessages.length) return;
+          if (ignoreInitialEndRef.current) {
+            ignoreInitialEndRef.current = false;
+            return;
+          }
+          if (hasMoreNewer && !isLoadingNewer) onLoadNewer?.();
+        }}
+        itemContent={(index, item) => {
+          const message = item as ChatMessage;
+          const prev = index > 0 ? chatMessages[index - 1] : undefined;
+          if (!message) return null;
+          return (
+            <div className="px-2 py-1">
+              <ChatMessageItem
+                key={message.messageId}
+                chatMessage={message}
+                isChatWindow={isChatWindow}
+                previousSenderId={prev?.senderId}
+                threadId={threadId}
+                threadType={threadType}
+              />
+            </div>
+          );
+        }}
+        components={{
+          Header: () => (
+            isLoadingOlder ? (
+              <div className="px-2 text-center text-sm text-gray-500">Loading...</div>
+            ) : null
+          ),
+          Footer: () => (
+            <div className="px-2">
+              {isLoadingNewer && (
+                <div className='text-center text-sm text-gray-500'>Loading...</div>
+              )}
+              <TypingMessageIndicator chatId={threadId} />
+              <div id={`latest-anchor-${threadId}`} />
+            </div>
+          ),
+        }}
+        computeItemKey={(_, item) => (item as ChatMessage).messageId}
+      />
     </div>
   );
 };
