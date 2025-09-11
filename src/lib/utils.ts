@@ -221,3 +221,35 @@ export function isJwtExpired(
     return true;
   }
 }
+/**
+ * Formats a number or numeric string into a locale-aware string with optional currency formatting.
+ *
+ * This function uses the Intl.NumberFormat API to format the input number according to the specified options.
+ *
+ * @param input - The number or numeric string to format.
+ * @param options - Optional formatting options including currency, minimumFractionDigits, and maximumFractionDigits.
+ * @returns A formatted number string.
+ */
+export function FormatToNumber({
+  input,
+  options,
+}: {
+  input: string | number;
+  options?: {
+    currency?: string;
+    minimumFractionDigits?: number;
+    maximumFractionDigits?: number;
+  };
+}): string {
+  const { currency, minimumFractionDigits, maximumFractionDigits } =
+    options || {};
+  const formatter = new Intl.NumberFormat("en-US", {
+    style: currency ? "currency" : "decimal",
+    currency,
+    minimumFractionDigits,
+    maximumFractionDigits,
+  });
+  return formatter.format(
+    typeof input === "number" ? input : parseFloat(input),
+  );
+}

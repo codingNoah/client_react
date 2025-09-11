@@ -10,22 +10,20 @@ import {
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router";
 import { BookmarkCheckIcon, MoreVertical } from "lucide-react";
-import type { Property, User } from "@/redux/api/property/propertyTypes";
+import type { Property } from "@/redux/api/property/propertyTypes";
 import PropertyMembersAvatar from "@/components/shared/PropertyMembersAvatar";
 
 type DefaultPropertyCardProps = {
   property: Property;
-  owner?: User;
 };
 
 export default function DefaultPropertyCard({
   property,
-  owner,
 }: DefaultPropertyCardProps) {
   console.log("property", property);
   return (
     <Card className="bg-card relative flex max-w-[390px] min-w-[300px] shrink-0 grow items-center justify-center p-2">
-      <Link to={`/properties/add/${property.propertyID}`}>
+      <Link to={`/properties/add/${property.propertyID}`} className="w-full">
         <PropertyBaseCard property={property} />
       </Link>
       <Separator orientation="horizontal" />
