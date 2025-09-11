@@ -61,8 +61,8 @@ export default function PropertyRow({
       Sold: isDarkMode ? 'text-red-400' : 'text-red-600',
       Pending: isDarkMode ? 'text-orange-400' : 'text-orange-600',
     },
-    iconColor: isDarkMode ? 'text-gray-300' : 'text-gray-600',
-    iconBg: isDarkMode ? 'bg-blue-600' : 'bg-blue-500',
+    iconColor: isDarkMode ? 'text-white' : 'text-gray-600 stroke-gray-600',
+    iconBg: isDarkMode ? 'bg-gray-700' : 'bg-white',
     iconText: isDarkMode ? 'text-white' : 'text-white',
   }
 
@@ -112,9 +112,9 @@ export default function PropertyRow({
                     e.stopPropagation();
                     onPinToggle();
                   }}
-                  className={`rounded-full ${property.pinned ? 'bg-blue-600' : themeClasses.pinBg} shadow-sm hover:opacity-80 transition-opacity`}
+                  className={`rounded-[6px] ${property.pinned ? 'bg-blue-600' : themeClasses.iconBg} p-1 hover:opacity-80 transition-opacity`}
                 >
-                  <CompPinIcon className={`w-4 h-4 ${property.pinned ? 'text-white' : themeClasses.pinIcon}`} />
+                  <CompPinIcon className={`w-4 h-4 ${property.pinned ? 'text-white' : themeClasses.iconColor}`} />
                 </button>
               </div>
             </div>
@@ -243,9 +243,9 @@ export default function PropertyRow({
                     e.stopPropagation();
                     onPinToggle();
                   }}
-                  className={`rounded-full ${property.pinned ? 'bg-blue-600' : themeClasses.pinBg} shadow-sm hover:opacity-80 transition-opacity`}
+                  className={`rounded-[6px] ${property.pinned ? 'bg-blue-600' : themeClasses.iconBg} p-1 hover:opacity-80 transition-opacity`}
                 >
-                  <CompPinIcon className={`w-4 h-4 ${property.pinned ? 'text-white' : themeClasses.pinIcon}`} />
+                  <CompPinIcon className={`w-4 h-4 ${property.pinned ? 'text-white' : themeClasses.iconColor}`} />
                 </button>
               </div>
             </div>
@@ -373,9 +373,9 @@ export default function PropertyRow({
                   e.stopPropagation();
                   onPinToggle();
                 }}
-                className={`rounded-full ${property.pinned ? 'bg-blue-600' : themeClasses.pinBg} shadow-sm hover:opacity-80 transition-opacity`}
+                className={`rounded-[6px] ${property.pinned ? 'bg-blue-600' : themeClasses.iconBg} p-1 hover:opacity-80 transition-opacity`}
               >
-                <CompPinIcon className={`w-4 h-4 ${property.pinned ? 'text-white' : themeClasses.pinIcon}`} />
+                <CompPinIcon className={`w-4 h-4 ${property.pinned ? 'text-white' : themeClasses.iconColor}`} />
               </button>
             </div>
           </div>
