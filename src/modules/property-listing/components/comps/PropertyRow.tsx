@@ -9,11 +9,13 @@ import ReiSqFtIcon from "@/assets/icons/sqft.svg?react"
 import ReiBuiltIcon from "@/assets/icons/year_built.svg?react"
 import ReiCarIcon from "@/assets/icons/car.svg?react"
 import ReiDollarIcon from "@/assets/icons/dollar.svg?react"
+import { S3Image } from "@/components/shared/S3Image"
 import type { ExtendedComp } from "../../lib/propertyDetailType"
 
 interface PropertyRowProps {
   property: ExtendedComp
   rank: number
+  onPinToggle: () => void
   borderColor?: {
     light: string
     dark: string
@@ -27,6 +29,7 @@ interface PropertyRowProps {
 export default function PropertyRow({ 
   property, 
   rank, 
+  onPinToggle,
   borderColor,
   backgroundColor 
 }: PropertyRowProps) {
@@ -58,14 +61,11 @@ export default function PropertyRow({
       Sold: isDarkMode ? 'text-red-400' : 'text-red-600',
       Pending: isDarkMode ? 'text-orange-400' : 'text-orange-600',
     },
-    iconColor: isDarkMode ? 'text-gray-300' : 'text-gray-600',
-    iconBg: isDarkMode ? 'bg-blue-600' : 'bg-blue-500',
+    iconColor: isDarkMode ? 'text-white' : 'text-gray-600 stroke-gray-600',
+    iconBg: isDarkMode ? 'bg-gray-700' : 'bg-white',
     iconText: isDarkMode ? 'text-white' : 'text-white',
   }
 
-  const getStatusColor = (status: string) => {
-    return themeClasses.statusColors[status as keyof typeof themeClasses.statusColors] || themeClasses.textSecondary
-  }
 
   const formatPrice = (price: string) => {
     const numericPrice = price.replace(/[^0-9]/g, '')
@@ -84,8 +84,6 @@ export default function PropertyRow({
     return new Intl.NumberFormat("en-US").format(num)
   }
 
-  const imageUrl = "https://images.unsplash.com/photo-1484154218962-a197022b5858?q=80&w=1600&auto=format&fit=crop";
-
   // Mobile view layout
   if (isMobile) {
     return (
@@ -102,15 +100,22 @@ export default function PropertyRow({
           {/* Image Column */}
           <div className="flex-shrink-0">
             <div className="w-16 h-12 relative">
-              <img
-                src={imageUrl}
+              <S3Image
+                s3Key={property.imageS3Key}
+                variant="property"
                 alt={property.address}
                 className="w-16 h-12 object-cover rounded"
               />
               <div className="absolute -top-1 -left-1 z-10">
-                <div className={`rounded-full ${themeClasses.pinBg} shadow-sm`}>
-                  <CompPinIcon className={`w-4 h-4 ${themeClasses.pinIcon}`} />
-                </div>
+                <button 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onPinToggle();
+                  }}
+                  className={`rounded-[6px] ${property.pinned ? 'bg-blue-600' : themeClasses.iconBg} p-1 hover:opacity-80 transition-opacity`}
+                >
+                  <CompPinIcon className={`w-4 h-4 ${property.pinned ? 'text-white' : themeClasses.iconColor}`} />
+                </button>
               </div>
             </div>
           </div>
@@ -226,15 +231,22 @@ export default function PropertyRow({
           {/* Image Column */}
           <div className="flex-shrink-0">
             <div className="w-20 h-16 relative">
-              <img
-                src={imageUrl}
+              <S3Image
+                s3Key={property.imageS3Key}
+                variant="property"
                 alt={property.address}
                 className="w-20 h-16 object-cover rounded"
               />
               <div className="absolute -top-2 -left-2 z-10">
-                <div className={`rounded-full ${themeClasses.pinBg} shadow-sm`}>
-                  <CompPinIcon className={`w-4 h-4 ${themeClasses.pinIcon}`} />
-                </div>
+                <button 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onPinToggle();
+                  }}
+                  className={`rounded-[6px] ${property.pinned ? 'bg-blue-600' : themeClasses.iconBg} p-1 hover:opacity-80 transition-opacity`}
+                >
+                  <CompPinIcon className={`w-4 h-4 ${property.pinned ? 'text-white' : themeClasses.iconColor}`} />
+                </button>
               </div>
             </div>
           </div>
@@ -348,16 +360,23 @@ export default function PropertyRow({
         {/* Image Column */}
         <div className="min-w-0 flex justify-center">
           <div className="w-16 h-12 relative">
-            <img
-              src={imageUrl}
+            <S3Image
+              s3Key={property.imageS3Key}
+              variant="property"
               alt={property.address}
               className="w-16 h-12 object-cover rounded"
             />
             {/* Pin Icon Overlay - positioned above and slightly to the left like in the image */}
             <div className="absolute -top-2 -left-1 z-10">
-              <div className={`rounded-full ${themeClasses.pinBg} shadow-sm`}>
-                <CompPinIcon className={`w-4 h-4 ${themeClasses.pinIcon}`} />
-              </div>
+              <button 
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onPinToggle();
+                }}
+                className={`rounded-[6px] ${property.pinned ? 'bg-blue-600' : themeClasses.iconBg} p-1 hover:opacity-80 transition-opacity`}
+              >
+                <CompPinIcon className={`w-4 h-4 ${property.pinned ? 'text-white' : themeClasses.iconColor}`} />
+              </button>
             </div>
           </div>
         </div>

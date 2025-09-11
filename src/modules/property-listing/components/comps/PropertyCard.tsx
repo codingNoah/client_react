@@ -2,7 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ExtendedComp } from "../../lib/propertyDetailType";
-import { Home, DollarSign, User, Info, BarChart3, MapPin } from "lucide-react";
+import { Home, DollarSign, User, Info, BarChart3 } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import ReiBedIcon from "@/assets/icons/bed.svg?react";
 import ReiBathIcon from "@/assets/icons/bath.svg?react";
@@ -12,6 +12,8 @@ import ReiBuiltIcon from "@/assets/icons/year_built.svg?react";
 import ReiCarIcon from "@/assets/icons/car.svg?react";
 import CompPinIcon from "@/assets/icons/pin.svg?react";
 import ExternalLinks, { type ExternalLinkItem } from "@/components/shared/ExternalLinks";
+import { S3Image } from "@/components/shared/S3Image";
+import PropertyMap from "./PropertyMap";
 import { useState } from "react";
 
 const PropertyMetric = ({
@@ -102,15 +104,20 @@ export function PropertyCard({
   averageSqft,
   averageAge,
   distance,
-  imageUrl = "https://images.unsplash.com/photo-1484154218962-a197022b5858?q=80&w=1600&auto=format&fit=crop",
+  imageS3Key,
+  pinned,
+  latitude,
+  longitude,
   financialInfo,
   ownerInfo,
   propertyInfo,
-}: ExtendedComp) {
+  onPinToggle,
+}: ExtendedComp & { onPinToggle: () => void }) {
   const { theme } = useTheme();
   const isDarkMode = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   const [activeCardTab, setActiveCardTab] = useState<'home' | 'financial' | 'owner' | 'info'>('home');
   
+
   const themeClasses = {
     cardBg: isDarkMode ? 'bg-gray-800' : 'bg-white',
     cardBorder: isDarkMode ? 'border-gray-700' : 'border-gray-200',
@@ -127,8 +134,6 @@ export function PropertyCard({
     mapGradient: isDarkMode ? 'from-blue-800 to-green-800' : 'from-blue-100 to-green-100',
   };
 
-  imageUrl =
-    "https://images.unsplash.com/photo-1484154218962-a197022b5858?q=80&w=1600&auto=format&fit=crop";
 
   const priceTagBg =
     activeTab === "SoldComps"
@@ -167,7 +172,7 @@ export function PropertyCard({
               <PropertyMetric icon={ReiBedIcon} value={beds} label="Beds" />
               <PropertyMetric
                 icon={ReiSqFtIcon}
-                value={`${sqft.toLocaleString()}`}
+                value={`${(sqft || 0).toLocaleString()}`}
                 label="sqft"
               />
               <PropertyMetric
@@ -312,10 +317,11 @@ export function PropertyCard({
     <Card className={`h-full w-full overflow-hidden p-0 min-h-full ${themeClasses.cardBg} ${themeClasses.cardBorder}`}>
       {/* Property Image with Overlays */}
       <div className="relative bg-gradient-to-br from-purple-200 to-blue-200">
-        <img
-          src={imageUrl || "/placeholder.svg"}
+        <S3Image
+          s3Key={imageS3Key}
+          variant="property"
           alt="Property"
-          className="object-cover"
+          className="object-cover w-full h-48"
         />
 
         {/* Price Tag */}
@@ -333,9 +339,15 @@ export function PropertyCard({
             <BarChart3 className={`h-3 w-3 ${themeClasses.iconColor}`} />
             <span className={`text-xs font-normal ${themeClasses.text}`}>{score}</span>
           </div>
-          <div className={`rounded-[6px] ${themeClasses.iconBg} p-1`}>
-            <CompPinIcon className={`h-4 w-4 ${themeClasses.iconColor}`} />
-          </div>
+          <button 
+            onClick={(e) => {
+              e.stopPropagation();
+              onPinToggle();
+            }}
+            className={`rounded-[6px] ${pinned ? 'bg-blue-600' : themeClasses.iconBg} p-1 hover:opacity-80 transition-opacity`}
+          >
+            <CompPinIcon className={`h-4 w-4 ${pinned ? 'text-white' : themeClasses.iconColor}`} />
+          </button>
         </div>
 
         {/* Status Badge */}
@@ -399,19 +411,27 @@ export function PropertyCard({
 
         {/* Map Section */}
         <div className="p-4 flex flex-col flex-grow justify-end">
-          <div className={`relative h-32 overflow-hidden rounded-lg ${themeClasses.mapBg}`}>
-            <div className={`absolute inset-0 bg-gradient-to-br ${themeClasses.mapGradient}`}>
-              {/* Simplified map representation */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transform">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-600 text-sm font-bold text-white">
-                  S
+          {latitude && longitude ? (
+            <PropertyMap 
+              compLatitude={latitude} 
+              compLongitude={longitude} 
+              className="h-32"
+            />
+          ) : (
+            <div className={`relative h-32 overflow-hidden rounded-lg ${themeClasses.mapBg}`}>
+              <div className={`absolute inset-0 bg-gradient-to-br ${themeClasses.mapGradient}`}>
+                {/* Simplified map representation */}
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transform">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-600 text-sm font-bold text-white">
+                    S
+                  </div>
+                </div>
+                <div className={`absolute right-2 bottom-2 rounded ${themeClasses.iconBg} px-2 py-1 text-xs font-medium ${themeClasses.text}`}>
+                  Distance: {distance}
                 </div>
               </div>
-              <div className={`absolute right-2 bottom-2 rounded ${themeClasses.iconBg} px-2 py-1 text-xs font-medium ${themeClasses.text}`}>
-                Distance: {distance}
-              </div>
             </div>
-          </div>
+          )}
         </div>
       </CardContent>
     </Card>

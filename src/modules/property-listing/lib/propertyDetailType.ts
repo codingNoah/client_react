@@ -119,7 +119,10 @@ export interface Comp {
     trend: "up" | "down";
   };
   distance: string;
-  imageUrl?: string;
+  imageS3Key?: string;
+  pinned: boolean;
+  latitude?: number;
+  longitude?: number;
   
   // Financial Information (Dollar Sign Tab)
   financialInfo?: {
