@@ -570,7 +570,7 @@ const PropertyComps: React.FC = () => {
       {/* Subject Property Card */}
       <div className="flex w-[350px] flex-shrink-0 items-start justify-center p-2">
         {subjectProperty ? (
-          <SubjectPropertyCard {...subjectProperty} />
+          <SubjectPropertyCard {...subjectProperty} comps={comps} />
         ) : (
           <div className="text-muted-foreground text-sm">Loading subject…</div>
         )}
