@@ -7,11 +7,12 @@ import { appToast } from "@/lib/appToast";
 
 // ==== Service Routing Types & Config ====
 
-export type ServiceKey = "core" | "golang";
+export type ServiceKey = "core" | "golang" | "comp";
 
 const SERVICE_BASE_URLS: Record<ServiceKey, string> = {
   core: import.meta.env.VITE_API_BASE_URL,
   golang: import.meta.env.VITE_API_GOLANG_BASE_URL,
+  comp: import.meta.env.VITE_API_COMP_BASE_URL,
 };
 
 // Warn early if any base URL missing (dev visibility)

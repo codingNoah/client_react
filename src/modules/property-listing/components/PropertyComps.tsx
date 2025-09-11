@@ -1,18 +1,16 @@
 import React from "react";
 import TabNavigation from "@/components/shared/TabNavigation";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { usePropertyData } from "../context/usePropertyData";
+import { useGetCompsQuery, useGetRunsQuery, useGenerateCompsMutation } from "@/redux/api/comps/compsApi";
+import type { Comp as ApiComp, CompType, GenerateCompsRequest, SubjectProperty } from "@/redux/api/comps/compsTypes";
 import type {
-  Comp,
-  CompsResponse,
   ExtendedComp,
-  Marker,
   PropertyComparisonHeaderProps,
   RefreshStatus,
-  RefreshStatusResponse,
-  SubjectTabData,
   TabKey,
 } from "../lib/propertyDetailType";
-import { TABS, MOCK_COMPS } from "../lib/propertyDetailData";
+import { TABS } from "../lib/propertyDetailData";
 import { PropertyComparisonHeader } from "./comps/CompHeader";
 import { PropertyCard } from "./comps/PropertyCard";
 import { SubjectPropertyCard } from "./comps/SubjectPropertyCard";
@@ -23,125 +21,322 @@ import AvgStats from "./comps/AvgStats";
 import MobileTabDropdown from "./comps/MobileTabDropdown";
 import ReportsButton from "./comps/ReportsButton";
 
-const api = {
-  fetchSubjectBase: async (
-    subjectId: string,
-    _signal?: AbortSignal,
-  ): Promise<ExtendedComp> => {
-    // TODO: replace with real call; return a full subject property payload similar to comps
-    await new Promise((r) => setTimeout(r, 200));
-    return {
-      price: "$525,000",
-      score: 90,
-      address: `123 Main St, Springfield`,
-      beds: 4,
-      baths: 3,
-      sqft: 2400,
-      lotSize: "0.30",
-      yearBuilt: 2005,
-      carSpaces: 2,
-      status: "Active",
-      averagePrice: {
-        amount: "$510,000",
-        percentage: 2.1,
-        trend: "up",
-      },
-      averageSqft: {
-        amount: "2350 sqft",
-        percentage: 1.7,
-        trend: "up",
-      },
-      averageAge: {
-        amount: "20 years",
-        trend: "down",
-      },
-      distance: "Subject",
-      imageUrl:
-        "https://images.unsplash.com/photo-1505843513577-22bb7d21e455?q=80&w=1600&auto=format&fit=crop",
-      // activeTab will be set by caller based on current tab
-      activeTab: "SoldComps",
-      source: "zillow",
-    } as ExtendedComp;
-  },
-  fetchSubjectTabData: async (
-    _subjectId: string,
-    tab: TabKey,
-    _signal?: AbortSignal,
-  ): Promise<SubjectTabData> => {
-    // TODO: replace with real call
-    await new Promise((r) => setTimeout(r, 250));
-    return { tab, sampleMetric: Math.round(Math.random() * 100) };
-  },
-  fetchComps: async (
-    _tab: TabKey,
-    page: number,
-    perPage: number,
-    _signal?: AbortSignal,
-  ): Promise<CompsResponse> => {
-    // Use mock data with client-side pagination
-    await new Promise((r) => setTimeout(r, 200));
-    const total = MOCK_COMPS.length;
-    const start = Math.max(0, (page - 1) * perPage);
-    const end = Math.min(start + perPage, total);
-    const items: Comp[] = MOCK_COMPS.slice(start, end);
-    return { items, total };
-  },
-  triggerRefresh: async (tab: TabKey): Promise<{ jobId?: string }> => {
-    // POST to start refresh on backend
-    await new Promise((r) => setTimeout(r, 150));
-    return { jobId: `${tab}-job` };
-  },
-  getRefreshStatus: async (_tab: TabKey): Promise<RefreshStatusResponse> => {
-    // GET backend job status for the tab
-    await new Promise((r) => setTimeout(r, 250));
-    // Randomized for demo; replace with backend value
-    const dice = Math.random();
-    const status: RefreshStatus =
-      dice < 0.65 ? "running" : dice < 0.85 ? "completed" : "failed";
-    return { status, updatedAt: new Date().toISOString() };
-  },
+// Helper functions to map between API types and component types
+const mapApiCompToExtendedComp = (apiComp: ApiComp, activeTab: TabKey): ExtendedComp => {
+  // Convert lot square feet to acres for display
+  // const lotSizeInAcres = apiComp.lotSquareFeet ? (apiComp.lotSquareFeet / 43560).toFixed(2) : "0.30";
+  
+  // Map listing status to display format
+  const getDisplayStatus = (status: string): "Active" | "Pending" | "Sold" => {
+    switch (status) {
+      case "for_sale": return "Active";
+      case "sold": return "Sold";
+      case "pending": return "Pending";
+      case "withdrawn": 
+      case "expired": 
+      case "off_market": 
+      default: return "Active";
+    }
+  };
+
+  return {
+    price: `$${apiComp.price?.toLocaleString() || '0'}`, // Handle null price
+    score: Math.round((apiComp.compScore || 0) * 100), // Handle null compScore
+    address: `${apiComp.address}`.replace(/,\s*,/g, ',').replace(/,\s*$/, ''),
+    beds: apiComp.bedrooms || 0, // Handle null bedrooms
+    baths: apiComp.bathrooms || 0, // Handle null bathrooms
+    sqft: apiComp.squareFeet || 0, // Handle null/undefined squareFeet
+    lotSize: apiComp.lotSquareFeet?.toString(),
+    yearBuilt: apiComp.yearBuilt || new Date().getFullYear(), // Handle null yearBuilt
+    carSpaces: apiComp.propertyDetails?.garageType?.includes("2") ? 2 : 1, // Extract from garageType
+    status: getDisplayStatus(apiComp.listingStatus),
+    averagePrice: {
+      amount: `$${apiComp.price?.toLocaleString() || '0'}`,
+      percentage: apiComp.pricePerSqFt ? Math.round(apiComp.pricePerSqFt) : 0,
+      trend: "up",
+    },
+    averageSqft: {
+      amount: `${apiComp.squareFeet || 0} sqft`, // Handle null/undefined squareFeet
+      percentage: apiComp.pricePerSqFt ? Math.round(apiComp.pricePerSqFt) : 0,
+      trend: "up",
+    },
+    averageAge: {
+      amount: `${new Date().getFullYear() - (apiComp.yearBuilt || new Date().getFullYear())} years`,
+      trend: "down",
+    },
+    distance: `${(apiComp.distanceFromSubject || 0).toFixed(1)} mi`, // Handle null distance
+    imageUrl: apiComp.displayImageUrl || apiComp.imageUrls?.[0] || "https://images.unsplash.com/photo-1505843513577-22bb7d21e455?q=80&w=1600&auto=format&fit=crop",
+    activeTab,
+    source: apiComp.source,
+  };
+};
+
+const mapTabKeyToCompType = (tabKey: TabKey): CompType => {
+  switch (tabKey) {
+    case "SoldComps":
+      return "sold";
+    case "LongTermRental":
+      return "long term rental";
+    case "ShortTermRental":
+      return "short term rental";
+    case "CoLiving":
+      return "mid term rental";
+    case "AffordableHousing":
+      return "legacy";
+    default:
+      return "sold";
+  }
+};
+
+// Helper function to fix swapped property data fields
+const fixPropertyDataFields = (propertyData: any) => {
+  // Based on console output, the fields are swapped:
+  // city field contains "MI 48044" (state + zip), state field contains "Macomb" (actual city)
+  const cityStateZip = propertyData.city || ''; // "MI 48044"
+  const actualCity = propertyData.state || ''; // "Macomb"
+  
+  // Parse the state and zip from the combined field
+  const stateZipMatch = cityStateZip.match(/^([A-Z]{2})\s+(\d{5})$/);
+  const parsedState = stateZipMatch ? stateZipMatch[1] : '';
+  const parsedZip = stateZipMatch ? stateZipMatch[2] : '';
+  
+  return {
+    street: propertyData.street || '',
+    city: actualCity, // "Macomb"
+    state: parsedState, // "MI"
+    zipCode: parsedZip, // "48044"
+  };
+};
+
+// Helper function to geocode an address using Google Maps API
+const geocodeAddress = async (address: string): Promise<{ latitude: number; longitude: number } | null> => {
+  return new Promise((resolve) => {
+    if (!(window as any).google?.maps?.Geocoder) {
+      console.warn("Google Maps API not available for geocoding");
+      resolve(null);
+      return;
+    }
+
+    const geocoder = new (window as any).google.maps.Geocoder();
+    geocoder.geocode({ address }, (results: any, status: string) => {
+      if (status === "OK" && results?.[0]?.geometry?.location) {
+        const location = results[0].geometry.location;
+        resolve({
+          latitude: location.lat(),
+          longitude: location.lng(),
+        });
+      } else {
+        console.warn("Geocoding failed for address:", address, "Status:", status);
+        resolve(null);
+      }
+    });
+  });
+};
+
+// Helper function to create subject property for API request
+const createSubjectProperty = async (propertyData: any): Promise<SubjectProperty> => {
+  // Debug: Log the actual property data structure
+  console.log("Property data structure:", {
+    street: propertyData.street,
+    city: propertyData.city,
+    state: propertyData.state,
+    zipCode: propertyData.zipCode,
+    propertyID: propertyData.propertyID,
+  });
+  
+  // Fix the swapped data using helper function
+  const correctedData = fixPropertyDataFields(propertyData);
+  
+  console.log("Corrected data for API:", correctedData);
+  
+  // Fix address formatting: Street, City, State ZipCode using corrected data
+  const fullAddress = `${correctedData.street}, ${correctedData.city}, ${correctedData.state} ${correctedData.zipCode}`.replace(/,\s*,/g, ',').replace(/,\s*$/, '');
+  
+  // Try to get coordinates from property data first, then geocode
+  let coordinates = { latitude: 0, longitude: 0 };
+  
+  if (propertyData.latitude && propertyData.longitude) {
+    // Use stored coordinates if available
+    coordinates = {
+      latitude: parseFloat(propertyData.latitude),
+      longitude: parseFloat(propertyData.longitude),
+    };
+  } else {
+    // Geocode the address to get coordinates
+    const geocodedCoords = await geocodeAddress(fullAddress);
+    if (geocodedCoords) {
+      coordinates = geocodedCoords;
+    } else {
+      console.warn("Failed to geocode address, using fallback coordinates");
+      // Fallback coordinates (Kansas City area)
+      coordinates = { latitude: 39.047584, longitude: -94.566455 };
+    }
+  }
+  
+  const subjectProperty = {
+    address: fullAddress,
+    propertyId: propertyData.propertyID,
+    City: correctedData.city,
+    ZipCode: correctedData.zipCode,
+    State: correctedData.state,
+    Street: correctedData.street,
+    Latitude: coordinates.latitude,
+    Longitude: coordinates.longitude,
+  };
+  
+  // Debug: Log the final subject property
+  console.log("Final subject property:", subjectProperty);
+  
+  return subjectProperty;
 };
 
 /* =========================
    Component
 ========================= */
 const ITEMS_PER_PAGE_DEFAULT = 4;
-const SUBJECT_ID = "subject-123"; // supply from store later
 
 const PropertyComps: React.FC = () => {
+  // Get property data from context
+  const { data: propertyData, propertyId, raw: rawResponse } = usePropertyData();
+  
+  // Debug: Log the raw response to see the actual structure
+  React.useEffect(() => {
+    if (rawResponse) {
+      console.log("Raw API response:", rawResponse);
+      console.log("Extracted property data:", propertyData);
+    }
+  }, [rawResponse, propertyData]);
+  
   /* ---------- Top-level state (single source of truth) ---------- */
   const [activeTab, setActiveTab] = React.useState<TabKey>("SoldComps");
   const [currentPage, setCurrentPage] = React.useState<number>(1);
   const [itemsPerPage] = React.useState<number>(ITEMS_PER_PAGE_DEFAULT);
   const [view, setView] = React.useState<"grid" | "list">("grid");
+  // RTK Query handles cache invalidation automatically
 
 
   // Media queries for responsive design
   const isTablet = useMediaQuery('(max-width: 1023px)');
   const isMobile = useMediaQuery('(max-width: 768px)');
 
-  const [subjectProperty, setSubjectProperty] =
-    React.useState<ExtendedComp | null>(null);
-  const [subjectTabData, setSubjectTabData] = React.useState<SubjectTabData>(
-    {},
+  // RTK Query hooks for API calls
+  const compType = mapTabKeyToCompType(activeTab);
+  const offset = (currentPage - 1) * itemsPerPage;
+  
+  const {
+    data: compsData,
+    isLoading: compsLoading,
+    isError: compsError,
+    error: compsErrorData,
+  } = useGetCompsQuery(
+    {
+      property_id: propertyId,
+      comp_type: compType,
+      limit: itemsPerPage,
+      offset,
+    },
+    {
+      skip: !propertyId, // Skip if no propertyId
+      // Force fresh data when switching tabs or after refresh
+      refetchOnMountOrArgChange: true,
+    }
   );
-  const [comps, setComps] = React.useState<ExtendedComp[]>([]);
-  const [totalCount, setTotalCount] = React.useState<number>(0);
-  const [markers, setMarkers] = React.useState<Marker[]>([]);
 
-  const [loading, setLoading] = React.useState<boolean>(false);
-  const [error, setError] = React.useState<string | null>(null);
+  const {
+    data: runsData,
+    isLoading: runsLoading,
+  } = useGetRunsQuery(
+    {
+      property_id: propertyId,
+      comp_type: compType,
+      limit: 1, // Get latest run
+    },
+    {
+      skip: !propertyId,
+    }
+  );
 
-  // per-tab background-refresh job status
-  const [compStatuses, setCompStatuses] = React.useState<
-    Record<TabKey, RefreshStatus>
-  >({
-    SoldComps: "idle",
-    ShortTermRental: "idle",
-    LongTermRental: "idle",
-    CoLiving: "idle",
-    AffordableHousing: "idle",
-  });
+  // Keep the old mutation for backward compatibility, but we'll use generateComps instead
+  // const [triggerCompsRun, { isLoading: isTriggeringRun }] = useTriggerCompsRunMutation();
+  const [generateComps, { isLoading: isGeneratingComps }] = useGenerateCompsMutation();
+
+  // Create subject property from property data
+  const subjectProperty: ExtendedComp | null = React.useMemo(() => {
+    if (!propertyData) return null;
+    
+    // Debug: Log the property data for UI display
+    console.log("Property data for UI:", {
+      street: propertyData.street,
+      city: propertyData.city,
+      state: propertyData.state,
+      zipCode: propertyData.zipCode,
+    });
+    
+    // Fix the swapped data using helper function
+    const correctedData = fixPropertyDataFields(propertyData);
+    
+    console.log("Corrected property data:", correctedData);
+    
+    // Convert lot size from sqft to acres if available
+    const lotSizeInAcres = propertyData.lotSize ? (propertyData.lotSize / 43560).toFixed(2) : "0.30";
+    
+    // Calculate property age
+    const currentYear = new Date().getFullYear();
+    const yearBuilt = parseInt(propertyData.yearBuilt || "0");
+    const propertyAge = yearBuilt > 0 ? currentYear - yearBuilt : 20;
+    
+    // Fix address formatting: Street, City, State ZipCode using corrected data
+    const formattedAddress = `${correctedData.street}, ${correctedData.city}, ${correctedData.state} ${correctedData.zipCode}`.replace(/,\s*,/g, ',').replace(/,\s*$/, '');
+    
+    console.log("Formatted address for UI:", formattedAddress);
+    
+    return {
+      price: `$${(propertyData.propertySize || 0).toLocaleString()}`, // Using propertySize as placeholder for price
+      score: 90,
+      address: formattedAddress,
+      beds: parseInt(propertyData.bedrooms || "0"),
+      baths: parseFloat(propertyData.bathrooms || "0"),
+      sqft: propertyData.propertySize || 0,
+      lotSize: lotSizeInAcres,
+      yearBuilt: yearBuilt || currentYear - 20,
+      carSpaces: 2,
+      status: "Active",
+      averagePrice: {
+        amount: `$${(propertyData.propertySize || 0).toLocaleString()}`,
+        percentage: 0,
+        trend: "up",
+      },
+      averageSqft: {
+        amount: `${propertyData.propertySize || 0} sqft`,
+        percentage: 0,
+        trend: "up",
+      },
+      averageAge: {
+        amount: `${propertyAge} years`,
+        trend: "down",
+      },
+      distance: "Subject",
+      imageUrl: "https://images.unsplash.com/photo-1505843513577-22bb7d21e455?q=80&w=1600&auto=format&fit=crop",
+      activeTab,
+      source: "zillow",
+    };
+  }, [propertyData, activeTab]);
+
+  // Convert API comps to ExtendedComp format
+  const comps: ExtendedComp[] = React.useMemo(() => {
+    if (!compsData?.comps) return [];
+    return compsData.comps.map(apiComp => mapApiCompToExtendedComp(apiComp, activeTab));
+  }, [compsData, activeTab]);
+
+  const totalCount = compsData?.total || 0;
+  const loading = compsLoading || runsLoading;
+  const error = compsError ? (compsErrorData as any)?.message || "Failed to load comps" : null;
+
+  // Get refresh status from latest run
+  const refreshStatus: RefreshStatus = React.useMemo(() => {
+    if (!runsData?.runs?.[0]) return "idle";
+    return runsData.runs[0].status as RefreshStatus;
+  }, [runsData]);
 
   /* ---------- Derived UI helpers ---------- */
   const startIndex = (currentPage - 1) * itemsPerPage + 1;
@@ -149,115 +344,13 @@ const PropertyComps: React.FC = () => {
   const isFirstPage = currentPage <= 1;
   const isLastPage = endIndex >= totalCount;
   const totalPages = Math.ceil(totalCount / itemsPerPage);
-  /* ---------- Fetch lifecycle management ---------- */
-  const fetchAbortRef = React.useRef<AbortController | null>(null);
-  const statusPollRef = React.useRef<number | null>(null);
 
-  const setTabStatus = React.useCallback(
-    (tab: TabKey, status: RefreshStatus) => {
-      setCompStatuses((prev) => ({ ...prev, [tab]: status }));
-    },
-    [],
-  );
-
-  const clearStatusPolling = React.useCallback(() => {
-    if (statusPollRef.current !== null) {
-      clearInterval(statusPollRef.current);
-      statusPollRef.current = null;
-    }
-  }, []);
-
-  const pollRefreshStatus = React.useCallback(
-    (tab: TabKey) => {
-      clearStatusPolling();
-      statusPollRef.current = window.setInterval(async () => {
-        try {
-          const res = await api.getRefreshStatus(tab);
-          setTabStatus(tab, res.status);
-          if (res.status === "completed" || res.status === "failed") {
-            clearStatusPolling();
-            if (res.status === "completed") {
-              // Reload comps + markers (keep current page)
-              void loadData(tab, currentPage);
-            }
-          }
-        } catch (err) {
-          // stop polling on errors too
-          clearStatusPolling();
-          setTabStatus(tab, "failed");
-        }
-      }, 2000);
-    },
-    [clearStatusPolling, currentPage, setTabStatus],
-  );
-
-  const loadData = React.useCallback(
-    async (tab: TabKey, page: number) => {
-      // cancel previous in-flight request
-      if (fetchAbortRef.current) fetchAbortRef.current.abort();
-      const controller = new AbortController();
-      fetchAbortRef.current = controller;
-
-      setLoading(true);
-      setError(null);
-      try {
-        const [subjectRes, tabRes, compsRes] = await Promise.all([
-          subjectProperty
-            ? Promise.resolve(subjectProperty)
-            : api.fetchSubjectBase(SUBJECT_ID, controller.signal),
-          api.fetchSubjectTabData(SUBJECT_ID, tab, controller.signal),
-          api.fetchComps(tab, page, itemsPerPage, controller.signal),
-        ]);
-
-        if (!subjectProperty)
-          setSubjectProperty({ ...subjectRes, activeTab: tab });
-        setSubjectTabData(tabRes);
-        setComps(compsRes.items.map((comp) => ({ ...comp, activeTab: tab })));
-        setTotalCount(compsRes.total);
-        // MOCK_COMPS doesn't include geocoordinates; skip markers for now
-        setMarkers([]);
-      } catch (e: any) {
-        if (e?.name !== "AbortError") {
-          setError(e?.message || "Failed to load data.");
-        }
-      } finally {
-        setLoading(false);
-      }
-    },
-    [itemsPerPage, subjectProperty],
-  );
-
-  /* ---------- Effects ---------- */
-  // Load when tab/page changes
-  React.useEffect(() => {
-    void loadData(activeTab, currentPage);
-    // cleanup abort controller on dependency change/unmount
-    return () => {
-      if (fetchAbortRef.current) fetchAbortRef.current.abort();
-    };
-  }, [activeTab, currentPage, loadData]);
-
-  // Cleanup polling on unmount
-  React.useEffect(() => {
-    return () => clearStatusPolling();
-  }, [clearStatusPolling]);
-
-  // No-op effect to reference variables that are currently prepared for future child components
-  // to avoid unused variable lint errors while scaffolding.
-  React.useEffect(() => {
-    void subjectTabData;
-    void comps;
-    void markers;
-    void error;
-  }, [subjectTabData, comps, markers, error]);
-
-  /* ---------- Event handlers (to pass to future child components) ---------- */
+  /* ---------- Event handlers ---------- */
   const handleTabChange = (tab: TabKey) => {
     if (tab === activeTab) return;
     setActiveTab(tab);
-    setCurrentPage(1);
-    // View state is now preserved when switching tabs
-    // Optional: preload/peek status from backend here if you expose an endpoint
+    setCurrentPage(1); // Reset to first page when changing tabs
+    // RTK Query will automatically refetch when tab changes due to dependency change
   };
 
   const handlePageChange = (nextPage: number) => {
@@ -270,12 +363,44 @@ const PropertyComps: React.FC = () => {
   };
 
   const handleRefreshComps = async () => {
+    if (!propertyData) {
+      console.error("No property data available for refresh");
+      return;
+    }
+
     try {
-      setTabStatus(activeTab, "running"); // optimistic
-      await api.triggerRefresh(activeTab);
-      pollRefreshStatus(activeTab); // short-lived polling to observe backend job state
-    } catch {
-      setTabStatus(activeTab, "failed");
+      // Create the subject property with geocoded coordinates
+      const subjectProperty = await createSubjectProperty(propertyData);
+      
+      // Create the generate comps request
+      const generateRequest: GenerateCompsRequest = {
+        userId: propertyData.userID, // Using the property owner's user ID
+        subject: subjectProperty,
+        options: {
+          compType: compType,
+          sources: ["zillow", "realtor", "redfin"], // Default sources
+          radiusKm: 5, // Default radius (5km)
+          maxResultsPerSource: 20, // Default max results per source
+        },
+      };
+
+      const result = await generateComps(generateRequest).unwrap();
+      console.log("Comps generation started with runId:", result.runId);
+      console.log("Subject property coordinates:", { lat: subjectProperty.Latitude, lng: subjectProperty.Longitude });
+      // RTK Query will automatically invalidate cache and refetch data
+    } catch (error: any) {
+      console.error("Failed to generate comps:", error);
+      
+      // Handle specific error cases
+      if (error?.status === 402) {
+        console.error("Insufficient credits for comps generation");
+      } else if (error?.status === 409) {
+        console.error("Duplicate request - comps generation already in progress");
+      } else if (error?.status === 422) {
+        console.error("Validation error:", error.data);
+      } else if (error?.status === 500) {
+        console.error("Server error during comps generation");
+      }
     }
   };
 
@@ -286,13 +411,13 @@ const PropertyComps: React.FC = () => {
   } = {
     activeTab,
     onRefresh: handleRefreshComps,
-    refreshStatus: compStatuses[activeTab] as RefreshStatus,
+    refreshStatus: refreshStatus,
     page: currentPage,
     totalCount,
     itemsPerPage,
     isFirstPage,
     isLastPage,
-    loading,
+    loading: loading || isGeneratingComps,
     onPrev: () => handlePageChange(currentPage - 1),
     onNext: () => handlePageChange(currentPage + 1),
     showingText:
@@ -302,7 +427,7 @@ const PropertyComps: React.FC = () => {
     totalPages,
     view,
     onViewChange: handleViewChange,
-    subjectId: SUBJECT_ID,
+    subjectId: propertyId,
   };
 
   /* ---------- Render ---------- */
@@ -434,7 +559,7 @@ const PropertyComps: React.FC = () => {
       value={activeTab}
       onChange={(val) => handleTabChange(val as TabKey)}
       className="flex h-full w-full flex-grow"
-      actions={<ReportsButton subjectId={SUBJECT_ID} />}
+      actions={<ReportsButton subjectId={propertyId} />}
     />
   );
 };

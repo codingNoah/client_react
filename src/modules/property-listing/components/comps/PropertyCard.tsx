@@ -167,7 +167,7 @@ export function PropertyCard({
               <PropertyMetric icon={ReiBedIcon} value={beds} label="Beds" />
               <PropertyMetric
                 icon={ReiSqFtIcon}
-                value={`${sqft.toLocaleString()}`}
+                value={`${(sqft || 0).toLocaleString()}`}
                 label="sqft"
               />
               <PropertyMetric
