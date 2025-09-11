@@ -26,6 +26,7 @@ import jsPDF from "jspdf";
 // import { SlidePreviewModal } from './SlidePreviewModal';
 import { TemplatePreviewModal } from '@/modules/property-listing/components/TemplatePreviewModal';
 import ReiReportLockLogo from '@/assets/icons/rei_report_logo_lock.svg';
+import { usePanelState } from '@/modules/reports-slide/components/hooks/usePanelState';
 
 interface SlideSidebarProps {
   slides: Slide[];
@@ -310,7 +311,8 @@ export function SlideSidebar({
 
   return (
     <div className={cn(
-      "flex w-60 flex-col bg-background border-r border-gray-200 h-full min-h-0 shadow-sm",
+      "flex sidebar-width-control w-60 flex-col bg-background border-r border-gray-200 h-full min-h-0 shadow-sm transition-all duration-200",
+      "data-[elements-expanded=true]:w-40"
     )}>
       {/* Header */}
       {/* <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gray-50 dark:bg-gray-800 dark:border-gray-700">
@@ -718,6 +720,7 @@ function SlideThumbnail({
   onExport,
 }: SlideThumbnailProps) {
   // const { theme } = useTheme();
+  const { isExpanded } = usePanelState();
 
   return (
     <div className="flex items-start gap-3">
@@ -741,7 +744,7 @@ function SlideThumbnail({
           onClick={onSelect}
         >
           {/* Slide Preview */}
-          <div className="relative aspect-[16/9] h-24 overflow-hidden rounded-md">
+          <div className={cn("relative aspect-[16/9] sidebar-thumbnail-control overflow-hidden rounded-md", isExpanded ? "h-16" : "h-24")} >
             {slide.thumbnail ? (
               <img
                 src={slide.thumbnail}
