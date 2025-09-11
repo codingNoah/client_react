@@ -182,7 +182,7 @@ export function ElementsPanel() {
               width: panelWidth,
               transition: 'width 0.2s cubic-bezier(.4,1,.4,1)',
               minWidth: '20vw',
-              maxWidth: '40vw',
+              maxWidth: '60vw',
             }}
           >
             <div className="p-4 space-y-2">
