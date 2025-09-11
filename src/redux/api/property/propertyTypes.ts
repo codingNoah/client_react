@@ -1,7 +1,6 @@
 import type { TDealStructure } from "@/modules/property-listing/lib/dealStructureType";
 import type { UserCore } from "../auth/userSlice";
 
-
 export interface CorePropertyType {
   propertyID: string; // uuid, rangeKey, required
   userID: string; // hashKey, required
@@ -172,7 +171,7 @@ export interface Property {
   propertyID: string;
   userID: string;
   dealType: "cash" | "creative";
-  creativeStructure?: "subject_to" | "hybrid" | "seller_finance" | "";
+  creativeStructure?: "subject_to" | "hybrid" | "seller_finance";
   propertyStatus: "draft" | "published" | "archived" | "deleted";
   location: string;
   street: string;

@@ -27,11 +27,7 @@ export default function DraftProperties() {
           <Card className="w-full p-1">
             <CardContent className="flex flex-wrap gap-4 p-1 md:p-2">
               {responseData?.data?.map((property, index) => (
-                <DefaultPropertyCard
-                  owner={property.owner}
-                  property={property.property}
-                  key={index}
-                />
+                <DefaultPropertyCard property={property.property} key={index} />
               ))}
             </CardContent>
           </Card>

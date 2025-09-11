@@ -5,6 +5,7 @@ import type { Property } from "@/redux/api/property/propertyTypes";
 import { Bath, BedDoubleIcon, Expand, MapPin } from "lucide-react";
 import { DealStructureBadges } from "@/components/shared/DealStructureBadges";
 import { S3Image } from "@/components/shared/S3Image";
+import { FormatToNumber } from "@/lib/utils";
 
 type DefaultPropertyCardProps = {
   property: Property;
@@ -16,8 +17,8 @@ export default function PropertyBaseCard({
 }: DefaultPropertyCardProps) {
   return (
     <div className="fl relative flex w-full flex-col gap-2">
-      <div className="relative w-full">
-        <AspectRatio ratio={16 / 9} className="w-full">
+      <div className="relative h-[13rem] w-full">
+        <AspectRatio className="h-[13rem] w-full">
           <Avatar className="h-full w-full rounded-lg">
             <S3Image
               s3Key={
@@ -44,28 +45,43 @@ export default function PropertyBaseCard({
           {property.location}
         </span>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-4">
         <div className="flex items-center gap-2">
           <BedDoubleIcon className="h-5 w-5 text-orange-500" />
           <span className="text-muted-foreground text-sm">
-            {property.bedrooms}
+            {property.bedrooms
+              ? FormatToNumber({ input: property.bedrooms })
+              : "N/A"}{" "}
+            Beds
           </span>
         </div>
         <div className="flex items-center gap-2">
           <Bath className="h-5 w-5 text-blue-500" />
           <span className="text-muted-foreground text-sm">
-            {property.bathrooms}
+            {property.bathrooms
+              ? FormatToNumber({ input: property.bathrooms })
+              : "N/A"}{" "}
+            Baths
           </span>
         </div>
         <div className="flex items-center gap-2">
           <Expand className="h-5 w-5 text-green-500" />
           <span className="text-muted-foreground text-sm">
-            {property.propertySize}
+            {property.propertySize
+              ? FormatToNumber({ input: property.propertySize })
+              : "N/A"}{" "}
+            sqft
           </span>
         </div>
       </div>
       <div className="absolute top-1 left-1">
         <Badge className="bg-card/50 text-card-foreground">$1,000,999</Badge>
+      </div>
+      <div className="absolute bottom-16 left-1">
+        <DealStructureBadges
+          dealType={property.dealType}
+          creativeStructure={property.creativeStructure}
+        />
       </div>
     </div>
   );
