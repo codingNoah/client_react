@@ -1,7 +1,7 @@
 import {
   injectServiceEndpoints,
   type BaseEndpointBuilder,
-} from "@/redux/api/baseApi"; // Updated to use service-aware injector
+} from "@/redux/api/baseApi";
 import type { ApiResponse } from "../type";
 import type { TUserProfile } from "./userType";
 
@@ -30,7 +30,7 @@ export const userSearch = injectServiceEndpoints(
 
         const qs = params.toString();
         return {
-          url: `reidirectory${qs ? `?${qs}` : ""}`,
+          url: encodeURI(`reidirectory${qs ? `?${qs}` : ""}`),
           method: "GET",
         };
       },

@@ -16,7 +16,7 @@ export function HOASection() {
           name="hoaAmountMonthly"
           label="HOA Amount"
           inputType="currency"
-          placeholder="$"
+          placeholder="Auto calculated"
           readOnly
           disabled
           className="bg-muted/40 cursor-not-allowed"

@@ -21,6 +21,7 @@ import type {
   Property,
   SharedProperty,
 } from "@/redux/api/property/propertyTypes";
+import PropertyMembersAvatar from "@/components/shared/PropertyMembersAvatar";
 
 export default function PropertyTableView({
   properties,
@@ -81,16 +82,7 @@ export default function PropertyTableView({
                 }
               />
               <TableCell>
-                <div className="flex -space-x-2">
-                  {avatars.map((avatar, index) => (
-                    <Avatar key={index} className="ring-background ring-2">
-                      <AvatarImage src={avatar.src} alt={avatar.name} />
-                      <AvatarFallback className="text-xs">
-                        {avatar.fallback}
-                      </AvatarFallback>
-                    </Avatar>
-                  ))}
-                </div>
+                <PropertyMembersAvatar propertyID={property.propertyID} />
               </TableCell>
               <TableCell>
                 <span>$250,000</span>

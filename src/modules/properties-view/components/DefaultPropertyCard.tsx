@@ -1,7 +1,6 @@
 import { Card } from "@/components/ui/card";
 import PropertyBaseCard, { PropertyBaseCardMobile } from "./PropertyBaseCard";
 import { Separator } from "@/components/ui/separator";
-import { UserCard } from "@/components/shared/UserCard";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router";
 import { BookmarkCheckIcon, MoreVertical } from "lucide-react";
 import type { Property, User } from "@/redux/api/property/propertyTypes";
+import PropertyMembersAvatar from "@/components/shared/PropertyMembersAvatar";
 
 type DefaultPropertyCardProps = {
   property: Property;
@@ -30,36 +30,32 @@ export default function DefaultPropertyCard({
       </Link>
       <Separator orientation="horizontal" />
       <div className="flex w-full items-center justify-between">
-        {owner ? (
-          <UserCard
-            name={owner.name}
-            location={owner.location}
-            profilePicture="https://i.pravatar.cc/150?img=14"
-            userId={owner.id}
-          />
-        ) : (
-          <UserCard
-            name="John Bale"
-            location="Dalles, TX"
-            profilePicture="https://i.pravatar.cc/150?img=14"
-            userId="12212"
-          />
-        )}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost">
-              <MoreVertical />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <DropdownMenuItem>
-              <Link to={`/users`}>View Property</Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem>
-              <Link to={`/users/edit`}>Edit Property</Link>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div className="flex flex-col gap-3">
+          <span className="text-xs leading-[18px] font-normal text-[#4D506B] dark:text-gray-300">
+            Shared with
+          </span>
+          <PropertyMembersAvatar propertyID={property.propertyID} />
+        </div>
+        <div className="flex flex-col items-end gap-3">
+          <span className="text-xs leading-[18px] font-normal text-[#4D506B] dark:text-gray-300">
+            Added 5 days ago
+          </span>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="w-fit">
+                <MoreVertical />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuItem>
+                <Link to={`/users`}>View Property</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <Link to={`/users/edit`}>Edit Property</Link>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
       <div className="bg-card-foreground/30 absolute top-3 right-3 rounded-lg">
         <BookmarkCheckIcon className="text-card" />
@@ -73,13 +69,6 @@ export function DefaultPropertyCardMobile() {
       <PropertyBaseCardMobile>
         <Separator orientation="horizontal" />
         <div className="flex w-full items-center justify-between">
-          <UserCard
-            name="John Bale"
-            size="xs"
-            location="Dalles, TX"
-            profilePicture="https://i.pravatar.cc/150?img=14"
-            userId="12212"
-          />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost">

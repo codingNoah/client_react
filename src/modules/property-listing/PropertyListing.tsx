@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 import {
   BarChart2,
@@ -25,18 +24,14 @@ import { ModalHost } from "./components/ModalHost";
 import { usePageModal } from "./context/PropertyModalContext";
 import ImageGallery from "./components/ImageGallery";
 import PropertyMemebers from "./components/PropertyMemebers";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PropertyComps from "./components/PropertyComps";
 import { Notes } from "@/modules/property-listing/components/Notes";
 import { DemographicDashboard } from "./components/demographic";
 import { usePropertyData } from "@/modules/property-listing/context/usePropertyData";
 
 import { PropertyListingSkeleton } from "./components/propListingSkalaton";
-import ExpandableTabs, {
-  type ExpandableTab,
-} from "@/components/shared/ExpandableTabs";
-
 import { useEffect, useRef } from "react";
+import CompSection from "./components/CompSection";
 
 // removed unsupported `inspector/promises` import for browser compatibility
 // Modals will be opened via ModalHost using context
@@ -60,9 +55,9 @@ export function PropertyListing({
     getPreviews();
   }, [getPreviews, propertyDataValue]);
 
-  // Mobile detection for tabs
-  const isMobile = useMediaQuery("(max-width: 767px)");
   const propertyDetailRef = useRef<PropertyDetailHandle | null>(null);
+
+  // Sticky/scroll logic is handled in CompSection
 
   if (isLoadingPropertyData) return <PropertyListingSkeleton />;
   return (
@@ -158,111 +153,37 @@ export function PropertyListing({
           </div>
         </div>
       </Card>
+
       <div className="underwriting-bottom-section">
         <Card className="p-4">
-          <div className="flex min-h-[50dvh] w-full items-start justify-center">
-            {(() => {
-              const tabs = [
-                {
-                  value: "comparables",
-                  label: "Comparables",
-                  icon: <Home className="h-4 w-4" />,
-                  content: (
-                    <>
-                      <PropertyComps />
-                    </>
-                  ),
-                },
-                {
-                  value: "underwriting",
-                  label: "Underwriting",
-                  icon: <Calculator className="h-4 w-4" />,
-                  content: <>Underwriting Content</>,
-                },
-                {
-                  value: "demographics",
-                  label: "Demographics",
-                  icon: <BarChart2 className="h-4 w-4" />,
-                  content: <DemographicDashboard />,
-                },
-                {
-                  value: "crm",
-                  label: "CRM",
-                  icon: <Network className="h-4 w-4" />,
-                  content: <>CRM Content</>,
-                },
-              ];
-
-              // Convert tabs to ExpandableTab format for mobile
-              const expandableTabs: ExpandableTab[] = [
-                {
-                  name: "Comparables",
-                  value: "comparables",
-                  icon: Home,
-                  content: <PropertyComps />,
-                },
-                {
-                  name: "Underwriting",
-                  value: "underwriting",
-                  icon: Calculator,
-                  content: <>Underwriting Content</>,
-                },
-                {
-                  name: "Demographics",
-                  value: "demographics",
-                  icon: BarChart2,
-                  content: <DemographicDashboard />,
-                },
-                {
-                  name: "CRM",
-                  value: "crm",
-                  icon: Network,
-                  content: <>CRM Content</>,
-                },
-              ];
-
-              // Use ExpandableTabs for mobile, regular Tabs for desktop
-              if (isMobile) {
-                return (
-                  <ExpandableTabs
-                    tabs={expandableTabs}
-                    defaultValue={tabs[0].value}
-                    className="h-full w-full"
-                    maxWidth="w-full"
-                  />
-                );
-              }
-
-              return (
-                <Tabs
-                  defaultValue={tabs[0].value}
-                  className="h-full w-full p-0"
-                >
-                  <TabsList className="flex w-full justify-start gap-6 border-0 border-b border-solid border-b-[hsl(218_26%_92%)] !bg-transparent p-0 dark:border-b-white">
-                    {tabs.map((tab) => (
-                      <TabsTrigger
-                        key={tab.value}
-                        value={tab.value}
-                        className="text-muted-foreground !hover:bg-transparent data-[state=active]:border-primary data-[state=active]:text-primary flex max-w-fit items-center gap-2 rounded-none border-0 border-b-2 border-transparent !bg-transparent px-0 pb-2 !shadow-none hover:bg-none focus-visible:!bg-transparent focus-visible:ring-0 data-[state=active]:!bg-none dark:!bg-transparent dark:hover:!bg-transparent dark:active:!bg-transparent dark:data-[state=active]:border-white dark:data-[state=active]:!bg-transparent dark:data-[state=active]:text-white"
-                      >
-                        {tab.icon}
-                        {tab.label}
-                      </TabsTrigger>
-                    ))}
-                  </TabsList>
-                  {tabs.map((tab) => (
-                    <TabsContent
-                      key={tab.value}
-                      value={tab.value}
-                      className="-mx-4 -my-3 h-full"
-                    >
-                      {tab.content}
-                    </TabsContent>
-                  ))}
-                </Tabs>
-              );
-            })()}
-          </div>
+          <CompSection
+            sections={[
+              {
+                value: "comparables",
+                label: "Comparables",
+                icon: <Home className="h-4 w-4" />,
+                content: <PropertyComps />,
+              },
+              {
+                value: "underwriting",
+                label: "Underwriting",
+                icon: <Calculator className="h-4 w-4" />,
+                content: <>Underwriting Content</>,
+              },
+              {
+                value: "demographics",
+                label: "Demographics",
+                icon: <BarChart2 className="h-4 w-4" />,
+                content: <DemographicDashboard />,
+              },
+              {
+                value: "crm",
+                label: "CRM",
+                icon: <Network className="h-4 w-4" />,
+                content: <>CRM Content</>,
+              },
+            ]}
+          />
         </Card>
       </div>
       {/* Mobile / Tablet Bottom Action Bar */}
