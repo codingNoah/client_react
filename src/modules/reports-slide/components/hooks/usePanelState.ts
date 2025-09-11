@@ -17,26 +17,33 @@ export function usePanelState() {
 
   // Update slide sidebar when elements panel expands
   useEffect(() => {
-    const slideSidebar = document.querySelector('.sidebar-width-control') as HTMLElement
-    const slideSidebarThumbnail = document.querySelector('.sidebar-thumbnail-control') as HTMLElement
-    
-    if (slideSidebar) {
+    const slideSidebars = document.querySelectorAll('.sidebar-width-control') as NodeListOf<HTMLElement>;
+    const slideSidebarThumbnails = document.querySelectorAll('.sidebar-thumbnail-control') as NodeListOf<HTMLElement>;
+
+    slideSidebars.forEach((slideSidebar) => {
       if (isExpanded) {
-        slideSidebar.classList.remove('w-60')
-        slideSidebarThumbnail.classList.remove('h-24')
-        slideSidebar.classList.add('w-40')
-        slideSidebarThumbnail.classList.add('h-16')
-        if (!isCollapsed) {
-          toggleSidebar()
-        }
+        slideSidebar.classList.remove('w-60');
+        slideSidebar.classList.add('w-40');
       } else {
-        slideSidebar.classList.remove('w-40')
-        slideSidebarThumbnail.classList.remove('h-16')
-        slideSidebar.classList.add('w-60')
-        slideSidebarThumbnail.classList.add('h-24')
+        slideSidebar.classList.remove('w-40');
+        slideSidebar.classList.add('w-60');
       }
+    });
+
+    slideSidebarThumbnails.forEach((slideSidebarThumbnail) => {
+      if (isExpanded) {
+        slideSidebarThumbnail.classList.remove('h-24');
+        slideSidebarThumbnail.classList.add('h-16');
+      } else {
+        slideSidebarThumbnail.classList.remove('h-16');
+        slideSidebarThumbnail.classList.add('h-24');
+      }
+    });
+
+    if (isExpanded && !isCollapsed) {
+      toggleSidebar();
     }
-  }, [isExpanded, isCollapsed, toggleSidebar])
+  }, [isExpanded, isCollapsed, toggleSidebar]);
 
   const handleToggle = () => {
     if (containerRef.current) {
