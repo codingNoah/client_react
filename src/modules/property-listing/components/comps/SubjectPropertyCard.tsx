@@ -7,6 +7,8 @@ import {
   DollarSign,
   User,
   Info,
+  Copy,
+  Check,
 } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import ReiBedIcon from "@/assets/icons/bed.svg?react";
@@ -115,6 +117,17 @@ export function SubjectPropertyCard({
   const { theme } = useTheme();
   const isDarkMode = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   const [activeCardTab, setActiveCardTab] = useState<'home' | 'financial' | 'owner' | 'info'>('home');
+  const [copied, setCopied] = useState(false);
+
+  const copyToClipboard = async () => {
+    try {
+      await navigator.clipboard.writeText(address);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000); // Reset after 2 seconds
+    } catch (err) {
+      console.error('Failed to copy address:', err);
+    }
+  };
   
   // Get property data from context to access images
   const { data: propertyData } = usePropertyData();
@@ -362,7 +375,18 @@ export function SubjectPropertyCard({
         </div>
         {/* Address */}
         <div className="px-4 pb-2">
-          <h2 className={`text-xl font-normal ${themeClasses.text}`}>{address}</h2>
+          <div 
+            className={`flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity`}
+            onClick={copyToClipboard}
+            title="Click to copy address"
+          >
+            <h2 className={`text-xl font-normal ${themeClasses.text}`}>{address}</h2>
+            {copied ? (
+              <Check className="w-4 h-4 text-green-500" />
+            ) : (
+              <Copy className="w-4 h-4 text-gray-400" />
+            )}
+          </div>
         </div>
 
         {/* Navigation Tabs */}

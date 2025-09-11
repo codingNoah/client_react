@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ChevronDown, Home, MapPin } from "lucide-react"
+import { ChevronDown, Home, MapPin, Copy, Check } from "lucide-react"
 import { useTheme } from "@/components/theme-provider"
 import { useMediaQuery } from "@/hooks/useMediaQuery"
 import CompPinIcon from "@/assets/icons/pin.svg?react"
@@ -34,6 +34,17 @@ export default function PropertyRow({
   backgroundColor 
 }: PropertyRowProps) {
   const [isExpanded, setIsExpanded] = useState(false)
+  const [copied, setCopied] = useState(false)
+
+  const copyToClipboard = async () => {
+    try {
+      await navigator.clipboard.writeText(property.address);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000); // Reset after 2 seconds
+    } catch (err) {
+      console.error('Failed to copy address:', err);
+    }
+  };
   const { theme } = useTheme();
   const isDarkMode = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   const isTablet = useMediaQuery('(max-width: 1023px)');
@@ -123,8 +134,22 @@ export default function PropertyRow({
           {/* Card Header Column */}
           <div className="flex-1 min-w-0">
             {/* Top: Address */}
-            <div className={`font-semibold ${themeClasses.text} text-base truncate mb-2`}>
-              {property.address}
+            <div 
+              className={`flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity mb-2`}
+              onClick={(e) => {
+                e.stopPropagation();
+                copyToClipboard();
+              }}
+              title="Click to copy address"
+            >
+              <div className={`font-semibold ${themeClasses.text} text-base truncate`}>
+                {property.address}
+              </div>
+              {copied ? (
+                <Check className="w-4 h-4 text-green-500 flex-shrink-0" />
+              ) : (
+                <Copy className="w-4 h-4 text-gray-400 flex-shrink-0" />
+              )}
             </div>
             {/* Bottom: Status + Listing Price */}
             <div className="flex items-center gap-3">
@@ -255,8 +280,22 @@ export default function PropertyRow({
           <div className="flex-1 min-w-0 relative">
             {/* Top Row: Address, Status, and Price */}
             <div className="flex justify-between items-start mb-3">
-              <div className={`font-semibold ${themeClasses.text} text-base truncate flex-1 mr-4`}>
-                {property.address}
+              <div 
+                className={`flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity flex-1 mr-4`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  copyToClipboard();
+                }}
+                title="Click to copy address"
+              >
+                <div className={`font-semibold ${themeClasses.text} text-base truncate`}>
+                  {property.address}
+                </div>
+                {copied ? (
+                  <Check className="w-4 h-4 text-green-500 flex-shrink-0" />
+                ) : (
+                  <Copy className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                )}
               </div>
               <div className="flex items-center gap-4">
                 {/* Status Chip */}
@@ -383,7 +422,21 @@ export default function PropertyRow({
 
         {/* Address Column */}
         <div className="flex-1 min-w-0">
-          <div className={`font-medium ${themeClasses.text} text-sm text-center`}>{property.address}</div>
+          <div 
+            className={`flex items-center justify-center gap-2 cursor-pointer hover:opacity-80 transition-opacity`}
+            onClick={(e) => {
+              e.stopPropagation();
+              copyToClipboard();
+            }}
+            title="Click to copy address"
+          >
+            <div className={`font-medium ${themeClasses.text} text-sm text-center`}>{property.address}</div>
+            {copied ? (
+              <Check className="w-4 h-4 text-green-500 flex-shrink-0" />
+            ) : (
+              <Copy className="w-4 h-4 text-gray-400 flex-shrink-0" />
+            )}
+          </div>
         </div>
 
         {/* Status */}
