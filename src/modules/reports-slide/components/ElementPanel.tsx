@@ -52,171 +52,349 @@ function ComparablesPanel({ propertyId }: { propertyId: string; propertyData: an
     canvas.width = 350
     canvas.height = 500
     const ctx = canvas.getContext('2d')!
-    
+
     // Card background
     ctx.fillStyle = '#ffffff'
     ctx.fillRect(0, 0, 350, 500)
-    
+
     // Card border
     ctx.strokeStyle = '#e5e7eb'
     ctx.lineWidth = 1
     ctx.strokeRect(0, 0, 350, 500)
-    
+
     // Image area with gradient background
     const gradient = ctx.createLinearGradient(0, 0, 350, 192)
     gradient.addColorStop(0, '#ddd6fe')
     gradient.addColorStop(1, '#bfdbfe')
     ctx.fillStyle = gradient
     ctx.fillRect(8, 8, 334, 184)
-    
-    // Price tag (top-left)
-    const priceText = `$${comp.price?.toLocaleString() || '0'}`
-    ctx.fillStyle = comp.compType === 'sold' ? '#dbeafe' : '#ffffff'
-    ctx.fillRect(16, 16, Math.max(60, priceText.length * 6 + 10), 24)
-    ctx.strokeStyle = comp.compType === 'sold' ? '#3b82f6' : '#d1d5db'
-    ctx.lineWidth = comp.compType === 'sold' ? 2 : 1
-    ctx.strokeRect(16, 16, Math.max(60, priceText.length * 6 + 10), 24)
-    ctx.fillStyle = '#111827'
-    ctx.font = 'bold 11px Arial'
-    ctx.fillText(priceText, 20, 32)
-    
-    // Score badge (top-right)
-    const scoreText = comp.compScore ? Math.round(comp.compScore * 100).toString() : '—'
-    ctx.fillStyle = '#ffffff'
-    ctx.fillRect(290, 16, 44, 24)
-    ctx.strokeStyle = '#d1d5db'
-    ctx.lineWidth = 1
-    ctx.strokeRect(290, 16, 44, 24)
-    ctx.fillStyle = '#111827'
-    ctx.font = 'bold 10px Arial'
-    ctx.fillText('📊', 294, 30)
-    ctx.fillText(scoreText, 308, 32)
-    
-    // // Pin icon
-    // ctx.fillStyle = '#ffffff'
-    // ctx.fillRect(290, 48, 24, 24)
-    // ctx.strokeStyle = '#d1d5db'
-    // ctx.strokeRect(290, 48, 24, 24)
-    // ctx.fillStyle = '#6b7280'
-    // ctx.font = '12px Arial'
-    // // ctx.fillText('📌', 296, 64)
-    
-    // Status badge (bottom-left of image area)
-    const statusText = comp.listingStatus === 'for_sale' ? 'Active' : 
-                     comp.listingStatus === 'sold' ? 'Sold' : 
-                     comp.listingStatus === 'pending' ? 'Pending' : 'Active'
-    const statusColors = {
-      'Active': { bg: '#dcfce7', border: '#16a34a', text: '#15803d' },
-      'Sold': { bg: '#fee2e2', border: '#dc2626', text: '#dc2626' },
-      'Pending': { bg: '#fed7aa', border: '#ea580c', text: '#ea580c' }
-    }
-    const statusColor = statusColors[statusText as keyof typeof statusColors] || statusColors.Active
-    const statusWidth = statusText.length * 6 + 16
-    ctx.fillStyle = statusColor.bg
-    ctx.fillRect(16, 164, statusWidth, 20)
-    ctx.strokeStyle = statusColor.border
-    ctx.lineWidth = 1
-    ctx.strokeRect(16, 164, statusWidth, 20)
-    ctx.fillStyle = statusColor.text
-    ctx.font = 'bold 10px Arial'
-    ctx.fillText(statusText, 20, 177)
-    
-    // Address
-    ctx.fillStyle = '#111827'
-    ctx.font = 'bold 14px Arial'
-    const address = comp.address || 'Property Address'
-    const truncatedAddress = address.length > 40 ? address.substring(0, 40) + '...' : address
-    ctx.fillText(truncatedAddress, 16, 220)
-    
-    // Property details grid with icons (simplified)
-    const details = [
-      [`🛏️ ${comp.bedrooms || 0}`, 'Beds'],
-      [`📐 ${comp.squareFeet?.toLocaleString() || '0'}`, 'sqft'],
-      [`🏗️ ${comp.yearBuilt || 'N/A'}`, ''],
-      [`🚿 ${comp.bathrooms || 0}`, 'Baths'],
-      [`🌿 ${comp.lotSquareFeet ? (comp.lotSquareFeet / 43560).toFixed(2) : '0.30'}`, 'lot'],
-      [`🚗 ${comp.propertyDetails?.garageType?.includes('2') ? 2 : 1}`, 'Cars']
-    ]
-    
-    ctx.font = '11px Arial'
-    details.forEach((detail, i) => {
-      const col = i % 3
-      const row = Math.floor(i / 3)
-      const x = 16 + (col * 110)
-      const y = 250 + (row * 35)
-      
-      ctx.fillStyle = '#374151'
+
+    // Draw property image if available
+    // Try to use comp.imageUrl, comp.image, or comp.photoUrl, fallback to nothing
+    const imageUrl = comp.displayImageUrl
+    if (imageUrl) {
+      // Draw image asyncronously, so we need to return a promise that resolves after drawing
+      return new Promise<string>((resolve) => {
+        const img = new window.Image()
+        img.crossOrigin = "anonymous"
+        img.onload = () => {
+          // Draw the image inside the image area (8,8,334,184), cover style
+          // Calculate aspect ratio fit
+          const areaW = 334, areaH = 184
+          const imgW = img.width, imgH = img.height
+          let drawW = areaW, drawH = areaH, dx = 8, dy = 8
+          if (imgW && imgH) {
+            const scale = Math.max(areaW / imgW, areaH / imgH)
+            drawW = imgW * scale
+            drawH = imgH * scale
+            dx = 8 + (areaW - drawW) / 2
+            dy = 8 + (areaH - drawH) / 2
+          }
+          ctx.save()
+          // Clip to rounded rect
+          ctx.beginPath()
+          const r = 12
+          ctx.moveTo(8 + r, 8)
+          ctx.lineTo(8 + areaW - r, 8)
+          ctx.quadraticCurveTo(8 + areaW, 8, 8 + areaW, 8 + r)
+          ctx.lineTo(8 + areaW, 8 + areaH - r)
+          ctx.quadraticCurveTo(8 + areaW, 8 + areaH, 8 + areaW - r, 8 + areaH)
+          ctx.lineTo(8 + r, 8 + areaH)
+          ctx.quadraticCurveTo(8, 8 + areaH, 8, 8 + areaH - r)
+          ctx.lineTo(8, 8 + r)
+          ctx.quadraticCurveTo(8, 8, 8 + r, 8)
+          ctx.closePath()
+          ctx.clip()
+          ctx.drawImage(img, dx, dy, drawW, drawH)
+          ctx.restore()
+
+          // Continue drawing overlays
+          drawOverlays()
+        }
+        img.onerror = () => {
+          // If image fails, just draw overlays
+          drawOverlays()
+        }
+        img.src = imageUrl
+        // Helper to draw overlays and resolve
+        const drawOverlays = () => {
+          // Price tag (top-left)
+          const priceText = `$${comp.price?.toLocaleString() || '0'}`
+          ctx.fillStyle = comp.compType === 'sold' ? '#dbeafe' : '#ffffff'
+          ctx.fillRect(16, 16, Math.max(60, priceText.length * 6 + 10), 24)
+          ctx.strokeStyle = comp.compType === 'sold' ? '#3b82f6' : '#d1d5db'
+          ctx.lineWidth = comp.compType === 'sold' ? 2 : 1
+          ctx.strokeRect(16, 16, Math.max(60, priceText.length * 6 + 10), 24)
+          ctx.fillStyle = '#111827'
+          ctx.font = 'bold 11px Arial'
+          ctx.fillText(priceText, 20, 32)
+
+          // Score badge (top-right)
+          const scoreText = comp.compScore ? Math.round(comp.compScore * 100).toString() : '—'
+          ctx.fillStyle = '#ffffff'
+          ctx.fillRect(290, 16, 44, 24)
+          ctx.strokeStyle = '#d1d5db'
+          ctx.lineWidth = 1
+          ctx.strokeRect(290, 16, 44, 24)
+          ctx.fillStyle = '#111827'
+          ctx.font = 'bold 10px Arial'
+          ctx.fillText('📊', 294, 30)
+          ctx.fillText(scoreText, 308, 32)
+
+          // Status badge (bottom-left of image area)
+          const statusText = comp.listingStatus === 'for_sale' ? 'Active' : 
+                            comp.listingStatus === 'sold' ? 'Sold' : 
+                            comp.listingStatus === 'pending' ? 'Pending' : 'Active'
+          const statusColors = {
+            'Active': { bg: '#dcfce7', border: '#16a34a', text: '#15803d' },
+            'Sold': { bg: '#fee2e2', border: '#dc2626', text: '#dc2626' },
+            'Pending': { bg: '#fed7aa', border: '#ea580c', text: '#ea580c' }
+          }
+          const statusColor = statusColors[statusText as keyof typeof statusColors] || statusColors.Active
+          const statusWidth = statusText.length * 6 + 16
+          ctx.fillStyle = statusColor.bg
+          ctx.fillRect(16, 164, statusWidth, 20)
+          ctx.strokeStyle = statusColor.border
+          ctx.lineWidth = 1
+          ctx.strokeRect(16, 164, statusWidth, 20)
+          ctx.fillStyle = statusColor.text
+          ctx.font = 'bold 10px Arial'
+          ctx.fillText(statusText, 20, 177)
+
+          // Address
+          ctx.fillStyle = '#111827'
+          ctx.font = 'bold 14px Arial'
+          const address = comp.address || 'Property Address'
+          const truncatedAddress = address.length > 40 ? address.substring(0, 40) + '...' : address
+          ctx.fillText(truncatedAddress, 16, 220)
+
+          // Property details grid with icons (simplified)
+          const details = [
+            [`🛏️ ${comp.bedrooms || 0}`, 'Beds'],
+            [`📐 ${comp.squareFeet?.toLocaleString() || '0'}`, 'sqft'],
+            [`🏗️ ${comp.yearBuilt || 'N/A'}`, ''],
+            [`🚿 ${comp.bathrooms || 0}`, 'Baths'],
+            [`🌿 ${comp.lotSquareFeet ? (comp.lotSquareFeet / 43560).toFixed(2) : '0.30'}`, 'lot'],
+            [`🚗 ${comp.propertyDetails?.garageType?.includes('2') ? 2 : 1}`, 'Cars']
+          ]
+          ctx.font = '11px Arial'
+          details.forEach((detail, i) => {
+            const col = i % 3
+            const row = Math.floor(i / 3)
+            const x = 16 + (col * 110)
+            const y = 250 + (row * 35)
+            ctx.fillStyle = '#374151'
+            ctx.font = 'bold 11px Arial'
+            ctx.fillText(detail[0], x, y)
+            if (detail[1]) {
+              ctx.fillStyle = '#6b7280'
+              ctx.font = '10px Arial'
+              ctx.fillText(detail[1], x, y + 14)
+            }
+          })
+
+          // Separator line
+          ctx.strokeStyle = '#e5e7eb'
+          ctx.lineWidth = 1
+          ctx.beginPath()
+          ctx.moveTo(16, 330)
+          ctx.lineTo(334, 330)
+          ctx.stroke()
+
+          // Comparison metrics
+          ctx.fillStyle = '#6b7280'
+          ctx.font = '11px Arial'
+          ctx.fillText('Average Price:', 16, 350)
+          ctx.fillStyle = '#059669'
+          ctx.fillText('↑ $' + (comp.price?.toLocaleString() || '0') + ' (0%)', 180, 350)
+
+          ctx.fillStyle = '#6b7280'
+          ctx.fillText('Average sqft:', 16, 370)
+          ctx.fillStyle = '#059669'
+          ctx.fillText('↑ ' + (comp.squareFeet?.toLocaleString() || '0') + ' sqft (0%)', 180, 370)
+
+          ctx.fillStyle = '#6b7280'
+          ctx.fillText('Average Age:', 16, 390)
+          ctx.fillStyle = '#dc2626'
+          const ageText = comp.yearBuilt ? `${new Date().getFullYear() - comp.yearBuilt} years` : 'N/A'
+          ctx.fillText('↓ ' + ageText, 180, 390)
+
+          // Map section background
+          ctx.fillStyle = '#f3f4f6'
+          ctx.fillRect(16, 410, 318, 80)
+          ctx.strokeStyle = '#d1d5db'
+          ctx.strokeRect(16, 410, 318, 80)
+
+          // Map gradient
+          const mapGradient = ctx.createLinearGradient(16, 410, 334, 490)
+          mapGradient.addColorStop(0, '#dbeafe')
+          mapGradient.addColorStop(1, '#dcfce7')
+          ctx.fillStyle = mapGradient
+          ctx.fillRect(16, 410, 318, 80)
+
+          // Subject marker
+          ctx.fillStyle = '#dc2626'
+          ctx.beginPath()
+          ctx.arc(175, 450, 16, 0, 2 * Math.PI)
+          ctx.fill()
+          ctx.fillStyle = '#ffffff'
+          ctx.font = 'bold 12px Arial'
+          ctx.fillText('S', 171, 455)
+
+          // Distance label
+          ctx.fillStyle = '#ffffff'
+          ctx.fillRect(260, 470, 70, 16)
+          ctx.strokeStyle = '#d1d5db'
+          ctx.strokeRect(260, 470, 70, 16)
+          ctx.fillStyle = '#111827'
+          ctx.font = '10px Arial'
+          ctx.fillText(`Distance: ${comp.distanceFromSubject?.toFixed(1) || '0.0'} mi`, 264, 481)
+
+          const dataUrl = canvas.toDataURL('image/png', 1.0)
+          console.log('Canvas preview generated for key:', key, 'dataUrl length:', dataUrl.length)
+          setCompPreviews((prev) => ({ ...prev, [key]: dataUrl }))
+          resolve(dataUrl)
+        }
+      })
+    } else {
+      // No image, just draw overlays as before
+      // Price tag (top-left)
+      const priceText = `$${comp.price?.toLocaleString() || '0'}`
+      ctx.fillStyle = comp.compType === 'sold' ? '#dbeafe' : '#ffffff'
+      ctx.fillRect(16, 16, Math.max(60, priceText.length * 6 + 10), 24)
+      ctx.strokeStyle = comp.compType === 'sold' ? '#3b82f6' : '#d1d5db'
+      ctx.lineWidth = comp.compType === 'sold' ? 2 : 1
+      ctx.strokeRect(16, 16, Math.max(60, priceText.length * 6 + 10), 24)
+      ctx.fillStyle = '#111827'
       ctx.font = 'bold 11px Arial'
-      ctx.fillText(detail[0], x, y)
-      
-      if (detail[1]) {
-        ctx.fillStyle = '#6b7280'
-        ctx.font = '10px Arial'
-        ctx.fillText(detail[1], x, y + 14)
+      ctx.fillText(priceText, 20, 32)
+
+      // Score badge (top-right)
+      const scoreText = comp.compScore ? Math.round(comp.compScore * 100).toString() : '—'
+      ctx.fillStyle = '#ffffff'
+      ctx.fillRect(290, 16, 44, 24)
+      ctx.strokeStyle = '#d1d5db'
+      ctx.lineWidth = 1
+      ctx.strokeRect(290, 16, 44, 24)
+      ctx.fillStyle = '#111827'
+      ctx.font = 'bold 10px Arial'
+      ctx.fillText('📊', 294, 30)
+      ctx.fillText(scoreText, 308, 32)
+
+      // Status badge (bottom-left of image area)
+      const statusText = comp.listingStatus === 'for_sale' ? 'Active' : 
+                        comp.listingStatus === 'sold' ? 'Sold' : 
+                        comp.listingStatus === 'pending' ? 'Pending' : 'Active'
+      const statusColors = {
+        'Active': { bg: '#dcfce7', border: '#16a34a', text: '#15803d' },
+        'Sold': { bg: '#fee2e2', border: '#dc2626', text: '#dc2626' },
+        'Pending': { bg: '#fed7aa', border: '#ea580c', text: '#ea580c' }
       }
-    })
-    
-    // Separator line
-    ctx.strokeStyle = '#e5e7eb'
-    ctx.lineWidth = 1
-    ctx.beginPath()
-    ctx.moveTo(16, 330)
-    ctx.lineTo(334, 330)
-    ctx.stroke()
-    
-    // Comparison metrics
-    ctx.fillStyle = '#6b7280'
-    ctx.font = '11px Arial'
-    ctx.fillText('Average Price:', 16, 350)
-    ctx.fillStyle = '#059669'
-    ctx.fillText('↑ $' + (comp.price?.toLocaleString() || '0') + ' (0%)', 180, 350)
-    
-    ctx.fillStyle = '#6b7280'
-    ctx.fillText('Average sqft:', 16, 370)
-    ctx.fillStyle = '#059669'
-    ctx.fillText('↑ ' + (comp.squareFeet?.toLocaleString() || '0') + ' sqft (0%)', 180, 370)
-    
-    ctx.fillStyle = '#6b7280'
-    ctx.fillText('Average Age:', 16, 390)
-    ctx.fillStyle = '#dc2626'
-    const ageText = comp.yearBuilt ? `${new Date().getFullYear() - comp.yearBuilt} years` : 'N/A'
-    ctx.fillText('↓ ' + ageText, 180, 390)
-    
-    // Map section background
-    ctx.fillStyle = '#f3f4f6'
-    ctx.fillRect(16, 410, 318, 80)
-    ctx.strokeStyle = '#d1d5db'
-    ctx.strokeRect(16, 410, 318, 80)
-    
-    // Map gradient
-    const mapGradient = ctx.createLinearGradient(16, 410, 334, 490)
-    mapGradient.addColorStop(0, '#dbeafe')
-    mapGradient.addColorStop(1, '#dcfce7')
-    ctx.fillStyle = mapGradient
-    ctx.fillRect(16, 410, 318, 80)
-    
-    // Subject marker
-    ctx.fillStyle = '#dc2626'
-    ctx.beginPath()
-    ctx.arc(175, 450, 16, 0, 2 * Math.PI)
-    ctx.fill()
-    ctx.fillStyle = '#ffffff'
-    ctx.font = 'bold 12px Arial'
-    ctx.fillText('S', 171, 455)
-    
-    // Distance label
-    ctx.fillStyle = '#ffffff'
-    ctx.fillRect(260, 470, 70, 16)
-    ctx.strokeStyle = '#d1d5db'
-    ctx.strokeRect(260, 470, 70, 16)
-    ctx.fillStyle = '#111827'
-    ctx.font = '10px Arial'
-    ctx.fillText(`Distance: ${comp.distanceFromSubject?.toFixed(1) || '0.0'} mi`, 264, 481)
-    
-    const dataUrl = canvas.toDataURL('image/png', 1.0)
-    console.log('Canvas preview generated for key:', key, 'dataUrl length:', dataUrl.length)
-    setCompPreviews((prev) => ({ ...prev, [key]: dataUrl }))
-    return dataUrl
+      const statusColor = statusColors[statusText as keyof typeof statusColors] || statusColors.Active
+      const statusWidth = statusText.length * 6 + 16
+      ctx.fillStyle = statusColor.bg
+      ctx.fillRect(16, 164, statusWidth, 20)
+      ctx.strokeStyle = statusColor.border
+      ctx.lineWidth = 1
+      ctx.strokeRect(16, 164, statusWidth, 20)
+      ctx.fillStyle = statusColor.text
+      ctx.font = 'bold 10px Arial'
+      ctx.fillText(statusText, 20, 177)
+
+      // Address
+      ctx.fillStyle = '#111827'
+      ctx.font = 'bold 14px Arial'
+      const address = comp.address || 'Property Address'
+      const truncatedAddress = address.length > 40 ? address.substring(0, 40) + '...' : address
+      ctx.fillText(truncatedAddress, 16, 220)
+
+      // Property details grid with icons (simplified)
+      const details = [
+        [`🛏️ ${comp.bedrooms || 0}`, 'Beds'],
+        [`📐 ${comp.squareFeet?.toLocaleString() || '0'}`, 'sqft'],
+        [`🏗️ ${comp.yearBuilt || 'N/A'}`, ''],
+        [`🚿 ${comp.bathrooms || 0}`, 'Baths'],
+        [`🌿 ${comp.lotSquareFeet ? (comp.lotSquareFeet / 43560).toFixed(2) : '0.30'}`, 'lot'],
+        [`🚗 ${comp.propertyDetails?.garageType?.includes('2') ? 2 : 1}`, 'Cars']
+      ]
+      ctx.font = '11px Arial'
+      details.forEach((detail, i) => {
+        const col = i % 3
+        const row = Math.floor(i / 3)
+        const x = 16 + (col * 110)
+        const y = 250 + (row * 35)
+        ctx.fillStyle = '#374151'
+        ctx.font = 'bold 11px Arial'
+        ctx.fillText(detail[0], x, y)
+        if (detail[1]) {
+          ctx.fillStyle = '#6b7280'
+          ctx.font = '10px Arial'
+          ctx.fillText(detail[1], x, y + 14)
+        }
+      })
+
+      // Separator line
+      ctx.strokeStyle = '#e5e7eb'
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.moveTo(16, 330)
+      ctx.lineTo(334, 330)
+      ctx.stroke()
+
+      // Comparison metrics
+      ctx.fillStyle = '#6b7280'
+      ctx.font = '11px Arial'
+      ctx.fillText('Average Price:', 16, 350)
+      ctx.fillStyle = '#059669'
+      ctx.fillText('↑ $' + (comp.price?.toLocaleString() || '0') + ' (0%)', 180, 350)
+
+      ctx.fillStyle = '#6b7280'
+      ctx.fillText('Average sqft:', 16, 370)
+      ctx.fillStyle = '#059669'
+      ctx.fillText('↑ ' + (comp.squareFeet?.toLocaleString() || '0') + ' sqft (0%)', 180, 370)
+
+      ctx.fillStyle = '#6b7280'
+      ctx.fillText('Average Age:', 16, 390)
+      ctx.fillStyle = '#dc2626'
+      const ageText = comp.yearBuilt ? `${new Date().getFullYear() - comp.yearBuilt} years` : 'N/A'
+      ctx.fillText('↓ ' + ageText, 180, 390)
+
+      // Map section background
+      ctx.fillStyle = '#f3f4f6'
+      ctx.fillRect(16, 410, 318, 80)
+      ctx.strokeStyle = '#d1d5db'
+      ctx.strokeRect(16, 410, 318, 80)
+
+      // Map gradient
+      const mapGradient = ctx.createLinearGradient(16, 410, 334, 490)
+      mapGradient.addColorStop(0, '#dbeafe')
+      mapGradient.addColorStop(1, '#dcfce7')
+      ctx.fillStyle = mapGradient
+      ctx.fillRect(16, 410, 318, 80)
+
+      // Subject marker
+      ctx.fillStyle = '#dc2626'
+      ctx.beginPath()
+      ctx.arc(175, 450, 16, 0, 2 * Math.PI)
+      ctx.fill()
+      ctx.fillStyle = '#ffffff'
+      ctx.font = 'bold 12px Arial'
+      ctx.fillText('S', 171, 455)
+
+      // Distance label
+      ctx.fillStyle = '#ffffff'
+      ctx.fillRect(260, 470, 70, 16)
+      ctx.strokeStyle = '#d1d5db'
+      ctx.strokeRect(260, 470, 70, 16)
+      ctx.fillStyle = '#111827'
+      ctx.font = '10px Arial'
+      ctx.fillText(`Distance: ${comp.distanceFromSubject?.toFixed(1) || '0.0'} mi`, 264, 481)
+
+      const dataUrl = canvas.toDataURL('image/png', 1.0)
+      console.log('Canvas preview generated for key:', key, 'dataUrl length:', dataUrl.length)
+      setCompPreviews((prev) => ({ ...prev, [key]: dataUrl }))
+      return dataUrl
+    }
   }
 
   const items = compsResp?.comps || []
