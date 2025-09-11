@@ -45,66 +45,74 @@ function ComparablesPanel({ propertyId }: { propertyId: string; propertyData: an
   const inFlightRef = useRef<Map<string, Promise<string>>>(new Map())
  
 
+  // Higher quality: use 2x resolution and scale down for sharpness
   const ensureCompPreview = async (key: string, comp: ApiComp) => {
     console.log('ensureCompPreview called for key:', key, 'existing preview:', !!compPreviews[key])
     if (compPreviews[key]) return compPreviews[key]
-    
-    // Create a reliable canvas-based preview that matches the card design
+
+    // Double resolution for higher quality, scale down via CSS or <img width=...>
+    const CARD_W = 350, CARD_H = 500
+    const SCALE = 2
+    const W = CARD_W * SCALE, H = CARD_H * SCALE
+
     const canvas = document.createElement('canvas')
-    canvas.width = 350
-    canvas.height = 500
+    canvas.width = W
+    canvas.height = H
     const ctx = canvas.getContext('2d')!
+
+    // Helper for scaling all coordinates
+    const s = (n: number) => n * SCALE
 
     // Card background
     ctx.fillStyle = '#ffffff'
-    ctx.fillRect(0, 0, 350, 500)
+    ctx.fillRect(0, 0, W, H)
 
     // Card border
     ctx.strokeStyle = '#e5e7eb'
-    ctx.lineWidth = 1
-    ctx.strokeRect(0, 0, 350, 500)
+    ctx.lineWidth = SCALE
+    ctx.strokeRect(0, 0, W, H)
 
-    // Image area with gradient background
-    const gradient = ctx.createLinearGradient(0, 0, 350, 192)
+    // Image area with gradient background (smaller image area, more map)
+    // Old: y=8, h=184; New: y=16, h=110 (smaller, more margin)
+    const imgAreaX = s(8), imgAreaY = s(16), imgAreaW = s(334), imgAreaH = s(110)
+    const gradient = ctx.createLinearGradient(0, 0, W, imgAreaY + imgAreaH)
     gradient.addColorStop(0, '#ddd6fe')
     gradient.addColorStop(1, '#bfdbfe')
     ctx.fillStyle = gradient
-    ctx.fillRect(8, 8, 334, 184)
+    ctx.fillRect(imgAreaX, imgAreaY, imgAreaW, imgAreaH)
 
     // Draw property image if available
-
     const imageUrl = comp.displayImageUrl
     if (imageUrl) {
-      // Draw image asyncronously, so we need to return a promise that resolves after drawing
+      // Draw image asynchronously, so we need to return a promise that resolves after drawing
       return new Promise<string>((resolve) => {
         const img = new window.Image()
         img.crossOrigin = "anonymous"
         img.onload = () => {
-          // Draw the image inside the image area (8,8,334,184), cover style
-          // Calculate aspect ratio fit
-          const areaW = 334, areaH = 184
+          // Draw the image inside the image area, cover style, but smaller area
+          const areaW = imgAreaW, areaH = imgAreaH
           const imgW = img.width, imgH = img.height
-          let drawW = areaW, drawH = areaH, dx = 8, dy = 8
+          let drawW = areaW, drawH = areaH, dx = imgAreaX, dy = imgAreaY
           if (imgW && imgH) {
             const scale = Math.max(areaW / imgW, areaH / imgH)
             drawW = imgW * scale
             drawH = imgH * scale
-            dx = 8 + (areaW - drawW) / 2
-            dy = 8 + (areaH - drawH) / 2
+            dx = imgAreaX + (areaW - drawW) / 2
+            dy = imgAreaY + (areaH - drawH) / 2
           }
           ctx.save()
           // Clip to rounded rect
           ctx.beginPath()
-          const r = 12
-          ctx.moveTo(8 + r, 8)
-          ctx.lineTo(8 + areaW - r, 8)
-          ctx.quadraticCurveTo(8 + areaW, 8, 8 + areaW, 8 + r)
-          ctx.lineTo(8 + areaW, 8 + areaH - r)
-          ctx.quadraticCurveTo(8 + areaW, 8 + areaH, 8 + areaW - r, 8 + areaH)
-          ctx.lineTo(8 + r, 8 + areaH)
-          ctx.quadraticCurveTo(8, 8 + areaH, 8, 8 + areaH - r)
-          ctx.lineTo(8, 8 + r)
-          ctx.quadraticCurveTo(8, 8, 8 + r, 8)
+          const r = s(12)
+          ctx.moveTo(imgAreaX + r, imgAreaY)
+          ctx.lineTo(imgAreaX + areaW - r, imgAreaY)
+          ctx.quadraticCurveTo(imgAreaX + areaW, imgAreaY, imgAreaX + areaW, imgAreaY + r)
+          ctx.lineTo(imgAreaX + areaW, imgAreaY + areaH - r)
+          ctx.quadraticCurveTo(imgAreaX + areaW, imgAreaY + areaH, imgAreaX + areaW - r, imgAreaY + areaH)
+          ctx.lineTo(imgAreaX + r, imgAreaY + areaH)
+          ctx.quadraticCurveTo(imgAreaX, imgAreaY + areaH, imgAreaX, imgAreaY + areaH - r)
+          ctx.lineTo(imgAreaX, imgAreaY + r)
+          ctx.quadraticCurveTo(imgAreaX, imgAreaY, imgAreaX + r, imgAreaY)
           ctx.closePath()
           ctx.clip()
           ctx.drawImage(img, dx, dy, drawW, drawH)
@@ -123,25 +131,25 @@ function ComparablesPanel({ propertyId }: { propertyId: string; propertyData: an
           // Price tag (top-left)
           const priceText = `$${comp.price?.toLocaleString() || '0'}`
           ctx.fillStyle = comp.compType === 'sold' ? '#dbeafe' : '#ffffff'
-          ctx.fillRect(16, 16, Math.max(60, priceText.length * 6 + 10), 24)
+          ctx.fillRect(s(16), s(16), Math.max(s(60), priceText.length * s(6) + s(10)), s(24))
           ctx.strokeStyle = comp.compType === 'sold' ? '#3b82f6' : '#d1d5db'
-          ctx.lineWidth = comp.compType === 'sold' ? 2 : 1
-          ctx.strokeRect(16, 16, Math.max(60, priceText.length * 6 + 10), 24)
+          ctx.lineWidth = comp.compType === 'sold' ? SCALE * 2 : SCALE
+          ctx.strokeRect(s(16), s(16), Math.max(s(60), priceText.length * s(6) + s(10)), s(24))
           ctx.fillStyle = '#111827'
-          ctx.font = 'bold 11px Arial'
-          ctx.fillText(priceText, 20, 32)
+          ctx.font = `bold ${s(11)}px Arial`
+          ctx.fillText(priceText, s(20), s(32))
 
           // Score badge (top-right)
           const scoreText = comp.compScore ? Math.round(comp.compScore * 100).toString() : '—'
           ctx.fillStyle = '#ffffff'
-          ctx.fillRect(290, 16, 44, 24)
+          ctx.fillRect(s(290), s(16), s(44), s(24))
           ctx.strokeStyle = '#d1d5db'
-          ctx.lineWidth = 1
-          ctx.strokeRect(290, 16, 44, 24)
+          ctx.lineWidth = SCALE
+          ctx.strokeRect(s(290), s(16), s(44), s(24))
           ctx.fillStyle = '#111827'
-          ctx.font = 'bold 10px Arial'
-          ctx.fillText('📊', 294, 30)
-          ctx.fillText(scoreText, 308, 32)
+          ctx.font = `bold ${s(10)}px Arial`
+          ctx.fillText('📊', s(294), s(30))
+          ctx.fillText(scoreText, s(308), s(32))
 
           // Status badge (bottom-left of image area)
           const statusText = comp.listingStatus === 'for_sale' ? 'Active' : 
@@ -153,22 +161,22 @@ function ComparablesPanel({ propertyId }: { propertyId: string; propertyData: an
             'Pending': { bg: '#fed7aa', border: '#ea580c', text: '#ea580c' }
           }
           const statusColor = statusColors[statusText as keyof typeof statusColors] || statusColors.Active
-          const statusWidth = statusText.length * 6 + 16
+          const statusWidth = statusText.length * s(6) + s(16)
           ctx.fillStyle = statusColor.bg
-          ctx.fillRect(16, 164, statusWidth, 20)
+          ctx.fillRect(s(16), imgAreaY + imgAreaH - s(20), statusWidth, s(20))
           ctx.strokeStyle = statusColor.border
-          ctx.lineWidth = 1
-          ctx.strokeRect(16, 164, statusWidth, 20)
+          ctx.lineWidth = SCALE
+          ctx.strokeRect(s(16), imgAreaY + imgAreaH - s(20), statusWidth, s(20))
           ctx.fillStyle = statusColor.text
-          ctx.font = 'bold 10px Arial'
-          ctx.fillText(statusText, 20, 177)
+          ctx.font = `bold ${s(10)}px Arial`
+          ctx.fillText(statusText, s(20), imgAreaY + imgAreaH - s(6))
 
           // Address
           ctx.fillStyle = '#111827'
-          ctx.font = 'bold 14px Arial'
+          ctx.font = `bold ${s(14)}px Arial`
           const address = comp.address || 'Property Address'
           const truncatedAddress = address.length > 40 ? address.substring(0, 40) + '...' : address
-          ctx.fillText(truncatedAddress, 16, 220)
+          ctx.fillText(truncatedAddress, s(16), imgAreaY + imgAreaH + s(30))
 
           // Property details grid with icons (simplified)
           const details = [
@@ -179,79 +187,83 @@ function ComparablesPanel({ propertyId }: { propertyId: string; propertyData: an
             [`🌿 ${comp.lotSquareFeet ? (comp.lotSquareFeet / 43560).toFixed(2) : '0.30'}`, 'lot'],
             [`🚗 ${comp.propertyDetails?.garageType?.includes('2') ? 2 : 1}`, 'Cars']
           ]
-          ctx.font = '11px Arial'
+          ctx.font = `bold ${s(11)}px Arial`
           details.forEach((detail, i) => {
             const col = i % 3
             const row = Math.floor(i / 3)
-            const x = 16 + (col * 110)
-            const y = 250 + (row * 35)
+            const x = s(16) + (col * s(110))
+            const y = imgAreaY + imgAreaH + s(60) + (row * s(35))
             ctx.fillStyle = '#374151'
-            ctx.font = 'bold 11px Arial'
+            ctx.font = `bold ${s(11)}px Arial`
             ctx.fillText(detail[0], x, y)
             if (detail[1]) {
               ctx.fillStyle = '#6b7280'
-              ctx.font = '10px Arial'
-              ctx.fillText(detail[1], x, y + 14)
+              ctx.font = `${s(10)}px Arial`
+              ctx.fillText(detail[1], x, y + s(14))
             }
           })
 
           // Separator line
           ctx.strokeStyle = '#e5e7eb'
-          ctx.lineWidth = 1
+          ctx.lineWidth = SCALE
           ctx.beginPath()
-          ctx.moveTo(16, 330)
-          ctx.lineTo(334, 330)
+          ctx.moveTo(s(16), imgAreaY + imgAreaH + s(120))
+          ctx.lineTo(s(334), imgAreaY + imgAreaH + s(120))
           ctx.stroke()
 
           // Comparison metrics
           ctx.fillStyle = '#6b7280'
-          ctx.font = '11px Arial'
-          ctx.fillText('Average Price:', 16, 350)
+          ctx.font = `${s(11)}px Arial`
+          ctx.fillText('Average Price:', s(16), imgAreaY + imgAreaH + s(140))
           ctx.fillStyle = '#059669'
-          ctx.fillText('↑ $' + (comp.price?.toLocaleString() || '0') + ' (0%)', 180, 350)
+          ctx.fillText('↑ $' + (comp.price?.toLocaleString() || '0') + ' (0%)', s(180), imgAreaY + imgAreaH + s(140))
 
           ctx.fillStyle = '#6b7280'
-          ctx.fillText('Average sqft:', 16, 370)
+          ctx.fillText('Average sqft:', s(16), imgAreaY + imgAreaH + s(160))
           ctx.fillStyle = '#059669'
-          ctx.fillText('↑ ' + (comp.squareFeet?.toLocaleString() || '0') + ' sqft (0%)', 180, 370)
+          ctx.fillText('↑ ' + (comp.squareFeet?.toLocaleString() || '0') + ' sqft (0%)', s(180), imgAreaY + imgAreaH + s(160))
 
           ctx.fillStyle = '#6b7280'
-          ctx.fillText('Average Age:', 16, 390)
+          ctx.fillText('Average Age:', s(16), imgAreaY + imgAreaH + s(180))
           ctx.fillStyle = '#dc2626'
           const ageText = comp.yearBuilt ? `${new Date().getFullYear() - comp.yearBuilt} years` : 'N/A'
-          ctx.fillText('↓ ' + ageText, 180, 390)
+          ctx.fillText('↓ ' + ageText, s(180), imgAreaY + imgAreaH + s(180))
 
-          // Map section background
+          // Map section background (make map area much larger and more prominent)
+          // Old: y=410, h=80; New: y=imgAreaY+imgAreaH+s(200), h=s(180)
+          const mapY = imgAreaY + imgAreaH + s(200)
+          const mapH = s(180)
           ctx.fillStyle = '#f3f4f6'
-          ctx.fillRect(16, 410, 318, 80)
+          ctx.fillRect(s(16), mapY, s(318), mapH)
           ctx.strokeStyle = '#d1d5db'
-          ctx.strokeRect(16, 410, 318, 80)
+          ctx.strokeRect(s(16), mapY, s(318), mapH)
 
-          // Map gradient
-          const mapGradient = ctx.createLinearGradient(16, 410, 334, 490)
+          // Map gradient (bigger, more vertical space)
+          const mapGradient = ctx.createLinearGradient(s(16), mapY, s(334), mapY + mapH)
           mapGradient.addColorStop(0, '#dbeafe')
           mapGradient.addColorStop(1, '#dcfce7')
           ctx.fillStyle = mapGradient
-          ctx.fillRect(16, 410, 318, 80)
+          ctx.fillRect(s(16), mapY, s(318), mapH)
 
-          // Subject marker
+          // Subject marker (centered in map area)
           ctx.fillStyle = '#dc2626'
           ctx.beginPath()
-          ctx.arc(175, 450, 16, 0, 2 * Math.PI)
+          ctx.arc(s(175), mapY + mapH / 2, s(16), 0, 2 * Math.PI)
           ctx.fill()
           ctx.fillStyle = '#ffffff'
-          ctx.font = 'bold 12px Arial'
-          ctx.fillText('S', 171, 455)
+          ctx.font = `bold ${s(12)}px Arial`
+          ctx.fillText('S', s(171), mapY + mapH / 2 + s(5))
 
-          // Distance label
+          // Distance label (bottom right of map area)
           ctx.fillStyle = '#ffffff'
-          ctx.fillRect(260, 470, 70, 16)
+          ctx.fillRect(s(260), mapY + mapH - s(26), s(70), s(16))
           ctx.strokeStyle = '#d1d5db'
-          ctx.strokeRect(260, 470, 70, 16)
+          ctx.strokeRect(s(260), mapY + mapH - s(26), s(70), s(16))
           ctx.fillStyle = '#111827'
-          ctx.font = '10px Arial'
-          ctx.fillText(`Distance: ${comp.distanceFromSubject?.toFixed(1) || '0.0'} mi`, 264, 481)
+          ctx.font = `${s(10)}px Arial`
+          ctx.fillText(`Distance: ${comp.distanceFromSubject?.toFixed(1) || '0.0'} mi`, s(264), mapY + mapH - s(14))
 
+          // Output at full quality
           const dataUrl = canvas.toDataURL('image/png', 1.0)
           console.log('Canvas preview generated for key:', key, 'dataUrl length:', dataUrl.length)
           setCompPreviews((prev) => ({ ...prev, [key]: dataUrl }))
@@ -263,25 +275,25 @@ function ComparablesPanel({ propertyId }: { propertyId: string; propertyData: an
       // Price tag (top-left)
       const priceText = `$${comp.price?.toLocaleString() || '0'}`
       ctx.fillStyle = comp.compType === 'sold' ? '#dbeafe' : '#ffffff'
-      ctx.fillRect(16, 16, Math.max(60, priceText.length * 6 + 10), 24)
+      ctx.fillRect(s(16), s(16), Math.max(s(60), priceText.length * s(6) + s(10)), s(24))
       ctx.strokeStyle = comp.compType === 'sold' ? '#3b82f6' : '#d1d5db'
-      ctx.lineWidth = comp.compType === 'sold' ? 2 : 1
-      ctx.strokeRect(16, 16, Math.max(60, priceText.length * 6 + 10), 24)
+      ctx.lineWidth = comp.compType === 'sold' ? SCALE * 2 : SCALE
+      ctx.strokeRect(s(16), s(16), Math.max(s(60), priceText.length * s(6) + s(10)), s(24))
       ctx.fillStyle = '#111827'
-      ctx.font = 'bold 11px Arial'
-      ctx.fillText(priceText, 20, 32)
+      ctx.font = `bold ${s(11)}px Arial`
+      ctx.fillText(priceText, s(20), s(32))
 
       // Score badge (top-right)
       const scoreText = comp.compScore ? Math.round(comp.compScore * 100).toString() : '—'
       ctx.fillStyle = '#ffffff'
-      ctx.fillRect(290, 16, 44, 24)
+      ctx.fillRect(s(290), s(16), s(44), s(24))
       ctx.strokeStyle = '#d1d5db'
-      ctx.lineWidth = 1
-      ctx.strokeRect(290, 16, 44, 24)
+      ctx.lineWidth = SCALE
+      ctx.strokeRect(s(290), s(16), s(44), s(24))
       ctx.fillStyle = '#111827'
-      ctx.font = 'bold 10px Arial'
-      ctx.fillText('📊', 294, 30)
-      ctx.fillText(scoreText, 308, 32)
+      ctx.font = `bold ${s(10)}px Arial`
+      ctx.fillText('📊', s(294), s(30))
+      ctx.fillText(scoreText, s(308), s(32))
 
       // Status badge (bottom-left of image area)
       const statusText = comp.listingStatus === 'for_sale' ? 'Active' : 
@@ -293,22 +305,23 @@ function ComparablesPanel({ propertyId }: { propertyId: string; propertyData: an
         'Pending': { bg: '#fed7aa', border: '#ea580c', text: '#ea580c' }
       }
       const statusColor = statusColors[statusText as keyof typeof statusColors] || statusColors.Active
-      const statusWidth = statusText.length * 6 + 16
+      const statusWidth = statusText.length * s(6) + s(16)
+      // Place status badge at bottom of image area
       ctx.fillStyle = statusColor.bg
-      ctx.fillRect(16, 164, statusWidth, 20)
+      ctx.fillRect(s(16), imgAreaY + imgAreaH - s(20), statusWidth, s(20))
       ctx.strokeStyle = statusColor.border
-      ctx.lineWidth = 1
-      ctx.strokeRect(16, 164, statusWidth, 20)
+      ctx.lineWidth = SCALE
+      ctx.strokeRect(s(16), imgAreaY + imgAreaH - s(20), statusWidth, s(20))
       ctx.fillStyle = statusColor.text
-      ctx.font = 'bold 10px Arial'
-      ctx.fillText(statusText, 20, 177)
+      ctx.font = `bold ${s(10)}px Arial`
+      ctx.fillText(statusText, s(20), imgAreaY + imgAreaH - s(6))
 
       // Address
       ctx.fillStyle = '#111827'
-      ctx.font = 'bold 14px Arial'
+      ctx.font = `bold ${s(14)}px Arial`
       const address = comp.address || 'Property Address'
       const truncatedAddress = address.length > 40 ? address.substring(0, 40) + '...' : address
-      ctx.fillText(truncatedAddress, 16, 220)
+      ctx.fillText(truncatedAddress, s(16), imgAreaY + imgAreaH + s(30))
 
       // Property details grid with icons (simplified)
       const details = [
@@ -319,79 +332,82 @@ function ComparablesPanel({ propertyId }: { propertyId: string; propertyData: an
         [`🌿 ${comp.lotSquareFeet ? (comp.lotSquareFeet / 43560).toFixed(2) : '0.30'}`, 'lot'],
         [`🚗 ${comp.propertyDetails?.garageType?.includes('2') ? 2 : 1}`, 'Cars']
       ]
-      ctx.font = '11px Arial'
+      ctx.font = `bold ${s(11)}px Arial`
       details.forEach((detail, i) => {
         const col = i % 3
         const row = Math.floor(i / 3)
-        const x = 16 + (col * 110)
-        const y = 250 + (row * 35)
+        const x = s(16) + (col * s(110))
+        const y = imgAreaY + imgAreaH + s(60) + (row * s(35))
         ctx.fillStyle = '#374151'
-        ctx.font = 'bold 11px Arial'
+        ctx.font = `bold ${s(11)}px Arial`
         ctx.fillText(detail[0], x, y)
         if (detail[1]) {
           ctx.fillStyle = '#6b7280'
-          ctx.font = '10px Arial'
-          ctx.fillText(detail[1], x, y + 14)
+          ctx.font = `${s(10)}px Arial`
+          ctx.fillText(detail[1], x, y + s(14))
         }
       })
 
       // Separator line
       ctx.strokeStyle = '#e5e7eb'
-      ctx.lineWidth = 1
+      ctx.lineWidth = SCALE
       ctx.beginPath()
-      ctx.moveTo(16, 330)
-      ctx.lineTo(334, 330)
+      ctx.moveTo(s(16), imgAreaY + imgAreaH + s(120))
+      ctx.lineTo(s(334), imgAreaY + imgAreaH + s(120))
       ctx.stroke()
 
       // Comparison metrics
       ctx.fillStyle = '#6b7280'
-      ctx.font = '11px Arial'
-      ctx.fillText('Average Price:', 16, 350)
+      ctx.font = `${s(11)}px Arial`
+      ctx.fillText('Average Price:', s(16), imgAreaY + imgAreaH + s(140))
       ctx.fillStyle = '#059669'
-      ctx.fillText('↑ $' + (comp.price?.toLocaleString() || '0') + ' (0%)', 180, 350)
+      ctx.fillText('↑ $' + (comp.price?.toLocaleString() || '0') + ' (0%)', s(180), imgAreaY + imgAreaH + s(140))
 
       ctx.fillStyle = '#6b7280'
-      ctx.fillText('Average sqft:', 16, 370)
+      ctx.fillText('Average sqft:', s(16), imgAreaY + imgAreaH + s(160))
       ctx.fillStyle = '#059669'
-      ctx.fillText('↑ ' + (comp.squareFeet?.toLocaleString() || '0') + ' sqft (0%)', 180, 370)
+      ctx.fillText('↑ ' + (comp.squareFeet?.toLocaleString() || '0') + ' sqft (0%)', s(180), imgAreaY + imgAreaH + s(160))
 
       ctx.fillStyle = '#6b7280'
-      ctx.fillText('Average Age:', 16, 390)
+      ctx.fillText('Average Age:', s(16), imgAreaY + imgAreaH + s(180))
       ctx.fillStyle = '#dc2626'
       const ageText = comp.yearBuilt ? `${new Date().getFullYear() - comp.yearBuilt} years` : 'N/A'
-      ctx.fillText('↓ ' + ageText, 180, 390)
+      ctx.fillText('↓ ' + ageText, s(180), imgAreaY + imgAreaH + s(180))
 
-      // Map section background
+      // Map section background (make map area much larger and more prominent)
+      const mapY = imgAreaY + imgAreaH + s(200)
+      const mapH = s(180)
       ctx.fillStyle = '#f3f4f6'
-      ctx.fillRect(16, 410, 318, 80)
+      ctx.fillRect(s(16), mapY, s(318), mapH)
       ctx.strokeStyle = '#d1d5db'
-      ctx.strokeRect(16, 410, 318, 80)
+      ctx.strokeRect(s(16), mapY, s(318), mapH)
 
-      // Map gradient
-      const mapGradient = ctx.createLinearGradient(16, 410, 334, 490)
+      // Map gradient (bigger, more vertical space)
+      const mapGradient = ctx.createLinearGradient(s(16), mapY, s(334), mapY + mapH)
       mapGradient.addColorStop(0, '#dbeafe')
       mapGradient.addColorStop(1, '#dcfce7')
       ctx.fillStyle = mapGradient
-      ctx.fillRect(16, 410, 318, 80)
+      ctx.fillRect(s(16), mapY, s(318), mapH)
 
-      // Subject marker
+      // Subject marker (centered in map area)
       ctx.fillStyle = '#dc2626'
       ctx.beginPath()
-      ctx.arc(175, 450, 16, 0, 2 * Math.PI)
+      ctx.arc(s(175), mapY + mapH / 2, s(16), 0, 2 * Math.PI)
       ctx.fill()
       ctx.fillStyle = '#ffffff'
-      ctx.font = 'bold 12px Arial'
-      ctx.fillText('S', 171, 455)
+      ctx.font = `bold ${s(12)}px Arial`
+      ctx.fillText('S', s(171), mapY + mapH / 2 + s(5))
 
-      // Distance label
+      // Distance label (bottom right of map area)
       ctx.fillStyle = '#ffffff'
-      ctx.fillRect(260, 470, 70, 16)
+      ctx.fillRect(s(260), mapY + mapH - s(26), s(70), s(16))
       ctx.strokeStyle = '#d1d5db'
-      ctx.strokeRect(260, 470, 70, 16)
+      ctx.strokeRect(s(260), mapY + mapH - s(26), s(70), s(16))
       ctx.fillStyle = '#111827'
-      ctx.font = '10px Arial'
-      ctx.fillText(`Distance: ${comp.distanceFromSubject?.toFixed(1) || '0.0'} mi`, 264, 481)
+      ctx.font = `${s(10)}px Arial`
+      ctx.fillText(`Distance: ${comp.distanceFromSubject?.toFixed(1) || '0.0'} mi`, s(264), mapY + mapH - s(14))
 
+      // Output at full quality
       const dataUrl = canvas.toDataURL('image/png', 1.0)
       console.log('Canvas preview generated for key:', key, 'dataUrl length:', dataUrl.length)
       setCompPreviews((prev) => ({ ...prev, [key]: dataUrl }))
