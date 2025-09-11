@@ -2,7 +2,7 @@ import React from "react";
 import TabNavigation from "@/components/shared/TabNavigation";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { usePropertyData } from "../context/usePropertyData";
-import { useGetCompsQuery, useGetRunsQuery, useGenerateCompsMutation } from "@/redux/api/comps/compsApi";
+import { useGetCompsQuery, useGetRunsQuery, useGenerateCompsMutation, usePinCompMutation } from "@/redux/api/comps/compsApi";
 import type { Comp as ApiComp, CompType, GenerateCompsRequest, SubjectProperty } from "@/redux/api/comps/compsTypes";
 import type {
   ExtendedComp,
@@ -39,7 +39,7 @@ const mapApiCompToExtendedComp = (apiComp: ApiComp, activeTab: TabKey): Extended
     }
   };
 
-  return {
+    return {
     price: `$${apiComp.price?.toLocaleString() || '0'}`, // Handle null price
     score: Math.round((apiComp.compScore || 0) * 100), // Handle null compScore
     address: `${apiComp.address}`.replace(/,\s*,/g, ',').replace(/,\s*$/, ''),
@@ -50,24 +50,25 @@ const mapApiCompToExtendedComp = (apiComp: ApiComp, activeTab: TabKey): Extended
     yearBuilt: apiComp.yearBuilt || new Date().getFullYear(), // Handle null yearBuilt
     carSpaces: apiComp.propertyDetails?.garageType?.includes("2") ? 2 : 1, // Extract from garageType
     status: getDisplayStatus(apiComp.listingStatus),
-    averagePrice: {
+      averagePrice: {
       amount: `$${apiComp.price?.toLocaleString() || '0'}`,
       percentage: apiComp.pricePerSqFt ? Math.round(apiComp.pricePerSqFt) : 0,
-      trend: "up",
-    },
-    averageSqft: {
+        trend: "up",
+      },
+      averageSqft: {
       amount: `${apiComp.squareFeet || 0} sqft`, // Handle null/undefined squareFeet
       percentage: apiComp.pricePerSqFt ? Math.round(apiComp.pricePerSqFt) : 0,
-      trend: "up",
-    },
-    averageAge: {
+        trend: "up",
+      },
+      averageAge: {
       amount: `${new Date().getFullYear() - (apiComp.yearBuilt || new Date().getFullYear())} years`,
-      trend: "down",
-    },
+        trend: "down",
+      },
     distance: `${(apiComp.distanceFromSubject || 0).toFixed(1)} mi`, // Handle null distance
     imageS3Key: apiComp.displayImageS3Key || apiComp.imageS3Keys?.[0] || "",
     activeTab,
     source: apiComp.source,
+    pinned: apiComp.pinned || false,
   };
 };
 
@@ -259,6 +260,7 @@ const PropertyComps: React.FC = () => {
   // Keep the old mutation for backward compatibility, but we'll use generateComps instead
   // const [triggerCompsRun, { isLoading: isTriggeringRun }] = useTriggerCompsRunMutation();
   const [generateComps, { isLoading: isGeneratingComps }] = useGenerateCompsMutation();
+  const [pinComp] = usePinCompMutation();
 
   // Create subject property from property data
   const subjectProperty: ExtendedComp | null = React.useMemo(() => {
@@ -319,6 +321,7 @@ const PropertyComps: React.FC = () => {
       imageUrl: "https://images.unsplash.com/photo-1505843513577-22bb7d21e455?q=80&w=1600&auto=format&fit=crop",
       activeTab,
       source: "zillow",
+      pinned: false, // Subject property is never pinned
     };
   }, [propertyData, activeTab]);
 
@@ -404,6 +407,45 @@ const PropertyComps: React.FC = () => {
     }
   };
 
+  const handlePinToggle = async (comp: ExtendedComp) => {
+    if (!propertyId) {
+      console.error("No property ID available for pin toggle");
+      return;
+    }
+
+    console.log("Attempting to toggle pin for comp:", {
+      property_id: propertyId,
+      comp_type: compType,
+      address: comp.address,
+      current_pinned: comp.pinned,
+      new_pinned: !comp.pinned,
+    });
+
+    try {
+      const result = await pinComp({
+        property_id: propertyId,
+        comp_type: compType,
+        address: comp.address,
+        pinned: !comp.pinned,
+      }).unwrap();
+      
+      console.log(`Comp ${comp.pinned ? 'unpinned' : 'pinned'} successfully`, result);
+    } catch (error: any) {
+      console.error("Failed to toggle pin status:", error);
+      
+      // Handle specific error cases
+      if (error?.status === 0) {
+        console.error("Network error - possible CORS issue");
+      } else if (error?.status === 404) {
+        console.error("Pin endpoint not found");
+      } else if (error?.status === 405) {
+        console.error("Method not allowed - check if backend supports the HTTP method");
+      } else if (error?.status === 500) {
+        console.error("Server error during pin toggle");
+      }
+    }
+  };
+
   // Header/Controls (Refresh + Pagination + "Showing" text) props
   const headerProps: PropertyComparisonHeaderProps & {
     view: "grid" | "list";
@@ -464,7 +506,7 @@ const PropertyComps: React.FC = () => {
           ) : (
             <div className="flex max-w-full h-full gap-3 overflow-x-auto">
               {comps.map((c, idx) => (
-                <PropertyCard key={`${c.address}-${idx}`} {...c} />
+                <PropertyCard key={`${c.address}-${idx}`} {...c} onPinToggle={() => handlePinToggle(c)} />
               ))}
             </div>
           )}
@@ -510,6 +552,7 @@ const PropertyComps: React.FC = () => {
                     key={`${c.address}-${idx}`}
                     property={c}
                     rank={idx}
+                    onPinToggle={() => handlePinToggle(c)}
                     backgroundColor={{
                       light: idx % 2 === 0 ? 'bg-gray-50' : 'bg-white',
                       dark: idx % 2 === 0 ? 'bg-gray-800' : 'bg-gray-900'

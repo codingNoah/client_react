@@ -120,6 +120,7 @@ export interface Comp {
   };
   distance: string;
   imageS3Key?: string;
+  pinned: boolean;
   
   // Financial Information (Dollar Sign Tab)
   financialInfo?: {

@@ -108,6 +108,7 @@ export interface Comp {
   soldComp: any | null;
   midTermRental: any | null;
   shortTermRental: any | null;
+  pinned: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -181,4 +182,22 @@ export interface GenerateCompsRequest {
 
 export interface GenerateCompsResponse {
   runId: string;
+}
+
+// Types for pin functionality
+export interface PinCompRequest {
+  pinned: boolean;
+}
+
+export interface PinCompParams {
+  property_id: string;
+  comp_type: CompType;
+  address: string;
+}
+
+export interface PinnedCompsQueryParams {
+  property_id: string;
+  comp_type: CompType;
+  limit?: number;
+  offset?: number;
 }
