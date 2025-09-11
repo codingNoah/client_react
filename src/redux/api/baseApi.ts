@@ -27,6 +27,7 @@ Object.entries(SERVICE_BASE_URLS).forEach(([key, val]) => {
 
 function joinUrl(base: string, path: string) {
   if (!base) return path;
+  if (path.startsWith("http://") || path.startsWith("https://")) return path;
   if (!base.endsWith("/") && !path.startsWith("/")) return base + path;
   if (base.endsWith("/") && path.startsWith("/")) return base + path.slice(1);
   return base + path;

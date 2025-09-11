@@ -13,16 +13,12 @@ import { ExpertiseBadge } from "@/components/shared/ExpertiseBadge";
 import { Separator } from "@/components/ui/separator";
 import { X, Search, User } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSelector } from "react-redux";
 import { selectCurrentUser } from "@/redux/api/auth/userSlice";
 import { useAddUserToDealMutation } from "@/redux/api/property/propertyApi";
 import { useSearchMyConnectionsQuery } from "@/redux/api/user/goUserApi";
-import { useDebounce } from "@/hooks/useDebounce";
-import { useUserSearchEngine } from "@/lib/user-search/useUserSearchEngine";
-import { UserSearchInput } from "@/components/shared/user-search/UserSearchInput";
-import { SelectedUsersChips } from "@/components/shared/user-search/SelectedUsersChips";
-import { UserSearchResults } from "@/components/shared/user-search/UserSearchResults";
+// removed unused experimental user-search imports
 
 // NOTE: This is a static design demo (no interactive state). Replace placeholders with real data / hooks later.
 export default function AddMemberModal({
@@ -40,24 +36,7 @@ export default function AddMemberModal({
   const [searchName, setSearchNameValue] = useState("");
   const user = useSelector(selectCurrentUser);
 
-  const networkResults = [
-    {
-      id: "u1",
-      name: "Abraham Fisher",
-      location: "Lansing, MI",
-      connection: "1st",
-      expertise: "acquisition",
-      selected: true,
-    },
-    {
-      id: "u2",
-      name: "Mike Fisher",
-      location: "Lansing, MI",
-      connection: "1st",
-      expertise: "lender",
-      selected: false,
-    },
-  ];
+  // demo data removed
   const directoryResults = [
     {
       id: "u2",
@@ -68,11 +47,19 @@ export default function AddMemberModal({
     },
   ];
 
-  const [debouncedSearch] = useDebounce(searchName, 400); // wait 400ms
+  // debounced search not required currently
+
+  // Shape of a connection user from API
+  interface ConnectionUser {
+    followeeId: string;
+    name: string;
+    city?: string;
+    expertise?: string;
+    selected?: boolean;
+  }
 
   const {
     data: myConnections,
-    error,
     isLoading, // only true on first load
     isFetching,
   } = useSearchMyConnectionsQuery(
@@ -88,7 +75,7 @@ export default function AddMemberModal({
 
   const [addUserToDeal, { isLoading: addUserToDealLoading }] =
     useAddUserToDealMutation();
-  const [selectedUsers, setSelectedUsers] = useState([]);
+  const [selectedUsers, setSelectedUsers] = useState<ConnectionUser[]>([]);
   console.log("myConnections", myConnections, myConnections?.followers);
   const handleUserAdd = async () => {
     const results = await Promise.allSettled(
@@ -101,11 +88,14 @@ export default function AddMemberModal({
       ),
     );
 
-    results.forEach((res, i) => {
+    results.forEach((res) => {
       console.log("✅ res:", res);
     });
 
+    // Clear selection, reset search, and close modal
     setSelectedUsers([]);
+    setSearchNameValue("");
+    onOpenChange(false);
     // for(const user of selectedUsers){
 
     //   const res = await addUserToDeal({
@@ -136,7 +126,7 @@ export default function AddMemberModal({
           </DialogClose>
         </DialogHeader>
 
-        <div className="over flow-y-auto flex max-h-[70vh] flex-col gap-4 px-6 py-2">
+        <div className="flex max-h-[70vh] flex-col gap-4 overflow-y-auto px-6 py-2">
           {/* Search */}
           <EnhancedInput
             value={searchName}
@@ -149,13 +139,13 @@ export default function AddMemberModal({
           />
           {/* <UserSearchInput engine={engine} /> */}
 
-          {/* Selected Chip List (shows when there are select ed users) */}
+          {/* Selected Chip List (shows when there are selected users) */}
           {selectedUsers.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {selectedUsers.map((u) => (
                 <div
                   key={u.followeeId}
-                  className="bg-muted text-foreground inl ine-flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm"
+                  className="bg-muted text-foreground inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm"
                 >
                   <span className="font-medium">{u.name}</span>
                   <button
@@ -189,7 +179,7 @@ export default function AddMemberModal({
 
               {searchName &&
                 !loadingMyConnections &&
-                (myConnections?.data || [])?.map((u, i) => (
+                ((myConnections?.data || []) as ConnectionUser[])?.map((u) => (
                   <div
                     key={u.followeeId}
                     onClick={() => {
@@ -208,7 +198,7 @@ export default function AddMemberModal({
                       }
                     }}
                     className={cn(
-                      "bg-background pointer ga tr ansition-colors relative flex items-center justify-between rounded-xl border-2 p-4 px-4 py-3",
+                      "bg-background relative flex items-center justify-between rounded-xl border-2 p-4 px-4 py-3 transition-colors",
                       {
                         "border-primary focus-visible:ring-ring": u.selected,
                       },
@@ -224,7 +214,7 @@ export default function AddMemberModal({
                       />
                     </div>
                     <div className="flex items-center gap-3">
-                      <ExpertiseBadge expertise={u.expertise} />
+                      <ExpertiseBadge expertise={u.expertise || ""} />
                     </div>
                   </div>
                 ))}
@@ -234,7 +224,7 @@ export default function AddMemberModal({
 
             {/* Directory */}
             <div className="space-y-3">
-              <h4 className="text-muted-foreground trackin g-wide text-sm font-semibold">
+              <h4 className="text-muted-foreground text-sm font-semibold tracking-wide">
                 Directory
               </h4>
               {directoryResults.map((u) => (
@@ -263,7 +253,7 @@ export default function AddMemberModal({
           </div>
         </div>
 
-        <DialogFooter className="justify-en d flex items-center gap-3 px-6 pt-4 pb-6">
+        <DialogFooter className="flex items-center justify-end gap-3 px-6 pt-4 pb-6">
           <Button variant="outline" disabled>
             Cancel
           </Button>

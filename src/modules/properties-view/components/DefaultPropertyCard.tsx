@@ -11,14 +11,16 @@ import {
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router";
 import { BookmarkCheckIcon, MoreVertical } from "lucide-react";
-import type { Property } from "@/redux/api/property/propertyTypes";
+import type { Property, User } from "@/redux/api/property/propertyTypes";
 
 type DefaultPropertyCardProps = {
   property: Property;
+  owner?: User;
 };
 
 export default function DefaultPropertyCard({
   property,
+  owner,
 }: DefaultPropertyCardProps) {
   console.log("property", property);
   return (
@@ -28,12 +30,21 @@ export default function DefaultPropertyCard({
       </Link>
       <Separator orientation="horizontal" />
       <div className="flex w-full items-center justify-between">
-        <UserCard
-          name="John Bale"
-          location="Dalles, TX"
-          profilePicture="https://i.pravatar.cc/150?img=14"
-          userId="12212"
-        />
+        {owner ? (
+          <UserCard
+            name={owner.name}
+            location={owner.location}
+            profilePicture="https://i.pravatar.cc/150?img=14"
+            userId={owner.id}
+          />
+        ) : (
+          <UserCard
+            name="John Bale"
+            location="Dalles, TX"
+            profilePicture="https://i.pravatar.cc/150?img=14"
+            userId="12212"
+          />
+        )}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost">

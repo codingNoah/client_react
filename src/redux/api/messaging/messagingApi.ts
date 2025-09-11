@@ -9,17 +9,21 @@ interface ChatSummaryResponse {
   lastEvaluatedKey?: Record<string, any>;
 }
 
-export interface PaginatedMessages {
-  messages: (RawGroupMessage | RawOneToOneMessage)[]; // <-- Use a union type
-  lastEvaluatedKey?: {
-    chatId: string;
-    messageId: string;
-  };
+export interface CursorPagination {
+  hasMoreOlder: boolean;
+  hasMoreNewer: boolean;
+  olderMessagesCursor: string | null;
+  newerMessagesCursor: string | null;
+}
+
+export interface CursorPaginatedMessages {
+  messages: (RawGroupMessage | RawOneToOneMessage)[];
+  pagination: CursorPagination;
 }
 
 export const messagingApi = createApi({
   reducerPath: 'messagingApi',
-  baseQuery: createBaseQueryWithReauth('https://message-service-dispo.onrender.com'),
+  baseQuery: createBaseQueryWithReauth(import.meta.env.VITE_MESSAGE_SERVICE_BASE_URL),
   tagTypes: ['Threads', 'Messages'],
 
   endpoints: (builder) => ({
@@ -45,19 +49,23 @@ export const messagingApi = createApi({
     }),
 
     getOneToOneChats: builder.query<
-      PaginatedMessages, 
+      CursorPaginatedMessages,
       {
         senderId: string;
         recipientId: string;
         limit?: number;
-        chatId?: string;
-        messageId?: string;
+        direction?: 'before' | 'after';
+        cursorMessageId?: string;
+        anchorMessageId?: string;
+        anchorTimestamp?: number;
       }
     >({
-      query: ({ senderId, recipientId, limit = 20, chatId, messageId }) => {
+      query: ({ senderId, recipientId, limit = 30, direction, cursorMessageId, anchorMessageId, anchorTimestamp }) => {
         const params: Record<string, any> = { limit };
-        if (chatId) params.chatId = chatId;
-        if (messageId) params.messageId = messageId;
+        if (direction) params.direction = direction;
+        if (cursorMessageId) params.cursorMessageId = cursorMessageId;
+        if (anchorTimestamp) params.anchorTimestamp = anchorTimestamp;
+        if (anchorMessageId) params.anchorMessageId = anchorMessageId;
         return {
           url: `/chat/${senderId}/${recipientId}`,
           params,
