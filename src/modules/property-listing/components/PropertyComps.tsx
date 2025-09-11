@@ -20,6 +20,8 @@ import SubjectPropertyRow from "./comps/SubjectPropertyRow";
 import AvgStats from "./comps/AvgStats";
 import MobileTabDropdown from "./comps/MobileTabDropdown";
 import ReportsButton from "./comps/ReportsButton";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getSubjectPropertyCoordinates, fixPropertyDataFields } from "../lib/subjectPropertyCoordinates";
 
 // Helper functions to map between API types and component types
 const mapApiCompToExtendedComp = (apiComp: ApiComp, activeTab: TabKey): ExtendedComp => {
@@ -69,6 +71,8 @@ const mapApiCompToExtendedComp = (apiComp: ApiComp, activeTab: TabKey): Extended
     activeTab,
     source: apiComp.source,
     pinned: apiComp.pinned || false,
+    latitude: apiComp.latitude,
+    longitude: apiComp.longitude,
   };
 };
 
@@ -89,51 +93,6 @@ const mapTabKeyToCompType = (tabKey: TabKey): CompType => {
   }
 };
 
-// Helper function to fix swapped property data fields
-const fixPropertyDataFields = (propertyData: any) => {
-  // Based on console output, the fields are swapped:
-  // city field contains "MI 48044" (state + zip), state field contains "Macomb" (actual city)
-  const cityStateZip = propertyData.city || ''; // "MI 48044"
-  const actualCity = propertyData.state || ''; // "Macomb"
-  
-  // Parse the state and zip from the combined field
-  const stateZipMatch = cityStateZip.match(/^([A-Z]{2})\s+(\d{5})$/);
-  const parsedState = stateZipMatch ? stateZipMatch[1] : '';
-  const parsedZip = stateZipMatch ? stateZipMatch[2] : '';
-  
-  return {
-    street: propertyData.street || '',
-    city: actualCity, // "Macomb"
-    state: parsedState, // "MI"
-    zipCode: parsedZip, // "48044"
-  };
-};
-
-// Helper function to geocode an address using Google Maps API
-const geocodeAddress = async (address: string): Promise<{ latitude: number; longitude: number } | null> => {
-  return new Promise((resolve) => {
-    if (!(window as any).google?.maps?.Geocoder) {
-      console.warn("Google Maps API not available for geocoding");
-      resolve(null);
-      return;
-    }
-
-    const geocoder = new (window as any).google.maps.Geocoder();
-    geocoder.geocode({ address }, (results: any, status: string) => {
-      if (status === "OK" && results?.[0]?.geometry?.location) {
-        const location = results[0].geometry.location;
-        resolve({
-          latitude: location.lat(),
-          longitude: location.lng(),
-        });
-      } else {
-        console.warn("Geocoding failed for address:", address, "Status:", status);
-        resolve(null);
-      }
-    });
-  });
-};
-
 // Helper function to create subject property for API request
 const createSubjectProperty = async (propertyData: any): Promise<SubjectProperty> => {
   // Debug: Log the actual property data structure
@@ -145,6 +104,13 @@ const createSubjectProperty = async (propertyData: any): Promise<SubjectProperty
     propertyID: propertyData.propertyID,
   });
   
+  // Get coordinates using the utility function
+  const coordinates = await getSubjectPropertyCoordinates(propertyData);
+  
+  if (!coordinates) {
+    throw new Error("Failed to get subject property coordinates");
+  }
+  
   // Fix the swapped data using helper function
   const correctedData = fixPropertyDataFields(propertyData);
   
@@ -152,27 +118,6 @@ const createSubjectProperty = async (propertyData: any): Promise<SubjectProperty
   
   // Fix address formatting: Street, City, State ZipCode using corrected data
   const fullAddress = `${correctedData.street}, ${correctedData.city}, ${correctedData.state} ${correctedData.zipCode}`.replace(/,\s*,/g, ',').replace(/,\s*$/, '');
-  
-  // Try to get coordinates from property data first, then geocode
-  let coordinates = { latitude: 0, longitude: 0 };
-  
-  if (propertyData.latitude && propertyData.longitude) {
-    // Use stored coordinates if available
-    coordinates = {
-      latitude: parseFloat(propertyData.latitude),
-      longitude: parseFloat(propertyData.longitude),
-    };
-  } else {
-    // Geocode the address to get coordinates
-    const geocodedCoords = await geocodeAddress(fullAddress);
-    if (geocodedCoords) {
-      coordinates = geocodedCoords;
-    } else {
-      console.warn("Failed to geocode address, using fallback coordinates");
-      // Fallback coordinates (Kansas City area)
-      coordinates = { latitude: 39.047584, longitude: -94.566455 };
-    }
-  }
   
   const subjectProperty = {
     address: fullAddress,
@@ -190,6 +135,91 @@ const createSubjectProperty = async (propertyData: any): Promise<SubjectProperty
   
   return subjectProperty;
 };
+
+/* =========================
+   Loading Transition Components
+========================= */
+const LoadingGridTransition: React.FC = () => (
+  <div className="flex h-full min-h-0 w-full gap-4 p-3">
+    {/* Subject Property Card Skeleton */}
+    <div className="flex w-[350px] flex-shrink-0 items-start justify-center p-2">
+      <div className="w-full max-w-[320px]">
+        <Skeleton className="h-[200px] w-full rounded-lg mb-3" />
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-3/4" />
+          <Skeleton className="h-4 w-1/2" />
+          <Skeleton className="h-4 w-2/3" />
+        </div>
+      </div>
+    </div>
+
+    {/* Comps Loading */}
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="flex max-w-full h-full gap-3 overflow-x-auto">
+        {[1, 2, 3, 4].map((i) => (
+          <div key={i} className="w-[280px] flex-shrink-0">
+            <Skeleton className="h-[180px] w-full rounded-lg mb-3" />
+            <div className="space-y-2">
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-3 w-3/4" />
+              <Skeleton className="h-3 w-1/2" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+const LoadingListTransition: React.FC = () => (
+  <div className="flex h-full min-h-0 w-full flex-col p-3 pt-0">
+    {/* Content */}
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      {/* Subject Property Row Skeleton */}
+      <div className="mb-4">
+        <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg">
+          <Skeleton className="h-16 w-16 rounded-lg" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-3 w-1/2" />
+            <Skeleton className="h-3 w-2/3" />
+          </div>
+        </div>
+      </div>
+
+      {/* Avg Stats Skeleton */}
+      <div className="mb-4">
+        <div className="grid grid-cols-3 gap-4">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="bg-gray-50 rounded-lg p-4">
+              <Skeleton className="h-4 w-1/2 mb-2" />
+              <Skeleton className="h-6 w-3/4" />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Comps Rows Skeleton */}
+      <div className="overflow-y-auto max-h-[560px] border-t-3 border-gray-200 rounded-xl">
+        <div className="space-y-2 rounded-xl border border-gray-200 overflow-hidden">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className={`flex items-center gap-4 p-4 ${i % 2 === 0 ? 'bg-gray-50' : 'bg-white'}`}>
+              <Skeleton className="h-12 w-12 rounded-lg" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-16" />
+                <Skeleton className="h-3 w-12" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+);
 
 /* =========================
    Component
@@ -215,6 +245,11 @@ const PropertyComps: React.FC = () => {
   const [view, setView] = React.useState<"grid" | "list">("grid");
   // RTK Query handles cache invalidation automatically
 
+  // Optimistic UI state for pin toggles
+  const [optimisticPins, setOptimisticPins] = React.useState<Record<string, boolean>>({});
+
+  // Loading state for tab switches
+  const [isTabLoading, setIsTabLoading] = React.useState<boolean>(false);
 
   // Media queries for responsive design
   const isTablet = useMediaQuery('(max-width: 1023px)');
@@ -227,6 +262,7 @@ const PropertyComps: React.FC = () => {
   const {
     data: compsData,
     isLoading: compsLoading,
+    isFetching: compsFetching,
     isError: compsError,
     error: compsErrorData,
   } = useGetCompsQuery(
@@ -261,6 +297,17 @@ const PropertyComps: React.FC = () => {
   // const [triggerCompsRun, { isLoading: isTriggeringRun }] = useTriggerCompsRunMutation();
   const [generateComps, { isLoading: isGeneratingComps }] = useGenerateCompsMutation();
   const [pinComp] = usePinCompMutation();
+
+  // Manage tab loading state
+  React.useEffect(() => {
+    if (compsFetching) {
+      // Starting to fetch new data for a tab
+      setIsTabLoading(true);
+    } else if (compsData || compsError) {
+      // Data loaded or error occurred
+      setIsTabLoading(false);
+    }
+  }, [compsFetching, compsData, compsError, activeTab, compType]);
 
   // Create subject property from property data
   const subjectProperty: ExtendedComp | null = React.useMemo(() => {
@@ -325,14 +372,25 @@ const PropertyComps: React.FC = () => {
     };
   }, [propertyData, activeTab]);
 
-  // Convert API comps to ExtendedComp format
+  // Convert API comps to ExtendedComp format with optimistic pin state
   const comps: ExtendedComp[] = React.useMemo(() => {
+    // Don't show previous tab's data while loading new tab
+    if (isTabLoading) return [];
+    
     if (!compsData?.comps) return [];
-    return compsData.comps.map(apiComp => mapApiCompToExtendedComp(apiComp, activeTab));
-  }, [compsData, activeTab]);
+    return compsData.comps.map(apiComp => {
+      const extendedComp = mapApiCompToExtendedComp(apiComp, activeTab);
+      // Apply optimistic pin state if it exists
+      const compKey = `${apiComp.address}-${apiComp.propertyId}`;
+      if (optimisticPins.hasOwnProperty(compKey)) {
+        extendedComp.pinned = optimisticPins[compKey];
+      }
+      return extendedComp;
+    });
+  }, [compsData, activeTab, optimisticPins, isTabLoading]);
 
-  const totalCount = compsData?.total || 0;
-  const loading = compsLoading || runsLoading;
+  const totalCount = isTabLoading ? 0 : (compsData?.total || 0);
+  const loading = compsLoading || runsLoading || isTabLoading;
   const error = compsError ? (compsErrorData as any)?.message || "Failed to load comps" : null;
 
   // Get refresh status from latest run
@@ -351,8 +409,13 @@ const PropertyComps: React.FC = () => {
   /* ---------- Event handlers ---------- */
   const handleTabChange = (tab: TabKey) => {
     if (tab === activeTab) return;
+    
+    // Immediately set loading state and clear previous data
+    setIsTabLoading(true);
     setActiveTab(tab);
     setCurrentPage(1); // Reset to first page when changing tabs
+    // Clear optimistic pins when switching tabs
+    setOptimisticPins({});
     // RTK Query will automatically refetch when tab changes due to dependency change
   };
 
@@ -371,6 +434,9 @@ const PropertyComps: React.FC = () => {
       return;
     }
 
+    // Clear optimistic pins when refreshing
+    setOptimisticPins({});
+
     try {
       // Create the subject property with geocoded coordinates
       const subjectProperty = await createSubjectProperty(propertyData);
@@ -381,7 +447,7 @@ const PropertyComps: React.FC = () => {
         subject: subjectProperty,
         options: {
           compType: compType,
-          sources: ["zillow", "realtor", "redfin"], // Default sources
+          sources: ["zillow", "realtor", "redfin", "padsplit", "affordablehousing", "airbnb"], // Default sources
           radiusKm: 5, // Default radius (5km)
           maxResultsPerSource: 20, // Default max results per source
         },
@@ -413,25 +479,45 @@ const PropertyComps: React.FC = () => {
       return;
     }
 
+    const compKey = `${comp.address}-${propertyId}`;
+    const originalPinnedState = comp.pinned;
+    const newPinnedState = !originalPinnedState;
+
     console.log("Attempting to toggle pin for comp:", {
       property_id: propertyId,
       comp_type: compType,
       address: comp.address,
-      current_pinned: comp.pinned,
-      new_pinned: !comp.pinned,
+      current_pinned: originalPinnedState,
+      new_pinned: newPinnedState,
     });
+
+    // Optimistic UI update - immediately update the optimistic state
+    setOptimisticPins(prev => ({
+      ...prev,
+      [compKey]: newPinnedState
+    }));
 
     try {
       const result = await pinComp({
         property_id: propertyId,
         comp_type: compType,
         address: comp.address,
-        pinned: !comp.pinned,
+        pinned: newPinnedState,
       }).unwrap();
       
-      console.log(`Comp ${comp.pinned ? 'unpinned' : 'pinned'} successfully`, result);
+      console.log(`Comp ${originalPinnedState ? 'unpinned' : 'pinned'} successfully`, result);
+      
+      // Keep the optimistic state - don't clear it since we're not invalidating cache
+      // The optimistic state will persist until the user refreshes or switches tabs
     } catch (error: any) {
       console.error("Failed to toggle pin status:", error);
+      
+      // Revert the optimistic update on failure
+      setOptimisticPins(prev => {
+        const newState = { ...prev };
+        delete newState[compKey];
+        return newState;
+      });
       
       // Handle specific error cases
       if (error?.status === 0) {
@@ -473,7 +559,13 @@ const PropertyComps: React.FC = () => {
   };
 
   /* ---------- Render ---------- */
-  const renderGridView = () => (
+  const renderGridView = () => {
+    // Show loading transition for tab switches
+    if (isTabLoading) {
+      return <LoadingGridTransition />;
+    }
+
+    return (
     <div className="flex h-full min-h-0 w-full gap-4 p-3">
       {/* Subject Property Card */}
       <div className="flex w-[350px] flex-shrink-0 items-start justify-center p-2">
@@ -506,7 +598,7 @@ const PropertyComps: React.FC = () => {
           ) : (
             <div className="flex max-w-full h-full gap-3 overflow-x-auto">
               {comps.map((c, idx) => (
-                <PropertyCard key={`${c.address}-${idx}`} {...c} onPinToggle={() => handlePinToggle(c)} />
+                  <PropertyCard key={`${c.address}-${idx}`} {...c} onPinToggle={() => handlePinToggle(c)} />
               ))}
             </div>
           )}
@@ -514,8 +606,15 @@ const PropertyComps: React.FC = () => {
       </div>
     </div>
   );
+  };
 
-  const renderListView = () => (
+  const renderListView = () => {
+    // Show loading transition for tab switches
+    if (isTabLoading) {
+      return <LoadingListTransition />;
+    }
+
+    return (
     <div className="flex h-full min-h-0 w-full flex-col p-3 pt-0">
       {/* Header: Refresh + showing text + pagination + view toggle */}
       <PropertyComparisonHeader {...headerProps} />
@@ -552,7 +651,7 @@ const PropertyComps: React.FC = () => {
                     key={`${c.address}-${idx}`}
                     property={c}
                     rank={idx}
-                    onPinToggle={() => handlePinToggle(c)}
+                      onPinToggle={() => handlePinToggle(c)}
                     backgroundColor={{
                       light: idx % 2 === 0 ? 'bg-gray-50' : 'bg-white',
                       dark: idx % 2 === 0 ? 'bg-gray-800' : 'bg-gray-900'
@@ -570,6 +669,7 @@ const PropertyComps: React.FC = () => {
       </div>
     </div>
   );
+  };
 
   const mainContent = view === "grid" && !isTablet ? renderGridView() : renderListView();
 

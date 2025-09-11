@@ -13,6 +13,7 @@ import ReiCarIcon from "@/assets/icons/car.svg?react";
 import CompPinIcon from "@/assets/icons/pin.svg?react";
 import ExternalLinks, { type ExternalLinkItem } from "@/components/shared/ExternalLinks";
 import { S3Image } from "@/components/shared/S3Image";
+import PropertyMap from "./PropertyMap";
 import { useState } from "react";
 
 const PropertyMetric = ({
@@ -105,6 +106,8 @@ export function PropertyCard({
   distance,
   imageS3Key,
   pinned,
+  latitude,
+  longitude,
   financialInfo,
   ownerInfo,
   propertyInfo,
@@ -408,19 +411,27 @@ export function PropertyCard({
 
         {/* Map Section */}
         <div className="p-4 flex flex-col flex-grow justify-end">
-          <div className={`relative h-32 overflow-hidden rounded-lg ${themeClasses.mapBg}`}>
-            <div className={`absolute inset-0 bg-gradient-to-br ${themeClasses.mapGradient}`}>
-              {/* Simplified map representation */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transform">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-600 text-sm font-bold text-white">
-                  S
+          {latitude && longitude ? (
+            <PropertyMap 
+              compLatitude={latitude} 
+              compLongitude={longitude} 
+              className="h-32"
+            />
+          ) : (
+            <div className={`relative h-32 overflow-hidden rounded-lg ${themeClasses.mapBg}`}>
+              <div className={`absolute inset-0 bg-gradient-to-br ${themeClasses.mapGradient}`}>
+                {/* Simplified map representation */}
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transform">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-600 text-sm font-bold text-white">
+                    S
+                  </div>
+                </div>
+                <div className={`absolute right-2 bottom-2 rounded ${themeClasses.iconBg} px-2 py-1 text-xs font-medium ${themeClasses.text}`}>
+                  Distance: {distance}
                 </div>
               </div>
-              <div className={`absolute right-2 bottom-2 rounded ${themeClasses.iconBg} px-2 py-1 text-xs font-medium ${themeClasses.text}`}>
-                Distance: {distance}
-              </div>
             </div>
-          </div>
+          )}
         </div>
       </CardContent>
     </Card>
