@@ -36,8 +36,10 @@ export interface Comp {
   daysOnMarket: number;
   lastSoldDate: string | null;
   lastSoldPrice: number | null;
-  displayImageUrl: string;
+  displayImageUrl: string;  
   imageUrls: string[];
+  displayImageS3Key: string;
+  imageS3Keys: string[];
   compScore: number;
   scoreFactors: {
     amenities: number;

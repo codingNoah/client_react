@@ -8,6 +8,8 @@ import ReiSqFtIcon from "@/assets/icons/sqft.svg?react"
 import ReiBuiltIcon from "@/assets/icons/year_built.svg?react"
 import ReiCarIcon from "@/assets/icons/car.svg?react"
 import ReiDollarIcon from "@/assets/icons/dollar.svg?react"
+import { S3Image } from "@/components/shared/S3Image"
+import { usePropertyData } from "../../context/usePropertyData"
 import type { ExtendedComp } from "../../lib/propertyDetailType"
 
 interface PropertyRowProps {
@@ -20,6 +22,10 @@ export default function SubjectPropertyRow({ property }: PropertyRowProps) {
   const isDarkMode = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   const isTablet = useMediaQuery('(max-width: 1023px)');
   const isMobile = useMediaQuery('(max-width: 767px)');
+  
+  // Get property data from context to access images
+  const { data: propertyData } = usePropertyData();
+  const subjectImageS3Key = propertyData?.images?.[0]?.s3_key || null;
 
   const themeClasses = {
     cardBg: isDarkMode ? 'bg-blue-900/20' : 'bg-blue-50',
@@ -38,9 +44,6 @@ export default function SubjectPropertyRow({ property }: PropertyRowProps) {
     }
   }
 
-  const getStatusColor = (status: string) => {
-    return themeClasses.statusColors[status as keyof typeof themeClasses.statusColors] || themeClasses.textSecondary
-  }
 
   const formatPrice = (price: string) => {
     const numericPrice = price.replace(/[^0-9]/g, '')
@@ -70,8 +73,9 @@ export default function SubjectPropertyRow({ property }: PropertyRowProps) {
           {/* Image Column - Reduced size for mobile */}
           <div className="flex-shrink-0">
             <div className="w-16 h-12 relative">
-              <img
-                src={property.imageUrl || "/placeholder.svg"}
+              <S3Image
+                s3Key={subjectImageS3Key}
+                variant="property"
                 alt={property.address}
                 className="w-16 h-12 object-cover rounded"
               />
@@ -177,8 +181,9 @@ export default function SubjectPropertyRow({ property }: PropertyRowProps) {
           {/* Image Column - Larger size for subject property */}
           <div className="flex-shrink-0">
             <div className="w-24 h-18 relative">
-              <img
-                src={property.imageUrl || "/placeholder.svg"}
+              <S3Image
+                s3Key={subjectImageS3Key}
+                variant="property"
                 alt={property.address}
                 className="w-24 h-18 object-cover rounded"
               />
@@ -290,8 +295,9 @@ export default function SubjectPropertyRow({ property }: PropertyRowProps) {
       >
         {/* Property Image - Larger size for subject property */}
         <div className="flex-1 relative">
-          <img
-            src={property.imageUrl || "/placeholder.svg"}
+          <S3Image
+            s3Key={subjectImageS3Key}
+            variant="property"
             alt={property.address}
             className="w-[107px] h-16 object-cover rounded"
           />

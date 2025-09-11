@@ -9,6 +9,7 @@ import ReiSqFtIcon from "@/assets/icons/sqft.svg?react"
 import ReiBuiltIcon from "@/assets/icons/year_built.svg?react"
 import ReiCarIcon from "@/assets/icons/car.svg?react"
 import ReiDollarIcon from "@/assets/icons/dollar.svg?react"
+import { S3Image } from "@/components/shared/S3Image"
 import type { ExtendedComp } from "../../lib/propertyDetailType"
 
 interface PropertyRowProps {
@@ -63,9 +64,6 @@ export default function PropertyRow({
     iconText: isDarkMode ? 'text-white' : 'text-white',
   }
 
-  const getStatusColor = (status: string) => {
-    return themeClasses.statusColors[status as keyof typeof themeClasses.statusColors] || themeClasses.textSecondary
-  }
 
   const formatPrice = (price: string) => {
     const numericPrice = price.replace(/[^0-9]/g, '')
@@ -84,8 +82,6 @@ export default function PropertyRow({
     return new Intl.NumberFormat("en-US").format(num)
   }
 
-  const imageUrl = "https://images.unsplash.com/photo-1484154218962-a197022b5858?q=80&w=1600&auto=format&fit=crop";
-
   // Mobile view layout
   if (isMobile) {
     return (
@@ -102,8 +98,9 @@ export default function PropertyRow({
           {/* Image Column */}
           <div className="flex-shrink-0">
             <div className="w-16 h-12 relative">
-              <img
-                src={imageUrl}
+              <S3Image
+                s3Key={property.imageS3Key}
+                variant="property"
                 alt={property.address}
                 className="w-16 h-12 object-cover rounded"
               />
@@ -226,8 +223,9 @@ export default function PropertyRow({
           {/* Image Column */}
           <div className="flex-shrink-0">
             <div className="w-20 h-16 relative">
-              <img
-                src={imageUrl}
+              <S3Image
+                s3Key={property.imageS3Key}
+                variant="property"
                 alt={property.address}
                 className="w-20 h-16 object-cover rounded"
               />
@@ -348,8 +346,9 @@ export default function PropertyRow({
         {/* Image Column */}
         <div className="min-w-0 flex justify-center">
           <div className="w-16 h-12 relative">
-            <img
-              src={imageUrl}
+            <S3Image
+              s3Key={property.imageS3Key}
+              variant="property"
               alt={property.address}
               className="w-16 h-12 object-cover rounded"
             />

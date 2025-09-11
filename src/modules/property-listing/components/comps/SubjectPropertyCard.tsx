@@ -7,9 +7,6 @@ import {
   DollarSign,
   User,
   Info,
-  BarChart3,
-  MapPin,
-  PinIcon,
 } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import ReiBedIcon from "@/assets/icons/bed.svg?react";
@@ -19,6 +16,8 @@ import ReiLotIcon from "@/assets/icons/lot.svg?react";
 import ReiBuiltIcon from "@/assets/icons/year_built.svg?react";
 import ReiCarIcon from "@/assets/icons/car.svg?react";
 import ExternalLinks, { type ExternalLinkItem } from "@/components/shared/ExternalLinks";
+import { S3Image } from "@/components/shared/S3Image";
+import { usePropertyData } from "../../context/usePropertyData";
 import { useState } from "react";
 
 const PropertyMetric = ({
@@ -96,7 +95,6 @@ export function SubjectPropertyCard({
   activeTab,
   source,
   price,
-  score,
   address,
   beds,
   baths,
@@ -109,7 +107,6 @@ export function SubjectPropertyCard({
   averageSqft,
   averageAge,
   distance,
-  imageUrl = "https://images.unsplash.com/photo-1484154218962-a197022b5858?q=80&w=1600&auto=format&fit=crop",
   financialInfo,
   ownerInfo,
   propertyInfo,
@@ -117,6 +114,10 @@ export function SubjectPropertyCard({
   const { theme } = useTheme();
   const isDarkMode = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   const [activeCardTab, setActiveCardTab] = useState<'home' | 'financial' | 'owner' | 'info'>('home');
+  
+  // Get property data from context to access images
+  const { data: propertyData } = usePropertyData();
+  const subjectImageS3Key = propertyData?.images?.[0]?.s3_key || null;
   
   const themeClasses = {
     cardBg: isDarkMode ? 'bg-gray-800' : 'bg-white',
@@ -135,8 +136,6 @@ export function SubjectPropertyCard({
     subjectBadge: isDarkMode ? 'bg-blue-600' : 'bg-blue-600',
   };
 
-  imageUrl =
-    "https://images.unsplash.com/photo-1484154218962-a197022b5858?q=80&w=1600&auto=format&fit=crop";
 
   const priceTagBg =
     activeTab === "SoldComps"
@@ -324,10 +323,11 @@ export function SubjectPropertyCard({
     <Card className={`h-full w-full overflow-hidden p-0 min-h-full ${themeClasses.cardBg} ${themeClasses.cardBorder}`}>
       {/* Property Image with Overlays */}
       <div className="relative bg-gradient-to-br from-purple-200 to-blue-200">
-        <img
-          src={imageUrl || "/placeholder.svg"}
+        <S3Image
+          s3Key={subjectImageS3Key}
+          variant="property"
           alt="Property"
-          className="object-cover"
+          className="object-cover w-full h-48"
         />
 
         {/* Price Tag */}

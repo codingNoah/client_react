@@ -65,7 +65,7 @@ const mapApiCompToExtendedComp = (apiComp: ApiComp, activeTab: TabKey): Extended
       trend: "down",
     },
     distance: `${(apiComp.distanceFromSubject || 0).toFixed(1)} mi`, // Handle null distance
-    imageUrl: apiComp.displayImageUrl || apiComp.imageUrls?.[0] || "https://images.unsplash.com/photo-1505843513577-22bb7d21e455?q=80&w=1600&auto=format&fit=crop",
+    imageS3Key: apiComp.displayImageS3Key || apiComp.imageS3Keys?.[0] || "",
     activeTab,
     source: apiComp.source,
   };
