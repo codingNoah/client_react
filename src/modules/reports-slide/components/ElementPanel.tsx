@@ -15,6 +15,7 @@ import { useDemographicData, DemographicCharts, RaceDistribution, PopulationPyra
 import type { DemographicData } from "@/modules/property-listing/components/demographic"
 import { formatCurrency, getBurdenChartData, getBurdenChartOptions, getIncomeChartData, getIncomeChartOptions, getUnemploymentGaugeData, getUnemploymentGaugeOptions } from "@/modules/property-listing/components/demographic"
 import { Doughnut, Bar } from 'react-chartjs-2'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, ArcElement, BarElement, RadialLinearScale } from 'chart.js'
 import { createRoot } from "react-dom/client"
 import { useGetPropertyDealStructureQuery } from "@/redux/api/property/propertyApi"
@@ -25,6 +26,279 @@ import DealStructureIcon from '@/assets/icons/invoice_ds.svg?react'
 import { usePropertyDocumentsContext } from '@/modules/property-listing/context/PropertyDocumentsContext'
 import { DocumentItem } from './draggable-elements/DocumentItem'
 import { DealStructureItem } from './draggable-elements/DealStructureItem'
+import { useGetPinnedCompsQuery } from '@/redux/api/comps/compsApi'
+import type { Comp as ApiComp, CompType } from '@/redux/api/comps/compsTypes'
+import ComparableCard from './draggable-elements/ComparableCard'
+// import ComparableCardCapture from './draggable-elements/ComparableCardCapture' // using canvas drawing instead
+
+function ComparablesPanel({ propertyId }: { propertyId: string; propertyData: any }) {
+  const [compType, setCompType] = useState<CompType>('sold')
+  // No source filter for now per request
+  const limit = 12
+  const offset = 0
+  const { data: compsResp, isLoading: compsLoading, isFetching: compsFetching } = useGetPinnedCompsQuery(
+    { property_id: propertyId, comp_type: compType, limit, offset },
+    { skip: !propertyId }
+  ) as any
+  const [compPreviews, setCompPreviews] = useState<Record<string, string>>({})
+  const inFlightRef = useRef<Map<string, Promise<string>>>(new Map())
+
+  const ensureCompPreview = async (key: string, comp: ApiComp) => {
+    console.log('ensureCompPreview called for key:', key, 'existing preview:', !!compPreviews[key])
+    if (compPreviews[key]) return compPreviews[key]
+    
+    // Create a reliable canvas-based preview that matches the card design
+    const canvas = document.createElement('canvas')
+    canvas.width = 350
+    canvas.height = 500
+    const ctx = canvas.getContext('2d')!
+    
+    // Card background
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, 350, 500)
+    
+    // Card border
+    ctx.strokeStyle = '#e5e7eb'
+    ctx.lineWidth = 1
+    ctx.strokeRect(0, 0, 350, 500)
+    
+    // Image area with gradient background
+    const gradient = ctx.createLinearGradient(0, 0, 350, 192)
+    gradient.addColorStop(0, '#ddd6fe')
+    gradient.addColorStop(1, '#bfdbfe')
+    ctx.fillStyle = gradient
+    ctx.fillRect(8, 8, 334, 184)
+    
+    // Price tag (top-left)
+    const priceText = `$${comp.price?.toLocaleString() || '0'}`
+    ctx.fillStyle = comp.compType === 'sold' ? '#dbeafe' : '#ffffff'
+    ctx.fillRect(16, 16, Math.max(60, priceText.length * 6 + 10), 24)
+    ctx.strokeStyle = comp.compType === 'sold' ? '#3b82f6' : '#d1d5db'
+    ctx.lineWidth = comp.compType === 'sold' ? 2 : 1
+    ctx.strokeRect(16, 16, Math.max(60, priceText.length * 6 + 10), 24)
+    ctx.fillStyle = '#111827'
+    ctx.font = 'bold 11px Arial'
+    ctx.fillText(priceText, 20, 32)
+    
+    // Score badge (top-right)
+    const scoreText = comp.compScore ? Math.round(comp.compScore * 100).toString() : '—'
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(290, 16, 44, 24)
+    ctx.strokeStyle = '#d1d5db'
+    ctx.lineWidth = 1
+    ctx.strokeRect(290, 16, 44, 24)
+    ctx.fillStyle = '#111827'
+    ctx.font = 'bold 10px Arial'
+    ctx.fillText('📊', 294, 30)
+    ctx.fillText(scoreText, 308, 32)
+    
+    // Pin icon
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(290, 48, 24, 24)
+    ctx.strokeStyle = '#d1d5db'
+    ctx.strokeRect(290, 48, 24, 24)
+    ctx.fillStyle = '#6b7280'
+    ctx.font = '12px Arial'
+    // ctx.fillText('📌', 296, 64)
+    
+    // Status badge (bottom-left of image area)
+    const statusText = comp.listingStatus === 'for_sale' ? 'Active' : 
+                     comp.listingStatus === 'sold' ? 'Sold' : 
+                     comp.listingStatus === 'pending' ? 'Pending' : 'Active'
+    const statusColors = {
+      'Active': { bg: '#dcfce7', border: '#16a34a', text: '#15803d' },
+      'Sold': { bg: '#fee2e2', border: '#dc2626', text: '#dc2626' },
+      'Pending': { bg: '#fed7aa', border: '#ea580c', text: '#ea580c' }
+    }
+    const statusColor = statusColors[statusText as keyof typeof statusColors] || statusColors.Active
+    const statusWidth = statusText.length * 6 + 16
+    ctx.fillStyle = statusColor.bg
+    ctx.fillRect(16, 164, statusWidth, 20)
+    ctx.strokeStyle = statusColor.border
+    ctx.lineWidth = 1
+    ctx.strokeRect(16, 164, statusWidth, 20)
+    ctx.fillStyle = statusColor.text
+    ctx.font = 'bold 10px Arial'
+    ctx.fillText(statusText, 20, 177)
+    
+    // Address
+    ctx.fillStyle = '#111827'
+    ctx.font = 'bold 14px Arial'
+    const address = comp.address || 'Property Address'
+    const truncatedAddress = address.length > 40 ? address.substring(0, 40) + '...' : address
+    ctx.fillText(truncatedAddress, 16, 220)
+    
+    // Property details grid with icons (simplified)
+    const details = [
+      [`🛏️ ${comp.bedrooms || 0}`, 'Beds'],
+      [`📐 ${comp.squareFeet?.toLocaleString() || '0'}`, 'sqft'],
+      [`🏗️ ${comp.yearBuilt || 'N/A'}`, ''],
+      [`🚿 ${comp.bathrooms || 0}`, 'Baths'],
+      [`🌿 ${comp.lotSquareFeet ? (comp.lotSquareFeet / 43560).toFixed(2) : '0.30'}`, 'lot'],
+      [`🚗 ${comp.propertyDetails?.garageType?.includes('2') ? 2 : 1}`, 'Cars']
+    ]
+    
+    ctx.font = '11px Arial'
+    details.forEach((detail, i) => {
+      const col = i % 3
+      const row = Math.floor(i / 3)
+      const x = 16 + (col * 110)
+      const y = 250 + (row * 35)
+      
+      ctx.fillStyle = '#374151'
+      ctx.font = 'bold 11px Arial'
+      ctx.fillText(detail[0], x, y)
+      
+      if (detail[1]) {
+        ctx.fillStyle = '#6b7280'
+        ctx.font = '10px Arial'
+        ctx.fillText(detail[1], x, y + 14)
+      }
+    })
+    
+    // Separator line
+    ctx.strokeStyle = '#e5e7eb'
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.moveTo(16, 330)
+    ctx.lineTo(334, 330)
+    ctx.stroke()
+    
+    // Comparison metrics
+    ctx.fillStyle = '#6b7280'
+    ctx.font = '11px Arial'
+    ctx.fillText('Average Price:', 16, 350)
+    ctx.fillStyle = '#059669'
+    ctx.fillText('↑ $' + (comp.price?.toLocaleString() || '0') + ' (0%)', 180, 350)
+    
+    ctx.fillStyle = '#6b7280'
+    ctx.fillText('Average sqft:', 16, 370)
+    ctx.fillStyle = '#059669'
+    ctx.fillText('↑ ' + (comp.squareFeet?.toLocaleString() || '0') + ' sqft (0%)', 180, 370)
+    
+    ctx.fillStyle = '#6b7280'
+    ctx.fillText('Average Age:', 16, 390)
+    ctx.fillStyle = '#dc2626'
+    const ageText = comp.yearBuilt ? `${new Date().getFullYear() - comp.yearBuilt} years` : 'N/A'
+    ctx.fillText('↓ ' + ageText, 180, 390)
+    
+    // Map section background
+    ctx.fillStyle = '#f3f4f6'
+    ctx.fillRect(16, 410, 318, 80)
+    ctx.strokeStyle = '#d1d5db'
+    ctx.strokeRect(16, 410, 318, 80)
+    
+    // Map gradient
+    const mapGradient = ctx.createLinearGradient(16, 410, 334, 490)
+    mapGradient.addColorStop(0, '#dbeafe')
+    mapGradient.addColorStop(1, '#dcfce7')
+    ctx.fillStyle = mapGradient
+    ctx.fillRect(16, 410, 318, 80)
+    
+    // Subject marker
+    ctx.fillStyle = '#dc2626'
+    ctx.beginPath()
+    ctx.arc(175, 450, 16, 0, 2 * Math.PI)
+    ctx.fill()
+    ctx.fillStyle = '#ffffff'
+    ctx.font = 'bold 12px Arial'
+    ctx.fillText('S', 171, 455)
+    
+    // Distance label
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(260, 470, 70, 16)
+    ctx.strokeStyle = '#d1d5db'
+    ctx.strokeRect(260, 470, 70, 16)
+    ctx.fillStyle = '#111827'
+    ctx.font = '10px Arial'
+    ctx.fillText(`Distance: ${comp.distanceFromSubject?.toFixed(1) || '0.0'} mi`, 264, 481)
+    
+    const dataUrl = canvas.toDataURL('image/png', 1.0)
+    console.log('Canvas preview generated for key:', key, 'dataUrl length:', dataUrl.length)
+    setCompPreviews((prev) => ({ ...prev, [key]: dataUrl }))
+    return dataUrl
+  }
+
+  const items = compsResp?.comps || []
+  const loading = compsLoading || compsFetching
+
+  // Prefetch first batch of previews for visible items
+  useEffect(() => {
+    const prefetch = async () => {
+      const slice = items.slice(0, 8)
+      for (const c of slice) {
+        const k = (c as any).pk || `${c.propertyId}-${c.source}-${c.sourceId}`
+        if (!compPreviews[k] && !inFlightRef.current.get(k)) {
+          void ensureCompPreview(k, c)
+        }
+      }
+    }
+    if (items.length > 0) prefetch()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, compType])
+
+  return (
+    <div className="space-y-3">
+      {/* Full-width comp type select */}
+      <Select value={compType} onValueChange={(v) => setCompType(v as CompType)}>
+        <SelectTrigger size="sm" className="w-full">
+          <SelectValue placeholder="Select comparable type" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="sold">Sold</SelectItem>
+          <SelectItem value="long term rental">Long Term Rental</SelectItem>
+          <SelectItem value="mid term rental">Mid Term Rental</SelectItem>
+          <SelectItem value="short term rental">Short Term Rental</SelectItem>
+          <SelectItem value="legacy">Legacy</SelectItem>
+        </SelectContent>
+      </Select>
+
+      {loading && items.length === 0 && (
+        <div className="grid grid-cols-2 gap-2">
+          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24 rounded" />)}
+        </div>
+      )}
+
+      {!loading && items.length === 0 && (
+        <div className="p-2 bg-gray-50 rounded text-sm text-muted-foreground">
+          No pinned comps found. Open the main comps page to generate or pin comparables.
+          <div className="mt-2">
+            <a
+              className="text-blue-600 hover:underline"
+              href={`/properties/add/${propertyId}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Go to Property Listing Comps
+            </a>
+          </div>
+        </div>
+      )}
+
+      <div className="space-y-3">
+        {items.map((c: ApiComp) => {
+          const key = (c as any).pk || `${c.propertyId}-${c.source}-${c.sourceId}`
+          const preview = compPreviews[key]
+          return (
+            <div
+              key={key}
+              className="cursor-grab active:cursor-grabbing select-none"
+              draggable
+              onMouseEnter={async () => { if (!preview) await ensureCompPreview(key, c) }}
+              onDragStart={async (e) => {
+                const src = preview || await ensureCompPreview(key, c)
+                setDragData(e, { kind: 'element', element: { type: 'image', src, alt: c.address, defaultSize: { width: 0.35, height: 0.45 } } })
+              }}
+              title="Drag comparable to canvas"
+            >
+              <ComparableCard comp={c} size="normal" />
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
 
 export function ElementsPanel() {
   const [isExpanded, setIsExpanded] = useState(false)
@@ -95,7 +369,7 @@ export function ElementsPanel() {
   const [demoPreviews, setDemoPreviews] = useState<Record<string, string>>({})
   const ensurePreview = async (key: string, factory: () => React.ReactElement) => {
     if (demoPreviews[key]) return demoPreviews[key]
-    const { default: html2canvas } = await import('html2canvas')
+    const { default: _html2canvas } = await import('html2canvas')
     const container = document.createElement('div')
     container.style.position = 'fixed'
     container.style.left = '-99999px'
@@ -115,7 +389,7 @@ export function ElementsPanel() {
     await new Promise((r) => setTimeout(r, 700))
     try {
       const hasCanvas = !!wrapper.querySelector('canvas')
-      const canvas = await html2canvas(container, {
+      const canvas = await _html2canvas(container, {
         backgroundColor: '#ffffff',
         scale: 2,
         useCORS: true,
@@ -399,19 +673,7 @@ export function ElementsPanel() {
         )
       case "comparables":
         return (
-          <div className="space-y-3">
-            <p className="text-sm text-gray-600">Recent comparable sales in the area</p>
-            <div className="space-y-2">
-              <div className="p-2 bg-gray-50 rounded text-sm">
-                <div className="font-medium">4321 West Rose Lane</div>
-                <div className="text-gray-600">$48,500 • 3 bed, 2 bath</div>
-              </div>
-              <div className="p-2 bg-gray-50 rounded text-sm">
-                <div className="font-medium">4325 West Rose Lane</div>
-                <div className="text-gray-600">$52,000 • 4 bed, 3 bath</div>
-              </div>
-            </div>
-          </div>
+          <ComparablesPanel propertyId={propertyId} propertyData={propertyData} />
         )
       case "documents":
         return (
