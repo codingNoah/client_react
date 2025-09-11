@@ -47,7 +47,7 @@ export default function PropertyMembersAvatar({
                   <Tooltip key={m.id}>
                     <TooltipTrigger asChild>
                       <Avatar className="ring-background h-9 w-9 rounded-full ring-2 transition-all duration-300 ease-in-out hover:z-[1] hover:-translate-y-1 hover:shadow-md">
-                        <S3Image s3Key={m?.user.img} />
+                        <S3Image s3Key={m?.user.img} variant="profile" />
                       </Avatar>
                     </TooltipTrigger>
                     <TooltipContent>{m.user.name}</TooltipContent>

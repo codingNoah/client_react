@@ -24,14 +24,14 @@ import { ModalHost } from "./components/ModalHost";
 import { usePageModal } from "./context/PropertyModalContext";
 import ImageGallery from "./components/ImageGallery";
 import PropertyMemebers from "./components/PropertyMemebers";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PropertyComps from "./components/PropertyComps";
 import { Notes } from "@/modules/property-listing/components/Notes";
 import { DemographicDashboard } from "./components/demographic";
 import { usePropertyData } from "@/modules/property-listing/context/usePropertyData";
 
 import { PropertyListingSkeleton } from "./components/propListingSkalaton";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import CompSection from "./components/CompSection";
 
 // removed unsupported `inspector/promises` import for browser compatibility
 // Modals will be opened via ModalHost using context
@@ -57,137 +57,7 @@ export function PropertyListing({
 
   const propertyDetailRef = useRef<PropertyDetailHandle | null>(null);
 
-  // Sticky header & section tracking
-  const headerRef = useRef<HTMLDivElement | null>(null);
-  const sectionsRef = useRef<Record<string, HTMLDivElement | null>>({});
-  const scrollContainerRef = useRef<Window | HTMLElement | null>(null);
-
-  const tabs = useMemo(
-    () => [
-      {
-        value: "comparables",
-        label: "Comparables",
-        icon: <Home className="h-4 w-4" />,
-      },
-      {
-        value: "underwriting",
-        label: "Underwriting",
-        icon: <Calculator className="h-4 w-4" />,
-      },
-      {
-        value: "demographics",
-        label: "Demographics",
-        icon: <BarChart2 className="h-4 w-4" />,
-      },
-      {
-        value: "crm",
-        label: "CRM",
-        icon: <Network className="h-4 w-4" />,
-      },
-    ],
-    [],
-  );
-
-  const [activeTab, setActiveTab] = useState<string>(tabs[0].value);
-
-  const scrollToSection = useCallback((value: string) => {
-    const el = sectionsRef.current[value];
-    if (!el) return;
-
-    // Use built-in scrolling to nearest scrollable container
-    try {
-      el.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-        inline: "nearest",
-      });
-    } catch {
-      // Fallback to window if scrollIntoView behavior unsupported
-      const rect = el.getBoundingClientRect();
-      const currentScroll =
-        window.scrollY || document.documentElement.scrollTop;
-      const viewportCenter = window.innerHeight / 2;
-      const target =
-        currentScroll + rect.top + rect.height / 2 - viewportCenter;
-      window.scrollTo({ top: Math.max(target, 0), behavior: "smooth" });
-    }
-    setActiveTab(value);
-  }, []);
-
-  useEffect(() => {
-    // Determine the scroll container (window or nearest scrollable ancestor)
-    const getScrollParent = (el: Element | null): HTMLElement | null => {
-      let node: HTMLElement | null = el as HTMLElement | null;
-      while (node && node.parentElement) {
-        node = node.parentElement;
-        const style = node ? window.getComputedStyle(node) : null;
-        if (!style) continue;
-        const overflowY = style.overflowY;
-        const isScrollable =
-          (overflowY === "auto" || overflowY === "scroll") &&
-          node.scrollHeight > node.clientHeight;
-        if (isScrollable) return node;
-      }
-      return null;
-    };
-
-    const anySection =
-      sectionsRef.current[Object.keys(sectionsRef.current)[0] ?? ""];
-    const container =
-      getScrollParent(headerRef.current || anySection) ?? window;
-    scrollContainerRef.current = container;
-
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        const containerEl = scrollContainerRef.current;
-        let centerRefY: number;
-        if (containerEl && containerEl !== window) {
-          const cr = (containerEl as HTMLElement).getBoundingClientRect();
-          centerRefY = cr.top + cr.height / 2;
-        } else {
-          centerRefY = window.innerHeight / 2;
-        }
-        let best: { key: string; dist: number } | null = null;
-        for (const key of tabs) {
-          const el = sectionsRef.current[key.value];
-          if (!el) continue;
-          const r = el.getBoundingClientRect();
-          const center = r.top + r.height / 2;
-          const dist = Math.abs(center - centerRefY);
-          if (!best || dist < best.dist) best = { key: key.value, dist };
-        }
-        if (best && best.key !== activeTab) setActiveTab(best.key);
-        ticking = false;
-      });
-    };
-
-    if (container === window) {
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onScroll);
-    } else {
-      (container as HTMLElement).addEventListener("scroll", onScroll, {
-        passive: true,
-      } as any);
-      window.addEventListener("resize", onScroll);
-    }
-    // Initial compute
-    onScroll();
-    return () => {
-      if (container === window) {
-        window.removeEventListener("scroll", onScroll);
-        window.removeEventListener("resize", onScroll);
-      } else {
-        (container as HTMLElement).removeEventListener(
-          "scroll",
-          onScroll as any,
-        );
-        window.removeEventListener("resize", onScroll);
-      }
-    };
-  }, [activeTab, tabs]);
+  // Sticky/scroll logic is handled in CompSection
 
   if (isLoadingPropertyData) return <PropertyListingSkeleton />;
   return (
@@ -286,76 +156,34 @@ export function PropertyListing({
 
       <div className="underwriting-bottom-section">
         <Card className="p-4">
-          <div className="flex w-full flex-col">
-            {/* Sticky Header Nav */}
-            <div
-              ref={headerRef}
-              className="dark:bg-background/80 sticky top-0 z-20 -mx-4 -mt-4 mb-4 border-b border-[hsl(218_26%_92%)] bg-white/80 px-4 py-3 backdrop-blur dark:border-white/40"
-            >
-              <Tabs
-                value={activeTab}
-                onValueChange={scrollToSection}
-                className="w-full p-0"
-              >
-                <TabsList className="flex w-full justify-start gap-6 border-0 !bg-transparent p-0">
-                  {tabs.map((tab) => (
-                    <TabsTrigger
-                      key={tab.value}
-                      value={tab.value}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        scrollToSection(tab.value);
-                      }}
-                      className="text-muted-foreground !hover:bg-transparent data-[state=active]:border-primary data-[state=active]:text-primary flex max-w-fit items-center gap-2 rounded-none border-0 border-b-2 border-transparent !bg-transparent px-0 pb-2 !shadow-none hover:bg-none focus-visible:!bg-transparent focus-visible:ring-0 data-[state=active]:!bg-none dark:!bg-transparent dark:hover:!bg-transparent dark:active:!bg-transparent dark:data-[state=active]:border-white dark:data-[state=active]:!bg-transparent dark:data-[state=active]:text-white"
-                    >
-                      {tab.icon}
-                      {tab.label}
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-              </Tabs>
-            </div>
-
-            {/* Sections stacked vertically */}
-            <div className="flex min-h-[50dvh] w-full flex-col gap-6">
-              <div
-                id="section-comparables"
-                ref={(el) => {
-                  sectionsRef.current["comparables"] = el;
-                }}
-                className="scroll-mt-24"
-              >
-                <PropertyComps />
-              </div>
-              <div
-                id="section-underwriting"
-                ref={(el) => {
-                  sectionsRef.current["underwriting"] = el;
-                }}
-                className="scroll-mt-24"
-              >
-                <>Underwriting Content</>
-              </div>
-              <div
-                id="section-demographics"
-                ref={(el) => {
-                  sectionsRef.current["demographics"] = el;
-                }}
-                className="scroll-mt-24"
-              >
-                <DemographicDashboard />
-              </div>
-              <div
-                id="section-crm"
-                ref={(el) => {
-                  sectionsRef.current["crm"] = el;
-                }}
-                className="scroll-mt-24"
-              >
-                <>CRM Content</>
-              </div>
-            </div>
-          </div>
+          <CompSection
+            sections={[
+              {
+                value: "comparables",
+                label: "Comparables",
+                icon: <Home className="h-4 w-4" />,
+                content: <PropertyComps />,
+              },
+              {
+                value: "underwriting",
+                label: "Underwriting",
+                icon: <Calculator className="h-4 w-4" />,
+                content: <>Underwriting Content</>,
+              },
+              {
+                value: "demographics",
+                label: "Demographics",
+                icon: <BarChart2 className="h-4 w-4" />,
+                content: <DemographicDashboard />,
+              },
+              {
+                value: "crm",
+                label: "CRM",
+                icon: <Network className="h-4 w-4" />,
+                content: <>CRM Content</>,
+              },
+            ]}
+          />
         </Card>
       </div>
       {/* Mobile / Tablet Bottom Action Bar */}
