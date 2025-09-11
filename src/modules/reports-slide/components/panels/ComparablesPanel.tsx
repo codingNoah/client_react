@@ -54,11 +54,9 @@ export function ComparablesPanel({ propertyId }: ComparablesPanelProps) {
   ) as any
   const [compPreviews, setCompPreviews] = useState<Record<string, string>>({})
   const inFlightRef = useRef<Map<string, Promise<string>>>(new Map())
- 
 
   // Higher quality: use 2x resolution and scale down for sharpness
   const ensureCompPreview = async (key: string, comp: ApiComp) => {
-    console.log('ensureCompPreview called for key:', key, 'existing preview:', !!compPreviews[key])
     if (compPreviews[key]) return compPreviews[key]
 
     // Double resolution for higher quality, scale down via CSS or <img width=...>
@@ -73,7 +71,7 @@ export function ComparablesPanel({ propertyId }: ComparablesPanelProps) {
 
     // Helper for scaling all coordinates
     const s = (n: number) => n * SCALE
- 
+
     // Preload icons once (cached after first run)
     const preloadedIcons: Record<string, HTMLImageElement> = {}
     try {
@@ -84,7 +82,7 @@ export function ComparablesPanel({ propertyId }: ComparablesPanelProps) {
       preloadedIcons['lot'] = await loadIcon('lot')
       preloadedIcons['car'] = await loadIcon('car')
     } catch {}
- 
+
     // Card background
     ctx.fillStyle = '#ffffff'
     ctx.fillRect(0, 0, W, H)
@@ -217,22 +215,22 @@ export function ComparablesPanel({ propertyId }: ComparablesPanelProps) {
             const row = Math.floor(i / 3)
             const x = s(16) + (col * s(110))
             const y = imgAreaY + imgAreaH + s(60) + (row * s(40))
-            // Draw icon 20x20 logical (scaled)
+            // Draw icon smaller (12x12 logical, scaled)
             try {
               const iconImg = preloadedIcons[detail.key as any]
               if (iconImg) {
-                const iconSize = s(16)
+                const iconSize = s(12)
                 ctx.drawImage(iconImg, x, y - iconSize + s(2), iconSize, iconSize)
               }
             } catch {}
             // Draw value and label
             ctx.fillStyle = '#374151'
             ctx.font = `bold ${s(11)}px Arial`
-            ctx.fillText(detail.value, x + s(22), y)
+            ctx.fillText(detail.value, x + s(18), y)
             if (detail.label) {
               ctx.fillStyle = '#6b7280'
               ctx.font = `${s(10)}px Arial`
-              ctx.fillText(detail.label, x + s(22), y + s(14))
+              ctx.fillText(detail.label, x + s(18), y + s(14))
             }
           }
 
@@ -298,7 +296,6 @@ export function ComparablesPanel({ propertyId }: ComparablesPanelProps) {
 
           // Output at full quality
           const dataUrl = canvas.toDataURL('image/png', 1.0)
-          console.log('Canvas preview generated for key:', key, 'dataUrl length:', dataUrl.length)
           setCompPreviews((prev) => ({ ...prev, [key]: dataUrl }))
           resolve(dataUrl)
         }
@@ -358,34 +355,37 @@ export function ComparablesPanel({ propertyId }: ComparablesPanelProps) {
 
       // Property details grid with icons (simplified)
       const details = [
-        [`🛏️ ${comp.bedrooms || 0}`, 'Beds'],
-        [`📐 ${comp.squareFeet?.toLocaleString() || '0'}`, 'sqft'],
-        [`🏗️ ${comp.yearBuilt || 'N/A'}`, ''],
-        [`🚿 ${comp.bathrooms || 0}`, 'Baths'],
-        [`🌿 ${comp.lotSquareFeet ? (comp.lotSquareFeet / 43560).toFixed(2) : '0.30'}`, 'lot'],
-        [`🚗 ${comp.propertyDetails?.garageType?.includes('2') ? 2 : 1}`, 'Cars']
-      ]
+        { key: 'bed', label: 'Beds', value: `${comp.bedrooms || 0}` },
+        { key: 'sqft', label: 'sqft', value: `${comp.squareFeet?.toLocaleString() || '0'}` },
+        { key: 'year_built', label: '', value: `${comp.yearBuilt || 'N/A'}` },
+        { key: 'bath', label: 'Baths', value: `${comp.bathrooms || 0}` },
+        { key: 'lot', label: 'lot', value: `${comp.lotSquareFeet ? (comp.lotSquareFeet / 43560).toFixed(2) : '0.30'}` },
+        { key: 'car', label: 'Cars', value: `${comp.propertyDetails?.garageType?.includes('2') ? 2 : 1}` },
+      ] as const
+
       ctx.font = `bold ${s(11)}px Arial`
       for (let i = 0; i < details.length; i++) {
         const detail = details[i]
         const col = i % 3
         const row = Math.floor(i / 3)
         const x = s(16) + (col * s(110))
-        const y = imgAreaY + imgAreaH + s(60) + (row * s(35))
+        const y = imgAreaY + imgAreaH + s(60) + (row * s(40))
+        // Draw icon smaller (12x12 logical, scaled)
         try {
-          const iconImg = preloadedIcons[detail[0].replace(/[🛏️📐🏗️🚿🌿🚗]/g, '') as any]
+          const iconImg = preloadedIcons[detail.key as any]
           if (iconImg) {
-            const iconSize = s(8)
+            const iconSize = s(12)
             ctx.drawImage(iconImg, x, y - iconSize + s(2), iconSize, iconSize)
           }
         } catch {}
+        // Draw value and label
         ctx.fillStyle = '#374151'
         ctx.font = `bold ${s(11)}px Arial`
-        ctx.fillText(detail[0], x, y)
-        if (detail[1]) {
+        ctx.fillText(detail.value, x + s(18), y)
+        if (detail.label) {
           ctx.fillStyle = '#6b7280'
           ctx.font = `${s(10)}px Arial`
-          ctx.fillText(detail[1], x, y + s(14))
+          ctx.fillText(detail.label, x + s(18), y + s(14))
         }
       }
 
@@ -450,7 +450,6 @@ export function ComparablesPanel({ propertyId }: ComparablesPanelProps) {
 
       // Output at full quality
       const dataUrl = canvas.toDataURL('image/png', 1.0)
-      console.log('Canvas preview generated for key:', key, 'dataUrl length:', dataUrl.length)
       setCompPreviews((prev) => ({ ...prev, [key]: dataUrl }))
       return dataUrl
     }
