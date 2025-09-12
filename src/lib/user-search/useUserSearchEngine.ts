@@ -136,7 +136,9 @@ export function useUserSearchEngine(
     }
     if (netData) {
       const users: UserBaseApiResponse[] = (netData?.data ?? [])
-        .map((c) => (c.userAPI.length > 0 ? c.userAPI[0] : null))
+        .map((c) =>
+          c.userAPI.length > 0 ? { ...c.userAPI[0], id: c.id } : null,
+        )
         .filter(Boolean) as UserBaseApiResponse[];
       setState((s) => ({ ...s, status: "success", users, error: null }));
     }
