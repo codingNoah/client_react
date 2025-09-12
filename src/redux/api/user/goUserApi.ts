@@ -1,11 +1,20 @@
-import type { TExpertiseSchema } from "@/lib/schema/experticeSchema";
 import {
   injectServiceEndpoints,
   type BaseEndpointBuilder,
 } from "@/redux/api/baseApi"; // 1. Import the central API
+import type { ApiResponse } from "../type";
+import type { UserBaseApiResponse } from "../auth/userSlice";
+import { store } from "@/redux/store";
+
+export interface ConnectionUser {
+  followeeId: string;
+  followerId: string;
+  userAPI: UserBaseApiResponse[];
+  status: string;
+  createdAt: string;
+}
 
 export type searchMyConnectionsBody = {
-  user_id: string;
   name: string;
   expertise: string;
   city: string;
@@ -15,13 +24,15 @@ export const goUserApi = injectServiceEndpoints(
   "golang",
   (builder: BaseEndpointBuilder) => ({
     searchMyConnections: builder.query<
-      any,
-      { user_id: string; name?: string; expertise?: string; city?: string }
+      ApiResponse<ConnectionUser[]>,
+      { name?: string; expertise?: string; city?: string }
     >({
       query: (params) => {
+        const state = store.getState();
         const searchParams = new URLSearchParams();
 
-        if (params.user_id) searchParams.append("user_id", params.user_id);
+        if (state.auth.user?.id)
+          searchParams.append("user_id", state.auth.user.id);
         if (params.name) searchParams.append("name", params.name);
         if (params.expertise)
           searchParams.append("expertise", params.expertise);

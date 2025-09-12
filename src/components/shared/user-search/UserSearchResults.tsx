@@ -16,7 +16,7 @@ export function UserSearchResults({
   engine,
   className,
   contact = false,
-  heightClassName = "h-[420px]",
+  heightClassName = "max-h-[420px]",
 }: UserSearchResultsProps) {
   const { users, status, error } = engine.state;
 
@@ -59,7 +59,7 @@ export function UserSearchResults({
             >
               <div className="flex items-center gap-4">
                 <UserCard
-                  name={u.displayName}
+                  name={u.name}
                   location={u.location}
                   enableHover={false}
                   profilePicture={u.img}

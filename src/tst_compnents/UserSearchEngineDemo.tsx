@@ -34,7 +34,13 @@ export default function UserSearchEngineDemo() {
           <Button
             variant="secondary"
             size="sm"
-            disabled={!eng.state.debouncedQuery}
+            disabled={
+              !(
+                eng.state.debouncedQuery.name ||
+                eng.state.debouncedQuery.expertise ||
+                eng.state.debouncedQuery.location
+              )
+            }
             onClick={() => eng.reload()}
           >
             Reload

@@ -76,11 +76,11 @@ export function UploadDocumentsModal({
   });
 
   const isDesktop = useMediaQuery("(min-width: 1024px)");
-  useEffect(() => {
-    if (!isDesktop) {
-      setViewMode("grid");
-    }
-  }, [isDesktop]);
+  // useEffect(() => {
+  //   if (!isDesktop) {
+  //     setViewMode("grid");
+  //   }
+  // }, [isDesktop]);
 
   const { data: propertyData } = usePropertyData();
 

@@ -18,6 +18,10 @@ import { useSelector } from "react-redux";
 import { selectCurrentUser } from "@/redux/api/auth/userSlice";
 import { useAddUserToDealMutation } from "@/redux/api/property/propertyApi";
 import { useSearchMyConnectionsQuery } from "@/redux/api/user/goUserApi";
+import { useUserSearchEngine } from "@/lib/user-search/useUserSearchEngine";
+import { UserSearchInput } from "@/components/shared/user-search/UserSearchInput";
+import { SelectedUsersChips } from "@/components/shared/user-search/SelectedUsersChips";
+import { UserSearchResults } from "@/components/shared/user-search/UserSearchResults";
 // removed unused experimental user-search imports
 
 // NOTE: This is a static design demo (no interactive state). Replace placeholders with real data / hooks later.
@@ -64,7 +68,6 @@ export default function AddMemberModal({
     isFetching,
   } = useSearchMyConnectionsQuery(
     {
-      user_id: user?.id || "",
       name: searchName,
     },
     {
@@ -76,14 +79,13 @@ export default function AddMemberModal({
   const [addUserToDeal, { isLoading: addUserToDealLoading }] =
     useAddUserToDealMutation();
   const [selectedUsers, setSelectedUsers] = useState<ConnectionUser[]>([]);
-  console.log("myConnections", myConnections, myConnections?.followers);
   const handleUserAdd = async () => {
     const results = await Promise.allSettled(
-      selectedUsers.map((user) =>
+      engine.state.selected.map((user) =>
         addUserToDeal({
           propertyID,
           ownerID,
-          userID: user.followeeId,
+          userID: user.id,
         }),
       ),
     );
@@ -109,6 +111,10 @@ export default function AddMemberModal({
   };
   // then call it when needed:
 
+  const engine = useUserSearchEngine({ defaultSource: "network" });
+
+  console.log("engine", engine.state);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl min-w-[40vw] gap-0 p-0 [&>button]:hidden">
@@ -128,7 +134,7 @@ export default function AddMemberModal({
 
         <div className="flex max-h-[70vh] flex-col gap-4 overflow-y-auto px-6 py-2">
           {/* Search */}
-          <EnhancedInput
+          {/* <EnhancedInput
             value={searchName}
             onChange={(e) => setSearchNameValue(e.target.value)}
             placeholder="Search for Member"
@@ -136,10 +142,11 @@ export default function AddMemberModal({
             showLeftSeparator
             rightElement={<Search className="h-6 w-6" />}
             containerClassName="h-14 "
-          />
-          {/* <UserSearchInput engine={engine} /> */}
+          /> */}
+          <UserSearchInput engine={engine} />
+          <SelectedUsersChips engine={engine} />
 
-          {/* Selected Chip List (shows when there are selected users) */}
+          {/* Selected Chip List (shows when there are selected users)
           {selectedUsers.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {selectedUsers.map((u) => (
@@ -163,7 +170,7 @@ export default function AddMemberModal({
                 </div>
               ))}
             </div>
-          )}
+          )} */}
 
           {/* Results Sections */}
           <div className="space-y-4">
@@ -172,7 +179,10 @@ export default function AddMemberModal({
               <h4 className="text-muted-foreground text-sm font-semibold tracking-wide">
                 My Network
               </h4>
-              {loadingMyConnections && <div>Loading...</div>}
+
+              <UserSearchResults engine={engine} />
+
+              {/* {loadingMyConnections && <div>Loading...</div>}
               {!loadingMyConnections && myConnections?.data?.length === 0 && (
                 <div className="text-center">No Data</div>
               )}
@@ -217,7 +227,7 @@ export default function AddMemberModal({
                       <ExpertiseBadge expertise={u.expertise || ""} />
                     </div>
                   </div>
-                ))}
+                ))} */}
             </div>
 
             <Separator />
