@@ -183,10 +183,10 @@ export function ElementsPanel() {
             className="flex-1 overflow-y-auto"
             style={{
               scrollbarWidth: 'none',
-              width: panelWidth > panelPreviousWidth ? removePxAddValueAttachPx(panelWidth, 180) : removePxAddValueAttachPx(panelWidth, -180),
+              width: panelWidth > panelPreviousWidth ? removePxAddValueAttachPx(panelWidth, 100) : removePxAddValueAttachPx(panelWidth, - 100),
               transition: 'width 0.2s cubic-bezier(.4,1,.4,1)',
               minWidth: '20vw',
-              maxWidth: '60vw',
+              maxWidth: '50vw',
             }}
           >
             <div className="p-4 space-y-2">

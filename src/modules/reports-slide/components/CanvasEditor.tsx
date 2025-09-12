@@ -656,6 +656,8 @@ export function CanvasEditor({
             s3Key: elPayload.s3Key || undefined,
             alt: elPayload.alt || 'Image',
             hyperlink: elPayload.hyperlink || '',
+            // Include template binding if present (for property images with index-based binding)
+            templateBinding: elPayload.templateBinding || undefined,
             style: { opacity: 1, brightness: 1, contrast: 1, saturation: 1, blur: 0, ...(elPayload.style || {}) },
           } as any;
           onAddElement(element);

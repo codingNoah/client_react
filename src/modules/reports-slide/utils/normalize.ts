@@ -52,6 +52,7 @@ export function buildTemplateContent(slides: Slide[]): ContentEnvelope {
         base.style = sanitizeStyle(el.style);
       } else if (el.type === "image") {
         // If we ever support templateBinding for image, prefer content placeholder
+        base.templateBinding = el.templateBinding;
         base.src = el.src;
         base.alt = el.alt;
         base.style = el.style ? { ...el.style } : undefined;
@@ -94,6 +95,7 @@ export function buildPresentationContent(slides: Slide[], derivedFromTemplateId?
         if (el.templateBinding) base.templateBinding = el.templateBinding;
         base.style = sanitizeStyle(el.style);
       } else if (el.type === "image") {
+        base.templateBinding = el.templateBinding;
         base.src = el.src;
         base.alt = el.alt;
         base.style = el.style ? { ...el.style } : undefined;

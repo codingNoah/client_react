@@ -24,6 +24,7 @@ export interface TextDragData {
       textAlign: 'left' | 'center' | 'right' | 'justify';
       lineHeight: number;
     }>;
+    templateBinding?: string;
     defaultSize?: { width: number; height: number }; // normalized 0..1
     hyperlink?: string;
   };
@@ -37,6 +38,7 @@ export interface ImageDragData {
     src?: string; // optional placeholder image
     alt?: string;
     hyperlink?: string;
+    templateBinding?: string;
     defaultSize?: { width: number; height: number }; // normalized 0..1
     style?: Partial<{ opacity: number; brightness: number; contrast: number; saturation: number; blur: number }>;
   };

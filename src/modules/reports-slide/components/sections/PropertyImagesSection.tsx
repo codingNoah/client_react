@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import { useMemo } from 'react'
 import { Skeleton } from "@/components/ui/skeleton"
 import { setDragData } from "../dnd/payload"
 
@@ -59,7 +59,7 @@ export function PropertyImagesSection({ propertyData, previews }: PropertyImages
           {readyImages.map((img, idx) => (
             <div
               key={idx}
-              className="aspect-square bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing"
+              className="aspect-square bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing relative group"
               draggable
               onDragStart={(e) => setDragData(e, { 
                 kind: 'element', 
@@ -68,13 +68,16 @@ export function PropertyImagesSection({ propertyData, previews }: PropertyImages
                   src: img.src, 
                   s3Key: img.s3Key, 
                   alt: `Property Image ${idx + 1}`, 
-                  defaultSize: { width: 0.45, height: 0.3 } 
-                } 
+                  defaultSize: { width: 0.45, height: 0.3 },
+                  // Add binding based on image index for template reuse
+                  templateBinding: `property.images[${idx}]`
+                } as any
               })}
-              title="Drag to canvas"
+              title={`Drag to canvas (bound to property.images[${idx}] for template reuse)`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={img.src} alt={`img-${idx}`} className="w-full h-full object-cover" />
+              
             </div>
           ))}
         </div>
