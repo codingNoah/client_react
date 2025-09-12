@@ -512,7 +512,7 @@ export function ComparablesPanel({ propertyId }: ComparablesPanelProps) {
       )}
 
       <div className="space-y-3">
-        {items.map((c: ApiComp) => {
+        {items.map((c: ApiComp, index: number) => {
           const key = (c as any).pk || `${c.propertyId}-${c.source}-${c.sourceId}`
           const preview = compPreviews[key]
           return (
@@ -523,7 +523,7 @@ export function ComparablesPanel({ propertyId }: ComparablesPanelProps) {
               onMouseEnter={async () => { if (!preview) await ensureCompPreview(key, c) }}
               onDragStart={async (e) => {
                 const src = preview || await ensureCompPreview(key, c)
-                setDragData(e, { kind: 'element', element: { type: 'image', src, alt: c.address, defaultSize: { width: 0.35, height: 0.45 } } })
+                setDragData(e, { kind: 'element', element: { type: 'image', src, alt: c.address, defaultSize: { width: 0.35, height: 0.45 }, templateBinding: `property.comps[${index}]` } } )
               }}
               title="Drag comparable to canvas"
             >
