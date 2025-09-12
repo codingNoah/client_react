@@ -1,7 +1,7 @@
 // Types for the Comps API based on OpenAPI spec
 
-export type CompType = "sold" | "long term rental" | "mid term rental" | "short term rental" | "legacy";
-export type CompSource = "realtor" | "redfin" | "zillow" | "padsplit" | "affordablehousing" | "airbnb";
+export type CompType = "sold" | "long term rental" | "mid term rental" | "short term rental" | "affordable housing";
+export type CompSource = "realtor" | "redfin" | "zillow" | "padsplit" | "affordable housing" | "airbnb";
 export type ListingStatus = "for_sale" | "sold" | "pending" | "withdrawn" | "expired" | "off_market";
 export type RunStatus = "running" | "completed" | "failed";
 

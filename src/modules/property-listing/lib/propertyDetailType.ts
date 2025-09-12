@@ -88,7 +88,7 @@ export type Source =
   | "redfin"
   | "realtor"
   | "padsplit"
-  | "affordablehousing"
+  | "affordable housing"
   | "airbnb"
   | "legacy";
 
