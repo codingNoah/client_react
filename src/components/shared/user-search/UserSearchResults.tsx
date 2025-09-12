@@ -16,7 +16,7 @@ export function UserSearchResults({
   engine,
   className,
   contact = false,
-  heightClassName = "h-[420px]",
+  heightClassName = "max-h-[420px]",
 }: UserSearchResultsProps) {
   const { users, status, error } = engine.state;
 
@@ -42,8 +42,6 @@ export function UserSearchResults({
       </div>
     );
   }
-
-  console.log("users", users);
 
   return (
     <ScrollArea className={cn("", heightClassName, className)}>
