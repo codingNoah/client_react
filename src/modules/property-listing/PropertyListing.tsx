@@ -165,16 +165,16 @@ export function PropertyListing({
                 content: <PropertyComps />,
               },
               {
-                value: "underwriting",
-                label: "Underwriting",
-                icon: <Calculator className="h-4 w-4" />,
-                content: <>Underwriting Content</>,
-              },
-              {
                 value: "demographics",
                 label: "Demographics",
                 icon: <BarChart2 className="h-4 w-4" />,
                 content: <DemographicDashboard />,
+              },
+              {
+                value: "underwriting",
+                label: "Underwriting",
+                icon: <Calculator className="h-4 w-4" />,
+                content: <>Underwriting Content</>,
               },
               {
                 value: "crm",

@@ -43,6 +43,8 @@ export function UserSearchResults({
     );
   }
 
+  console.log("users", users);
+
   return (
     <ScrollArea className={cn("", heightClassName, className)}>
       <div className="space-y-2">
@@ -59,7 +61,7 @@ export function UserSearchResults({
             >
               <div className="flex items-center gap-4">
                 <UserCard
-                  name={u.displayName}
+                  name={u.name}
                   location={u.location}
                   enableHover={false}
                   profilePicture={u.img}

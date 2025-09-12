@@ -18,12 +18,12 @@ const sizeConfig = {
     container: "gap-1",
     image: "mr-4 size-12",
     textContainer: "gap-1",
-    name: "text-base",
+    name: "text-ba capitalizese",
     meta: "text-sm",
     icon: "size-5",
     hover: {
       avatar: "size-16",
-      name: "text-sm",
+      name: "text-sm capitalize",
       meta: "text-xs",
       icon: "h-4 w-4",
     },
@@ -32,12 +32,12 @@ const sizeConfig = {
     container: "gap-1",
     image: "mr-3 size-10",
     textContainer: "gap-0.5",
-    name: "text-sm",
+    name: "text-sm capitalize",
     meta: "text-xs",
     icon: "size-4",
     hover: {
       avatar: "size-14",
-      name: "text-sm",
+      name: "text-sm capitalize",
       meta: "text-xs",
       icon: "h-4 w-4",
     },
@@ -46,12 +46,12 @@ const sizeConfig = {
     container: "gap-0.5",
     image: "mr-2 size-8",
     textContainer: "gap-0.5",
-    name: "text-xs",
+    name: "text-xs capitalize",
     meta: "text-[11px]",
     icon: "size-3.5",
     hover: {
       avatar: "size-12",
-      name: "text-xs",
+      name: "text-xs capitalize",
       meta: "text-[11px]",
       icon: "h-3.5 w-3.5",
     },
@@ -219,7 +219,7 @@ export function UserCard({
             </Avatar>
 
             <div className="flex-1 space-y-1">
-              <h4 className={cn("font-semibold", styles.hover.name)}>
+              <h4 className={cn("font-semibold capitalize", styles.hover.name)}>
                 {name}
                 {isFetching && (
                   <Skeleton className="ml-2 inline-block h-3 w-20 align-middle" />

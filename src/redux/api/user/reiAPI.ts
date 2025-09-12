@@ -25,7 +25,7 @@ export const userSearch = injectServiceEndpoints(
         const params = new URLSearchParams();
         params.set("limit", "100");
         if (args?.name) params.set("name", args.name);
-        if (args?.city) params.set("city", args.city);
+        if (args?.city) params.set("location", args.city);
         if (args?.expertise) params.set("expertise", args.expertise);
 
         const qs = params.toString();

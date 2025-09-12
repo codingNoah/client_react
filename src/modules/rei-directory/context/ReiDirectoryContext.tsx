@@ -71,7 +71,7 @@ export const ReiDirectoryProvider: React.FC<{ children: React.ReactNode }> = ({
   const { data, isLoading, isFetching, error, refetch } =
     useReiDirectoryQuery(queryArgs);
 
-  const users = data?.data?.users ?? [];
+  const users = (data?.data?.users || data?.data?.userAPI) ?? [];
   const lastEvaluatedKey = data?.data?.lastEvaluatedKey;
 
   const setFilter = useCallback(

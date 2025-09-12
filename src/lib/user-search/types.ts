@@ -1,4 +1,4 @@
-import type { UserSearchResult } from "@/redux/api/auth/userSlice";
+import type { UserBaseApiResponse } from "@/redux/api/auth/userSlice";
 
 // Public, UI-friendly types for the headless search engine
 
@@ -7,16 +7,22 @@ export type UserId = string;
 
 export type EngineStatus = "idle" | "searching" | "success" | "error";
 
+export interface SearchQuery {
+  name: string;
+  expertise: string;
+  location: string;
+}
+
 export interface EngineState {
   source: SearchSource;
-  query: string;
-  debouncedQuery: string;
+  query: SearchQuery;
+  debouncedQuery: SearchQuery;
   status: EngineStatus;
-  users: UserSearchResult[];
+  users: UserBaseApiResponse[];
   error?: string | null;
 
   // selection state
-  selected: UserSearchResult[];
+  selected: UserBaseApiResponse[];
   selectedMap: Record<UserId, true>;
 }
 
@@ -32,13 +38,13 @@ export interface UseUserSearchEngineReturn {
 
   // search controls
   setSource: (s: SearchSource) => void;
-  setQuery: (q: string) => void;
+  setQuery: (q: Partial<SearchQuery> | string) => void;
   clearQuery: () => void;
   reload: () => void;
 
   // selection controls
-  toggleSelect: (u: UserSearchResult) => void;
-  addUser: (u: UserSearchResult) => void;
+  toggleSelect: (u: UserBaseApiResponse) => void;
+  addUser: (u: UserBaseApiResponse) => void;
   removeUser: (id: UserId) => void;
   clearSelection: () => void;
   isSelected: (id: UserId) => boolean;

@@ -32,14 +32,14 @@ export function UserSearchInput({
       )}
       <EnhancedInput
         placeholder="Search for Member"
-        value={engine.state.query}
+        value={engine.state.query.name}
         onChange={(e) => engine.setQuery(e.target.value)}
         leftElement={<UserIcon className="h-5 w-5" />}
         showLeftSeparator
         rightElement={
           <div className="flex items-center gap-2">
             {engine.isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {engine.state.query && (
+            {engine.state.query.name && (
               <Button
                 variant="ghost"
                 size="icon"

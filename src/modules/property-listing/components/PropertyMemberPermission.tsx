@@ -436,9 +436,7 @@ export function PropertyMemberPermission({
   }, [_sharedPropertyUsers]);
 
   return (
-    <div
-      className={cn("mx-auto flex h-full w-full max-w-6xl flex-col", className)}
-    >
+    <div className={cn("mx-auto flex h-full w-full flex-col", className)}>
       {/* Header */}
       <div className="mb-4 flex items-center gap-4">
         <div className="flex items-center gap-3">

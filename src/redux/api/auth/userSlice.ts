@@ -14,6 +14,18 @@ interface AuthState {
   token: AuthToken | null;
 }
 
+export interface UserBaseApiResponse {
+  id: string;
+  email?: string;
+  phone?: string;
+  name: string;
+  location?: string;
+  expertise?: string;
+  img?: string;
+  hide_email: boolean;
+  hide_number: boolean;
+}
+
 export interface UserCore {
   id: string;
   email: string;

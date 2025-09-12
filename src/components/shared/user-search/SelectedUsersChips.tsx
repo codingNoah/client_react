@@ -2,6 +2,7 @@ import { useUserSearchEngine } from "@/lib/user-search/useUserSearchEngine";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import S3Image from "../S3Image";
 
 interface SelectedUsersChipsProps {
   engine: ReturnType<typeof useUserSearchEngine>;
@@ -23,13 +24,14 @@ export function SelectedUsersChips({
           key={u.id}
           className="bg-muted text-foreground inline-flex items-center gap-2 rounded-md border px-2 py-1 text-sm"
         >
-          <img
-            src={u.img || "/default_profile.webp"}
+          <S3Image
+            variant="profile"
+            s3Key={u.img}
             className="h-6 w-6 rounded object-cover"
-            alt={u.displayName}
+            alt={u.name}
           />
-          <span className="max-w-[140px] truncate font-medium">
-            {u.displayName}
+          <span className="max-w-[140px] truncate font-medium capitalize">
+            {u.name}
           </span>
           <Button
             aria-label="Remove"
