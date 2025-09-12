@@ -242,9 +242,11 @@ export function PropertyMemberPermission({
   );
 
   const confirmRemove = useCallback(async () => {
-    console.log(memberToRemove);
     if (memberToRemove)
-      await removeMember(memberToRemove?.userID, memberToRemove?.propertyID);
+      await removeMember(
+        memberToRemove?.PrincipalId,
+        memberToRemove?.ResourceId,
+      );
   }, [memberToRemove, removeMember]);
 
   const handleSave = async () => {
@@ -400,6 +402,7 @@ export function PropertyMemberPermission({
                         onSelect={(e) => {
                           e.preventDefault();
                           setMemberToRemove(member);
+                          console.log("Member", member);
                         }}
                         variant="destructive"
                       >
